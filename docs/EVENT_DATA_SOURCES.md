@@ -22,9 +22,9 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   258 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   259 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   155 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -40,6 +40,7 @@ schema change.
 
 | Name                             | URL                                                                                       | Type         | Comment                                                                             |
 | -------------------------------- | ----------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------- |
+| [119]                            | https://119berlin.de/#programm                                                            | Techno Club  | JS literal in a homepage script; lineups, RA ticket links                           |
 | 800A Bar & Cabaret               | https://www.800aberlin.com/                                                               | Bar          | Astro island props; Supabase rows; workshops dropped                                |
 | 808 Nachtklub Berlin             | https://808.berlin/                                                                       | Club         | Astro island props; opening hours from JSON-LD                                      |
 | 8MM Bar                          | https://www.8mmbar.de/program                                                             | Bar          | Squarespace noscript calendar list + event pages                                    |
@@ -299,7 +300,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-258 importer classes cover 258 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+259 importer classes cover 259 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -336,7 +337,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-95 sources have a second language, 160 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
+96 sources have a second language, 160 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -366,6 +367,7 @@ the upsert stores none.
 
 | Name                             | Second language | How                                                  | Event text         | Evidence                                                                                                                           |
 | -------------------------------- | --------------- | ---------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [119]                            | Yes             | Script toggles the site text, not the programme      | Not on the listing | https://119berlin.de/                                                                                                              |
 | 800A Bar & Cabaret               | Yes             | English first; `/de/` path, `hreflang`               | Translated         | https://www.800aberlin.com/de/                                                                                                     |
 | 808 Nachtklub Berlin             | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://808.berlin/en/                                                                                                             |
 | 8MM Bar                          | No              | —                                                    | —                  |                                                                                                                                    |
@@ -837,7 +839,6 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Genezarethkirche                  | https://www.mlg-neukoelln.de/events                              | Concert Hall | Parish calendar: services, rehearsals, courses                                                                                                             | Promoter feed              |
 | Sensorium                         | http://www.sensorium-club.com                                    | Techno Club  | Opened in March 2026 in the former AVA; nights on Instagram                                                                                                | Site change / manual entry |
 | Silencio Berlin                   | —                                                                | Club         | Pop-up in the former Watergate until May 2027; Instagram only: `@silencio.berlin`, which Business Discovery cannot read. `@silencioclub` is the Paris club | Site change / manual entry |
-| [119]                             | —                                                                | Techno Club  | Opened in October 2026; Instagram and RA only                                                                                                              | Site change / manual entry |
 | Insomnia                          | http://www.insomnia-berlin.de                                    | Club         | Browser UA gets 200 now; 6 dated parties, JSON-LD; swinger club                                                                                            | Scope decision             |
 | Bulbul Berlin                     | https://www.bulbulberlin.de                                      | Club         | Own site links out to RA for the programme                                                                                                                 | Site change / manual entry |
 | Bar Neun                          | http://barneun.de                                                | Bar          | Squarespace; 1.1 MB of HTML, no event text                                                                                                                 | Headless browser           |

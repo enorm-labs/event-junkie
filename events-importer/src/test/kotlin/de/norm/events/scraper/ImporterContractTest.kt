@@ -170,6 +170,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.CLAERCHENS_BALLHAUS,
         EventSource.CLASH,
         EventSource.CLUB_DER_VISIONAERE,
+        EventSource.CLUB_119,
         EventSource.CLUB_OST,
         EventSource.COLUMBIAHALLE,
         EventSource.COLUMBIA_THEATER,

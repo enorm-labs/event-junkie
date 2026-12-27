@@ -2,6 +2,7 @@ package de.norm.events.scraper
 
 import io.github.oshai.kotlinlogging.KLogger
 import tools.jackson.core.JacksonException
+import tools.jackson.core.json.JsonReadFeature
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.PropertyNamingStrategies
@@ -61,4 +62,17 @@ val SCRAPER_JSON_SNAKE_CASE: JsonMapper =
     SCRAPER_JSON
         .rebuild()
         .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+        .build()
+
+/**
+ * [SCRAPER_JSON] for a JavaScript object literal written into a page's script: unquoted property names,
+ * single-quoted strings, a trailing comma and a `\'` escape all parse.
+ */
+val SCRAPER_JS_LITERAL: JsonMapper =
+    SCRAPER_JSON
+        .rebuild()
+        .enable(JsonReadFeature.ALLOW_UNQUOTED_PROPERTY_NAMES)
+        .enable(JsonReadFeature.ALLOW_SINGLE_QUOTES)
+        .enable(JsonReadFeature.ALLOW_TRAILING_COMMA)
+        .enable(JsonReadFeature.ALLOW_BACKSLASH_ESCAPING_ANY_CHARACTER)
         .build()

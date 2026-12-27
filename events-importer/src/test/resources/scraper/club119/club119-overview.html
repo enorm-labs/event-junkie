@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[119] Berlin</title>
+<meta name="description" content="[119] – Club in der Storkower Straße 119 in Berlin-Prenzlauer Berg. Programm, Tickets, Anfahrt und Kontakt.">
+<meta name="theme-color" content="#1b1c1e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://119berlin.de/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="[119] Berlin">
+<meta property="og:description" content="Club in der Storkower Straße 119, Berlin. Programm, Tickets, Anfahrt und Kontakt.">
+<meta property="og:url" content="https://119berlin.de/">
+<meta property="og:image" content="https://119berlin.de/og.png">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NightClub",
+  "name": "[119]",
+  "url": "https://119berlin.de/",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Storkower Straße 119",
+    "postalCode": "10407",
+    "addressLocality": "Berlin",
+    "addressCountry": "DE"
+  },
+  "sameAs": ["https://www.instagram.com/119.berlin/", "https://ra.co/clubs/302883"]
+}
+</script>
+<style>
+/* Schriften liegen lokal im Ordner fonts/ (keine Verbindung zu Google) */
+@font-face{font-family:'Archivo Variable';font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-wdth-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Archivo Variable';font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-ext-wdth-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Martian Mono Variable';font-style:normal;font-display:swap;font-weight:100 800;src:url(fonts/martian-mono-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  /* Layout: Plakatraster auf gesprenkeltem Graphit. Zwei Materialien: dunkler Graphit mit Sprenkeln als Grund,
+     heller Kalkstein mit dunklen Sprenkeln für Logo, nächsten Termin und Hover. Ruhige Zonen in glattem Tiefgraphit. */
+  --black:#2b2c2e;   /* Graphit, Grundfläche */
+  --deep:#1b1c1e;    /* Tiefgraphit, glatt */
+  --white:#ecebe6;   /* Kalk */
+  --ink:#161718;     /* Schrift auf Kalk */
+  --soft:#d6d6d1;
+  --grey:#a4a5a2;
+  --line:#47494c;
+  --speckle:url(speckle.png);
+  --display:'Archivo Variable','Archivo','Helvetica Neue',Arial,sans-serif;
+  --mono:'Martian Mono Variable',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --gutter:clamp(16px,4vw,56px);
+  --dot:26px;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--black) var(--speckle) 0 0/512px 512px;color:var(--white);font-family:var(--display);font-size:1rem;line-height:1.5;font-stretch:100%;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+ul{padding:0;list-style:none}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:var(--gutter)}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:var(--gutter);top:8px;z-index:20;background:var(--white);color:var(--ink);padding:8px 12px}
+
+/* Kopfzeile */
+.top{position:sticky;top:0;z-index:10;background:rgba(27,28,30,.62);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+/* Riffelglas: senkrechte Rippen über der weichgezeichneten Fläche dahinter */
+.top::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.3) 0,rgba(0,0,0,0) 2.5px,rgba(255,255,255,.06) 6px,rgba(255,255,255,0) 10px,rgba(0,0,0,.32) 12px)}
+.top .wrap{position:relative}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top{background:var(--deep)}}
+.top > .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:26px;height:auto;fill:var(--white)}
+.brand span{font-stretch:125%;font-weight:300;font-size:1.05rem;letter-spacing:.14em}
+.nav{display:flex;align-items:center;gap:clamp(12px,2.2vw,28px);flex-wrap:wrap}
+.nav a{padding:4px 0;border-bottom:1px solid transparent}
+.nav a:hover{border-bottom-color:var(--white)}
+.lang{font:inherit;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--white);background:none;border:1px solid var(--white);padding:5px 9px;cursor:pointer;border-radius:0}
+.lang:hover{background:var(--white);color:var(--ink)}
+.ext{display:inline-block;width:.62em;height:.62em;margin-left:.35em;vertical-align:baseline}
+
+/* Auftakt */
+.hero{padding-block:clamp(36px,7vw,96px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:clamp(28px,6vw,96px)}
+.mark{width:100%;max-width:540px;height:auto;display:block;overflow:visible;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.mark circle{fill:url(#chalk)}
+.wordmark{font-stretch:125%;font-weight:160;font-size:clamp(4.2rem,11.4vw,10.5rem);line-height:.9;letter-spacing:.02em;white-space:nowrap;margin-left:-.06em}
+.wordmark .n{margin-inline:.2em}
+.addr{margin-top:clamp(18px,2.4vw,30px);color:var(--soft)}
+.next{display:block;margin-top:clamp(24px,3.4vw,44px);background:linear-gradient(rgba(236,235,230,.62),rgba(236,235,230,.62)),var(--white) var(--speckle) 40px 120px/512px 512px;color:var(--ink);padding:clamp(18px,2.2vw,28px);max-width:560px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.next:hover{background:var(--deep);color:var(--white)}
+.next:hover .next-line,.next:hover .next-label{color:var(--soft)}
+.next-label{color:#4a4c4f;display:flex;justify-content:space-between;gap:12px}
+.next-date{font-family:var(--mono);font-size:clamp(1.3rem,2.4vw,1.9rem);font-weight:500;letter-spacing:-.01em;margin-top:14px;font-variant-numeric:tabular-nums}
+.next-title{font-stretch:125%;font-weight:700;font-size:clamp(1.15rem,2vw,1.6rem);text-transform:uppercase;letter-spacing:.02em;line-height:1.15;margin-top:6px;overflow-wrap:anywhere}
+.next-line{color:#2f3133;margin-top:8px;max-width:48ch}
+
+/* Kreiskette aus dem Logo als Trenner */
+.chain{height:var(--dot);background:
+  radial-gradient(circle at 50% 50%,var(--white) calc(var(--dot)/2 - .6px),transparent calc(var(--dot)/2)) 0 0/calc(var(--dot)*1.7) var(--dot) repeat-x,
+  radial-gradient(circle at 50% 50%,var(--white) calc(var(--dot)/2 - .6px),transparent calc(var(--dot)/2)) calc(var(--dot)*.85) 0/calc(var(--dot)*1.7) var(--dot) repeat-x}
+
+/* Abschnitte */
+section.block{padding-block:clamp(48px,7vw,104px)}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:clamp(22px,3vw,40px)}
+h2{font-stretch:125%;font-weight:250;font-size:clamp(2rem,5vw,3.6rem);line-height:1;letter-spacing:.01em;text-wrap:balance}
+.head a{border-bottom:1px solid var(--white);padding-bottom:2px}
+.head a:hover{background:var(--white);color:var(--ink)}
+
+/* Programm */
+.month{color:var(--grey);padding:22px 0 10px;border-bottom:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 10.5rem 6rem;gap:8px 24px;align-items:start;padding:20px 12px;margin-inline:-12px;border-bottom:1px solid var(--line)}
+.ev:hover{background:linear-gradient(rgba(236,235,230,.62),rgba(236,235,230,.62)),var(--white) var(--speckle) 0 0/512px 512px;color:var(--ink);border-bottom-color:transparent}
+.ev:hover .ev-lineup,.ev:hover .ev-wd,.ev:hover .ev-meta{color:#2f3133}
+.ev-date{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.ev-wd{display:block;color:var(--grey);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.ev-day{display:block;font-size:1.3rem;font-weight:500;letter-spacing:-.01em;margin-top:2px}
+.ev-title{font-stretch:125%;font-weight:700;font-size:clamp(1.05rem,1.7vw,1.35rem);text-transform:uppercase;letter-spacing:.02em;line-height:1.2;overflow-wrap:anywhere}
+.ev-lineup{color:var(--soft);margin-top:6px;max-width:62ch}
+.ev-meta{font-family:var(--mono);font-size:.78rem;color:var(--soft);font-variant-numeric:tabular-nums;line-height:1.7;padding-top:3px}
+.ev-go{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;text-align:right;padding-top:5px;white-space:nowrap}
+.empty{padding:28px 0;color:var(--soft);border-bottom:1px solid var(--line)}
+.note{margin-top:18px;color:var(--grey)}
+
+/* Ort */
+.place{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,6vw,96px);align-items:start}
+.place p{max-width:60ch;color:var(--soft);font-size:1.08rem}
+.place p + p{margin-top:1em}
+.place p strong{color:var(--white);font-weight:600}
+.facts{border-top:1px solid var(--white)}
+.facts div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--grey);padding-top:3px}
+.facts a{border-bottom:1px solid var(--white)}
+.facts a:hover{background:var(--white);color:var(--ink)}
+
+/* Riffelglas-Scheibe: das Logo zieht dahinter vorbei, jede Rippe bricht das Bild für sich */
+.glass{margin-bottom:clamp(28px,4.5vw,64px);border:1px solid var(--line);aspect-ratio:1200/380;overflow:hidden;background:#101112}
+.glass svg{display:block;width:100%;height:100%}
+
+/* Kontakt */
+.contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--white)}
+.contact > div{padding:20px 20px 24px 0;border-bottom:1px solid var(--line)}
+.contact > div + div{padding-left:20px;border-left:1px solid var(--line)}
+.contact dt{color:var(--grey)}
+.contact dd{margin-top:10px;font-size:1.08rem;overflow-wrap:anywhere}
+.contact a{border-bottom:1px solid var(--white)}
+.contact a:hover{background:var(--white);color:var(--ink)}
+.social{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--white);padding:12px 16px}
+.btn{background:var(--deep)}
+.btn:hover{background:var(--white);color:var(--ink)}
+
+/* Fuß */
+footer{background:var(--deep);padding-block:28px 40px;color:var(--grey)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer a:hover{color:var(--white)}
+footer nav{display:flex;gap:20px;flex-wrap:wrap}
+
+/* Rechtstexte: eigene Ansichten über #impressum und #datenschutz */
+.legal{display:none;padding-block:clamp(40px,6vw,88px);background:var(--deep)}
+.legal:target{display:block}
+body:has(.legal:target) .home{display:none}
+.legal .wrap{max-width:820px}
+.legal h2{margin-bottom:28px}
+.legal h3{font-stretch:125%;font-weight:600;font-size:1rem;text-transform:uppercase;letter-spacing:.04em;margin:32px 0 8px}
+.legal p{color:var(--soft);max-width:68ch}
+.legal p + p{margin-top:.8em}
+.legal .back{display:inline-block;margin-bottom:32px;border-bottom:1px solid var(--white)}
+.draft{border:1px dashed var(--white);padding:12px 14px;margin-bottom:28px;color:var(--white)}
+
+/* Sichtbare Platzhalter: vor dem Livegang ersetzen */
+.ph{outline:1px dashed var(--white);outline-offset:2px;padding-inline:.15em}
+
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr}
+  .mark{max-width:min(72vw,340px)}
+  .wordmark{font-size:clamp(3.6rem,21vw,8rem)}
+  .place{grid-template-columns:1fr}
+  .contact{grid-template-columns:1fr}
+  .contact > div + div{padding-left:0;border-left:0}
+  .glass{aspect-ratio:4/3}
+  .ev{grid-template-columns:5.2rem minmax(0,1fr)}
+  .ev-meta,.ev-go{grid-column:2;text-align:left;padding-top:0}
+  .ev-meta{line-height:1.5}
+  .ev-meta span + span::before{content:" · "}
+}
+@media (min-width:861px){.ev-meta span{display:block}}
+@media (max-width:520px){
+  .nav a.hide-s{display:none}
+  .facts div{grid-template-columns:6rem minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  /* Ein Durchlauf dauert 16 Schläge bei 130 BPM */
+  .mark circle{animation:pulse 7.385s ease-in-out infinite;animation-delay:calc(var(--i) * -.42s)}
+  @keyframes pulse{0%,100%{r:102px}50%{r:86px}}
+}
+</style>
+</head>
+<body>
+<a class="skip mono" href="#programm">Zum Programm</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="mark">
+      <circle cx="-1" cy="-324" r="102"/><circle cx="-178.5" cy="-168" r="102"/><circle cx="178.5" cy="-168" r="102"/>
+      <circle cx="-345.5" cy="0" r="102"/><circle cx="-178.5" cy="0" r="102"/><circle cx="0" cy="0" r="102"/><circle cx="178.5" cy="0" r="102"/><circle cx="346" cy="0" r="102"/>
+      <circle cx="-178.5" cy="168" r="102"/><circle cx="178.5" cy="168" r="102"/><circle cx="-1" cy="316" r="102"/>
+    </g>
+    <pattern id="chalk" patternUnits="userSpaceOnUse" x="-448" y="-426" width="850" height="850">
+      <rect width="850" height="850" fill="#ecebe6"/>
+      <image href="speckle.png" width="850" height="850"/>
+    </pattern>
+    <symbol id="ext" viewBox="0 0 10 10"><path d="M1 9 9 1M3 1h6v6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="[119] Startseite">
+      <svg viewBox="-448 -426 896 844" aria-hidden="true"><use href="#mark"/></svg>
+      <span>[119]</span>
+    </a>
+    <nav class="nav mono" aria-label="Hauptnavigation">
+      <a href="#programm" data-en="Programme">Programm</a>
+      <a href="#ort" data-en="Venue">Ort</a>
+      <a href="#kontakt" data-en="Contact">Kontakt</a>
+      <a class="hide-s" href="https://www.instagram.com/119.berlin/" rel="noopener">Instagram<svg class="ext" aria-hidden="true"><use href="#ext"/></svg></a>
+      <button class="lang" id="lang" type="button" aria-label="Switch to English">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main class="home">
+  <section class="hero">
+    <div class="wrap">
+      <svg class="mark" viewBox="-448 -426 896 844" role="img" aria-label="Logo des [119]: elf weiße Kreise">
+        <circle style="--i:3" cx="-1" cy="-324" r="102"/>
+        <circle style="--i:2" cx="-178.5" cy="-168" r="102"/><circle style="--i:2" cx="178.5" cy="-168" r="102"/>
+        <circle style="--i:3" cx="-345.5" cy="0" r="102"/><circle style="--i:1" cx="-178.5" cy="0" r="102"/><circle style="--i:0" cx="0" cy="0" r="102"/><circle style="--i:1" cx="178.5" cy="0" r="102"/><circle style="--i:3" cx="346" cy="0" r="102"/>
+        <circle style="--i:2" cx="-178.5" cy="168" r="102"/><circle style="--i:2" cx="178.5" cy="168" r="102"/>
+        <circle style="--i:3" cx="-1" cy="316" r="102"/>
+      </svg>
+      <div>
+        <h1 class="wordmark" aria-label="[119]"><span aria-hidden="true">[</span><span class="n" aria-hidden="true">119</span><span aria-hidden="true">]</span></h1>
+        <p class="addr mono">Storkower Straße 119 · 10407 Berlin</p>
+        <a class="next" id="next" href="https://ra.co/clubs/302883" rel="noopener">
+          <span class="next-label mono"><span data-en="Next date">Nächster Termin</span><span>Tickets<svg class="ext" aria-hidden="true"><use href="#ext"/></svg></span></span>
+          <span class="next-date" id="next-date" style="display:block"></span>
+          <span class="next-title" id="next-title" style="display:block"></span>
+          <span class="next-line" id="next-line" style="display:block"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="chain" role="presentation"></div>
+
+  <section class="block" id="programm">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-en="Programme">Programm</h2>
+        <a class="mono" href="https://ra.co/clubs/302883" rel="noopener"><span data-en="All dates on Resident Advisor">Alle Termine bei Resident Advisor</span><svg class="ext" aria-hidden="true"><use href="#ext"/></svg></a>
+      </div>
+      <div id="events"></div>
+      <p class="note mono" data-en="Tickets via Resident Advisor. Times and line-ups may change.">Tickets über Resident Advisor. Zeiten und Line-ups können sich ändern.</p>
+    </div>
+  </section>
+
+  <section class="block" id="ort" style="background:var(--deep)">
+    <div class="wrap">
+      <div class="head"><h2 data-en="Venue">Ort</h2></div>
+      <div class="glass" aria-hidden="true">
+        <svg id="glass" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <defs>
+            <g id="scene">
+              <rect x="-600" width="2400" height="380" fill="#101112"/>
+              <g transform="translate(600 190)"><g>
+                <animateTransform attributeName="transform" type="translate" values="0 0;320 0;0 0;-320 0;0 0" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" dur="52s" repeatCount="indefinite"/>
+                <g transform="scale(.6)" fill="#ecebe6"><use href="#mark"/></g>
+              </g></g>
+            </g>
+            <linearGradient id="ribg" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".14" stop-color="#000" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/>
+              <stop offset="1" stop-color="#000" stop-opacity=".6"/>
+            </linearGradient>
+            <pattern id="rib" patternUnits="userSpaceOnUse" width="30" height="380"><rect width="30" height="380" fill="url(#ribg)"/></pattern>
+            <linearGradient id="sheen" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+          </defs>
+          <svg x="0" width="30.4" height="380" viewBox="-15.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="30" width="30.4" height="380" viewBox="15.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="60" width="30.4" height="380" viewBox="45.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="90" width="30.4" height="380" viewBox="75.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="120" width="30.4" height="380" viewBox="105.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="150" width="30.4" height="380" viewBox="135.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="180" width="30.4" height="380" viewBox="165.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="210" width="30.4" height="380" viewBox="195.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="240" width="30.4" height="380" viewBox="225.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="270" width="30.4" height="380" viewBox="255.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="300" width="30.4" height="380" viewBox="285.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="330" width="30.4" height="380" viewBox="315.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="360" width="30.4" height="380" viewBox="345.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="390" width="30.4" height="380" viewBox="375.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="420" width="30.4" height="380" viewBox="405.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="450" width="30.4" height="380" viewBox="435.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="480" width="30.4" height="380" viewBox="465.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="510" width="30.4" height="380" viewBox="495.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="540" width="30.4" height="380" viewBox="525.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="570" width="30.4" height="380" viewBox="555.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="600" width="30.4" height="380" viewBox="585.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="630" width="30.4" height="380" viewBox="615.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="660" width="30.4" height="380" viewBox="645.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="690" width="30.4" height="380" viewBox="675.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="720" width="30.4" height="380" viewBox="705.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="750" width="30.4" height="380" viewBox="735.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="780" width="30.4" height="380" viewBox="765.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="810" width="30.4" height="380" viewBox="795.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="840" width="30.4" height="380" viewBox="825.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="870" width="30.4" height="380" viewBox="855.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="900" width="30.4" height="380" viewBox="885.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="930" width="30.4" height="380" viewBox="915.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="960" width="30.4" height="380" viewBox="945.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="990" width="30.4" height="380" viewBox="975.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="1020" width="30.4" height="380" viewBox="1005.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="1050" width="30.4" height="380" viewBox="1035.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="1080" width="30.4" height="380" viewBox="1065.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="1110" width="30.4" height="380" viewBox="1095.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="1140" width="30.4" height="380" viewBox="1125.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg><svg x="1170" width="30.4" height="380" viewBox="1155.0 0 60 380" preserveAspectRatio="none"><use href="#scene"/></svg>
+          <rect width="1200" height="380" fill="url(#rib)"/>
+          <rect width="1200" height="380" fill="url(#sheen)"/>
+        </svg>
+      </div>
+      <div class="place">
+        <div>
+          <p data-en="&lt;strong&gt;[119] is a club at Storkower Straße 119 in Prenzlauer Berg.&lt;/strong&gt; There are two floors, Block and Halle. The sound system is by Hörner Audio."><strong>Das [119] ist ein Club in der Storkower Straße 119 in Prenzlauer Berg.</strong> Gespielt wird auf zwei Floors, Block und Halle. Die Anlage kommt von Hörner Audio.</p>
+          <p data-en="Alongside our own nights such as HAUSNACHT, the club hosts events by outside crews and labels.">Neben eigenen Nächten wie der HAUSNACHT finden im [119] Veranstaltungen externer Crews und Labels statt.</p>
+          <p data-en="[119] works with an awareness concept.">Das [119] arbeitet mit einem Awareness-Konzept.</p>
+        </div>
+        <dl class="facts">
+          <div><dt class="mono" data-en="Address">Adresse</dt><dd>Storkower Straße 119<br>10407 Berlin<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Storkower+Stra%C3%9Fe+119%2C+10407+Berlin" rel="noopener"><span data-en="Open in Google Maps">In Google Maps öffnen</span><svg class="ext" aria-hidden="true"><use href="#ext"/></svg></a></dd></div>
+          <div><dt class="mono">Floors</dt><dd>Block, Halle</dd></div>
+          <div><dt class="mono" data-en="Sound">Anlage</dt><dd>Hörner Audio</dd></div>
+          <div><dt class="mono" data-en="Access">Zugang</dt><dd data-en="Step-free, at ground level">Ebenerdig</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="kontakt">
+    <div class="wrap">
+      <div class="head"><h2 data-en="Contact">Kontakt</h2></div>
+      <dl class="contact">
+        <div><dt class="mono" data-en="Booking and event enquiries">Booking und Veranstaltungsanfragen</dt><dd><a href="mailto:b-masked@example.de">b-masked@example.de</a></dd></div>
+        <div><dt class="mono" data-en="Questions about a night, lost property">Fragen zum Abend, Fundsachen</dt><dd><a href="mailto:s-masked@example.de">s-masked@example.de</a></dd></div>
+        <div><dt class="mono" data-en="Press and management">Presse und Management</dt><dd><a href="mailto:m-masked@example.de">m-masked@example.de</a></dd></div>
+      </dl>
+      <div class="social">
+        <a class="btn" href="https://www.instagram.com/119.berlin/" rel="noopener">Instagram @119.berlin<svg class="ext" aria-hidden="true"><use href="#ext"/></svg></a>
+        <a class="btn" href="https://ra.co/clubs/302883" rel="noopener">Resident Advisor<svg class="ext" aria-hidden="true"><use href="#ext"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="legal" id="impressum">
+  <div class="wrap">
+    <a class="back mono" href="#top" data-en="Back to the site">Zurück zur Seite</a>
+    <h2>Impressum</h2>
+        <h3>Angaben gemäß § 5 DDG</h3>
+    <p>RoFi Management UG (haftungsbeschränkt)<br>Fasanenstraße 15<br>10623 Berlin</p>
+    <p>Vertreten durch den Geschäftsführer Max Mustermann</p>
+    <h3>Kontakt</h3>
+    <p>E-Mail: m-masked@example.de</p>
+    <h3>Registereintrag</h3>
+    <p>Registergericht: Amtsgericht Charlottenburg<br>Registernummer: HRB 283162 B</p>
+    <h3>Umsatzsteuer-Identifikationsnummer</h3>
+    <p>Beantragt</p>
+    <h3>Spielstätte</h3>
+    <p>[119]<br>Storkower Straße 119<br>10407 Berlin</p>
+  </div>
+</section>
+
+<section class="legal" id="datenschutz">
+  <div class="wrap">
+    <a class="back mono" href="#top" data-en="Back to the site">Zurück zur Seite</a>
+    <h2>Datenschutz</h2>
+    <h3>Verantwortlicher</h3>
+    <p>RoFi Management UG (haftungsbeschränkt), Fasanenstraße 15, 10623 Berlin, E-Mail: m-masked@example.de</p>
+    <h3>Aufruf der Website</h3>
+    <p>Beim Aufruf dieser Seite verarbeitet der Hoster technisch notwendige Zugriffsdaten, insbesondere IP-Adresse, Datum und Uhrzeit, abgerufene Datei und Browserkennung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt im sicheren und stabilen Betrieb der Seite.</p>
+    <p>Gehostet wird die Seite bei Netlify, Inc., San Francisco, USA. Netlify verarbeitet die Zugriffsdaten in unserem Auftrag auf Grundlage eines Auftragsverarbeitungsvertrags. Dabei können Daten in die USA übermittelt werden. Netlify ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
+    <h3>Cookies, Tracking, Schriften</h3>
+    <p>Diese Seite setzt keine Cookies und verwendet keine Analyse- oder Werbedienste. Die Schriften werden vom eigenen Server geladen. Es werden keine Inhalte Dritter eingebettet.</p>
+    <h3>Links zu anderen Anbietern</h3>
+    <p>Die Seite verlinkt auf Instagram, Resident Advisor und Google Maps. Daten werden erst übertragen, wenn ein Link angeklickt wird. Dann gelten die Datenschutzbestimmungen des jeweiligen Anbieters.</p>
+    <h3>Kontakt per E-Mail</h3>
+    <p>Wer uns schreibt, dessen Angaben verarbeiten wir zur Bearbeitung der Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit es um einen Vertrag oder dessen Anbahnung geht, im Übrigen Art. 6 Abs. 1 lit. f DSGVO.</p>
+    <h3>Rechte der betroffenen Personen</h3>
+    <p>Es bestehen die Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch nach Art. 15 bis 21 DSGVO sowie das Recht auf Beschwerde bei einer Aufsichtsbehörde nach Art. 77 DSGVO. Zuständig in Berlin ist die Berliner Beauftragte für Datenschutz und Informationsfreiheit.</p>
+  </div>
+</section>
+
+<div class="chain" role="presentation" style="--dot:14px"></div>
+<footer>
+  <div class="wrap mono">
+    <span>© 2026 RoFi Management UG (haftungsbeschränkt)</span>
+    <nav aria-label="Rechtliches">
+      <a href="#impressum">Impressum</a>
+      <a href="#datenschutz" data-en="Privacy">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   PROGRAMM
+   Neue Termine hier eintragen. Vergangene Termine verschwinden von selbst.
+   date: JJJJ-MM-TT · start/end: Uhrzeit (optional) · lineup: Namen (leer = folgt)
+   from: Preis ab (optional) · price: fester Text (optional) · url: Ticketlink
+   Stand der Daten: Resident Advisor, 11.11.2026
+   ------------------------------------------------------------------ */
+const EVENTS = [
+  { date:'2026-11-14', start:'23:00', end:'07:00', title:'HAUSNACHT [001]', lineup:['Ernesto Noise','Daughters (GAEL & Skungal)','Gerhardt','Al Aslan'], from:11, url:'https://ra.co/events/2580396' },
+  { date:'2026-11-20', start:'23:00', title:'HAUSNACHT [002]', lineup:['.Cheka','ALIS.','TRIS'], from:11, url:'https://ra.co/events/2580917' },
+  { date:'2026-11-21', start:'22:00', title:'Sunrise Session 2', lineup:[], url:'https://ra.co/events/2552371' },
+  { date:'2026-11-27', start:'23:00', end:'07:00', title:'HAUSNACHT [003]', lineup:['HNX (030)','Syndrolin','DSC7'], url:'https://ra.co/events/2581697' },
+  { date:'2026-11-28', start:'23:00', end:'08:00', title:'Core Memories', lineup:['Agata (PL)','AYIM','Bratanova','Justin Frank','SHADYLINES','Sioc','szoliver','XZ5000'], url:'https://ra.co/events/2576839' },
+  { date:'2026-12-04', title:'Silencer x Speedgasm', lineup:['Afgang','LUCKY4U','SHADYLINES','Mia Lund'], url:'https://ra.co/events/2571074' },
+  { date:'2026-12-11', title:'Sequenced Minds', lineup:[], url:'https://ra.co/events/2579990' },
+  { date:'2026-12-31', start:'21:00', end:'14:00', title:'Descent into the New Year', lineup:['Liquid Soul','Act One','Sator Arepo','Aum Shanti','Inpsyde Out','Braingineers','Archetypes','Rajax','Futuremoon','KiBa','DJoanna','Goa Jonas','Woos','Naresh','Xonik','Abralabim'], price:'35–55 €', url:'https://ra.co/events/2577541' }
+];
+
+const T = {
+  de:{ wd:['So','Mo','Di','Mi','Do','Fr','Sa'], mo:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+       tba:'Line-up folgt', tickets:'Tickets', from:n=>'ab '+n+' €', start:t=>'ab '+t+' Uhr', span:(a,b)=>a+'–'+b+' Uhr',
+       none:'Neue Termine folgen. Aktuelles gibt es auf Instagram.', nextNone:'Neue Termine folgen', day:d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.' },
+  en:{ wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mo:['January','February','March','April','May','June','July','August','September','October','November','December'],
+       tba:'Line-up to follow', tickets:'Tickets', from:n=>'from €'+n, start:t=>'from '+t, span:(a,b)=>a+'–'+b,
+       none:'New dates to follow. Check Instagram for news.', nextNone:'New dates to follow', day:d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.' }
+};
+
+let lang = (navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en';
+
+function parse(s){ const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function upcoming(){
+  const now = Date.now();
+  return EVENTS.map(e => Object.assign({d:parse(e.date)}, e))
+    .filter(e => e.d.getTime() + 36*3600*1000 > now)   // bleibt bis zum Mittag danach sichtbar
+    .sort((a,b) => a.d - b.d);
+}
+function el(tag, cls, text){ const n = document.createElement(tag); if(cls) n.className = cls; if(text != null) n.textContent = text; return n; }
+function ext(){ const s = document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','ext'); s.setAttribute('aria-hidden','true'); const u = document.createElementNS('http://www.w3.org/2000/svg','use'); u.setAttribute('href','#ext'); s.appendChild(u); return s; }
+function time(e, t){ return e.start && e.end ? t.span(e.start, e.end) : e.start ? t.start(e.start) : ''; }
+function cost(e, t){ return e.price ? e.price : e.from ? t.from(e.from) : ''; }
+
+function render(){
+  const t = T[lang], list = upcoming(), box = document.getElementById('events');
+  box.textContent = '';
+  if(!list.length){ box.appendChild(el('p','empty',t.none)); }
+  let month = '';
+  list.forEach(e => {
+    const key = t.mo[e.d.getMonth()] + ' ' + e.d.getFullYear();
+    if(key !== month){ month = key; box.appendChild(el('h3','month mono',key)); }
+    const a = el('a','ev'); a.href = e.url; a.rel = 'noopener';
+    const date = el('div','ev-date'); date.appendChild(el('span','ev-wd',t.wd[e.d.getDay()])); date.appendChild(el('span','ev-day',t.day(e.d)));
+    const body = el('div'); body.appendChild(el('div','ev-title',e.title)); body.appendChild(el('div','ev-lineup', e.lineup.length ? e.lineup.join(', ') : t.tba));
+    const meta = el('div','ev-meta'); [time(e,t), cost(e,t)].filter(Boolean).forEach(x => meta.appendChild(el('span',null,x)));
+    const go = el('div','ev-go',t.tickets); go.appendChild(ext());
+    a.append(date, body, meta, go); box.appendChild(a);
+  });
+  const n = list[0], card = document.getElementById('next');
+  if(n){
+    card.href = n.url;
+    document.getElementById('next-date').textContent = t.wd[n.d.getDay()] + ' ' + t.day(n.d) + (n.start ? ' · ' + n.start : '');
+    document.getElementById('next-title').textContent = n.title;
+    document.getElementById('next-line').textContent = n.lineup.length ? n.lineup.join(', ') : t.tba;
+  } else {
+    document.getElementById('next-date').textContent = '';
+    document.getElementById('next-title').textContent = t.nextNone;
+    document.getElementById('next-line').textContent = 'Instagram @119.berlin';
+    card.href = 'https://www.instagram.com/119.berlin/';
+  }
+}
+
+function setLang(l){
+  lang = l; document.documentElement.lang = l;
+  document.querySelectorAll('[data-en]').forEach(n => {
+    if(n.dataset.de === undefined) n.dataset.de = n.innerHTML;
+    n.innerHTML = l === 'en' ? n.dataset.en : n.dataset.de;
+  });
+  const b = document.getElementById('lang');
+  b.textContent = l === 'en' ? 'DE' : 'EN';
+  b.setAttribute('aria-label', l === 'en' ? 'Auf Deutsch umschalten' : 'Switch to English');
+  render();
+}
+document.getElementById('lang').addEventListener('click', () => setLang(lang === 'en' ? 'de' : 'en'));
+setLang(lang);
+if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ const g = document.getElementById('glass'); if(g && g.pauseAnimations){ g.setCurrentTime(0); g.pauseAnimations(); } }
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="50e960aa-1616-42fa-9390-7cf32408a8b7" data-app-host="app.netlify.com" data-account-tier="free"></script>

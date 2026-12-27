@@ -3,6 +3,7 @@ package de.norm.events.scraper.binuu
 import de.norm.events.common.BERLIN
 import de.norm.events.event.EventType
 import de.norm.events.scraper.DJ_SET_PARTY_KEYWORDS
+import de.norm.events.scraper.SCRAPER_JS_LITERAL
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.dateOrNull
@@ -11,9 +12,7 @@ import de.norm.events.scraper.readTreeOrNull
 import de.norm.events.scraper.stringOrNull
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
-import tools.jackson.core.json.JsonReadFeature
 import tools.jackson.databind.JsonNode
-import tools.jackson.databind.json.JsonMapper
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -33,14 +32,6 @@ private const val BINUU_IMAGE_BASE_URL = "https://pb.binuu.de/api/files/"
  */
 internal object BinuuSvelteKitPayload {
     private val logger = KotlinLogging.logger {}
-
-    private val lenientJson: JsonMapper =
-        JsonMapper
-            .builder()
-            .enable(JsonReadFeature.ALLOW_UNQUOTED_PROPERTY_NAMES)
-            .enable(JsonReadFeature.ALLOW_SINGLE_QUOTES)
-            .enable(JsonReadFeature.ALLOW_TRAILING_COMMA)
-            .build()
 
     /**
      * Parses the object literal wrapping the `key: openBracket` property and returns the node at
@@ -63,7 +54,7 @@ internal object BinuuSvelteKitPayload {
             return null
         }
         val json = extractObjectLiteral(script, marker) ?: return null
-        return lenientJson.readTreeOrNull(json, logger) { "Failed to parse Bi Nuu SvelteKit '$key' payload" }?.get(key)
+        return SCRAPER_JS_LITERAL.readTreeOrNull(json, logger) { "Failed to parse Bi Nuu SvelteKit '$key' payload" }?.get(key)
     }
 
     /** Extracts the balanced `{…}` object that opens immediately before [marker]. */
