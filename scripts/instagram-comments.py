@@ -11,7 +11,8 @@
 and promoters with an event in the next 14 days, through Business Discovery (ADR-048): about 100 accounts a run, the
 longest unread and those with an event in the next 3 days first. And the recent posts under the hashtags below. A
 post matches an event of ours when its caption names the event's date and the post is the venue's or the promoter's
-own, or, under a hashtag, names its act or its venue.
+own, or, under a hashtag, names its act or its venue. `next` leaves out a post nobody has commented on yet, because a
+stranger's first comment looks out of place.
 
 The nightly Instagram pass shares the rate limit, so a run stops when Meta reports 60 % of it used. Business
 Discovery counts against the app's own limit (`x-app-usage`), a window that rolls over one hour: Graph test calls in
@@ -67,7 +68,7 @@ SOON_DAYS = 3
 OVERNIGHT_DAYS = 2
 PER_RUN = 5
 PAUSE = 0.2
-FIELDS = ("permalink", "kind", "account", "posted", "event", "date", "starts", "fact", "draft")
+FIELDS = ("permalink", "kind", "account", "posted", "event", "date", "starts", "fact", "draft", "comments")
 KINDS = ("venue", "promoter", "hashtag")
 READ_FIELDS = ("handle", "date", "state")
 HANDLED_FIELDS = ("date", "permalink", "outcome", "account", "event")
@@ -276,6 +277,7 @@ def row(kind, account, media, event):
         "starts": f"{event['eventDate']}T{clock(event) or '23:59'}",
         "fact": fact[0],
         "draft": draft(fact, caption),
+        "comments": "" if media.get("comments_count") is None else str(media["comments_count"]),
     }
 
 
@@ -323,7 +325,9 @@ def merged(old, new, handled, now, done=frozenset()):
 
 
 def due(queue, handled, now, n=PER_RUN):
-    rows = [r for r in queue if r["permalink"] not in handled and fresh(r["posted"], now)]
+    rows = [
+        r for r in queue if r["permalink"] not in handled and fresh(r["posted"], now) and str(r.get("comments")) != "0"
+    ]
     rows.sort(key=lambda r: r["posted"], reverse=True)
     rows.sort(key=lambda r: (r["date"], KINDS.index(r["kind"])))
     return rows[:n]
@@ -426,7 +430,8 @@ def refresh(env, state, limit, now):
     new, highest, stopped, read = [], 0, None, 0
     try:
         for account in picked(accounts, last_read, today, limit):
-            fields = "business_discovery.username(%s){media.limit(10){caption,permalink,timestamp}}" % account["handle"]
+            media_fields = "media.limit(10){caption,permalink,timestamp,comments_count}"
+            fields = "business_discovery.username(%s){%s}" % (account["handle"], media_fields)
             body, used = graph(links.GRAPH.rsplit("/", 1)[1], {"fields": fields}, token)
             highest, read = max(highest, used), read + 1
             media = ((body or {}).get("business_discovery") or {}).get("media", {}).get("data", [])
@@ -442,7 +447,7 @@ def refresh(env, state, limit, now):
                 body, used = graph("ig_hashtag_search", {"user_id": user, "q": tag}, token)
                 tag_ids[tag] = (body or {}).get("data", [{}])[0].get("id", "")
             if tag_ids[tag]:
-                params = {"user_id": user, "fields": "caption,permalink,timestamp", "limit": 50}
+                params = {"user_id": user, "fields": "caption,permalink,timestamp,comments_count", "limit": 50}
                 body, used = graph(f"{tag_ids[tag]}/recent_media", params, token)
                 highest = max(highest, used)
                 new += tag_rows(tag, (body or {}).get("data", []), acts, venues, now)
@@ -473,8 +478,10 @@ def show_next(n, state):
         print("Nothing to comment on. Run refresh for new posts.")
         return
     for i, r in enumerate(rows, 1):
+        comments = f" · {r['comments']} comments" if r.get("comments") else ""
         print(
-            f"{i}. [{r['kind']}] {r['account']} · posted {r['posted'][:16].replace('T', ' ')} UTC · event {r['date']}"
+            f"{i}. [{r['kind']}] {r['account']} · posted {r['posted'][:16].replace('T', ' ')} UTC{comments}"
+            f" · event {r['date']}"
         )
         print(f"   {r['permalink']}")
         print(f"   ours: {SITE}/en/events/{r['event']}")
