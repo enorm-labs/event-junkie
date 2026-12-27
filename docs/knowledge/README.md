@@ -6,7 +6,8 @@ the reader they are written for.
 ## The short version
 
 - One topic per file, flat in this folder: `docs/knowledge/<area>-<topic>.md`. `scripts/ste-lint.sh` reads only one folder level below `docs/`.
-- Every section ends with a `Sources:` line and a `Checked:` date. A fact older than 180 days gets checked again before it goes into a public text.
+- Every section of facts ends with a `Sources:` line and a `Checked:` date. A fact older than 180 days gets checked again before it goes into a public text.
+- `scripts/knowledge-parity.sh` checks the queries, the dates and the table below. `scripts/knowledge-parity.sh due` lists the sections to check again.
 - An agent proposes a new fact as a diff. The operator reviews it. Nothing goes into a note without review.
 - Write the notes in Simplified Technical English. Put quoted scene language in a code fence.
 - No contact details, no private life. Name a person only for the public work the person publishes.
@@ -62,7 +63,7 @@ Add a file only when it has content. Do not add an empty file for an area.
 A note is a list of short facts under headings. An agent reads every sentence literally. So write one fact per sentence, and keep every hedge.
 If two sources disagree, write that they disagree, and name both.
 
-End each section with these two lines:
+End each section of facts with these two lines. A section of rules for a post, or of links to other notes, has neither:
 
 ```markdown
 Sources: [visitBerlin, Distel](https://www.visitberlin.de/en/distel-cabaret-theatre) · `GET /api/events?eventType=COMEDY&from=…&to=…`
@@ -103,4 +104,14 @@ Scene vocabulary and tone examples are not STE. Put them in a code fence, which 
 2. If the run finds a missing or wrong fact, the agent shows the change as a diff.
 3. The operator accepts or rejects it. An accepted change goes into a normal PR.
 
-`/instagram-post` follows these steps for a spotlight and a big-date post.
+Every skill in the "Read by" column follows these steps. `scripts/knowledge-parity.sh` fails when a skill in that column does not name this folder.
+
+### When a note changes
+
+| The occasion                                                      | What tells you                                                       |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- |
+| A skill run finds a missing or wrong fact                         | The skill's last step proposes a diff                                |
+| A change renames a filter, an event type or a genre family        | `scripts/knowledge-parity.sh` fails in `validate-docs.yml`           |
+| A section's `Checked:` date is more than 180 days old             | `/daily-check` runs `scripts/knowledge-parity.sh due`                |
+| A session learns a fact about the city, the scene or the business | `/wrap-up` Step 5 proposes a diff                                    |
+| A skill starts to write public text                               | Add the skill to the "Read by" column, and the read step to its file |

@@ -63,6 +63,10 @@ It takes about 40 seconds. Then settle every row that is not `HELD`. Search the 
 
 Search the issues before you draft (`gh issue list --state all --search '<venue>'`). Never call a gap a defect before the venue's page confirms it.
 
+Before you give a verdict, read the notes in [`docs/knowledge/`](../../../docs/knowledge/README.md) that explain a gap: `industry-announcements.md` for
+a gap far ahead, `industry-ticketing.md` for a sold-out, cancelled or moved show, `industry-promoters.md` for a promoter's night in a rented room, and
+`music-labels-and-scenes.md` for a scene our data shows little of. Check a fact again when its `Checked:` date is more than 180 days old.
+
 ## Step 4 — The report
 
 Write `temp/event-gaps-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/event-gaps-<YYYY-MM-DD>.md`. The script's `due` reads that file name.
@@ -74,5 +78,7 @@ Write `temp/event-gaps-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/e
 4. **Gaps**, one table per verdict of Step 3. Name the gaps that the last report already listed as such.
 5. **Held**: `<held> of <picks>`, and the same per type. Compare only with the last report. The picks are chosen by hand, so the share is a trend and no measurement.
 6. **Not checked**: the pages not read, the browser sites skipped, and the count of classical picks.
+7. **Notes**: a fact this run found that a knowledge note lacks, or a fact in a note that was wrong, as a diff of the note with its source and today's
+   date. The operator reviews it, and an accepted one goes into a PR. Leave the section out when there is none.
 
 Print the first two sections and the held line, and link the file.
