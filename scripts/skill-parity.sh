@@ -15,6 +15,9 @@
 # The README list is checked in the same pass, because it is the copy a contributor reads first.
 # The vendored skills (the ones with a VENDORED.md) are not slash commands of ours and are not listed.
 #
+# No SKILL.md may hold a `$` followed by a digit: Claude Code puts the skill's arguments in for $0, $1 …
+# before the agent reads the body, so a shell or awk positional reaches it already rewritten (#7433).
+#
 
 set -euo pipefail
 
@@ -68,6 +71,10 @@ for dir in .agents/skills/*/; do
     [ "$(frontmatter "$file" name)" = "$name" ] || note "$file: frontmatter name is not '$name'"
     [ -n "$(frontmatter "$file" description)" ] || note "$file: no frontmatter description"
     [ -f "$dir/VENDORED.md" ] || ours="$ours$name"$'\n'
+    # Claude Code replaces $0, $1 … with a skill's arguments before the agent reads it (#7433).
+    while IFS= read -r hit; do
+        note "$file:$hit: \$<digit> becomes a skill argument (#7433); name shell arguments, write awk fields as \$(N)"
+    done < <(grep -nE '\$[0-9]' "$file" | cut -d: -f1)
 done
 
 # The README lists each one as a `- `/name`` bullet, optionally followed by arguments.

@@ -37,7 +37,7 @@ decides what becomes an issue. The operator's counterpart to [`/plausibility-che
 ```sh
 scripts/ej.sh status                                 # tunnels, forwards, both clusters, anything not Ready
 scripts/ej.sh versions                               # what each cluster runs, and what Flux would resolve next
-kubectl --context event-junkie-<env> get pods -A --no-headers | awk '$5 > 0 || ($4 != "Running" && $4 != "Completed")'
+kubectl --context event-junkie-<env> get pods -A --no-headers | awk '$(5) > 0 || ($(4) != "Running" && $(4) != "Completed")'
 ```
 
 Record the running version per environment. A finding is reproducible only against the build that produced it. A pod whose restarts all date from one

@@ -32,7 +32,7 @@ main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 cd "$main/temp"
 du -sh .
 find . -mindepth 1 -maxdepth 1 ! -name review-verdicts -exec stat -f '%Sm|%z|%N' -t '%Y-%m-%d' {} + | sort
-lsof +D . 2>/dev/null | awk 'NR>1 && $4 != "cwd" {print $1, $2, $NF}' | sort -u     # files held open
+lsof +D . 2>/dev/null | awk 'NR>1 && $(4) != "cwd" {print $(1), $(2), $NF}' | sort -u     # files held open
 ```
 
 For a directory, take the newest file inside it as its date: `find <dir> -type f -exec stat -f '%Sm' -t '%Y-%m-%d' {} + | sort | tail -1`.
@@ -101,7 +101,7 @@ Then stop and wait. The operator answers with numbers, `safe`, or `all`. Write t
 again before it goes:
 
 ```sh
-lsof +D . 2>/dev/null | awk 'NR>1 && $4 != "cwd" {print $NF}' | sort -u      # any confirmed path here goes back to keep
+lsof +D . 2>/dev/null | awk 'NR>1 && $(4) != "cwd" {print $NF}' | sort -u      # any confirmed path here goes back to keep
 if command -v trash >/dev/null; then del=(trash); else del=(rm -r --); fi   # macOS trash takes no --
 while IFS= read -r p; do "${del[@]}" "./$p"; done < "$list"
 ```

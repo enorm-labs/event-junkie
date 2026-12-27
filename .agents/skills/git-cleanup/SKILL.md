@@ -49,7 +49,7 @@ git -C "$wt" ls-files --others --ignored --exclude-standard |
   grep -Ev '(^|/)(build|node_modules|\.gradle|\.kotlin|dist|dist-injector|playwright-report|test-results|__pycache__)(/|$)' |
   while IFS= read -r f; do cmp -s "$wt/$f" "$main/$f" || printf '%s\n' "$f"; done
 # processes running in it
-lsof -d cwd 2>/dev/null | awk -v w="$wt" 'NR>1 && ($NF==w || index($NF, w "/")==1) {print $1, $2}' | sort -u
+lsof -d cwd 2>/dev/null | awk -v w="$wt" 'NR>1 && ($NF==w || index($NF, w "/")==1) {print $(1), $(2)}' | sort -u
 ```
 
 - **Running processes**: any line of output makes the worktree **keep**, whatever its PR says, and the report names the command and PID. A finished session leaves
@@ -108,7 +108,7 @@ KEEP
 Then stop and wait. The operator answers with numbers, `safe`, or `all`. For each confirmed item, in this order:
 
 ```sh
-lsof -d cwd 2>/dev/null | awk -v w="$wt" 'NR>1 && ($NF==w || index($NF, w "/")==1) {print $1, $2}' | sort -u   # any line: keep
+lsof -d cwd 2>/dev/null | awk -v w="$wt" 'NR>1 && ($NF==w || index($NF, w "/")==1) {print $(1), $(2)}' | sort -u   # any line: keep
 git worktree unlock "$wt"            # only for a lock whose PID is dead
 git worktree remove "$wt"            # no --force; a refusal means it is dirty — report it
 git branch -D "$branch"              # -D because a rebase-merged branch fails -d

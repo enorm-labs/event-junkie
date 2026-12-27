@@ -53,16 +53,16 @@ page 0 of `/api/venues` holds the first 100 venues only. A venue past the first 
 
 ```sh
 paged() {   # paged <path?query> <out.json>: every page of a listing, as one JSON array
-  local page=0 pages=1
-  : > "$2.jsonl"
+  local query=${@:1:1} out=${@:2:1} page=0 pages=1
+  : > "$out.jsonl"
   while [ "$page" -lt "$pages" ]; do
-    curl -fsS "$ORIGIN$1&size=100&page=$page" > "$2.page" || return 1
-    pages=$(jq .totalPages "$2.page")
-    jq -c '.content[]' "$2.page" >> "$2.jsonl"
+    curl -fsS "$ORIGIN$query&size=100&page=$page" > "$out.page" || return 1
+    pages=$(jq .totalPages "$out.page")
+    jq -c '.content[]' "$out.page" >> "$out.jsonl"
     page=$((page + 1))
   done
-  jq -s . "$2.jsonl" > "$2"
-  [ "$(jq length "$2")" -eq "$(jq .totalElements "$2.page")" ] || echo "short read: $1" >&2
+  jq -s . "$out.jsonl" > "$out"
+  [ "$(jq length "$out")" -eq "$(jq .totalElements "$out.page")" ] || echo "short read: $query" >&2
 }
 paged "/api/events?from=$FROM&to=$TO" temp/pc-window.json    # the window
 paged "/api/events?" temp/pc-default.json                     # the default listing, no dates

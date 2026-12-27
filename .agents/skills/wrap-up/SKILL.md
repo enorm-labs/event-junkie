@@ -61,7 +61,7 @@ Other sessions work in other worktrees at the same time: report a worktree this 
 
 ```sh
 git worktree list
-git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt; do
+git worktree list --porcelain | awk '/^worktree /{print $(2)}' | while read -r wt; do
     echo "== $wt"; git -C "$wt" status --short --branch
 done
 git for-each-ref --format='%(refname:short) %(upstream:short) %(upstream:track)' refs/heads | grep -E 'ahead|gone'
