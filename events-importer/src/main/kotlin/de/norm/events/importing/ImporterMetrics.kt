@@ -48,9 +48,10 @@ class ImporterMetrics(
 
     private val sourcesRunning = AtomicLong(0)
 
-    private val eventsTotal = AtomicLong(0)
+    /** [NOT_REFRESHED] until the first refresh: a 0 at start-up reads as an empty catalogue and fired `ej-catalogue-emptying` (#7448). */
+    private val eventsTotal = AtomicLong(NOT_REFRESHED)
 
-    private val eventsFuture = AtomicLong(0)
+    private val eventsFuture = AtomicLong(NOT_REFRESHED)
 
     /** Backs [ARTIST_LOOKUP_TICK_LAST_SUCCESS]: epoch seconds of the last lookup tick that finished; 0 before the first (#2059). */
     private val artistLookupTickLastSuccess = AtomicLong(0)
@@ -59,8 +60,8 @@ class ImporterMetrics(
 
     init {
         registry.gauge(SOURCE_RUNNING, sourcesRunning) { it.get().toDouble() }
-        registry.gauge(DB_EVENTS, Tags.of(TAG_HORIZON, HORIZON_ALL), eventsTotal) { it.get().toDouble() }
-        registry.gauge(DB_EVENTS, Tags.of(TAG_HORIZON, HORIZON_FUTURE), eventsFuture) { it.get().toDouble() }
+        registry.gauge(DB_EVENTS, Tags.of(TAG_HORIZON, HORIZON_ALL), eventsTotal) { it.countOrNaN() }
+        registry.gauge(DB_EVENTS, Tags.of(TAG_HORIZON, HORIZON_FUTURE), eventsFuture) { it.countOrNaN() }
         registry.gauge(ARTIST_LOOKUP_TICK_LAST_SUCCESS, artistLookupTickLastSuccess) { it.get().toDouble() }
     }
 
@@ -376,6 +377,8 @@ class ImporterMetrics(
         failedSources.publishPerSource(reason, SOURCES_FAILED, count, Tags.of(TAG_REASON, reason))
     }
 
+    private fun AtomicLong.countOrNaN(): Double = get().let { if (it == NOT_REFRESHED) Double.NaN else it.toDouble() }
+
     fun updateEventCounts(
         total: Long,
         future: Long
@@ -501,6 +504,7 @@ class ImporterMetrics(
          * are the same measurement over two windows, which is what a label is for; §7 states this shape.
          */
         const val DB_EVENTS = "db.events"
+        private const val NOT_REFRESHED = -1L
         private const val TAG_HORIZON = "horizon"
         private const val HORIZON_ALL = "all"
         private const val HORIZON_FUTURE = "future"

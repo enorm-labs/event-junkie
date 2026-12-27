@@ -916,6 +916,7 @@ Free from the framework: JVM memory and GC, HTTP server request rate/latency/sta
 
 - **`db.events.total` could not exist.** `_total` is Prometheus' reserved suffix for counters, so Micrometer strips it. The meter published as `db_events`,
   silently, while anything written against the documented name matched nothing. It is one gauge with a `horizon` label — `db_events{horizon="future"}`.
+  It reads `NaN` from the importer's start until the first refresh, about a minute. A 0 there fired `ej-catalogue-emptying` on a restart (#7448).
 - **`importer.source.last_success` needed a column of its own.** It first published from `event_source.last_import_at`, which is written on failure too, so it
   meant _last attempt_. The series then **disappeared the moment a source started failing**, which is the exact instant the staleness rule is meant to fire.
   `event_source.last_success_at` is written only by a successful run. **Write the rule against the gauge, not against its absence.** A source that never
