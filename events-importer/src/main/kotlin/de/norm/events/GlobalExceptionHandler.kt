@@ -44,6 +44,7 @@ import org.springframework.web.server.ServerWebInputException
 import tools.jackson.databind.DatabindException
 import tools.jackson.databind.exc.InvalidFormatException
 import tools.jackson.databind.exc.InvalidNullException
+import tools.jackson.databind.exc.MismatchedInputException
 import tools.jackson.databind.exc.UnrecognizedPropertyException
 
 /**
@@ -203,7 +204,7 @@ class GlobalExceptionHandler {
      * `"Type mismatch."` reason alone leaves the caller guessing which of several parameters
      * was wrong. An unknown property names the field and what the endpoint does accept, because
      * the whole point of rejecting it is that the caller can see the typo (#814). A `null` or a
-     * missing value for a field that cannot be null, and a value that does not parse, name the field
+     * missing value for a field that cannot be null (a number one too, #7534), and a value that does not parse, name the field
      * by its path (`artists[2].role`), because Spring's own reason names none (#7509). Anything else
      * falls back to the exception's own reason.
      */
@@ -219,6 +220,9 @@ class GlobalExceptionHandler {
                 if (known.isEmpty()) "" else " Accepted: ${known.joinToString(", ")}."
         }
         ex.findCause<InvalidNullException>()?.let { return "Field '${it.fieldPath()}' must not be null." }
+        ex.findCause<MismatchedInputException>()?.takeIf { it.isMissingPrimitive() }?.let {
+            return "Field '${it.fieldPath()}' must not be null."
+        }
         ex.findCause<InvalidFormatException>()?.let {
             val type = it.targetType?.simpleName?.replaceFirstChar { c -> c.uppercase() } ?: "value"
             return "Field '${it.fieldPath()}': '${it.value.toString().take(MAX_ECHOED_VALUE)}' is not a valid $type."
@@ -266,6 +270,15 @@ class GlobalExceptionHandler {
         )
     }
 }
+
+/**
+ * A number or a boolean without a default that the body leaves out or sends as `null` (#7534). Jackson reports both
+ * as a plain [MismatchedInputException], the class it also uses for an array where a number belongs, so the two
+ * messages tell them apart. `InvalidInputMessageTest` pins both, so a Jackson upgrade that rewords one fails there.
+ */
+private fun MismatchedInputException.isMissingPrimitive(): Boolean =
+    targetType?.isPrimitive == true &&
+        (originalMessage.startsWith("Missing required creator property") || originalMessage.startsWith("Cannot map `null` into type"))
 
 /** The path of the field Jackson failed on, `artists[2].role`: a property by its name, a list item by its index. */
 private fun DatabindException.fieldPath(): String =
