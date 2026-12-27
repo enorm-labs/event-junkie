@@ -1,5 +1,7 @@
 package de.norm.events.enrichment
 
+import de.norm.events.artist.DiscogsMatch
+import de.norm.events.artist.MusicBrainzMatch
 import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.stereotype.Component
 import java.util.concurrent.atomic.AtomicLong
@@ -8,6 +10,10 @@ import java.util.concurrent.atomic.AtomicLong
  * The meters of the MusicBrainz, Discogs and Wikipedia lookups, and the only place their names are written down.
  * The names follow `docs/ops/PLATFORM_SETUP.md` §7 like those in `ImporterMetrics`, and an alert reads each one.
  * The backlog gauges read an [AtomicLong] that `MetricsRefreshService` updates on a schedule.
+ *
+ * **Both lookup counters start at zero for every state** (#7444). `increase()` takes a series' first sample as its baseline, so a
+ * series born at its first increment loses that sample. Staging starts many times a day, and the lost first bursts made the error
+ * share read 0.65 for a real 0.53.
  */
 @Component
 class EnrichmentMetrics(
@@ -26,6 +32,8 @@ class EnrichmentMetrics(
         registry.gauge(MUSICBRAINZ_UNCHECKED, musicBrainzUnchecked) { it.get().toDouble() }
         registry.gauge(MUSICBRAINZ_UNENRICHED, musicBrainzUnenriched) { it.get().toDouble() }
         registry.gauge(DISCOGS_UNCHECKED, discogsUnchecked) { it.get().toDouble() }
+        MUSICBRAINZ_LOOKUP_STATES.forEach { registry.counter(MUSICBRAINZ_LOOKUPS, TAG_STATE, it) }
+        DISCOGS_LOOKUP_STATES.forEach { registry.counter(DISCOGS_LOOKUPS, TAG_STATE, it) }
     }
 
     /**
@@ -113,6 +121,14 @@ class EnrichmentMetrics(
         private const val DISCOGS_UNCHECKED = "importer.discogs.unchecked"
 
         private const val FIELD_ERROR = "error"
+
+        /** Every `state` [recordMusicBrainzLookup] counts: a stored verdict, or `error` and `retry`. */
+        val MUSICBRAINZ_LOOKUP_STATES: List<String> =
+            (MusicBrainzMatch.entries - MusicBrainzMatch.UNCHECKED).map { it.name.lowercase() } + listOf("error", "retry")
+
+        /** Every `state` [recordDiscogsLookup] counts: a stored verdict, or `error` and `inactive`. */
+        val DISCOGS_LOOKUP_STATES: List<String> =
+            (DiscogsMatch.entries - DiscogsMatch.UNCHECKED).map { it.name.lowercase() } + listOf("error", "inactive")
         const val TAG_STATE = "state"
         private const val TAG_FIELD = "field"
         private const val TAG_REASON = "reason"
