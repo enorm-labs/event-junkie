@@ -46,6 +46,7 @@ import de.norm.events.scraper.cassiopeia.CASSIOPEIA_LIMITATIONS
 import de.norm.events.scraper.chamaeleon.CHAMAELEON_LIMITATIONS
 import de.norm.events.scraper.claerchensballhaus.CLAERCHENS_BALLHAUS_LIMITATIONS
 import de.norm.events.scraper.clash.CLASH_LIMITATIONS
+import de.norm.events.scraper.club119.CLUB_119_LIMITATIONS
 import de.norm.events.scraper.clubdervisionaere.CLUB_DER_VISIONAERE_LIMITATIONS
 import de.norm.events.scraper.clubost.CLUB_OST_LIMITATIONS
 import de.norm.events.scraper.colosseum.COLOSSEUM_LIMITATIONS
@@ -298,6 +299,7 @@ object AcceptedLimitations {
             CLAERCHENS_BALLHAUS_LIMITATIONS,
             CLASH_LIMITATIONS,
             CLUB_DER_VISIONAERE_LIMITATIONS,
+            CLUB_119_LIMITATIONS,
             CLUB_OST_LIMITATIONS,
             COLOSSEUM_LIMITATIONS,
             COLUMBIAHALLE_LIMITATIONS,

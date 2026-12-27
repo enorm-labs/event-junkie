@@ -83,43 +83,48 @@ fun jsonArrayAt(
 
 /**
  * Cuts the JSON array or object that opens at [start] out of [payload], brackets balanced, or `null` when it never
- * closes. For JSON written into a script as a JavaScript literal, where no quoted key leads to it.
+ * closes. For JSON written into a script as a JavaScript literal, where no quoted key leads to it. A single-quoted
+ * JavaScript string counts as a string too, so `'HAUSNACHT [001]'` cannot close the array.
  */
 fun balancedJsonAt(
     payload: String,
     start: Int
 ): String? {
     var depth = 0
-    var inString = false
-    var escaped = false
-    for (index in start until payload.length) {
-        val character = payload[index]
-        when {
-            escaped -> {
-                escaped = false
+    var index = start
+    while (index < payload.length) {
+        when (val character = payload[index]) {
+            '"', '\'' -> {
+                index = closingQuoteAt(payload, index, character) ?: return null
             }
 
-            character == '\\' && inString -> {
-                escaped = true
-            }
-
-            character == '"' -> {
-                inString = !inString
-            }
-
-            inString -> {
-                continue
-            }
-
-            character == '[' || character == '{' -> {
+            '[', '{' -> {
                 depth++
             }
 
-            character == ']' || character == '}' -> {
+            ']', '}' -> {
                 depth--
                 if (depth == 0) return payload.substring(start, index + 1)
             }
         }
+        index++
+    }
+    return null
+}
+
+/** The index of the [quote] that closes the string opening at [open], past backslash escapes, or `null` when it never closes. */
+private fun closingQuoteAt(
+    payload: String,
+    open: Int,
+    quote: Char
+): Int? {
+    var index = open + 1
+    while (index < payload.length) {
+        when (payload[index]) {
+            '\\' -> index++
+            quote -> return index
+        }
+        index++
     }
     return null
 }

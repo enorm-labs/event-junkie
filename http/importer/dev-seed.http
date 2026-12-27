@@ -18,7 +18,7 @@
 ### ============================================================
 
 # ————————————————————————————————————————————————————————————
-# [119] — not imported
+# [119]
 # ————————————————————————————————————————————————————————————
 
 ### --- Create [119] venue ---
@@ -39,13 +39,43 @@ Content-Type: application/json
     "descriptionAlt": "Der Techno-Club eröffnete im Oktober 2026 in den Räumen, die die Kirche von Unten, einst Treffpunkt der DDR-Opposition, ab 2014 an der Storkower Straße nutzte.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
-    "programmeUrl": "https://ra.co/clubs/302883",
     "reviewedAt": "2026-11-02T18:35:35Z"
 }
 
 > {%
+    client.global.set("venue_id_119", response.body.id);
     client.test("[119] venue created", function () {
         client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create [119] event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_119}},
+    "name": "[119]",
+    "url": "https://119berlin.de/#programm",
+    "sourceType": "CLUB_119",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("[119] event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial [119] import ---
+POST {{importer-host}}/api/admin/event-sources/119/import
+Accept: application/json
+
+> {%
+    client.test("[119] import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
     });
 %}
 

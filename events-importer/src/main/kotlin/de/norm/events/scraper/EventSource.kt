@@ -127,6 +127,9 @@ enum class EventSource {
     /** Club der Visionäre Berlin – the open-air shack and terrace on the Flutgraben, a summer institution for house and minimal techno. */
     CLUB_DER_VISIONAERE,
 
+    /** [119] – a techno club opened in October 2026 on Storkower Straße in Prenzlauer Berg, with two floors, Block and Halle. */
+    CLUB_119,
+
     /** Club OST Berlin – a techno club on the Rummelsburger Bucht in Alt-Stralau, programming raves and club nights. */
     CLUB_OST,
 
