@@ -40,6 +40,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.bind.support.WebExchangeBindException
 import org.springframework.web.server.ServerWebInputException
+import tools.jackson.databind.DatabindException
+import tools.jackson.databind.exc.InvalidFormatException
+import tools.jackson.databind.exc.InvalidNullException
 import tools.jackson.databind.exc.UnrecognizedPropertyException
 
 /**
@@ -124,6 +127,9 @@ class GlobalExceptionHandler {
     companion object {
         private const val DEFAULT_CONFLICT_MESSAGE = "A record with the same unique identifier already exists."
 
+        /** The longest rejected value a 400 echoes back. */
+        private const val MAX_ECHOED_VALUE = 100
+
         /** Matches the constraint name in Postgres error messages like: unique constraint "artist_slug_key" */
         private val CONSTRAINT_NAME_PATTERN = Regex("""unique constraint "(\w+)"""")
     }
@@ -194,7 +200,9 @@ class GlobalExceptionHandler {
      * A type mismatch names the rejected value and the type expected — the raw
      * `"Type mismatch."` reason alone leaves the caller guessing which of several parameters
      * was wrong. An unknown property names the field and what the endpoint does accept, because
-     * the whole point of rejecting it is that the caller can see the typo (#814). Anything else
+     * the whole point of rejecting it is that the caller can see the typo (#814). A `null` or a
+     * missing value for a field that cannot be null, and a value that does not parse, name the field
+     * by its path (`artists[2].role`), because Spring's own reason names none (#7509). Anything else
      * falls back to the exception's own reason.
      */
     private fun describeInvalidInput(ex: ServerWebInputException): String {
@@ -207,6 +215,11 @@ class GlobalExceptionHandler {
                     .sorted()
             return "Unknown field '${unknownProperty.propertyName}'." +
                 if (known.isEmpty()) "" else " Accepted: ${known.joinToString(", ")}."
+        }
+        ex.findCause<InvalidNullException>()?.let { return "Field '${it.fieldPath()}' must not be null." }
+        ex.findCause<InvalidFormatException>()?.let {
+            val type = it.targetType?.simpleName?.replaceFirstChar { c -> c.uppercase() } ?: "value"
+            return "Field '${it.fieldPath()}': '${it.value.toString().take(MAX_ECHOED_VALUE)}' is not a valid $type."
         }
         val mismatch = ex.cause as? TypeMismatchException
         // Capitalised so a Kotlin `Long` id reads as its declared type, not the JVM primitive "long".
@@ -251,3 +264,9 @@ class GlobalExceptionHandler {
         )
     }
 }
+
+/** The path of the field Jackson failed on, `artists[2].role`: a property by its name, a list item by its index. */
+private fun DatabindException.fieldPath(): String =
+    path
+        .joinToString("") { ref -> ref.propertyName?.let { ".$it" } ?: "[${ref.index}]" }
+        .removePrefix(".")
