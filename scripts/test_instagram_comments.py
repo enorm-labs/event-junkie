@@ -98,6 +98,16 @@ def main():
         left = m.due(queue, handled, NOW)
         day_old = media("x", hours_ago=25)["timestamp"]
         stale = m.due([dict(rows[0], permalink="https://x/stale/", posted=day_old)], set(), NOW)
+        by_count = m.due(
+            [
+                dict(rows[0], permalink="https://x/none/", comments="0"),
+                dict(rows[0], permalink="https://x/two/", comments="2"),
+                {k: v for k, v in rows[0].items() if k != "comments"} | {"permalink": "https://x/old-queue/"},
+            ],
+            set(),
+            NOW,
+        )
+        shown = {r["permalink"] for r in by_count}
         aged = m.merged([dict(rows[0], posted=day_old)], [], set(), NOW)
         pairs = m.handled_pairs(state)
         past = m.merged(queue, [], set(), NOW + datetime.timedelta(days=5))
@@ -145,6 +155,10 @@ def main():
         ("a draft names the site, not a link", m.draft(("x", "y"), "hello").endswith("event-junkie.de, too")),
         ("a venue's post older than a day is left out", len(rows) == 1),
         ("next hides a queued post older than a day", stale == []),
+        ("next hides a post nobody has commented on", "https://x/none/" not in shown),
+        ("next lists a post with comments", "https://x/two/" in shown),
+        ("next lists a queued post from before the count", "https://x/old-queue/" in shown),
+        ("a row keeps the comment count", "comments" in rows[0]),
         ("a refresh drops a queued post older than a day", aged == []),
         ("a row keeps no caption", "caption" not in m.FIELDS and "Ben Klock" not in "".join(rows[0].values())),
         ("the permalink loses its query", rows[0]["permalink"] == "https://www.instagram.com/p/ABC/"),
