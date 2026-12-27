@@ -15,9 +15,11 @@ import contextlib
 import copy
 import importlib.util
 import io
+import json
 import pathlib
 import re
 import sys
+import urllib.error
 from unittest import mock
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent
@@ -66,9 +68,16 @@ class Fake:
             return {"resolved": 2, "notified": 1}
         if method == "POST":
             return {"id": 99, "name": body["name"], "slug": "new"}
+        stale = {f: v for f, v in body.get("expect", {}).items() if self.rows.get(url, {}).get(f) != v}
+        if stale:
+            field = next(iter(stale))
+            stored, expected = json.dumps(self.rows[url][field]), json.dumps(stale[field])
+            detail = f"Field '{field}' is {stored} now, not the expected {expected}."
+            raise urllib.error.HTTPError(url, 409, "Conflict", {}, io.BytesIO(json.dumps({"detail": detail}).encode()))
         if self.answer is not None:
             return self.answer
-        return {**self.rows.get(url, {}), **body, "pinnedFields": self.pins if self.pins is not None else []}
+        fields = {f: v for f, v in body.items() if f != "expect"}
+        return {**self.rows.get(url, {}), **fields, "pinnedFields": self.pins if self.pins is not None else []}
 
     def get(self, url):
         self.calls.append(("GET", url, None))
@@ -145,9 +154,18 @@ def main() -> int:
 
     fake = Fake({event_url: EVENT})
     code, _, err = run(fake, "event", "7", "--set", 'startTime="20:00"', "--expect", '"21:00"', "--apply")
-    check(code == 3 and not fake.writes() and '"23:00"' in err, "--expect skips a changed event")
+    check(
+        code == 3
+        and fake.writes() == [("PATCH", event_url, {"startTime": "20:00", "expect": {"startTime": "21:00"}})]
+        and '"23:00"' in err,
+        "--apply sends --expect in the PATCH, and the importer's 409 skips the changed event",
+    )
+    fake = Fake({event_url: EVENT})
+    code, _, err = run(fake, "event", "7", "--set", 'startTime="20:00"', "--expect", '"21:00"')
+    check(code == 3 and not fake.writes() and '"23:00"' in err, "a dry run compares --expect against the row it read")
+    fake = Fake({event_url: EVENT}, pins=["title", "startTime"])
     code, _, _ = run(
-        Fake({event_url: EVENT}, pins=["title", "startTime"]),
+        fake,
         "event",
         "7",
         "--set",
@@ -156,7 +174,10 @@ def main() -> int:
         '"23:00"',
         "--apply",
     )
-    check(code == 0, "--expect equal to the stored value writes")
+    check(
+        code == 0 and fake.writes()[0][2] == {"startTime": "20:00", "expect": {"startTime": "23:00"}},
+        "--expect equal to the stored value writes",
+    )
 
     code, _, err = run(Fake({event_url: EVENT}), "event", "7", "--set", "startTime=20:00")
     check(code == 2 and "Quote a string" in err, "an unquoted string is a usage error")

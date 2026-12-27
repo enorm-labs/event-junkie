@@ -2,6 +2,7 @@ package de.norm.events.artist
 
 import de.norm.events.common.orStored
 import io.swagger.v3.oas.annotations.media.Schema
+import tools.jackson.databind.JsonNode
 import java.util.Optional
 
 /**
@@ -47,7 +48,9 @@ data class ArtistPatchRequest(
     @Schema(type = "string", nullable = true)
     val deezerUrl: Optional<String>? = null,
     @Schema(description = "A MusicBrainz id to store as the EXACT match, as in the PUT. Left out, the stored verdict stays")
-    val musicbrainzId: String? = null
+    val musicbrainzId: String? = null,
+    @Schema(description = "Field name to the value a GET returned; a stored value that differs is a 409 and writes nothing")
+    val expect: Map<String, JsonNode?>? = null
 ) {
     /** The full PUT body this patch makes of [stored]. */
     fun mergedOnto(stored: ArtistResponse): ArtistRequest =

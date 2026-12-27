@@ -3,6 +3,7 @@ package de.norm.events.event
 import de.norm.events.common.orStored
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.Valid
+import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -67,7 +68,9 @@ data class EventPatchRequest(
     @Schema(description = "Sent, it replaces the spoken languages; an empty list clears them")
     val spokenLanguages: List<String>? = null,
     @Schema(description = "Sent, it replaces the extra event types; an empty list clears them")
-    val extraEventTypes: List<EventType>? = null
+    val extraEventTypes: List<EventType>? = null,
+    @Schema(description = "Field name to the value a GET returned; a stored value that differs is a 409 and writes nothing")
+    val expect: Map<String, JsonNode?>? = null
 ) {
     /**
      * The full PUT body this patch makes of [stored]. The stored lineup goes back without its `b2b` slots,

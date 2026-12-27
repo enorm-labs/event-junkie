@@ -3244,6 +3244,7 @@ export interface components {
              */
             notJson: number;
         };
+        JsonNode: unknown;
         /** @description The fields of a venue to change. A field left out keeps its stored value */
         VenuePatchRequest: {
             name?: string | null;
@@ -3274,6 +3275,10 @@ export interface components {
             reviewedAt?: string | null;
             /** Format: date */
             closedOn?: string | null;
+            /** @description Field name to the value a GET returned; a stored value that differs is a 409 and writes nothing */
+            expect?: {
+                [key: string]: components["schemas"]["JsonNode"] | null;
+            } | null;
         };
         /** @description The fields of an event to change. A field left out keeps its stored value */
         EventPatchRequest: {
@@ -3323,6 +3328,10 @@ export interface components {
             spokenLanguages?: string[] | null;
             /** @description Sent, it replaces the extra event types; an empty list clears them */
             extraEventTypes?: ("CONCERT" | "FESTIVAL" | "PARTY" | "QUIZ" | "SHOW" | "COMEDY" | "SCREENING" | "EXHIBITION" | "READING" | "OTHER")[] | null;
+            /** @description Field name to the value a GET returned; a stored value that differs is a 409 and writes nothing */
+            expect?: {
+                [key: string]: components["schemas"]["JsonNode"] | null;
+            } | null;
         };
         /** @description Partial update for an event source's configuration */
         EventSourceUpdateRequest: {
@@ -3393,6 +3402,10 @@ export interface components {
             deezerUrl?: string | null;
             /** @description A MusicBrainz id to store as the EXACT match, as in the PUT. Left out, the stored verdict stays */
             musicbrainzId?: string | null;
+            /** @description Field name to the value a GET returned; a stored value that differs is a 409 and writes nothing */
+            expect?: {
+                [key: string]: components["schemas"]["JsonNode"] | null;
+            } | null;
         };
         /** @description A page of results with pagination metadata */
         PageResponseVenueResponse: {
