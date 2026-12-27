@@ -67,10 +67,13 @@ const art = computed(() => posterArt(props.eventType, props.families, props.venu
       <!--
         `line-clamp-4` rather than `truncate`: this is the only place the title is set large, so a
         long one is worth four lines before it is cut. The card's own heading carries the full text.
+        `break-words hyphens-auto` as in `PAGE_TITLE_CLASS`: a German compound wider than a 320 px
+        card breaks instead of being cut mid-letter by the poster's `overflow-hidden` (#7467).
       -->
-      <span class="line-clamp-4 text-page font-bold tracking-tight text-balance uppercase">{{
-        title
-      }}</span>
+      <span
+        class="line-clamp-4 text-page font-bold tracking-tight text-balance break-words hyphens-auto uppercase"
+        >{{ title }}</span
+      >
     </div>
   </div>
 </template>
