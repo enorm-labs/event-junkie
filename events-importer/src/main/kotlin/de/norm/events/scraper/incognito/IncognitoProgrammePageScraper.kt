@@ -135,7 +135,7 @@ class IncognitoProgrammePageScraper {
 }
 
 /** [url] with the `termin` parameter the site's calendar opens an event's dialog by. */
-internal fun withTermin(
+private fun withTermin(
     url: String,
     id: String
 ): String {
