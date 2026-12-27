@@ -34,9 +34,11 @@ import java.time.format.DateTimeParseException
  * so the year-less `Do | 08.10. | 21 H` line is never read. The graph's `description` is cut at about
  * 300 characters, so the full text comes from each night's `.bt-lu-body` block, matched on the same
  * [sourceId], or on the date alone when the block names its acts and the graph names the night (event 21561). A `TICKETS`
- * button label at the top of the text is dropped. The `endDate` is a fixed 3 am on every night and is not stored. A series that names a style, `Tausend House`
- * or `Tausend Electronica`, is the night's genre; `Tausend Live` and a bare `Tausend` name none. A DJ night outside such a
- * series is a house night when House is the one style its text names (event 20173).
+ * button label at the top of the text is dropped. The graph's `endDate` is stored when it is after the start, except
+ * a 3 am on the next morning: the page once gave that on every night as a placeholder. Silvester's 6 am is real
+ * (event 21561). A series that names a style, `Tausend House` or `Tausend Electronica`, is the night's genre;
+ * `Tausend Live` and a bare `Tausend` name none. A DJ night outside such a series is a house night when House is
+ * the one style its text names (event 20173).
  *
  * A night named for its theme, `Chicago House New Year's Eve`, bills its acts in the graph's `performer` list (event 21561).
  *
@@ -103,6 +105,7 @@ class TausendOverviewPageScraper {
             logger.info { "Tausend night '$act' on ${start.date} is a private booking, skipping" }
             return null
         }
+        val end = node.stringOrNull("startDate")?.let { nightEnd(it, node.stringOrNull("endDate"), start.date) }
         val id = sourceId(start.date, act)
         val description = texts[id] ?: node.stringOrNull("description")
         val eventType = if (series?.contains(LIVE_SERIES, ignoreCase = true) == true) EventType.CONCERT.name else EventType.PARTY.name
@@ -120,6 +123,8 @@ class TausendOverviewPageScraper {
                     ?: HOUSE.takeIf { eventType == EventType.PARTY.name && isHouseNight(description.orEmpty()) },
             eventDate = start.date,
             startTime = start.time,
+            endDate = end?.toLocalDate(),
+            endTime = end?.toLocalTime(),
             imageUrl = node.schemaImageUrl(),
             sourceUrl = node.stringOrNull("url")?.takeIf { it.startsWith("http") } ?: baseUrl,
             sourceId = id,
@@ -196,17 +201,24 @@ class TausendOverviewPageScraper {
      * and the timestamp names the next morning, so it becomes 23:59 on the printed night, as Junction Bar's does (#2313).
      */
     private fun nightStart(timestamp: String): NightStart? {
-        val local =
-            try {
-                LocalDateTime.parse(timestamp.take(LOCAL_DATE_TIME_LENGTH))
-            } catch (_: DateTimeParseException) {
-                return null
-            }
+        val local = localDateTime(timestamp) ?: return null
         return if (local.toLocalTime() == LocalTime.MIDNIGHT) {
             NightStart(local.toLocalDate().minusDays(1), END_OF_NIGHT)
         } else {
             NightStart(local.toLocalDate(), local.toLocalTime())
         }
+    }
+
+    /** The night's end, unless it is missing, not after [startTimestamp], or the 3 am placeholder on the morning after [night]. */
+    private fun nightEnd(
+        startTimestamp: String,
+        endTimestamp: String?,
+        night: LocalDate
+    ): LocalDateTime? {
+        val start = localDateTime(startTimestamp) ?: return null
+        val end = endTimestamp?.let(::localDateTime) ?: return null
+        val placeholder = end.toLocalTime() == PLACEHOLDER_END && end.toLocalDate() == night.plusDays(1)
+        return end.takeIf { it.isAfter(start) && !placeholder }
     }
 
     private data class NightStart(
@@ -228,7 +240,16 @@ class TausendOverviewPageScraper {
         private const val TICKETS_LABEL = "TICKETS"
         private val LIVE_WITH_DJ = Regex("""(.+?)\s+&\s+(DJ\s+.+)""")
         private val LIVE_AND_DJ_SET_CREDIT = Regex("""·\s*([^·\n]+?)\s+live\s+&\s+([^·\n]+?)\s+DJ-Set\s*·""", RegexOption.IGNORE_CASE)
-        private const val LOCAL_DATE_TIME_LENGTH = 19
         private val END_OF_NIGHT: LocalTime = LocalTime.of(23, 59)
+        private val PLACEHOLDER_END: LocalTime = LocalTime.of(3, 0)
     }
 }
+
+private const val LOCAL_DATE_TIME_LENGTH = 19
+
+private fun localDateTime(timestamp: String): LocalDateTime? =
+    try {
+        LocalDateTime.parse(timestamp.take(LOCAL_DATE_TIME_LENGTH))
+    } catch (_: DateTimeParseException) {
+        null
+    }
