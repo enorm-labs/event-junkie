@@ -1,40 +1,26 @@
-artist_id	name	stored	decision	mbid	mb_name	candidates	reason
-12325	Alex von Schlippenbach	NONE	PROPOSE	a5bc5b4e-c839-4d94-84bd-839c0dad27b8	Alexander von Schlippenbach	Alexander von Schlippenbach [Person, DE]	Alexander von Schlippenbach
-3334	Alkinoos Ioannidis	NONE	PROPOSE	56908030-9cdc-460f-b377-41401951218c	Αλκίνοος Ιωαννίδης	Αλκίνοος Ιωαννίδης [Person, CY]	Greek-Cypriot singer, transliteration
-12157	Anna Tsuchiya	NONE	PROPOSE	333a223b-81ec-4856-805f-4d1bb4f7bcdd	土屋アンナ	土屋アンナ [Person, JP]	Japanese singer
-15838	Blowjobs Are Real Jobs	NONE	PROPOSE	986b1c60-011e-4124-826d-8bb63d4dc8e5	Blowjobs Are Realjobs	Blowjobs Are Realjobs [Group, ?]	spelling of the band
-15998	Boris Grebenshchikov	NONE	PROPOSE	2fccd72c-a3ba-4ca6-a89b-4024358c4f78	Борис Гребенщиков	Борис Гребенщиков [Person, RU]	Boris Grebenshchikov
-14953	Bruit	AMBIGUOUS	PROPOSE	749dd6b7-c4bc-4116-b889-91718c7b0cf7	BRUIT ≤	BRUIT ≤ [Group, FR]	BRUIT ≤, post-rock with Cult of Luna
-7869	Charlie Lownoise	NONE	PROPOSE	d85d367a-c686-465b-91ce-4852cc6d11c8	Charly Lownoise	Charly Lownoise [Person, NL]	90s show, Charly Lownoise
-16677	Diana Arbenina	NONE	PROPOSE	4ccd6b5e-20d3-40ae-81e1-65481cee7b8e	Диана Арбенина	Диана Арбенина [Person, RU]	Diana Arbenina
-17461	Egyptian Lover	AMBIGUOUS	PROPOSE	31200780-d9e5-4c34-a022-064410996ee0	The Egyptian Lover	The Egyptian Lover [Person, US]	The Egyptian Lover
-3698	Erobique	NONE	PROPOSE	609afe90-64f9-41eb-ad12-64130bf1016a	Carsten “Erobique” Meyer	Carsten “Erobique” Meyer [Person, DE]	Erobique is Carsten Meyer
-15269	Gebrüder Teichmann	NONE	PROPOSE	6c00ecc8-9e5e-46ee-a925-fa7118b005c5	Gebr. Teichmann	Gebr. Teichmann [Group, DE]	Gebr. Teichmann, Berlin
-12729	Gitte Haenning	AMBIGUOUS	PROPOSE	f5f4477f-cd2d-46e6-9391-0e87e15ffbe8	Gitte Hænning	Gitte Hænning [Person, DK]	Gitte Hænning, spelling
-7878	Jen Cardini	NONE	PROPOSE	34f6cf54-4a82-4931-89a0-b1d7deabe403	Jennifer Cardini	Jennifer Cardini [Person, ?]	techno DJ Jennifer Cardini
-14187	Konstantinos Argiros	NONE	PROPOSE	e56c2c3f-443b-4e44-a715-72da9c037049	Κωνσταντίνος Αργυρός	Κωνσταντίνος Αργυρός [Person, GR]	Greek singer
-4477	Mannarino	AMBIGUOUS	PROPOSE	367e5991-99bc-446c-8f79-c56b9f2028c6	Alessandro Mannarino	Alessandro Mannarino [Person, IT]	Italian singer, SO36 solo show
-9820	Mark Benecke	AMBIGUOUS	PROPOSE	b8f18583-8198-4e44-87e6-0dc7e159572c	Dr. Mark Benecke	Dr. Mark Benecke [Person, DE]	Dr. Mark Benecke
-16096	Maximilian Arland	NONE	PROPOSE	c97e3092-4e91-4dd0-899c-08949348ad40	Maxi Arland	Maxi Arland [Person, DE]	Maxi Arland
-16559	Monetochka	NONE	PROPOSE	30fcffbe-1083-4e3e-b85a-9b184b97d09f	Монеточка	Монеточка [Person, LT]	Monetochka
-14021	Mr X & Mr Y	AMBIGUOUS	PROPOSE	5464176d-13c8-4b32-842d-12b34bc38032	Mr. X & Mr. Y	Mr. X & Mr. Y [Group, DE]	Mr. X & Mr. Y, Westbam bill
-15074	Nai Barghouti	NONE	PROPOSE	325dd58f-093a-4472-90d3-ad2950cc40a3	ناي برغوثي	ناي برغوثي [Person, PS]	Palestinian singer, CTM
-128	nd_baumecker	NONE	PROPOSE	7e74456b-e99c-411d-9cd1-041621612d21	Andreas Baumecker	Andreas Baumecker [Person, DE]	Berghain resident, MB name is his legal name
-14720	Of The Wand And The Moon	AMBIGUOUS	PROPOSE	ab80d6b3-0caf-4040-9a9a-6ed3c88d941d	:Of the Wand & the Moon:	:Of the Wand & the Moon: [Group, DK]	:Of the Wand & the Moon:, Danish neofolk with Rome
-7865	Oli P.	NONE	PROPOSE	00ae026a-a15a-4baa-8d68-a3d0da28e8ce	Oli.P	Oli.P [Person, DE]	90s show, Oli.P
-10970	Oropax	AMBIGUOUS	PROPOSE	8e2f5d75-6c1d-481f-a0e8-49b6646c5526	Chaos-Theater Oropax	Chaos-Theater Oropax [Group, DE]	Chaos-Theater Oropax, Wühlmäuse
-6696	Pawel Popolski	NONE	PROPOSE	b176d5f4-fddd-46bc-8c37-20040f2fd5b7	Pavel Popolski	Pavel Popolski [Person, ?]	comedian Pawel Popolski, transliteration
-13735	PETDuo	NONE	PROPOSE	a6148679-4905-471b-bdd7-702a1121cf60	Pet Duo	Pet Duo [Group, BR]	PETDuo techno duo, Brazil
-15055	Philipp Scharrenberg	NONE	PROPOSE	4ce4d1ab-ee4c-46e5-a0ce-5b84f6990af6	Philipp Scharri	Philipp Scharri [Person, DE]	Philipp Scharri is his stage name
-5074	Pibes Chorros	AMBIGUOUS	PROPOSE	b6f2a81c-fe34-4ab8-bc6d-7b9a199d1bda	Los Pibes Chorros	Los Pibes Chorros [Group, AR]	Argentine cumbia group
-14075	San Luis	NONE	PROPOSE	ba569927-a44b-40db-bdcd-7d7caad7cab1	SanLuis	SanLuis [Group, VE]	Venezuelan duo SanLuis
-2509	Senta	AMBIGUOUS	PROPOSE	584f2bf2-cda5-4ddf-aa02-195be9bd6bf1	Senta-Sofia Delliponti	Senta-Sofia Delliponti [Person, DE] | SENTA [Person, ?] | Senta [?, ?] | SENTA [Person, ?]	Senta is Senta-Sofia Delliponti's solo name
-15704	Septic Flesh	NONE	PROPOSE	f23d00be-5619-43aa-a9b0-b32b73e5ba4f	Septicflesh	Septicflesh [Group, GR]	Septicflesh
-16725	Stephen O'Malley	AMBIGUOUS	PROPOSE	d2db31eb-4469-4e8d-8ed2-b3c1bfff0c17	Stephen O’Malley	Stephen O’Malley [Person, ?]	Stephen O'Malley, Kali Malone
-14990	Tom A Smith	AMBIGUOUS	PROPOSE	741984e7-c1e3-4df7-b792-96194633235c	Tom A. Smith	Tom A. Smith [Person, GB]	Tom A. Smith, UK singer, support
-16397	Ursli Pfister	NONE	PROPOSE	ab29621d-2063-4dea-b581-c993bdae8aca	Christoph Marti	Christoph Marti [Person, CH]	Ursli Pfister is Christoph Marti
-3552	Valery Meladze	NONE	PROPOSE	4a07ca67-39d8-4f3a-a7b7-aac69291223b	Валерий Меладзе	Валерий Меладзе [Person, RU]	Russian pop singer, transliteration
-12877	Vildjharta	NONE	PROPOSE	a75f009f-7234-4f69-81a2-c1f7492f4106	Vildhjarta	Vildhjarta [Group, ?]	Vildhjarta, Meshuggah tour
-12389	Wednesday Campanella	NONE	PROPOSE	f9f9f6a1-693b-43da-bbeb-70395bb0a66a	水曜日のカンパネラ	水曜日のカンパネラ [Group, JP]	Japanese group
-9701	Yendry	NONE	PROPOSE	1ed46818-3e2b-4ed8-8019-aea5d330d6e6	YEИDRY	YEИDRY [Person, IT]	singer YEИDRY
-16147	Youn Sun Nah	NONE	PROPOSE	79de65f4-4f6e-4118-9f1d-87787d15d247	나윤선	나윤선 [Person, KR]	Youn Sun Nah
+decision	artist_id	name	mbid	upcoming	candidates	reason	earlier_today
+PROPOSE	13981	Bill Orcutt	24f4bc88-cc47-4cce-875e-abb1950d0ef2	yes	2 candidates; pick: Person, ?, guitarist	MusicBrainz links it to co-billed EXACT act(s): Mabe Fratti	
+PROPOSE	15844	Blend	849e9698-6b11-4426-a2c5-41a6b97dde43	yes	8 candidates; pick: Person, ?, Rapper, rapping in German and French.	MusicBrainz links it to co-billed EXACT act(s): Rokko Weissensee	
+PROPOSE	12832	Cannelle	aa2d7a70-de24-4d7c-a4ed-afac746adf1e	yes	"4 candidates; pick: Person, FR, French singer-producer, aka ""canfrgu"""	MusicBrainz links it to co-billed EXACT act(s): Ninajirachi	
+PROPOSE	7722	Discharge	0c9bfbdc-4e64-497d-bf80-5c891e6766a3	yes	4 candidates; pick: Group, GB, UK hardcore punk/d‐beat band	MusicBrainz links it to co-billed EXACT act(s): The Exploited	
+PROPOSE	11687	down and out	b93988bc-8a93-4db2-b304-d9f88d8f7163	yes	2 candidates; pick: Group, ?, Australian pop-punk band	MusicBrainz links it to co-billed EXACT act(s): Comastatic	
+PROPOSE	9107	Jack Johnson	ff6e677f-91dd-4986-a174-8db0474b1799	yes	12 candidates; pick: Person, ?, singer‐songwriter from Hawaii	MusicBrainz links it to co-billed EXACT act(s): Donavon Frankenreiter, G. Love	
+PROPOSE	15535	Jakes	7fe74c45-b8cc-4de1-871c-e50a54f7ed4f	yes	2 candidates; pick: Person, GB, dubstep vocalist/MC	MusicBrainz links it to co-billed EXACT act(s): Simula	
+PROPOSE	930	Lost in Hollywood	12f6b6d1-4af0-4055-8169-d1d9b6b37aea	yes	2 candidates; pick: Group, ?, Modern heavy music from Germany	MusicBrainz links it to co-billed EXACT act(s): Our Mirage	
+PROPOSE	7806	Lost Society	0a297c4d-9e26-4428-ba33-e99722eeed87	yes	3 candidates; pick: Group, FI, Finnish thrash metal band; 2010–	MusicBrainz links it to co-billed EXACT act(s): HOKKA	
+PROPOSE	17145	Matt Walker	f1171858-9334-4fc3-9708-52ebc3137c69	yes	8 candidates; pick: Person, AU, Australian guitarist	MusicBrainz links it to co-billed EXACT act(s): Tex Perkins	
+PROPOSE	7019	Olēka	b701eaad-71c2-4fcf-a634-b97d9d675af1	yes	2 candidates; pick: Person, US, American singer/instrumentalist	MusicBrainz links it to co-billed EXACT act(s): Quadeca	
+PROPOSE	12083	Paul Stephan	b3eda460-1506-4152-b786-8e3da399de55	yes	2 candidates; pick: Person, ?, London-based rapper	MusicBrainz links it to co-billed EXACT act(s): BexBlu	
+PROPOSE	5316	Pendulum	beff21d3-88c7-4ee0-8b7a-40b6db22c6d7	yes	15 candidates; pick: Group, AU, Australian drum & bass	MusicBrainz links it to co-billed EXACT act(s): Bullet for My Valentine	
+PROPOSE	9989	Saxon	bbd80354-597e-4d53-94e4-92b3a7cb8f2c	yes	5 candidates; pick: Group, GB, English heavy metal band	MusicBrainz links it to co-billed EXACT act(s): Blaze Bayley	
+PROPOSE	608	Shimon	71f986d9-6c85-4db5-846e-a0fcb3300d6e	yes	2 candidates; pick: Person, GB, UK DnB DJ/producer Shimon Alcoby	MusicBrainz links it to co-billed EXACT act(s): Farry	
+PROPOSE	4248	Spiders	fd377f1f-c62f-4284-8399-9ff80ef45835	yes	5 candidates; pick: Group, ?, Swedish hard rock band	MusicBrainz links it to co-billed EXACT act(s): Blues Pills	
+PROPOSE	14915	Voicex	8077eb5a-157a-42cd-8900-8bea91a91f93	yes	2 candidates; pick: Person, ES, techno	MusicBrainz links it to co-billed EXACT act(s): MAURER	
+PROPOSE	5079	Vola	fd529c0d-4a5c-479d-bbb8-601cefe2b38b	yes	2 candidates; pick: Group, DK, Danish progressive metal band	MusicBrainz links it to co-billed EXACT act(s): In Flames	
+PROPOSE	1998	Anthony Joseph	09038680-034a-4c7b-b5d7-f49f7330b3ea	no	2 candidates; pick: Person, GB, British‐Trinidadian poet, in Anthony Joseph and The Spasm Band	MusicBrainz links it to co-billed EXACT act(s): Mop Mop	
+PROPOSE	2365	Blockhead	3bd76ebe-c7dc-47bd-a8af-9e46d2a4f782	no	6 candidates; pick: Person, US, US hip-hop producer on Ninja Tune	MusicBrainz links it to co-billed EXACT act(s): Arms and Sleepers	
+PROPOSE	4981	Colin Newman	7178b24a-4ec0-48bb-b740-deef07deafd8	no	2 candidates; pick: Person, GB, UK vocalist / songwriter	MusicBrainz links it to co-billed EXACT act(s): Malka Spigel	
+PROPOSE	1566	Conceptual	077f4e48-4f2a-4cdf-92ea-aa03531df40e	no	2 candidates; pick: Person, ?, Berlin‐based Italian EDM DJ/producer Simone Scardino	MusicBrainz links it to co-billed EXACT act(s): Claudio PRC	
+PROPOSE	10805	Linds	c431414e-80f6-4321-96ca-52c9e211bf72	no	2 candidates; pick: Person, PL, Polish Trance Artist	MusicBrainz links it to co-billed EXACT act(s): Funk Tribu	
+PROPOSE	5272	Tancred	6b5041e6-ba71-44f7-aaa3-c3b49879a2ed	no	3 candidates; pick: Person, ?, German Rapper Anton Hiller from Dresden	MusicBrainz links it to co-billed EXACT act(s): Dosenstolz	
+PROPOSE	404	The Narrator	a8f5f713-b2cd-45b6-aeca-42bbad35b960	no	4 candidates; pick: Group, ?, German metalcore band	MusicBrainz links it to co-billed EXACT act(s): ACCVSED	
