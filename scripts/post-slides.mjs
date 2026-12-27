@@ -23,7 +23,10 @@ function fit(limit) {
   if (big) {
     const mid = big.parentElement
     let size = Number(big.dataset.max)
-    const tooLarge = () => big.scrollWidth > big.clientWidth || mid.scrollHeight > mid.clientHeight
+    // A centred block that overflows spills upward too, where scrollHeight cannot see it, so the motif is checked by its edge.
+    const strip = document.querySelector('.motif')?.getBoundingClientRect()
+    const underMotif = () => strip && big.getBoundingClientRect().top < strip.bottom
+    const tooLarge = () => big.scrollWidth > big.clientWidth || mid.scrollHeight > mid.clientHeight || underMotif()
     while (size > 60) {
       big.style.fontSize = `${size}px`
       if (!tooLarge()) break

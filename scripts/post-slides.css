@@ -54,3 +54,9 @@ body.story{height:1920px;padding:270px 90px 380px}
 .motif .line{fill:none;stroke:var(--fg);stroke-width:6;vector-effect:non-scaling-stroke}
 .motif .cut{fill:none;stroke:var(--bg);stroke-width:7;stroke-linejoin:round}
 .motif .dot{fill:var(--bg)}
+.motif .wave{fill:none;stroke-width:22;stroke-linecap:round}
+.motif .wave.a{stroke:var(--hit)}
+.motif .wave.b{stroke:var(--fg)}
+.motif .beam{opacity:.55}
+.motif .groove{fill:none;stroke:var(--bg);stroke-width:3;opacity:.6}
+.motif .perforation{stroke:var(--bg);stroke-width:5;stroke-dasharray:8 8}
