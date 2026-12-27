@@ -4,6 +4,7 @@ import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.inspectors.forAll
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -189,6 +190,25 @@ class TausendOverviewPageScraperTest {
     }
 
     @Test
+    fun `stores the end the graph gives, but not the 3 am placeholder or an end before the start`() {
+        // Event 21561 ends at 6 am; the October lineup gave every night 3 am.
+        val silvester = scraper.scrape(Jsoup.parse(THEME_NIGHT, baseUrl), baseUrl).single()
+        silvester.endDate shouldBe LocalDate.of(2027, 1, 1)
+        silvester.endTime shouldBe LocalTime.of(6, 0)
+
+        events.forAll {
+            it.endDate.shouldBeNull()
+            it.endTime.shouldBeNull()
+        }
+        val backwards = THEME_NIGHT.replace("2027-01-01T06:00:00", "2026-12-31T20:00:00")
+        scraper
+            .scrape(Jsoup.parse(backwards, baseUrl), baseUrl)
+            .single()
+            .endDate
+            .shouldBeNull()
+    }
+
+    @Test
     fun `returns nothing for a page without a lineup`() {
         scraper.scrape(Jsoup.parse("<html><body></body></html>", baseUrl), baseUrl).shouldBeEmpty()
     }
@@ -247,7 +267,7 @@ class TausendOverviewPageScraperTest {
         const val THEME_NIGHT =
             """<script type="application/ld+json">
             {"@context":"https://schema.org","@type":"MusicEvent","name":"Chicago House New Year's Eve",
-             "startDate":"2026-12-31T21:00:00+01:00","description":"Die letzte Nacht des Jahres …",
+             "startDate":"2026-12-31T21:00:00+01:00","endDate":"2027-01-01T06:00:00+01:00","description":"Die letzte Nacht des Jahres …",
              "performer":[{"@type":"Person","name":"Robert Owens"},{"@type":"Person","name":"Hollis P. Monroe"},
                           {"@type":"Person","name":"KC Wray"}]}
             </script>
