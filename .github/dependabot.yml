@@ -79,15 +79,17 @@ updates:
     # The only suppression in this file, and it carries a reason and a date like every other one in
     # the repository (`.trivyignore`, `zizmor.yml`, `owasp-suppressions.xml`).
     #
-    # 2026-08-13 — **TypeScript 7 is blocked by two things, neither of them ours** (#371, #420):
+    # 2026-08-13, rechecked 2026-12-27 — **TypeScript 7 is blocked by two things, neither of them
+    # ours** (#371, #420):
     #
-    #   1. `vue-tsc@3.3.9` requires `typescript/lib/tsc`, which the TS 7 native port no longer
-    #      exports. `npm run type-check` and `npm run build` both die with
-    #      `ERR_PACKAGE_PATH_NOT_EXPORTED`. 3.3.9 is the latest vue-tsc, and its peer range
-    #      (`typescript >=5.0.0`) is stale — npm installs the combination happily and it fails at
-    #      run time, which is what makes this worth writing down rather than rediscovering.
+    #   1. vue-tsc resolves `typescript/lib/tsc`, which the TS 7 native port no longer exports.
+    #      `npm run type-check` and `npm run build` both die with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+    #      3.4.5 is the latest vue-tsc. Its fallback to `@typescript/old` works only when
+    #      `typescript` is aliased to `@typescript/typescript6`, so it is not TS 7 support. Its peer
+    #      range (`typescript >=5.0.0`) is stale — npm installs the combination happily and it fails
+    #      at run time, which is what makes this worth writing down rather than rediscovering.
     #   2. typescript-eslint cannot support TS 7 until TS 7 exposes an API at all
-    #      (typescript-eslint#10940, labelled "blocked by external API"; 8.67.0 still declares
+    #      (typescript-eslint#10940, labelled "blocked by external API"; 8.77.0 still declares
     #      `typescript >=4.8.4 <6.1.0`).
     #
     # Without this entry Dependabot re-opens the same unmergeable pull request every week, and a
