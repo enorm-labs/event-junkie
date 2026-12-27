@@ -71,8 +71,12 @@ class ArtistLookupSweep(
     /**
      * `fixedDelay`, so a slow tick delays the next rather than overlapping it: the passes need no lock.
      * Spring blocks a scheduler thread for the whole tick, which is why the pool has more than one.
+     * The first tick waits until the first scrape has read the lookup counters at zero (#7444).
      */
-    @Scheduled(fixedDelayString = $$"${app.artists.lookup-tick-millis:300000}")
+    @Scheduled(
+        initialDelayString = $$"${app.artists.lookup-initial-delay-millis:180000}",
+        fixedDelayString = $$"${app.artists.lookup-tick-millis:300000}"
+    )
     suspend fun tick() {
         if (!enabled) return
         runScheduled("Artist lookup tick", logger) { sweep() }

@@ -226,6 +226,9 @@ app:
     # each import (#2051). Off stops all three; the per-service switches still apply when on.
     lookup-enabled: true
     lookup-tick-millis: 300000
+    # The first tick waits until a scrape has read the lookup counters at zero. A pod's first scrape came
+    # 17 to 132 s after its start on staging; the burst before it was lost to increase() (#7444).
+    lookup-initial-delay-millis: 180000
     # Each pass stops here and leaves the rest for the next tick: a MusicBrainz brownout answers
     # some requests, so the stop on failures in a row never comes (#2896). Four passes and the
     # delay stay under ej-artist-lookup-tick-stale's hour; a healthy lookup pass takes about ten.
