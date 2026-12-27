@@ -12,7 +12,9 @@ through Business Discovery (ADR-048): about 100 accounts a run, the longest unre
 3 days first. And the recent posts under the hashtags below. A post matches an event of ours when its caption names
 the event's date and the post is the venue's or the promoter's own, or, under a hashtag, names its act or its venue.
 
-The nightly Instagram pass shares the rate limit, so a run stops when Meta reports 60 % of it used. No script
+The nightly Instagram pass shares the rate limit, so a run stops when Meta reports 60 % of it used. Business
+Discovery counts against the app's own limit (`x-app-usage`), a window that rolls over one hour: Graph test calls in
+the hour before make a `refresh` stop at once, so wait an hour after them. No script
 comments or likes: the Graph API cannot comment on another account's post, and Meta's terms forbid automating it.
 Captions are read in memory and never stored. The queue keeps the link, the account and the match, in
 ~/.local/state/event-junkie/instagram/comments/, and a handled link is deleted after 30 days. `/daily-check` runs

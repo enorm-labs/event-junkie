@@ -19,7 +19,8 @@
 #   diff-snapshot <before> <after>
 #                                Show per-source count deltas between two snapshots
 #   check <slug>                 Data-quality report for a single source
-#   psql <sql>                   Run raw SQL against the events schema
+#   psql <sql>                   Run raw SQL against the events schema. The first output line
+#                                is `SET`, also before a CSV header: strip it before parsing
 #
 # `service` is one or more of importer · bff · frontend · all. Omitting it means the
 # importer, so the historical `up` / `down [--db]` calls keep working unchanged.
