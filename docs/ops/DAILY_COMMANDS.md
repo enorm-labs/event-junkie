@@ -7,7 +7,7 @@ reasoning rather than restating it.
 
 ```sh
 scripts/ej.sh up staging                           # tunnel, handshake check, three port-forwards and the database tunnel
-scripts/ej.sh urls                                 # the Swagger UIs, OpenObserve and PostgreSQL, on localhost
+scripts/ej.sh urls                                 # the OpenAPI documents, OpenObserve and PostgreSQL, on localhost
 kubectl --context event-junkie-staging get pods -A
 scripts/cluster-state.sh staging                   # one read-only verdict: is this environment whole
 scripts/ej.sh down staging                         # the forwards it started, then the tunnel
@@ -16,7 +16,7 @@ open docs/ops/dashboard/index.html                 # the operations page: every 
 ```
 
 `scripts/ej.sh` is the session. `up` is `wg-quick up` plus the handshake check and a look at `/etc/hosts`. Then it starts one `kubectl port-forward`
-each for the importer admin API, the BFF's Swagger UI and OpenObserve, and one SSH forward to PostgreSQL. The ports do not collide between the two environments or with `dev-env.sh`.
+each for the importer admin API, the BFF's OpenAPI document and OpenObserve, and one SSH forward to PostgreSQL. The ports do not collide between the two environments or with `dev-env.sh`.
 `status` is one screen of both tunnels, both clusters and anything not Ready. `versions` is what each cluster runs beside what Flux would resolve next.
 `source scripts/shell-aliases.sh` gives every command below a short name.
 
