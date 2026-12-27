@@ -85,6 +85,18 @@ data class EventFilterParams(
                 "A for-children or christmas-market event is listed only with that feature or a venue, artist, promoter, festival or q filter."
     )
     val feature: List<String>? = null,
+    @field:Parameter(
+        description =
+            "Wheelchair access to the venue's main room: `full` matches an event at a step-free venue, `partial` one at a venue at least " +
+                "partly accessible (step-free or partly). An unknown value matches nothing."
+    )
+    val wheelchair: String? = null,
+    @field:Parameter(
+        description =
+            "Venue access tag slug (e.g. lift), as the venue's own page states it. Repeatable: only an event whose venue carries every " +
+                "given tag matches. A venue without access tags matches none. An unknown tag matches nothing."
+    )
+    val access: List<String>? = null,
     @field:Parameter(description = "Festival slug filter: only the events an operator linked to the festival. An unknown slug matches nothing.")
     val festival: String? = null
 ) {
@@ -123,6 +135,8 @@ data class EventFilterParams(
             timesOfDay = timeOfDay.orEmpty().map { it.lowercase() }.normalizedSlugs(),
             spokenLanguages = language.orEmpty().map { it.lowercase() }.normalizedSlugs(),
             features = feature.orEmpty().map { it.lowercase() }.normalizedSlugs(),
+            wheelchair = wheelchair?.trim()?.lowercase()?.takeIf { it.isNotEmpty() },
+            accessTags = access.orEmpty().map { it.lowercase() }.normalizedSlugs(),
             festivalSlug = festival?.trim()?.takeIf { it.isNotEmpty() }
         )
 }

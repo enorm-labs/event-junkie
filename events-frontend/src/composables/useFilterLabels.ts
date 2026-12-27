@@ -19,6 +19,7 @@ export function useFilterLabels(lists: FilterLists = useFilterLists()) {
     formatVenueType,
     formatSpokenLanguage,
     formatEventFeature,
+    formatVenueCharacter,
   } = useFormat()
 
   /** [festivals] name the `festival` filter's slug when one of them has it; else the slug stands in. */
@@ -49,6 +50,9 @@ export function useFilterLabels(lists: FilterLists = useFilterLists()) {
       ...styles,
       ...venues,
       ...(filters.venueType ?? []).map((type) => formatVenueType(type)),
+      filters.wheelchair === 'full' ? formatVenueCharacter('wheelchair-accessible') : undefined,
+      filters.wheelchair === 'partial' ? t('events.filters.wheelchairPartial') : undefined,
+      ...(filters.access ?? []).map((slug) => formatVenueCharacter(slug)),
       ...(filters.district ?? []).map((district) => districtLabel(district)),
       filters.free ? t('events.card.free') : undefined,
       filters.q ? t('events.filters.searchLabel', { q: filters.q }) : undefined,

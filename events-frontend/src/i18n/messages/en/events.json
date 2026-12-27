@@ -85,7 +85,8 @@
     "featuresSelected": "{n} features",
     "clearFeatures": "Clear features",
     "byFeature": "Filter by features",
-    "featureHint": "As the event's own text states it. An event needs every feature chosen; what the venue says about itself does not count."
+    "featureHint": "As the event's own text states it. An event needs every feature chosen; what the venue says about itself does not count.",
+    "wheelchairPartial": "At least partly wheelchair accessible"
   },
   "card": {
     "partOf": "Part of {name}",

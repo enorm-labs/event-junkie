@@ -25,6 +25,7 @@ const LIST_KEYS = new Set([
   'timeOfDay',
   'language',
   'feature',
+  'access',
 ])
 const NUMBER_KEYS = new Set(['minPrice', 'maxPrice'])
 const BOOLEAN_KEYS = new Set(['excludeSoldOut', 'free'])

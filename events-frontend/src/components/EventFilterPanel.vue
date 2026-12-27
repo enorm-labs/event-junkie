@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseInput from '@/components/BaseInput.vue'
+import AccessFilter, { type WheelchairChoice } from '@/components/AccessFilter.vue'
 import MultiSelectFilter from '@/components/MultiSelectFilter.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import { useEventFilters } from '@/composables/useEventFilters'
@@ -35,7 +36,14 @@ const {
   timeOfDayOptions,
   languageOptions,
   featureOptions,
+  accessOptions,
 } = useFilterOptions()
+
+/** `full` or `partial`; any other value in the URL shows as no choice (#7490). */
+const wheelchair = computed<WheelchairChoice | undefined>(() => {
+  const value = queryString('wheelchair')
+  return value === 'full' || value === 'partial' ? value : undefined
+})
 
 /**
  * The language filter, offered only when the type filter selects only comedy, readings, quizzes or
@@ -251,6 +259,15 @@ function toggleFlag(key: 'free' | 'excludeSoldOut') {
         :options="venueTypeOptions"
         :selected="queryList('venueType')"
         @change="applyFilters({ venueType: $event })"
+      />
+
+      <!-- The venue's access, as its own page states it (#7490). No counts: the events list has no counts endpoint. -->
+      <AccessFilter
+        :class="SELECT_CLASS"
+        :options="accessOptions"
+        :selected="queryList('access')"
+        :wheelchair="wheelchair"
+        @change="applyFilters({ wheelchair: $event.wheelchair, access: $event.tags })"
       />
     </div>
 

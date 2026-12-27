@@ -5017,6 +5017,10 @@ export interface operations {
                 language?: string[];
                 /** @description Event feature slug (e.g. flinta-only), as the event's own text or its venue's page states it. Repeatable: only an event with every given feature matches. The venue's character tags do not count. An unknown feature matches nothing. A for-children or christmas-market event is listed only with that feature or a venue, artist, promoter, festival or q filter. */
                 feature?: string[];
+                /** @description Wheelchair access to the venue's main room: `full` matches an event at a step-free venue, `partial` one at a venue at least partly accessible (step-free or partly). An unknown value matches nothing. */
+                wheelchair?: string;
+                /** @description Venue access tag slug (e.g. lift), as the venue's own page states it. Repeatable: only an event whose venue carries every given tag matches. A venue without access tags matches none. An unknown tag matches nothing. */
+                access?: string[];
                 /** @description Festival slug filter: only the events an operator linked to the festival. An unknown slug matches nothing. */
                 festival?: string;
                 /** @description Zero-based page index (0..N) */
@@ -5196,6 +5200,10 @@ export interface operations {
                 language?: string[];
                 /** @description Event feature slug (e.g. flinta-only), as the event's own text or its venue's page states it. Repeatable: only an event with every given feature matches. The venue's character tags do not count. An unknown feature matches nothing. A for-children or christmas-market event is listed only with that feature or a venue, artist, promoter, festival or q filter. */
                 feature?: string[];
+                /** @description Wheelchair access to the venue's main room: `full` matches an event at a step-free venue, `partial` one at a venue at least partly accessible (step-free or partly). An unknown value matches nothing. */
+                wheelchair?: string;
+                /** @description Venue access tag slug (e.g. lift), as the venue's own page states it. Repeatable: only an event whose venue carries every given tag matches. A venue without access tags matches none. An unknown tag matches nothing. */
+                access?: string[];
                 /** @description Festival slug filter: only the events an operator linked to the festival. An unknown slug matches nothing. */
                 festival?: string;
                 /** @description Zero-based page index (0..N) */
@@ -5375,6 +5383,10 @@ export interface operations {
                 language?: string[];
                 /** @description Event feature slug (e.g. flinta-only), as the event's own text or its venue's page states it. Repeatable: only an event with every given feature matches. The venue's character tags do not count. An unknown feature matches nothing. A for-children or christmas-market event is listed only with that feature or a venue, artist, promoter, festival or q filter. */
                 feature?: string[];
+                /** @description Wheelchair access to the venue's main room: `full` matches an event at a step-free venue, `partial` one at a venue at least partly accessible (step-free or partly). An unknown value matches nothing. */
+                wheelchair?: string;
+                /** @description Venue access tag slug (e.g. lift), as the venue's own page states it. Repeatable: only an event whose venue carries every given tag matches. A venue without access tags matches none. An unknown tag matches nothing. */
+                access?: string[];
                 /** @description Festival slug filter: only the events an operator linked to the festival. An unknown slug matches nothing. */
                 festival?: string;
             };
@@ -5434,6 +5446,10 @@ export interface operations {
                 language?: string[];
                 /** @description Event feature slug (e.g. flinta-only), as the event's own text or its venue's page states it. Repeatable: only an event with every given feature matches. The venue's character tags do not count. An unknown feature matches nothing. A for-children or christmas-market event is listed only with that feature or a venue, artist, promoter, festival or q filter. */
                 feature?: string[];
+                /** @description Wheelchair access to the venue's main room: `full` matches an event at a step-free venue, `partial` one at a venue at least partly accessible (step-free or partly). An unknown value matches nothing. */
+                wheelchair?: string;
+                /** @description Venue access tag slug (e.g. lift), as the venue's own page states it. Repeatable: only an event whose venue carries every given tag matches. A venue without access tags matches none. An unknown tag matches nothing. */
+                access?: string[];
                 /** @description Festival slug filter: only the events an operator linked to the festival. An unknown slug matches nothing. */
                 festival?: string;
             };
@@ -5499,6 +5515,10 @@ export interface operations {
                 language?: string[];
                 /** @description Event feature slug (e.g. flinta-only), as the event's own text or its venue's page states it. Repeatable: only an event with every given feature matches. The venue's character tags do not count. An unknown feature matches nothing. A for-children or christmas-market event is listed only with that feature or a venue, artist, promoter, festival or q filter. */
                 feature?: string[];
+                /** @description Wheelchair access to the venue's main room: `full` matches an event at a step-free venue, `partial` one at a venue at least partly accessible (step-free or partly). An unknown value matches nothing. */
+                wheelchair?: string;
+                /** @description Venue access tag slug (e.g. lift), as the venue's own page states it. Repeatable: only an event whose venue carries every given tag matches. A venue without access tags matches none. An unknown tag matches nothing. */
+                access?: string[];
                 /** @description Festival slug filter: only the events an operator linked to the festival. An unknown slug matches nothing. */
                 festival?: string;
             };

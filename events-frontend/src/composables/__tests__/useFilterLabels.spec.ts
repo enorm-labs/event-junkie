@@ -75,6 +75,14 @@ describe('filterLabels', () => {
     expect(labels()({ feature: ['flinta-only', 'open-end'] })).toEqual(['FLINTA* only', 'Open end'])
   })
 
+  it("names the venue's wheelchair level and access tags", () => {
+    expect(labels()({ wheelchair: 'full', access: ['lift'] })).toEqual([
+      'Wheelchair accessible',
+      'Lift',
+    ])
+    expect(labels()({ wheelchair: 'partial' })).toEqual(['At least partly wheelchair accessible'])
+  })
+
   it('leaves prices and sold-out out of the name', () => {
     expect(labels()({ minPrice: 5, maxPrice: 20, excludeSoldOut: true })).toEqual([])
   })

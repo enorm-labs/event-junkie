@@ -148,6 +148,22 @@ class EventFeedControllerTest : BaseControllerTest() {
             xml shouldContain "feed.xml?genre=techno&amp;venue=lido"
         }
 
+    /** The feed takes `EventFilterParams` whole, so the venue access filters of #7490 reach it with no code of its own. */
+    @Test
+    fun `takes the venue access filters of the list`(): Unit =
+        runBlocking {
+            val lido = insertVenue("Lido", "lido")
+            val astra = insertVenue("Astra", "astra")
+            databaseClient
+                .sql("INSERT INTO events.venue_character_tag (venue_id, tag, source_url) VALUES (:id, 'wheelchair-accessible', 'https://lido.example/')")
+                .bind("id", lido)
+                .await()
+            insertEvent(lido, "Lido Night", "lido-night", friday)
+            insertEvent(astra, "Astra Night", "astra-night", friday)
+
+            feed("?wheelchair=partial").items().map { it.text("title") } shouldContainExactly listOf("Lido Night")
+        }
+
     @Test
     fun `names the filtered type and the venue's display name in its title, and every filter in its description`(): Unit =
         runBlocking {

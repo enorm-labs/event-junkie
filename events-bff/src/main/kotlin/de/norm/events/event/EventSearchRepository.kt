@@ -5,6 +5,7 @@ import de.norm.events.common.AssumedStartTime
 import de.norm.events.common.TextSearch
 import de.norm.events.common.bindAll
 import de.norm.events.common.countQuery
+import de.norm.events.venue.VenueFilter
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.reactor.awaitSingleOrNull
@@ -72,6 +73,10 @@ data class EventFilter(
      * alternative, as the venue list's character tags are (#2670).
      */
     val features: List<String> = emptyList(),
+    /** The venue's wheelchair level, `full` or `partial`, as `VenueFilter.WHEELCHAIR_TAGS` reads it (#7490). Null imposes none. */
+    val wheelchair: String? = null,
+    /** Every one of these venue access tags (#7490): a venue's facts, apart from what the event's own text states in [features]. */
+    val accessTags: List<String> = emptyList(),
     /** The festival an operator linked the event to (#3273); null imposes no constraint. */
     val festivalSlug: String? = null,
     /**
@@ -396,6 +401,28 @@ class EventSearchRepository(
     }
 
     /**
+     * The venue's access (#7490), read from its tags as `/venues` reads them, so the two lists cannot disagree. The wheelchair
+     * level takes any tag of its value; the access tags need every one. An unknown level binds a slug no row carries.
+     */
+    private fun appendVenueAccess(
+        filter: EventFilter,
+        conditions: MutableList<String>,
+        params: MutableMap<String, Any>
+    ) {
+        filter.wheelchair?.let {
+            conditions += "e.venue_id IN (SELECT wt.venue_id FROM $EVENTS_SCHEMA.venue_character_tag wt WHERE wt.tag IN (:wheelchairTags))"
+            params["wheelchairTags"] = VenueFilter.WHEELCHAIR_TAGS[it] ?: listOf("")
+        }
+        if (filter.accessTags.isNotEmpty()) {
+            conditions +=
+                "e.venue_id IN (SELECT vt.venue_id FROM $EVENTS_SCHEMA.venue_character_tag vt WHERE vt.tag IN (:accessTags) " +
+                "GROUP BY vt.venue_id HAVING count(*) = :accessCount)"
+            params["accessTags"] = filter.accessTags
+            params["accessCount"] = filter.accessTags.size.toLong()
+        }
+    }
+
+    /**
      * Applies the many-to-many filters as `EXISTS` subqueries from one template parameterized by
      * [Association]; each correlates on `event_id = e.id`, so it tests membership without
      * multiplying the outer rows. The event features are an `IN` over their own table, and a
@@ -436,6 +463,7 @@ class EventSearchRepository(
             params["features"] = filter.features
             params["featureCount"] = filter.features.size.toLong()
         }
+        appendVenueAccess(filter, conditions, params)
         val hidden = filter.hiddenFeatures
         if (hidden.isNotEmpty()) {
             conditions +=
