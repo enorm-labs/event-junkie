@@ -60,5 +60,7 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/wrap-up` — before a session closes: what the conversation promised, what still runs, what git and GitHub hold; proposes, changes nothing
 - `/write-adr` — the record of a decision already made; claims the next ADR number by writing the file
 
-`scripts/skill-parity.sh` fails when this list and the skill directories disagree, when a `SKILL.md` lacks its `name` or `description`, or when
-the `.claude/skills` symlink is missing; it greps for the bullet shape above. `asd-ste100` and `gh` are vendored and not listed.
+`scripts/skill-parity.sh` fails when this list and the skill directories disagree, when a `SKILL.md` lacks its `name` or `description`, when
+a `SKILL.md` holds a `$` followed by a digit, or when the `.claude/skills` symlink is missing; it greps for the bullet shape above. Claude Code puts a
+skill's arguments in for `$0`, `$1` … before the agent reads the body, so a shell function names its arguments (`local query=${@:1:1}`) and an awk
+field is written `$(4)` (#7433). `asd-ste100` and `gh` are vendored and not listed.

@@ -229,7 +229,7 @@ After fixing, **prove the finding is gone**: re-resolve and compare against `fir
 `runtimeClasspath`** — an alert can be raised against a configuration that never ships, and then `runtimeClasspath` looks clean while the alert stays open:
 
 ```sh
-./gradlew -q :events-core:dependencies | awk '/^[a-zA-Z].*- / { cfg=$0 } /<artifact>:<old-version>/ { print cfg " ||| " $0 }'
+./gradlew -q :events-core:dependencies | awk '/^[a-zA-Z].*- / { cfg=$(0) } /<artifact>:<old-version>/ { print cfg " ||| " $(0) }'
 ```
 
 It finds the copies a BOM override misses, such as `logback-core` on the `ktlint` tool classpath or `log4j-api` on `testFixturesCompileClasspath`.
