@@ -28,7 +28,6 @@ data class RsvpEntry(
 class RsvpStore(
     private val db: DatabaseClient
 ) {
-    /** The event behind [slug], or null when no such event exists. */
     suspend fun eventId(slug: String): Long? =
         db
             .sql("SELECT id FROM $EVENTS_SCHEMA.event WHERE slug = :slug")
@@ -36,7 +35,6 @@ class RsvpStore(
             .map { row -> row.required("id", Long::class.javaObjectType) }
             .awaitOneOrNull()
 
-    /** Sets or changes the RSVP. */
     suspend fun set(
         accountId: UUID,
         eventId: Long,
