@@ -123,4 +123,22 @@ The `artists` floor stays at 0.85: at 0.8 it added two right and two wrong acts,
 Effort stays `medium`. Effort `high` and a prompt line that asks for every key each gained one suggestion at most, inside the run-to-run noise.
 
 No setting found 16 of 21. The misses that repeat are four SHOW types and a sing-along stated at 0.6 or less, and a start time from a bar's opening hours.
-A measurement of Sonnet decides whether the check moves to it (rule 2).
+The next section measures Sonnet against them (rule 2).
+
+## Follow-up: Sonnet 5.5 against Haiku 5.5, 2026-12-27
+
+[#7200](https://github.com/enorm-labs/event-junkie/issues/7200) ran both models on the same 70 upcoming local events, with the floors above. The
+sample is new, because a re-seed replaced the local ids of #7196. It holds the 17 events of #7196 that were still upcoming. Claude proposed each
+verdict, and the operator decided the five it left open. The right set is every right suggestion of any run, plus the right #7196 answers that no run suggested. It holds 25 suggestions.
+
+| Run                         | Suggestions | Right | Found of 25 | Precision | Tokens per call |
+| --------------------------- | ----------: | ----: | ----------: | --------: | --------------: |
+| Haiku 5.5, effort `medium`  |          17 |    15 |    15 (60%) |       88% |          ~2,530 |
+| Sonnet 5.5, effort `medium` |          15 |    14 |    14 (56%) |       93% |          ~2,085 |
+| Sonnet 5.5, effort `low`    |          11 |    11 |    11 (44%) |      100% |          ~2,075 |
+
+The bar was 76% of the right set (16 of 21 in #7196) at a precision of 85% or more. No run reaches it.
+Sonnet does not find the misses that repeat on Haiku. It states the SHOW types and the dance class's start time at 0.5 to 0.7 too.
+Sonnet uses fewer tokens per call, but its price per token is 20 times Haiku's. At 50 calls a night that is about $9 a month, against about $0.50.
+
+**The check stays on Haiku 5.5 at effort `medium`.** On this sample, a larger model does not find the misses.
