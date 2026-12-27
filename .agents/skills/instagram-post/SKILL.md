@@ -127,14 +127,20 @@ A holiday cover without a photo can carry a drawn motif: `"motif"` in `cover`. `
 headline, so it never covers the text. A cover photo leaves it out, because the motif is lost on a picture. Each motif has its own shape, so none
 depends on its colour.
 
-| Calendar row     | Motif       |
-| ---------------- | ----------- |
-| `new-years-eve`  | `fireworks` |
-| `easter`         | `eggs`      |
-| `valentines-day` | `hearts`    |
-| `christmas`      | `stars`     |
+| Calendar row            | Motif       |
+| ----------------------- | ----------- |
+| `new-years-eve`         | `fireworks` |
+| `easter`                | `eggs`      |
+| `valentines-day`        | `hearts`    |
+| `christmas`             | `stars`     |
+| `halloween`             | `pumpkins`  |
+| `fete-de-la-musique`    | `notes`     |
+| `karneval-der-kulturen` | `confetti`  |
+| `pride`                 | `waves`     |
+| `may-day`, `womens-day` | `flowers`   |
 
-Any other post takes none. A motif goes on the cover only, never an emoji in its place.
+A `spotlight` draft sets its subject's motif itself (`SPOTLIGHT_MOTIFS` in `post-slides.py`). A festival, the year ahead and every weekly post take
+none: a festival's logo is its trademark, so its cover takes a photo or nothing. A motif goes on the cover only, never an emoji in its place.
 
 ## The caption
 

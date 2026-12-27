@@ -24,7 +24,8 @@ the first-billed act of anything else). With {list} in the caption, each line me
 SPDX id: CC0-1.0, PD or CC-BY-*), "source" (the file page) and "layout" (band or full). `draft` proposes a venue's
 photo from the site. `build` writes the cover in that layout as slide-1.jpg, and in the other as cover-alt.jpg.
 
-"cover" can take a "motif" for a big date: fireworks, eggs, hearts or stars, drawn in the look's colours. It takes a
+"cover" can take a "motif" for a big date, one of MOTIFS, drawn in the look's colours; a spotlight's draft sets its
+subject's. It takes a
 strip above the headline. A cover photo leaves it out: on a photo the motif is lost, and the photo shows the date.
 
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
@@ -443,7 +444,8 @@ def spotlight(text, weeks, events, name, subject):
         "subject": name,
         "from": first.isoformat(),
         "to": last.isoformat(),
-        "cover": {"look": text["look"], "title": title, "text": fill(text["text"])},
+        "cover": {"look": text["look"], "title": title, "text": fill(text["text"])}
+        | ({"motif": SPOTLIGHT_MOTIFS[name]} if name in SPOTLIGHT_MOTIFS else {}),
         "slides": [
             {
                 "look": text["inner"][0],
@@ -837,7 +839,250 @@ def stars():
     return "".join(parts)
 
 
-MOTIFS = {"fireworks": fireworks, "eggs": eggs, "hearts": hearts, "stars": stars}
+def at(x, y, tilt=0, size=1):
+    """An SVG transform that places a shape drawn around the origin."""
+    return f'transform="translate({x},{y}) rotate({tilt}) scale({size})"'
+
+
+PUMPKIN = (
+    '<ellipse class="a" cx="-30" cy="0" rx="40" ry="50"/><ellipse class="a" cx="30" cy="0" rx="40" ry="50"/>'
+    '<ellipse class="a" cx="0" cy="0" rx="42" ry="54"/><rect class="b" x="-6" y="-72" width="12" height="24" rx="4"/>'
+    '<polygon class="dot" points="-34,-12 -14,-12 -24,-30"/><polygon class="dot" points="14,-12 34,-12 24,-30"/>'
+    '<polygon class="dot" points="-36,14 -20,24 -8,16 0,26 8,16 20,24 36,14 24,36 -24,36"/>'
+)
+BAT = (
+    "M0,0C-10,-14 -26,-14 -40,-6C-32,-4 -30,4 -34,10C-24,4 -14,6 -10,12"
+    "C-6,4 6,4 10,12C14,6 24,4 34,10C30,4 32,-4 40,-6C26,-14 10,-14 0,0Z"
+)
+
+
+def pumpkins():
+    parts = [
+        f"<g {at(x, y, tilt, size)}>{PUMPKIN}</g>"
+        for x, y, tilt, size in ((120, 160, -6, 1.5), (450, 170, 4, 1.2), (780, 160, 8, 1.5))
+    ]
+    parts += [
+        f'<path class="b" {at(x, y, tilt, size)} d="{BAT}"/>'
+        for x, y, tilt, size in ((300, 60, -10, 1.3), (620, 50, 12, 1.1))
+    ]
+    return "".join(parts)
+
+
+def note(shade, flag=True):
+    """An eighth note around its head, the stem rising on the right."""
+    tail = f'<path class="{shade}" d="M18,-110C26,-80 60,-76 48,-34C46,-60 34,-70 18,-74Z"/>' if flag else ""
+    return (
+        f'<ellipse class="{shade}" cx="0" cy="0" rx="24" ry="17" transform="rotate(-20)"/>'
+        f'<rect class="{shade}" x="14" y="-110" width="8" height="106"/>{tail}'
+    )
+
+
+def notes():
+    pair = (
+        '<ellipse class="a" cx="0" cy="0" rx="24" ry="17" transform="rotate(-20)"/>'
+        '<ellipse class="a" cx="90" cy="-20" rx="24" ry="17" transform="rotate(-20 90 -20)"/>'
+        '<rect class="a" x="14" y="-114" width="8" height="110"/>'
+        '<rect class="a" x="104" y="-134" width="8" height="110"/>'
+        '<polygon class="a" points="14,-114 112,-134 112,-110 14,-90"/>'
+    )
+    return (
+        f"<g {at(90, 200, -8, 1.3)}>{note('a')}</g>"
+        f"<g {at(300, 190, 6)}>{pair}</g>"
+        f"<g {at(560, 160, 10, 0.9)}>{note('b')}</g>"
+        f"<g {at(760, 210, -4, 1.4)}>{note('a')}</g>"
+        + "".join(
+            f'<polygon class="b" points="{star(x, y, 14, 4, 0.3)}"/>' for x, y in ((210, 60), (660, 50), (880, 90))
+        )
+    )
+
+
+def scatter(count, seed):
+    """Fixed positions spread over the motif box, the same on every build."""
+    state, places = seed, []
+    for _ in range(count):
+        state = (state * 1103515245 + 12345) % 2**31
+        x = 20 + state % (MOTIF_BOX[0] - 40)
+        state = (state * 1103515245 + 12345) % 2**31
+        y = 20 + state % (MOTIF_BOX[1] - 40)
+        places.append((x, y, state % 180))
+    return places
+
+
+def confetti():
+    parts = [
+        '<path class="wave a" d="M0,60C120,0 200,140 320,70S520,20 600,90"/>',
+        '<path class="wave b" d="M380,220C480,160 560,250 680,190S860,150 912,200"/>',
+    ]
+    for n, (x, y, tilt) in enumerate(scatter(34, 7)):
+        shade = "a" if n % 3 else "b"
+        if n % 2:
+            parts.append(f'<rect class="{shade}" x="-14" y="-6" width="28" height="12" {at(x, y, tilt)}/>')
+        else:
+            parts.append(f'<circle class="{shade}" cx="{x}" cy="{y}" r="8"/>')
+    return "".join(parts)
+
+
+def waves():
+    return "".join(
+        f'<path class="wave {"a" if n % 2 == 0 else "b"}" d="M-20,{50 + n * 50}'
+        f"C150,{n * 50} 300,{100 + n * 50} 456,{50 + n * 50}"
+        f'S760,{n * 50} 932,{50 + n * 50}"/>'
+        for n in range(4)
+    )
+
+
+def flower(shade, petals=5):
+    leaves = "".join(
+        f'<ellipse class="{shade}" cx="0" cy="-30" rx="18" ry="30" transform="rotate({360 * n / petals})"/>'
+        for n in range(petals)
+    )
+    return leaves + '<circle class="dot" cx="0" cy="0" r="14"/>'
+
+
+def flowers():
+    placed = (
+        (110, 140, 1.7, 0, "a"),
+        (300, 80, 0.9, 20, "b"),
+        (460, 160, 1.4, 10, "a"),
+        (640, 80, 0.8, 30, "b"),
+        (810, 140, 1.6, 15, "a"),
+    )
+    parts = [f"<g {at(x, y, tilt, size)}>{flower(shade)}</g>" for x, y, size, tilt, shade in placed]
+    parts += [
+        f'<ellipse class="b" cx="0" cy="0" rx="10" ry="24" {at(x, y, tilt)}/>'
+        for x, y, tilt in ((220, 200, 50), (560, 220, -40))
+    ]
+    return "".join(parts)
+
+
+def waveform():
+    bars = []
+    for n in range(38):
+        height = 30 + 200 * abs(math.sin(n * 0.55) * math.cos(n * 0.17))
+        shade = "b" if n % 7 == 3 else "a"
+        bars.append(
+            f'<rect class="{shade}" x="{n * 24}" y="{130 - height / 2:.1f}" width="14" height="{height:.1f}" rx="7"/>'
+        )
+    return "".join(bars)
+
+
+def microphone():
+    mic = (
+        '<rect class="a" x="-42" y="-110" width="84" height="130" rx="42"/>'
+        + "".join(f'<line class="cut" x1="-34" y1="{y}" x2="34" y2="{y}"/>' for y in (-70, -45, -20))
+        + '<path class="line" d="M-62,-10C-62,60 62,60 62,-10"/><rect class="b" x="-5" y="40" width="10" height="50"/>'
+        '<rect class="b" x="-40" y="88" width="80" height="10" rx="5"/>'
+    )
+    arcs = ""
+    for n in range(3):
+        near, far, reach = n * 40, 40 + n * 50, 60 + n * 20
+        arcs += f'<path class="line" d="M{near},{-reach}C{far},{-reach // 2} {far},{reach // 2} {near},{reach}"/>'
+    # The second microphone faces the first, so its sound arcs open to the left.
+    return (
+        f"<g {at(160, 140, -8, 1.05)}>{mic}</g><g {at(260, 130)}>{arcs}</g>"
+        f"<g {at(760, 140, 8, 1.05)}>{mic}</g>"
+        f'<g transform="translate(660,130) scale(-1,1)">{arcs}</g>'
+    )
+
+
+def book():
+    pages = (
+        '<path class="a" d="M0,-60C-60,-90 -150,-80 -190,-60L-190,80C-150,60 -60,50 0,80Z"/>'
+        '<path class="a" d="M0,-60C60,-90 150,-80 190,-60L190,80C150,60 60,50 0,80Z"/>'
+        + "".join(
+            f'<path class="cut" d="M{side * 30},{y}C{side * 80},{y - 20} {side * 130},{y - 18} {side * 165},{y - 8}"/>'
+            for side in (-1, 1)
+            for y in (-30, 0, 30)
+        )
+    )
+    sparkle = "".join(
+        f'<polygon class="b" points="{star(x, y, r, 4, 0.3)}"/>'
+        for x, y, r in ((150, 70, 26), (760, 60, 30), (820, 190, 16), (90, 200, 16))
+    )
+    return f"<g {at(456, 150, -4, 1.1)}>{pages}</g>{sparkle}"
+
+
+def spotlights():
+    parts = []
+    for x, tilt in ((150, 18), (456, 0), (760, -18)):
+        parts.append(
+            f'<g {at(x, 10, tilt)}><polygon class="a beam" points="-22,30 22,30 110,250 -110,250"/>'
+            f'<rect class="b" x="-30" y="-6" width="60" height="40" rx="10"/></g>'
+        )
+    return "".join(parts)
+
+
+BOLT = "M14,-90L-40,10L-6,10L-20,90L40,-16L4,-16Z"
+
+
+def bolts():
+    placed = (
+        (110, 130, -12, 1.4, "a"),
+        (300, 120, 10, 0.9, "b"),
+        (470, 140, -4, 1.5, "a"),
+        (650, 110, 14, 0.9, "b"),
+        (810, 140, -10, 1.4, "a"),
+    )
+    return "".join(f'<path class="{shade}" {at(x, y, tilt, size)} d="{BOLT}"/>' for x, y, tilt, size, shade in placed)
+
+
+def record(x, y, r):
+    grooves = "".join(f'<circle class="groove" cx="{x}" cy="{y}" r="{r * f:.1f}"/>' for f in (0.9, 0.78, 0.66, 0.54))
+    return (
+        f'<circle class="a" cx="{x}" cy="{y}" r="{r}"/>{grooves}'
+        f'<circle class="dot" cx="{x}" cy="{y}" r="{r * 0.34:.1f}"/>'
+        f'<circle class="a" cx="{x}" cy="{y}" r="{r * 0.06:.1f}"/>'
+    )
+
+
+def records():
+    return record(150, 130, 120) + record(456, 140, 100) + record(760, 130, 120)
+
+
+TICKET = "M-110,-50H110V-14A14,14 0 0 0 110,14V50H-110V14A14,14 0 0 0 -110,-14Z"
+
+
+def tickets():
+    parts = []
+    for x, y, tilt, shade in ((150, 130, -10, "a"), (456, 140, 6, "b"), (760, 130, -4, "a")):
+        parts.append(
+            f'<g {at(x, y, tilt, 1.15)}><path class="{shade}" d="{TICKET}"/>'
+            f'<line class="perforation" x1="50" y1="-44" x2="50" y2="44"/>'
+            f'<polygon class="dot" points="{star(-20, 0, 26)}"/></g>'
+        )
+    return "".join(parts)
+
+
+MOTIFS = {
+    "fireworks": fireworks,
+    "eggs": eggs,
+    "hearts": hearts,
+    "stars": stars,
+    "pumpkins": pumpkins,
+    "notes": notes,
+    "confetti": confetti,
+    "waves": waves,
+    "flowers": flowers,
+    "waveform": waveform,
+    "microphone": microphone,
+    "book": book,
+    "spotlights": spotlights,
+    "bolts": bolts,
+    "records": records,
+    "tickets": tickets,
+}
+# A spotlight's draft sets its subject's motif. A subject not named here gets none.
+SPOTLIGHT_MOTIFS = {
+    "jazz": "notes",
+    "techno": "waveform",
+    "comedy": "microphone",
+    "reading": "book",
+    "open-stages": "spotlights",
+    "rock": "bolts",
+    "punk": "bolts",
+    "hip-hop": "records",
+    "free": "tickets",
+}
 
 
 def motif_svg(name):

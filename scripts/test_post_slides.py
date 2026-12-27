@@ -166,6 +166,7 @@ def main():
     fresh = m.draft("fresh", {date(2026, 12, 22): later})
     jan = [event(f"c{i}", f"2027-01-{12 + i}", eventType="COMEDY") for i in range(5)]
     spot = m.draft("spotlight", {date(2027, 1, 11): jan, date(2027, 2, 1): []}, ("comedy", ("eventType", "COMEDY")))
+    unlisted = m.draft("spotlight", {date(2027, 1, 11): jan}, ("ambient", ("genre", "ambient")))
     far = post({"slug": "a"}) | {"to": "2027-03-05", "caption": "{list}"}
     month = m.draft(
         "month",
@@ -676,6 +677,9 @@ def main():
             not any('class="motif' in x for x in m.slides(with_motif("hearts")[1], {"a": event("a")}, str, LABELS)[1:]),
         ),
         ("a cover without a motif draws none", 'class="motif' not in plain),
+        ("every spotlight motif is one the script draws", set(m.SPOTLIGHT_MOTIFS.values()) <= set(m.MOTIFS)),
+        ("a comedy spotlight draft carries its motif", spot["cover"].get("motif") == "microphone"),
+        ("a spotlight on a subject without a motif carries none", "motif" not in unlisted["cover"]),
         ("a venue photo under share-alike is not offered", site_photo("CC-BY-SA-4.0") is None),
         (
             "a venue photo is offered at 1536 px, as a band",
