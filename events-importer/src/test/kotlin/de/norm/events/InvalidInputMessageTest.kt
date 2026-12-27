@@ -23,6 +23,26 @@ class InvalidInputMessageTest : BaseControllerTest() {
     }
 
     @Test
+    fun `a missing number field that cannot be null names the field`() {
+        send("POST", "/api/admin/events", """{"title":"T"}""").expectDetail("Field 'venueId' must not be null.")
+    }
+
+    @Test
+    fun `a null for a number field that cannot be null names the field`() {
+        send("POST", "/api/admin/events", """{"venueId":null,"title":"T"}""").expectDetail("Field 'venueId' must not be null.")
+    }
+
+    @Test
+    fun `an array where a number belongs is not called null`() {
+        send("POST", "/api/admin/events", """{"venueId":[1],"title":"T"}""")
+            .expectStatus()
+            .isBadRequest
+            .expectBody()
+            .jsonPath("$.detail")
+            .value<String> { check(!it.contains("must not be null")) { it } }
+    }
+
+    @Test
     fun `a value that does not parse names the field, the value and the type`() {
         val event = createEvent("test:bad-date")
 
