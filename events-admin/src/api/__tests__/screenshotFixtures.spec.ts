@@ -52,6 +52,7 @@ type Shape = 'one' | 'list' | 'page'
 /** Which schema each fixture holds, by its path under `screenshot-fixtures/`. `writes.json` holds rules. */
 const FIXTURE_SCHEMAS: [RegExp, string, Shape][] = [
   [/^accounts\.json$/, 'AccountResponse', 'list'],
+  [/^artist-popularity\/events\.json$/, 'EventTopAct', 'list'],
   [/^artists\.json$/, 'ArtistResponse', 'page'],
   [/^artists\/\d+\/musicbrainz-candidates\.json$/, 'MusicBrainzCandidateResponse', 'list'],
   [/^artists\/watched\.json$/, 'WatchedArtistResponse', 'list'],

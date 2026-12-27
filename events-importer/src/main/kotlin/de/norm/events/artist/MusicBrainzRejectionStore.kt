@@ -77,7 +77,7 @@ class MusicBrainzRejectionStore(
      * AMBIGUOUS, not NONE: NONE sends the row to the Discogs sweep, which can match the same namesake there.
      * `musicbrainz_checked_at = now()` keeps the row out of the lookup sweep until a rename. A licensed text and a
      * Commons photo came from the match; a venue's own text has no credit and stays. The links and facts cannot
-     * tell where they came from, so all of them go.
+     * tell where they came from, so all of them go. So does the ListenBrainz count, which is the wrong act's (#7491).
      */
     suspend fun clearMatch(artistId: Long) {
         databaseClient
@@ -124,7 +124,9 @@ class MusicBrainzRejectionStore(
                     wikidata_read_at = NULL,
                     discogs_id = NULL,
                     discogs_match = 'UNCHECKED',
-                    discogs_checked_at = NULL
+                    discogs_checked_at = NULL,
+                    listenbrainz_listeners = NULL,
+                    listenbrainz_read_at = NULL
                 WHERE id = :artistId
                 """.trimIndent()
             ).bind("artistId", artistId)

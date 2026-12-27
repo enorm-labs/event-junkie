@@ -27,6 +27,8 @@ app:
     enabled: false
   discogs:
     enabled: false
+  popularity:
+    enabled: false
   metrics:
     refresh-interval-ms: 3600000
   images:

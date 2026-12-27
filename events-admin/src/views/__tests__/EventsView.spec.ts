@@ -51,6 +51,9 @@ beforeEach(() => {
     if (url.startsWith('/api/admin/events?')) {
       return json({ content: found, totalElements: 41, totalPages })
     }
+    if (url.startsWith('/api/admin/artist-popularity/events?')) {
+      return json([{ eventId: 3, eventSlug: 's', artistName: 'Efdemin', listeners: 17797 }])
+    }
     return json({ detail: `unexpected ${url}` }, 404)
   })
 })
@@ -92,11 +95,17 @@ describe('EventsView', () => {
     expect(lastSearch()).toEqual([['from', '2026-10-14'], ['page', '0'], ...SORT])
     const rows = wrapper.findAll('[data-testid="event-row"]')
     expect(rows.map((r) => r.findAll('td').map((td) => td.text()))).toEqual([
-      ['2026-10-14', '20:00', 'Badehaus', 'Open Stage', 'SCHEDULED'],
-      ['2026-10-14', '—', 'Venue #404', LONG_TITLE, 'CANCELLED'],
-      ['2026-10-15', '20:00', 'Badehaus', 'Open Stage', 'POSTPONED'],
-      ['2026-10-16', '20:00', 'Badehaus', 'Open Stage', 'RELOCATED'],
+      ['2026-10-14', '20:00', 'Badehaus', 'Open Stage', 'SCHEDULED', ''],
+      ['2026-10-14', '—', 'Venue #404', LONG_TITLE, 'CANCELLED', ''],
+      ['2026-10-15', '20:00', 'Badehaus', 'Open Stage', 'POSTPONED', 'Efdemin · 17,797 listeners'],
+      ['2026-10-16', '20:00', 'Badehaus', 'Open Stage', 'RELOCATED', ''],
     ])
+    expect(
+      fetchMock.mock.calls.some(
+        ([input]) =>
+          String(input) === '/api/admin/artist-popularity/events?from=2026-10-14&to=2027-02-11',
+      ),
+    ).toBe(true)
     expect(wrapper.find('[data-testid="result-count"]').text()).toBe('41 events')
   })
 

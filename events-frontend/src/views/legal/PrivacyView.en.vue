@@ -246,6 +246,11 @@ const { t } = useI18n()
         sponsored or endorsed by Discogs. “Discogs” is a trademark of Zink Media, LLC.
       </p>
       <p>
+        For the acts of the next 30 days, the importer reads once a week how many listeners
+        ListenBrainz (MetaBrainz Foundation, USA) counts for an act. Only the act's MusicBrainz id
+        is sent. The number is not public. It only helps me choose the picks.
+      </p>
+      <p>
         The line-ups and set times of the weekends at Sisyphos come from sisy.fan, an unofficial
         timetable run by fans, which its developer allows Event Junkie to use. The importer only
         fetches its page; nothing about you is sent to it.
