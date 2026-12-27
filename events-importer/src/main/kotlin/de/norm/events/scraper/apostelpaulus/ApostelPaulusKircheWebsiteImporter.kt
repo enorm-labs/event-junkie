@@ -60,5 +60,10 @@ val APOSTEL_PAULUS_KIRCHE_LIMITATIONS =
             LimitedAspect.PROMOTERS,
             "a page credits a promoter only on a Veranstalter line, which most lack",
             verified = "2026-12-15"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "a guest concert may sell only by phone, at presale offices or at the door, and link no shop",
+            verified = "2026-12-27"
         )
     )

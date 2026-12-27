@@ -17,6 +17,7 @@ class ApostelPaulusKircheEventPageScraperTest {
     private val scraper = ApostelPaulusKircheEventPageScraper()
     private val gospelUrl = "https://www.ev-apg.de/b/harlem-gospel-night-57053495"
     private val candlelightUrl = "https://www.ev-apg.de/b/candlelight-konzert-tribut-an-linkin-park-65322811"
+    private val meditatioUrl = "https://www.ev-apg.de/b/meditatio-67604131"
 
     private fun event(url: String) =
         ScrapedEvent(title = "Event", eventDate = LocalDate.of(2026, 12, 18), sourceUrl = url, sourceId = "apostel_paulus_kirche:1")
@@ -41,6 +42,15 @@ class ApostelPaulusKircheEventPageScraperTest {
 
         enriched.ticketUrl shouldBe "https://feverup.com/m/140282"
         enriched.promoters.shouldBeEmpty()
+    }
+
+    @Test
+    fun `takes an eventim-light link as the ticket URL, as MEDITATIO's event 18377`() {
+        val page = fixtureDocument("apostelpaulus/apostelpaulus-meditatio.html", meditatioUrl)
+
+        val enriched = scraper.scrape(event(meditatioUrl), page).shouldNotBeNull()
+
+        enriched.ticketUrl shouldBe "https://www.eventim-light.com/de/a/68c2c5418a74200d720aa849/s/6a818368399f408f1701942d"
     }
 
     @Test
