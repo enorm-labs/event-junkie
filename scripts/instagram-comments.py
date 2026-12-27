@@ -7,10 +7,11 @@
     python3 scripts/instagram-comments.py done <permalink>…     # commented: never shown again
     python3 scripts/instagram-comments.py skip <permalink>…     # passed over: never shown again
 
-`refresh` reads two kinds of post from the last 7 days. The venues and promoters with an event in the next 14 days,
-through Business Discovery (ADR-048): about 100 accounts a run, the longest unread and those with an event in the next
-3 days first. And the recent posts under the hashtags below. A post matches an event of ours when its caption names
-the event's date and the post is the venue's or the promoter's own, or, under a hashtag, names its act or its venue.
+`refresh` reads two kinds of post from the last day, because a comment under an older post looks late. The venues
+and promoters with an event in the next 14 days, through Business Discovery (ADR-048): about 100 accounts a run, the
+longest unread and those with an event in the next 3 days first. And the recent posts under the hashtags below. A
+post matches an event of ours when its caption names the event's date and the post is the venue's or the promoter's
+own, or, under a hashtag, names its act or its venue.
 
 The nightly Instagram pass shares the rate limit, so a run stops when Meta reports 60 % of it used. No script
 comments or likes: the Graph API cannot comment on another account's post, and Meta's terms forbid automating it.
@@ -56,8 +57,8 @@ STATE = pathlib.Path.home() / ".local/state/event-junkie/instagram/comments"
 BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
 ACCOUNTS_PER_RUN = 100
 MAX_USAGE = 60
-POST_DAYS = 7
-# A handled link is needed only until its event has passed: posts are 7 days back, events 14 days ahead.
+POST_DAYS = 1
+# A handled link is needed only until its event has passed: posts are a day back, events 14 days ahead.
 HANDLED_DAYS = 30
 DAYS_AHEAD = 14
 SOON_DAYS = 3
@@ -250,9 +251,12 @@ def posted_day(timestamp):
     return datetime.datetime.fromisoformat(timestamp).astimezone(BERLIN).date()
 
 
+def fresh(timestamp, now):
+    return datetime.datetime.fromisoformat(timestamp) >= now - datetime.timedelta(days=POST_DAYS)
+
+
 def recent(media, now):
-    cutoff = now - datetime.timedelta(days=POST_DAYS)
-    return [m for m in media if m.get("caption") and datetime.datetime.fromisoformat(m["timestamp"]) >= cutoff]
+    return [m for m in media if m.get("caption") and fresh(m["timestamp"], now)]
 
 
 def row(kind, account, media, event):
@@ -303,7 +307,7 @@ def picked(accounts, last_read, today, n=ACCOUNTS_PER_RUN):
 
 
 def merged(old, new, handled, now, done=frozenset()):
-    """The queue after a refresh: one post per account and event, the newest, none handled, none started.
+    """The queue after a refresh: one post per account and event, the newest, none handled, none started, none old.
 
     [done] holds the (account, event) pairs already handled through another post.
     """
@@ -311,13 +315,13 @@ def merged(old, new, handled, now, done=frozenset()):
     rows = {}
     for r in sorted([*old, *new], key=lambda r: r["posted"]):
         key = (r["account"], r["event"])
-        if r["permalink"] not in handled and key not in done and r["starts"] > local:
+        if r["permalink"] not in handled and key not in done and r["starts"] > local and fresh(r["posted"], now):
             rows[key] = r
     return list(rows.values())
 
 
-def due(queue, handled, n=PER_RUN):
-    rows = [r for r in queue if r["permalink"] not in handled]
+def due(queue, handled, now, n=PER_RUN):
+    rows = [r for r in queue if r["permalink"] not in handled and fresh(r["posted"], now)]
     rows.sort(key=lambda r: r["posted"], reverse=True)
     rows.sort(key=lambda r: (r["date"], KINDS.index(r["kind"])))
     return rows[:n]
@@ -462,7 +466,7 @@ def show_next(n, state):
     if not queue_file.exists():
         print("No queue yet. Run: scripts/ej.sh up production, then instagram-comments.py refresh")
         return
-    rows = due(read_rows(queue_file, FIELDS), handled_links(state), n)
+    rows = due(read_rows(queue_file, FIELDS), handled_links(state), datetime.datetime.now(datetime.UTC), n)
     if not rows:
         print("Nothing to comment on. Run refresh for new posts.")
         return
