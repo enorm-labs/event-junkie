@@ -7,8 +7,10 @@
 #
 # Usage: scripts/dev-env.sh <command> [args]
 #   db-reset                     Drop the Postgres volume and start a fresh database
-#   up [service…] [--scheduling] Start service(s) in the background, wait until they answer
-#   down [service…] [--db]       Stop service(s) (and with --db the database too)
+#   up [service…] [--scheduling] Start service(s) in the background, wait until they answer;
+#                                none named starts the importer, `all` importer + bff + frontend
+#   down [service…] [--db]       Stop service(s) (and with --db the database too);
+#                                none named stops the importer, `all` importer + bff + frontend
 #   status                       Show database + service state
 #   seed-fixture                 Load fixtures/events.sql and accounts.sql into an empty database, no network (#272)
 #   seed-all                     Regenerate and run http/importer/dev-seed.http via ijhttp (all sources)
@@ -22,10 +24,9 @@
 #   psql <sql>                   Run raw SQL against the events schema. The first output line
 #                                is `SET`, also before a CSV header: strip it before parsing
 #
-# `service` is one or more of importer · bff · frontend · all. Omitting it means the
-# importer, so the historical `up` / `down [--db]` calls keep working unchanged.
-# --scheduling applies to the importer only. Each service logs to
-# build/dev-env/<service>.log with its launcher PID in build/dev-env/<service>.pid.
+# `service` is one or more of importer · bff · frontend · all. The importer default keeps the
+# historical `up` / `down [--db]` calls working unchanged. --scheduling applies to the
+# importer only. Each service logs to build/dev-env/<service>.log with its launcher PID in build/dev-env/<service>.pid.
 #
 # The frontend proxies /api to the BFF (see events-frontend/vite.config.ts), so a useful
 # full stack is `up all` — the frontend alone renders but every request 502s.
