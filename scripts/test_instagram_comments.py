@@ -71,7 +71,7 @@ def main():
         "berghain",
         [
             media("Klubnacht 26.12. with Ben Klock"),
-            media("Klubnacht 26.12.", hours_ago=24 * 8),
+            media("Klubnacht 26.12.", hours_ago=25),
             media("Merry Christmas"),
         ],
         [klock],
@@ -95,13 +95,19 @@ def main():
         m.write_rows(state / "handled.tsv", m.HANDLED_FIELDS, rows_now)
         m.mark(["https://x/new/"], "skip", state, DAY)
         after_forget = m.handled_links(state)
-        left = m.due(queue, handled)
+        left = m.due(queue, handled, NOW)
+        day_old = media("x", hours_ago=25)["timestamp"]
+        stale = m.due([dict(rows[0], permalink="https://x/stale/", posted=day_old)], set(), NOW)
+        aged = m.merged([dict(rows[0], posted=day_old)], [], set(), NOW)
         pairs = m.handled_pairs(state)
         past = m.merged(queue, [], set(), NOW + datetime.timedelta(days=5))
         again = m.merged([], [dict(rows[0], permalink="https://www.instagram.com/p/NEW/")], set(), NOW, pairs)
         twice = m.merged(
             [],
-            [dict(rows[0], permalink="https://x/1/"), dict(rows[0], permalink="https://x/2/", posted="z")],
+            [
+                dict(rows[0], permalink="https://x/1/"),
+                dict(rows[0], permalink="https://x/2/", posted=media("x", hours_ago=1)["timestamp"]),
+            ],
             set(),
             NOW,
         )
@@ -137,7 +143,9 @@ def main():
             "Beginn" in m.draft(m.missing_fact(solo, "x"), "Heute mit euch und der Band ab 20 Uhr"),
         ),
         ("a draft names the site, not a link", m.draft(("x", "y"), "hello").endswith("event-junkie.de, too")),
-        ("a venue's post older than 7 days is left out", len(rows) == 1),
+        ("a venue's post older than a day is left out", len(rows) == 1),
+        ("next hides a queued post older than a day", stale == []),
+        ("a refresh drops a queued post older than a day", aged == []),
         ("a row keeps no caption", "caption" not in m.FIELDS and "Ben Klock" not in "".join(rows[0].values())),
         ("the permalink loses its query", rows[0]["permalink"] == "https://www.instagram.com/p/ABC/"),
         ("an account read today is not read again", "read-today" not in order),
