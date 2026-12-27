@@ -249,6 +249,7 @@ const options = computed<CalendarOptions>(() => ({
       dayMaxEvents: 4,
       displayEventTime: false,
       eventClass: 'ej-event ej-month-event',
+      eventTitleClass: 'ej-month-title',
     },
     [GRID_WEEK]: { dayMaxEvents: 15 },
     [LIST_WEEK]: LIST_ROW,
@@ -491,6 +492,14 @@ const options = computed<CalendarOptions>(() => ({
 /* A month cell's dot takes room its title needs; an event on now keeps it, as a compact row does. */
 .event-calendar :deep(.ej-month-event:not(.fc-event-live) > :first-child:empty) {
   display: none;
+}
+
+/* A title cut at the cell's edge ends in "…": cut mid-letter, "Tischtennisplatte" read as another word (#7468). */
+.event-calendar :deep(.ej-month-title) {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* A row has no dot unless it is on now, as a compact row has none. */
