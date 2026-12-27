@@ -31,7 +31,7 @@ services:
   minio:
     # Our GHCR copy of Chainguard's MinIO, pinned by digest: MinIO no longer serves its own images and
     # Chainguard keeps only `latest` (#1855). `mirror-test-images.yml` makes it; MinioTestImage.kt pins the same.
-    image: 'ghcr.io/enorm-labs/minio@sha256:3d9abd6f3bdacc204a849ae2021f505fcfb3aac135b2b2e61572126baf398648'
+    image: 'ghcr.io/enorm-labs/minio@sha256:d7c4c064e54c260ce823c563f6520e6e0bce6cbfe7c21087182cf028cca8fe83'
     command: 'server /data --console-address ":9001"'
     # Root, because the volume was created by the old image, which ran as root; Chainguard's user 65532
     # cannot write to it. Local development only.

@@ -68,7 +68,7 @@ jobs:
       - name: Copy each image and verify both platforms arrived
         env:
           IMAGES: |
-            minio RELEASE.2026-12-14T00-10-59Z cgr.dev/chainguard/minio@sha256:3614fc2e165a6ac257b6481a0ce244522e3caeff331dae97ce80620cf1720486
+            minio RELEASE.2026-12-21T00-09-29Z cgr.dev/chainguard/minio@sha256:a983f12acfd924339915814eac52147034055aaf58d3f1374f1f51dd4a1bc8e9
             minio-client dev-b868f144fb0e cgr.dev/chainguard/minio-client@sha256:b868f144fb0ee1b17fd100e3d61012089d07b167dc98970a2f578994db67a5bc
           OWNER: ${{ github.repository_owner }}
           REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
