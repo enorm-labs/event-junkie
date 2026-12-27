@@ -18,8 +18,8 @@
 # 8080/8081; the `1` prefix is staging, `2` production (http/http-client.env.json's convention):
 #
 #   forward     staging   production   what is behind it
-#   importer    18081     28081        admin API and Swagger UI — no Ingress names it (ADR-023)
-#   bff         18080     28080        Swagger UI — /swagger-ui is not under /api
+#   importer    18081     28081        admin API and its OpenAPI document — no Ingress names it (ADR-023)
+#   bff         18080     28080        the OpenAPI document — /v3/api-docs is not under /api
 #   openobserve  5080     25080        logs, metrics, dashboards — ClusterIP, unrouted
 #   database    15432     15433        PostgreSQL, by SSH through the node — pg_hba refuses the tunnel
 #                                      address (CLUSTER_ACCESS.md §7)
@@ -105,8 +105,8 @@ url_of() {
     local port
     port="$(forward_spec "$1" "$2" | cut -d' ' -f1)"
     case "$2" in
-        importer) echo "http://localhost:${port}/webjars/swagger-ui/index.html" ;;
-        bff) echo "http://localhost:${port}/swagger-ui/index.html" ;;
+        importer) echo "http://localhost:${port}/v3/api-docs" ;;
+        bff) echo "http://localhost:${port}/v3/api-docs" ;;
         openobserve) echo "http://localhost:${port}/" ;;
         database) echo "postgresql://events@127.0.0.1:${port}/events" ;;
     esac

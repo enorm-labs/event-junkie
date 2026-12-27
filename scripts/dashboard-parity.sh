@@ -12,7 +12,7 @@
 #
 #   docs/ops/dashboard/links.js          from docs/LINKS.md and docs/ops/DAILY_COMMANDS.md   (scripts/links_export.py)
 #   docs/event-junkie-bookmarks.html     from docs/LINKS.md                                  (the same script)
-#   docs/ops/dashboard/dashboard.css     from index.html and dashboard.js                    (events-frontend/scripts/ops-page-css.mjs)
+#   docs/ops/dashboard/dashboard.css     from index.html, dashboard.js and the admin theme   (events-frontend/scripts/ops-page-css.mjs)
 #
 # LINKS.md is the only place a link is typed; a hand-maintained bookmarks file is a second copy, and
 # a copy drifts silently. Both generators write no timestamp, so unchanged inputs produce

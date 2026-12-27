@@ -272,5 +272,7 @@ version. The links here are for people.
 | [`docs/ops/TROUBLESHOOTING.md`](ops/TROUBLESHOOTING.md)     | What you see, the check that tells the causes apart, the fix, and where the reasoning lives   |
 | [`docs/ops/HEALTHCHECKS.md`](ops/HEALTHCHECKS.md)           | Watching from outside: the site monitor, the dead-man's switches, and how to prove each fires |
 | [`docs/ops/RELEASING.md`](ops/RELEASING.md)                 | Commit → image → chart → cluster                                                              |
+| [`docs/ops/K3S_UPGRADE.md`](ops/K3S_UPGRADE.md)             | Moving `k3s_version` in place, without rebuilding the node                                    |
+| [`docs/ops/REMOTE_CONTROL.md`](ops/REMOTE_CONTROL.md)       | Driving this machine's sessions from another computer that cannot reach the clusters          |
 | [`docs/LEGAL.md`](LEGAL.md)                                 | Processors, the AVV, the imprint, what is not signed off                                      |
 | [`infra/README.md`](../infra/README.md)                     | The OpenTofu operator's guide, and the three things only a human can do                       |

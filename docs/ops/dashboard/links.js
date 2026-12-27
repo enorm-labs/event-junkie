@@ -1073,6 +1073,22 @@ window.EJ_LINKS = {
           "statusText": ""
         },
         {
+          "url": "https://github.com/enorm-labs/event-junkie/blob/main/docs/ops/K3S_UPGRADE.md",
+          "label": "docs/ops/K3S_UPGRADE.md",
+          "what": "Moving <code>k3s_version</code> in place, without rebuilding the node",
+          "whatText": "Moving k3s_version in place, without rebuilding the node",
+          "status": "",
+          "statusText": ""
+        },
+        {
+          "url": "https://github.com/enorm-labs/event-junkie/blob/main/docs/ops/REMOTE_CONTROL.md",
+          "label": "docs/ops/REMOTE_CONTROL.md",
+          "what": "Driving this machine's sessions from another computer that cannot reach the clusters",
+          "whatText": "Driving this machine's sessions from another computer that cannot reach the clusters",
+          "status": "",
+          "statusText": ""
+        },
+        {
           "url": "https://github.com/enorm-labs/event-junkie/blob/main/docs/LEGAL.md",
           "label": "docs/LEGAL.md",
           "what": "Processors, the AVV, the imprint, what is not signed off",
@@ -1101,7 +1117,7 @@ window.EJ_LINKS = {
         },
         {
           "command": "scripts/ej.sh urls",
-          "note": "the Swagger UIs, OpenObserve and PostgreSQL, on localhost"
+          "note": "the OpenAPI documents, OpenObserve and PostgreSQL, on localhost"
         },
         {
           "command": "kubectl --context event-junkie-staging get pods -A",
