@@ -1,7 +1,12 @@
 package de.norm.events.scraper.soda
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.LogFields
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -12,6 +17,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
@@ -335,6 +341,69 @@ class SodaDetailPageScraperTest {
                 Triple("DJ R’n’P", ArtistRole.DJ, "CLUB23"),
                 Triple("DJ Solo", ArtistRole.DJ, "CLUB23")
             )
+    }
+
+    private fun <T> withInfoLines(block: () -> T): Pair<T, List<ILoggingEvent>> {
+        val logger = LoggerFactory.getLogger(SodaDetailPageScraper::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        logger.addAppender(appender)
+        return try {
+            block() to appender.list.filter { it.level == Level.INFO }
+        } finally {
+            logger.detachAppender(appender)
+            appender.stop()
+        }
+    }
+
+    @Test
+    fun `drops a night its blurb places live in the Kesselhaus, and logs the house and the source id`() {
+        // Event 13051: Kesselhaus imports the same show.
+        val url = "https://www.soda-berlin.de/events/loki-x-dr-h-28-12-2026"
+
+        val (outOfScope, lines) = withInfoLines { scraper.isOutOfScope(fixtureDocument("soda/soda-detail-kesselhaus-live.html", url)) }
+
+        outOfScope shouldBe true
+        val line = lines.single()
+        line.formattedMessage shouldBe "Skipping Soda event: it plays in the KESSELHAUS"
+        line.keyValuePairs.associate { it.key to it.value } shouldBe mapOf(LogFields.EVENT_SOURCE_ID to "soda:loki-x-dr-h-28-12-2026")
+    }
+
+    @Test
+    fun `keeps Silvester, which only heads its rooms with the other houses, with each room as a stage`() {
+        // Event 2558.
+        val url = "https://www.soda-berlin.de/events/silvester-in-der-kulturbrauerei-31-12-2026"
+        val document = fixtureDocument("soda/soda-detail-silvester.html", url)
+
+        scraper.isOutOfScope(document) shouldBe false
+        val night = scraper.scrape(document, url).shouldNotBeNull()
+        night.artists.mapNotNull { it.stage }.distinct() shouldBe
+            listOf(
+                "KESSELHAUS",
+                "PALAIS",
+                "MASCHINENHAUS",
+                "SODA MAINFLOOR",
+                "SODA 2ND FLOOR",
+                "MOON CLUB",
+                "SODA SALON",
+                "SODA LOBBY",
+                "CLUB23",
+                "SODA LOUNGE",
+                "ALTE KANTINE",
+                "POOL & CIGARS",
+                "PARTY-ZELT"
+            )
+    }
+
+    @Test
+    fun `reads the other house from either cue, case ignored, and not from prose or a bare heading`() {
+        fun outOfScope(blurb: String) = scraper.isOutOfScope(Jsoup.parse("<p class=\"event-details\">$blurb</p>", "https://www.soda-berlin.de/events/x"))
+
+        outOfScope("Act<br>LIVE im KESSELHAUS") shouldBe true
+        outOfScope("Act<br>live im Maschinenhaus") shouldBe true
+        outOfScope("Konzert im MASCHINENHAUS am 3. Januar") shouldBe true
+        outOfScope("Gemeinsam wollen sie das Kesselhaus zum Jahresende aufmischen.") shouldBe false
+        outOfScope("Booking<br>KESSELHAUS<br>Electro: Coon") shouldBe false
+        outOfScope("Afterparty im Kesselhaus ab 23 Uhr") shouldBe false
     }
 
     @Test

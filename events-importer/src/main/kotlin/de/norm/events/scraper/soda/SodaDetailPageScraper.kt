@@ -6,6 +6,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HH_MM_LENGTH
 import de.norm.events.scraper.LINE_UP_WORD
+import de.norm.events.scraper.LogFields
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
@@ -31,6 +32,7 @@ import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.textAt
 import de.norm.events.scraper.textLinesAt
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.Level
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import tools.jackson.databind.JsonNode
@@ -61,6 +63,26 @@ import java.math.BigDecimal
  */
 class SodaDetailPageScraper {
     private val logger = KotlinLogging.logger {}
+
+    /**
+     * True when a blurb line places the night in another house of the Kulturbrauerei: `LIVE IM KESSELHAUS AM 28. DEZEMBER`
+     * (13051), case ignored. That house's importer owns the night. A bare room heading such as Silvester's `KESSELHAUS` is no
+     * cue, and neither is the house named in prose.
+     */
+    fun isOutOfScope(document: Document): Boolean {
+        val house =
+            document
+                .body()
+                .textLinesAt("p.event-details")
+                .firstNotNullOfOrNull { OTHER_HOUSE_LINE.find(it) }
+                ?.let { it.groupValues[1].ifEmpty { it.groupValues[2] }.uppercase() }
+                ?: return false
+        logger.at(Level.INFO) {
+            message = "Skipping Soda event: it plays in the $house"
+            payload = mapOf(LogFields.EVENT_SOURCE_ID to "${EventSource.SODA.sourceIdPrefix}${sodaEventSlug(document.location())}")
+        }
+        return true
+    }
 
     /**
      * Parses a detail page into a [ScrapedEvent], or `null` without an event title.
@@ -242,6 +264,13 @@ class SodaDetailPageScraper {
         /** A blurb line that opens with the capitalised word; a club night's `Live DJs` or `live` in prose does not count. */
         val LIVE_LINE = Regex("""^LIVE\b""")
 
+        /** `live im KESSELHAUS` or `im KESSELHAUS am 28.`: the night plays in another house of the Kulturbrauerei. */
+        val OTHER_HOUSE_LINE =
+            Regex(
+                """\blive\s+im\s+($OTHER_HOUSES)\b|\bim\s+($OTHER_HOUSES)\s+am\s+\d{1,2}\.""",
+                RegexOption.IGNORE_CASE
+            )
+
         /** The line that opens the DJ list: `Booking` on a club night, `Line Up:` on a Social Club night. */
         val BOOKING_HEADING = Regex("""booking|$LINE_UP_WORD:?""", RegexOption.IGNORE_CASE)
 
@@ -273,6 +302,9 @@ private fun stripNameSuffix(name: String): String {
     val stripped = name.replace(NAME_DATE_SUFFIX, "").trim()
     return stripped.ifBlank { name.trim() }
 }
+
+/** The Kulturbrauerei's other houses, whose own importers own the nights there. */
+private const val OTHER_HOUSES = "KESSELHAUS|MASCHINENHAUS"
 
 /** The `" - 31. Oktober 2026 - Soda Club Berlin"` tail appended to the JSON-LD `name`. */
 private val NAME_DATE_SUFFIX = Regex("""\s+-\s+\d{1,2}\.\s+\p{L}+\s+\d{4}\s+-\s+.*$""")
