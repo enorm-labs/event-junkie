@@ -1,7 +1,7 @@
 package de.norm.events.account
 
 import de.norm.events.common.BERLIN
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import de.norm.events.push.PushSender
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
@@ -40,32 +40,28 @@ class NewDatesJob(
     @Value("\${app.push.new-dates-lag}") private val lag: Duration
 ) {
     @Scheduled(fixedDelayString = "\${app.push.new-dates-delay}", initialDelayString = "\${app.push.new-dates-initial-delay}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Any failure ends this run with a WARN; the next run claims the next window.
-    suspend fun run() {
-        try {
+    // A failed window is not sent again: the next run claims the next one.
+    suspend fun run() =
+        runScheduled(logger, "New-dates push failed") {
             val upTo = clock.instant().minus(lag)
             val from = store.claimWindow(upTo)
             if (from == null) {
                 logger.debug { "New-dates push: the window up to $upTo is claimed already" }
-                return
+                return@runScheduled
             }
             val today = LocalDate.now(clock.withZone(BERLIN))
             notify(from, upTo, today)
-            val push = sender.ifAvailable ?: return
+            val push = sender.ifAvailable ?: return@runScheduled
             val dates = store.newDates(from, upTo, today)
             if (dates.isEmpty()) {
                 logger.info { "New-dates push: no new dates from $from up to $upTo" }
-                return
+                return@runScheduled
             }
             val byAccount = dates.groupBy { it.accountId }
             logger.info { "New-dates push started: ${dates.size} dates for ${byAccount.size} accounts" }
             val outcomes = store.fanOut(push, byAccount, clock) { NewDatesPush.message(it) }
             logger.info { "New-dates push finished: ${outcomes.summary()}" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "New-dates push failed" }
         }
-    }
 
     /** Writes the window's notifications. A failure is logged, and the pushes still go out. */
     @Suppress("TooGenericExceptionCaught") // The pushes of the window must not depend on the notifications.

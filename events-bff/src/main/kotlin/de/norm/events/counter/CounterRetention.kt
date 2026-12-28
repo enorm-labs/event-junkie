@@ -1,8 +1,9 @@
 package de.norm.events.counter
 
 import de.norm.events.common.BERLIN
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.Level
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.time.Clock
@@ -19,18 +20,14 @@ class CounterRetention(
     private val store: CounterStore,
     private val clock: Clock
 ) {
-    // A failed write is logged and the job runs again; `rethrowIfCancelled` keeps a cancellation a cancellation.
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation")
+    // A failed delete is logged, and the next night deletes the same rows.
     @Scheduled(cron = "\${app.counters.retention-cron:0 40 4 * * *}", zone = "Europe/Berlin")
     suspend fun run() {
         val cutoff = LocalDate.now(clock.withZone(BERLIN)).minusDays(KEPT_DAYS)
         logger.info { "Counter retention started: deleting daily counts before $cutoff" }
-        try {
+        runScheduled(logger, "Counter retention failed", Level.ERROR) {
             val deleted = store.deleteDailyBefore(cutoff)
             logger.info { "Counter retention deleted $deleted daily count row(s) before $cutoff" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.error(e) { "Counter retention failed" }
         }
     }
 

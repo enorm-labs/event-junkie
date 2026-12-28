@@ -1,7 +1,7 @@
 package de.norm.events.account
 
 import de.norm.events.common.BERLIN
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import de.norm.events.push.PushSender
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.ObjectProvider
@@ -30,28 +30,24 @@ class RemindersJob(
     private val clock: Clock
 ) {
     @Scheduled(fixedDelayString = "\${app.push.reminders-delay}", initialDelayString = "\${app.push.reminders-initial-delay}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Any failure ends this run with a WARN; the next day is claimed as usual.
-    suspend fun run() {
-        try {
+    // A failed day is not sent again: the next day is claimed as usual.
+    suspend fun run() =
+        runScheduled(logger, "Reminders failed") {
             val now = ZonedDateTime.now(clock.withZone(BERLIN))
-            if (now.toLocalTime() < SEND_AT) return
+            if (now.toLocalTime() < SEND_AT) return@runScheduled
             val today = now.toLocalDate()
             if (!store.claimDay(today)) {
                 logger.debug { "Reminders: $today is claimed already" }
-                return
+                return@runScheduled
             }
             val push = sender.ifAvailable
             val due = if (push == null) emptyList() else store.due(today)
             val byAccount = due.groupBy { it.accountId }
             logger.info { "Reminders: ${byAccount.size} accounts, ${due.size} events for $today" }
-            if (push == null || due.isEmpty()) return
+            if (push == null || due.isEmpty()) return@runScheduled
             val outcomes = subscriptions.fanOut(push, byAccount, clock) { ReminderPush.message(it) }
             logger.info { "Reminders push finished: ${outcomes.summary()}" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Reminders failed" }
         }
-    }
 
     private companion object {
         /** Late enough not to wake anyone, early enough to plan the evening (decided on #4253). */

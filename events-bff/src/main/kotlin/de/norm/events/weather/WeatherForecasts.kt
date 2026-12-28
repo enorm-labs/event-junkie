@@ -1,7 +1,7 @@
 package de.norm.events.weather
 
 import de.norm.events.common.BERLIN
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.reactor.awaitSingle
 import org.springframework.beans.factory.annotation.Value
@@ -38,9 +38,8 @@ class WeatherForecasts(
     private val current = AtomicReference<MosmixForecast?>()
 
     @Scheduled(initialDelayString = "\${app.weather.initial-delay}", fixedDelayString = "\${app.weather.refresh}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Any failure ends this run with a WARN; the held forecast stays.
-    suspend fun refresh() {
-        try {
+    suspend fun refresh() =
+        runScheduled(logger, "Weather: reading the DWD MOSMIX forecast failed, keeping the one issued ${current.get()?.issuedAt ?: "never"}") {
             val kmz =
                 client
                     .get()
@@ -52,11 +51,7 @@ class WeatherForecasts(
             val forecast = MosmixForecast.fromKmz(ByteArrayInputStream(kmz))
             current.set(forecast)
             logger.info { "Weather: DWD MOSMIX issued ${forecast.issuedAt} read, ${forecast.hours.size} hours" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Weather: reading the DWD MOSMIX forecast failed, keeping the one issued ${current.get()?.issuedAt ?: "never"}" }
         }
-    }
 
     /**
      * The forecast for an event that starts on [eventDate] at [startTime], or else at [doorsTime], at a venue of [venueTypes].

@@ -1,7 +1,7 @@
 package de.norm.events.account
 
 import de.norm.events.common.BERLIN
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import de.norm.events.push.PushSender
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.ObjectProvider
@@ -33,14 +33,14 @@ class PlanChangesJob(
     @Value("\${app.push.changes-lag}") private val lag: Duration
 ) {
     @Scheduled(fixedDelayString = "\${app.push.changes-delay}", initialDelayString = "\${app.push.changes-initial-delay}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Any failure ends this run with a WARN; the next run claims the next window.
-    suspend fun run() {
-        try {
+    // A failed window is not recorded again: the next run claims the next one.
+    suspend fun run() =
+        runScheduled(logger, "Plan changes failed") {
             val upTo = clock.instant().minus(lag)
             val from = store.claimWindow(upTo)
             if (from == null) {
                 logger.debug { "Plan changes: the window up to $upTo is claimed already" }
-                return
+                return@runScheduled
             }
             val (rsvps, notifications) = store.carryOver(upTo)
             if (rsvps + notifications > 0) {
@@ -52,12 +52,8 @@ class PlanChangesJob(
             val push = sender.ifAvailable
             val due = if (push == null) emptyList() else store.due(fresh)
             logger.info { "Plan changes: ${fresh.size} new today from $from up to $upTo, ${due.size} to push" }
-            if (push == null || due.isEmpty()) return
+            if (push == null || due.isEmpty()) return@runScheduled
             val outcomes = subscriptions.fanOut(push, due.groupBy { it.accountId }, clock) { PlanChangePush.message(it) }
             logger.info { "Plan changes push finished: ${outcomes.summary()}" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Plan changes failed" }
         }
-    }
 }

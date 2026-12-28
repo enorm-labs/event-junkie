@@ -1,7 +1,7 @@
 package de.norm.events.account
 
 import de.norm.events.common.BERLIN
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import de.norm.events.push.PushSender
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.ObjectProvider
@@ -36,10 +36,9 @@ class WatchConversionJob(
     }
 
     @Scheduled(fixedDelayString = "\${app.watch.conversion-delay}", initialDelayString = "\${app.watch.conversion-initial-delay}")
-    // Any failure ends this run with a WARN. The statement changed nothing, and the next run tries again.
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation")
-    suspend fun run() {
-        try {
+    // A failed statement changed nothing, and the next run tries again.
+    suspend fun run() =
+        runScheduled(logger, "Watch conversion failed", onFailure = { metrics.record(WatchAction.CONVERSION_FAILED) }) {
             val rows = watches.convert(LocalDate.now(clock.withZone(BERLIN)), clock.instant())
             val converted = rows.map { it.watchId }.toSet().size
             val followed = rows.map { it.accountId to it.artistId }.toSet().size
@@ -49,14 +48,9 @@ class WatchConversionJob(
             metrics.stampWatchConversion(clock.instant())
             logger.info { "Watch conversion: $converted watches to $followed follows, ${dates.size} notifications" }
             val due = rows.filter { it.push }.mapNotNull { it.announced }
-            val push = sender.ifAvailable ?: return
-            if (due.isEmpty()) return
+            val push = sender.ifAvailable ?: return@runScheduled
+            if (due.isEmpty()) return@runScheduled
             val outcomes = subscriptions.fanOut(push, due.groupBy { it.accountId }, clock) { NewDatesPush.message(it) }
             logger.info { "Watch conversion push finished: ${outcomes.summary()}" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            metrics.record(WatchAction.CONVERSION_FAILED)
-            logger.warn(e) { "Watch conversion failed" }
         }
-    }
 }

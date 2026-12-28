@@ -1,6 +1,6 @@
 package de.norm.events.account
 
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -19,20 +19,15 @@ class AccountGaugeRefresh(
     private val clock: Clock
 ) {
     @Scheduled(fixedDelayString = "\${app.accounts.gauge-refresh:PT5M}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Any failure ends this run with a WARN; the gauges keep their last values.
-    suspend fun refresh() {
-        try {
+    suspend fun refresh() =
+        runScheduled(logger, "Account gauges: refresh failed, the gauges keep their last values") {
             val now = clock.instant()
             val counts = accounts.counts(now.minus(ACTIVE_WINDOW), now)
             val byKind = follows.countsByKind()
             val followedNights = series.count()
             metrics.publish(counts, byKind, followedNights)
             logger.debug { "Account gauges: $counts, follows $byKind, series $followedNights" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Account gauges: refresh failed, the gauges keep their last values" }
         }
-    }
 
     private companion object {
         val ACTIVE_WINDOW: Duration = Duration.ofDays(30)
