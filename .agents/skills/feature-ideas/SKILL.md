@@ -18,8 +18,8 @@ and the privacy rules before it is shown.
   write it. A wrong issue number in an idea becomes a wrong issue number in the issue filed from it.
 - **The privacy rules filter the list. They are not a footnote.** Read AGENTS.md § Privacy & GDPR first. An idea that stores something on the visitor's
   device, loads a third-party resource, makes an outbound call from the browser, or adds personal data is **a decision, not a feature**. Show it as one.
-- **Respect what the project already ruled out.** Do not propose scraping Resident Advisor (its terms forbid automated access, #356), tracking, or an
-  embedded third-party player.
+- **Respect what the project already ruled out.** Do not propose tracking or an embedded third-party player. Never script Resident Advisor, and
+  propose nothing that does. A read in the operator's Chrome follows [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
 - **Accounts exist** (`events-bff/.../account/`: sign-in, follows, notifications). An account-bound idea is allowed. It is still a privacy decision: name its legal
   basis, retention and deletion route (AGENTS.md § Privacy & GDPR), and the deployed-system suites it touches (`fixtures/accounts.sql`,
   `scripts/account-isolation.sh`; AGENTS.md § Deployed-system suites).

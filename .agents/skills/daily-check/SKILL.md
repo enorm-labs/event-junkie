@@ -213,10 +213,10 @@ jq --arg cut "$(date -u -v-14d +%FT%TZ 2>/dev/null || date -u -d '14 days ago' +
   source ADR-048 approved. A programme printed only in an image: `--json`, download the post's `media_url` into the scratchpad, and read the image.
   Read a venue the nightly Instagram pass covers (`GET http://localhost:28081/api/admin/instagram/venues`) too: a flyer often leaves nights out.
   Never open Instagram in Chrome. It stops at its splash screen.
-- **A programme on `ra.co`**: RA's terms forbid any automated access (#356), so no script and no API reads it. Ask once in the action list: "Read
-  the <n> RA pages in your Chrome?" On the operator's yes, the agent reads each page once in the operator's Chrome (`claude-in-chrome`): one page
-  view per venue of today's 8, never a loop. Wait about 3 seconds after `navigate` before `get_page_text`. RA routes on the client, and an early
-  read returns the previous page. RA lists every night of a club, and a venue's Instagram flyer often lists only some.
+- **A programme on `ra.co`**: Never script Resident Advisor. A read in the operator's Chrome follows
+  [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
+  The agent reads the club page of each such venue of today's 8 under that rule, without asking. RA lists every night of a club, and a venue's
+  Instagram flyer often lists only some. Without `claude-in-chrome`, such a venue stays MANUAL ONLY, with the link.
 - **A programme on Facebook only**: ACT, the link for the operator.
 - **Every other venue**: one subagent for the 8 reads each programme once, with the `USER_AGENT` of `scripts/musicbrainz-match.py`, after its
   `robots.txt`. It compares the dated events in scope ([EVENT_SCOPE.md](../../../docs/EVENT_SCOPE.md)) with the held ones,
@@ -273,7 +273,7 @@ A source disabled on purpose, such as a takedown, keeps its last status and does
 **A disabled source whose issue has a `Manual read: <url>` line** is checked by hand while it stays disabled. The line names the page
 that still carries the venue's programme, such as a ticket shop behind a bot queue: #6173 names Peter Edel's Eventim Light page. A script
 does not read that page, because a bot queue is there to stop one. Read it as the RA pages are read in Step 5's manual venues. Ask
-once in the action list, together with the RA question. On the operator's yes, read the page once in the operator's Chrome
+once in the action list. On the operator's yes, read the page once in the operator's Chrome
 (`claude-in-chrome`): one page view, never a loop. If the page shows a queue, wait for the operator's browser to come through it. Compare its
 dated events with the held ones (`GET http://localhost:28080/api/events?venue=<venue slug>&from=<today>`, paged), and write proposals as
 `M<venue id>-<n>` into `temp/manual-venues-<YYYY-MM-DD>.md`. They are applied by the manual-venue rule. A held event that the page no longer
@@ -346,7 +346,7 @@ python3 scripts/event-gaps.py due
 
 "DUE" comes about twice a week. Then run [`/event-gaps --no-browser`](../event-gaps/SKILL.md) as that prompt says, and carry its "What to do" lines and
 its held line into this report, with the link. Its gaps stay proposals, also in auto mode: Step 8 files and enters nothing from it. Ask once in the action
-list, together with the RA question: "Read the four browser sites in your Chrome?" "not due" is one line under Data.
+list: "Read the four browser sites in your Chrome?" "not due" is one line under Data.
 
 **The knowledge notes.** Needs no tunnel, and any checkout will do:
 
