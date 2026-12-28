@@ -28,7 +28,8 @@ import java.time.LocalDate
  * (#5474): an item without it is [ScrapedEvent.venueUnconfirmed] until its page names the hall. The
  * featured block repeats a night and can still show yesterday's, so a night is kept once and a past
  * one is dropped. A night with an added show names both after a bar, `… | Zusatzshow 18 Uhr · 20:30 Uhr ausverkauft`, and
- * that tail is cut: the event page gives each show its own row and sold-out flag (#7255).
+ * that tail is cut: the event page gives each show its own row and sold-out flag (#7255). A booking note in brackets,
+ * `… (Reservierungen noch möglich!)`, is cut too (#7544).
  */
 class ZigZagOverviewPageScraper(
     private val eventSource: EventSource,
@@ -59,7 +60,7 @@ class ZigZagOverviewPageScraper(
         val listed = link.text().trim().ifEmpty { error("No title found") }
         val prefixed = listed.startsWith(HALL_PREFIX, ignoreCase = true)
         if (prefixed && !hall) return null
-        val title = (if (prefixed) listed.substring(HALL_PREFIX.length).trim() else listed).replace(SHOWS_TAIL, "")
+        val title = (if (prefixed) listed.substring(HALL_PREFIX.length).trim() else listed).replace(SHOWS_TAIL, "").replace(BOOKING_NOTE, "")
 
         val eventDate = parseDate(item.textAt("time.summary-metadata-item--date"))
         if (eventDate == null) {
@@ -100,6 +101,9 @@ class ZigZagOverviewPageScraper(
 
         /** The shows' clocks after the title, with a show's status: ` | Zusatzshow 18 Uhr · 20:30 Uhr ausverkauft`. */
         val SHOWS_TAIL = Regex("""\s*\|\s*zusatzshow\b.*$""", RegexOption.IGNORE_CASE)
+
+        /** Seats still free, after the title: ` (Reservierungen noch möglich!)`. A style or band suffix in brackets stays. */
+        val BOOKING_NOTE = Regex("""\s*\(\s*reservierung(?:en)?\b[^()]*\)\s*$""", RegexOption.IGNORE_CASE)
 
         /** A paragraph of its own, or one the blurb runs straight on from: `(Jazz)Tradition trifft …`. */
         val STYLE = Regex("""^\(([^()]+)\)""")
