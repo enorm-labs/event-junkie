@@ -268,6 +268,46 @@ class VoidClubOverviewPageScraperTest {
             )
     }
 
+    @Test
+    fun `reads a billing with floor headings block by block, each act on its floor`() {
+        // Event 21654, RAVE2RAVE on 2027-01-29, as the live page billed its three floors (#7543).
+        val lineup =
+            """
+            <br>
+            <strong>Hall of Souls · from 00:00</strong><br>
+            Peak Time to Melodic Hard Techno &amp; Hard Dance<br>
+            Patrick Scuro (Extended Set), VALTTERI (FI), Gerrit X
+            <br><br>
+            <strong>Soul Chamber · from 22:00</strong><br>
+            Trance &amp; Bounce<br>
+            Sievert Serviert, Ola Roström (SE), RichBeat, dB.R, Andriiic (CL)
+            <br><br>
+            <strong>Soul Lounge · from 22:00</strong><br>
+            Newcomer Floor<br>
+            Caelestis (NL), Franco Čepulo (IE), Rikø, Be2bibi
+            """.trimIndent()
+        val card = card(label = "Friday, January 29", day = "FRI", number = "29", month = "JAN", lineup = lineup)
+
+        val artists = scraper.scrape(Jsoup.parse(card, baseUrl), baseUrl).single().artists
+
+        artists.map { it.name to it.stage } shouldContainExactly
+            listOf(
+                "Patrick Scuro" to "Hall of Souls",
+                "VALTTERI" to "Hall of Souls",
+                "Gerrit X" to "Hall of Souls",
+                "Sievert Serviert" to "Soul Chamber",
+                "Ola Roström" to "Soul Chamber",
+                "RichBeat" to "Soul Chamber",
+                "dB.R" to "Soul Chamber",
+                "Andriiic" to "Soul Chamber",
+                "Caelestis" to "Soul Lounge",
+                "Franco Čepulo" to "Soul Lounge",
+                "Rikø" to "Soul Lounge",
+                "Be2bibi" to "Soul Lounge"
+            )
+        artists.none { it.setStart != null } shouldBe true
+    }
+
     /** One card in the live markup, dated by [label] and by the three rendered spans, with an optional DJ [lineup]. */
     private fun card(
         label: String,
