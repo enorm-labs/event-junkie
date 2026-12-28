@@ -708,6 +708,7 @@ private val NOISE_SUFFIXES = listOf("disco floor", "floor")
  * delimiters, noise suffixes stripped, looked up case-insensitively. A token matching nothing is
  * kept in title case, so an unseen genre is captured without a map change.
  *
+ * @param logUnknown false for a genre the code declares, such as a house genre: its unknown token is no news on the cluster.
  * @return canonical genre tag names, empty when the input is null or blank.
  *
  * ```
@@ -716,7 +717,10 @@ private val NOISE_SUFFIXES = listOf("disco floor", "floor")
  * normalizeGenre(null)                                           → []
  * ```
  */
-fun normalizeGenre(rawGenre: String?): List<String> = splitMixedGenres(genreTokens(rawGenre).flatMap { token -> resolveGenre(token) }.distinct())
+fun normalizeGenre(
+    rawGenre: String?,
+    logUnknown: Boolean = true
+): List<String> = splitMixedGenres(genreTokens(rawGenre).flatMap { token -> resolveGenre(token, logUnknown) }.distinct())
 
 /**
  * The tokens of [rawGenre] that [normalizeGenre] drops because they name no genre ([looksLikeGenre]),
@@ -764,8 +768,10 @@ private fun stripNoise(token: String): String {
 }
 
 /** [resolveGenreOrNull], with a log line for a token that names no genre. */
-private fun resolveGenre(token: String): List<String> =
-    resolveGenreOrNull(token) ?: emptyList<String>().also { logger.info { "Dropping non-genre token '$token'" } }
+private fun resolveGenre(
+    token: String,
+    logUnknown: Boolean
+): List<String> = resolveGenreOrNull(token, logUnknown) ?: emptyList<String>().also { logger.info { "Dropping non-genre token '$token'" } }
 
 /**
  * Resolves one cleaned token to canonical names, in order: direct synonym lookup; word-level
@@ -773,7 +779,10 @@ private fun resolveGenre(token: String): List<String> =
  * "Soul"]); else kept as a new genre only if it [looksLikeGenre]. Noise such as a lone letter or
  * a time ("from 8pm") returns an empty list. A token that is not a genre returns null.
  */
-private fun resolveGenreOrNull(token: String): List<String>? {
+private fun resolveGenreOrNull(
+    token: String,
+    logUnknown: Boolean = true
+): List<String>? {
     val lower = token.lowercase().trim()
 
     if (lower.length < 2) return emptyList()
@@ -808,7 +817,7 @@ private fun resolveGenreOrNull(token: String): List<String>? {
             .distinct()
             .ifEmpty { null }
     }
-    logger.info { "No synonym match for genre token '$token', using as-is" }
+    if (logUnknown) logger.info { "No synonym match for genre token '$token', using as-is" }
     val titleCased =
         token.split(" ").joinToString(" ") { word ->
             // Every hyphen part capitalized, the one subgenre spelling (#5592), and before the de-shout, so "dUBSTEP" is "Dubstep".
