@@ -272,7 +272,6 @@ test('leaves no description or image behind when the view changes', async ({ pag
 })
 
 test('every static page carries its own description', async ({ page }) => {
-  // Previously all of them served the one site-level description.
   const seen = new Set<string>()
 
   for (const path of ['/en', '/en/events', '/en/venues', '/en/about', '/en/legal/privacy']) {

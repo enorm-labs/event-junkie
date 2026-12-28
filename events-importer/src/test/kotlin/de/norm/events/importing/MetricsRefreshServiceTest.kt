@@ -171,10 +171,6 @@ class MetricsRefreshServiceTest {
             registry.find("importer.source.running").gauge()!!.value() shouldBe 3.0
         }
 
-    /**
-     * "Future" is relative to the injected clock, not to the wall clock — so this asserts the cutoff
-     * is the clock's today rather than whatever day the test happens to run on.
-     */
     @Test
     fun `future events are counted from the clock's today`() =
         runTest {
@@ -212,7 +208,7 @@ class MetricsRefreshServiceTest {
             registry.find("importer.source.last_success").tag("source", "never-run").gauge() shouldBe null
         }
 
-    /** #5806: a source enabled again starts its stale clock at the enable, not at a success from before it was disabled. */
+    /** #5806 */
     @Test
     fun `last_success is the enable time for a source enabled after its last success`() =
         runTest {
@@ -230,7 +226,6 @@ class MetricsRefreshServiceTest {
             lastSuccess("ran-since") shouldBe enabled.epochSecond.toDouble()
         }
 
-    /** An enable is not a success: a source that never succeeded keeps no last_success and has_succeeded 0. */
     @Test
     fun `an enable gives a never-succeeded source no last_success`() =
         runTest {
@@ -247,7 +242,7 @@ class MetricsRefreshServiceTest {
                 .value() shouldBe 0.0
         }
 
-    /** #6282: a disable silences the source on the next tick, without a restart, and an enable brings it back. */
+    /** #6282 */
     @Test
     fun `a disabled source loses its per-source gauges on the next tick, and an enable publishes them again`() =
         runTest {
@@ -360,13 +355,8 @@ class MetricsRefreshServiceTest {
         }
 
     /**
-     * The regression this column exists to close (#415).
-     *
-     * Before `last_success_at`, this service filtered on `status == SUCCESS` and read `last_import_at`
-     * — so the moment a source started failing, its `last_success` series **disappeared**. That is the
-     * exact instant the staleness alert is supposed to fire, and an alert on
-     * `time() - importer_source_last_success_seconds > 3 * interval` has nothing to evaluate when the
-     * series is gone. The gauge went quiet precisely because the thing it watches broke.
+     * #415: a failing source keeps its `last_success` series. Without it the staleness alert has nothing
+     * to evaluate at the moment it should fire.
      */
     @Test
     fun `a source that is failing now still publishes the success it had before`() =
@@ -412,8 +402,8 @@ class MetricsRefreshServiceTest {
     /**
      * #700: the per-source count, published from the database rather than accumulated in-process.
      *
-     * `db.events{horizon="future"}` is the whole catalogue, so one venue of eighty-six going silent
-     * moves it by a rounding error. This is the number that sees it.
+     * `db.events{horizon="future"}` is the whole catalogue, so one venue going silent moves it by a
+     * rounding error. This is the number that sees it.
      */
     @Test
     fun `every source publishes the future events it holds`() =

@@ -78,14 +78,11 @@ function surpriseMe() {
   <main class="mx-auto max-w-5xl space-y-12 p-4 sm:p-8">
     <section class="relative pt-8 pb-12 sm:pt-6 sm:pb-16">
       <div class="relative flex flex-col items-center gap-5 text-center">
-        <!-- The stamp carries both the name and the tagline as artwork, per locale. The ambient
-             glow went with the pulse mark — its premise was that the mark is its light source, and
-             a rubber stamp is ink, not light. -->
+        <!-- The stamp carries both the name and the tagline as artwork, per locale. No ambient
+             glow: a rubber stamp is ink, not a light source. -->
         <ClubStamp class="w-full max-w-lg text-foreground" />
-        <!-- The accessible equivalent of the artwork above, so it says the same words. It replaces
-             the separate tagline line the stamp now contains — which was hard-coded English and so
-             showed the wrong language on /de; `footer.tagline` is the catalogue's tagline rather
-             than a footer string, and the footer already reads it. -->
+        <!-- The accessible equivalent of the artwork above, so it says the same words. `footer.tagline`
+             is the catalogue's tagline rather than a footer string, and the footer already reads it. -->
         <h1 class="sr-only">Event Junkie — {{ t('footer.tagline') }}</h1>
         <!-- The list is the primary way in: the sections below are already a list, and a visitor
              who wants more of it wants the filters, not a month grid. The calendar stays one click
@@ -113,8 +110,8 @@ function surpriseMe() {
       </div>
     </section>
 
-    <!-- Pulled up into the hero's bottom padding: with the section rhythm on top it sat about
-         100px below the buttons. `mb-8` replaces the rhythm's margin below, so Today follows the
+    <!-- Pulled up into the hero's bottom padding: the section rhythm would leave it about 100px
+         below the buttons. `mb-8` replaces the rhythm's margin below, so Today follows the
          notice it belongs to. One block, so the festival notice and the market teaser share one
          rule; `empty:hidden` keeps an empty block from pulling the next section up. -->
     <div class="-mt-12 mb-8 empty:hidden sm:-mt-14">
