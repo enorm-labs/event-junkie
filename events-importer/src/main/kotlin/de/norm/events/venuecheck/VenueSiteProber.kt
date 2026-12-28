@@ -1,12 +1,12 @@
 package de.norm.events.venuecheck
 
+import de.norm.events.common.rethrowIfCancelled
 import de.norm.events.scraper.LogFields
 import de.norm.events.scraper.RobotsDisallowedException
 import de.norm.events.scraper.SCRAPER_WEB_CLIENT
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.Level
 import io.netty.channel.ConnectTimeoutException
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.reactor.awaitSingleOrNull
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
@@ -54,7 +54,7 @@ class VenueSiteProber(
     }
 
     /** Probes one URL. A fault is an outcome, never a throw; only a cancellation propagates. */
-    @Suppress("TooGenericExceptionCaught") // Every transport fault is an outcome; one dead site must not stop the pass.
+    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Every transport fault is an outcome; one dead site must not stop the pass.
     suspend fun probe(url: String): ProbeResult {
         if (ForbiddenHosts.isForbidden(url)) return ProbeResult(url, SiteOutcome.SKIPPED)
         return try {
@@ -81,9 +81,8 @@ class VenueSiteProber(
                 payload = mapOf(LogFields.URL to url, LogFields.HTTP_STATUS to status)
             }
             ProbeResult(url, outcome, status)
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            rethrowIfCancelled()
             classify(url, e)
         }
     }

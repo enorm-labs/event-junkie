@@ -1,10 +1,10 @@
 package de.norm.events.importing
 
+import de.norm.events.common.rethrowIfCancelled
 import de.norm.events.scraper.AcceptedLimitations
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.TrackedField
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.toList
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
@@ -45,16 +45,15 @@ class FieldCoverageService(
      * scraper produced rather than the rows in the database, which also hold what earlier runs
      * wrote. Returns the fields that flagged.
      */
-    @Suppress("TooGenericExceptionCaught") // Intentional: measurement must not be able to fail an import
+    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Intentional: measurement must not be able to fail an import
     suspend fun record(
         source: EventSourceEntity,
         events: Collection<ScrapedEvent>
     ): List<CoverageFinding> =
         try {
             measure(source, events)
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            rethrowIfCancelled()
             // A measurement that can fail an import is worse than no measurement, guaranteed here so every
             // caller gets it. This runs after the upsert committed, so a throw would report a failed run
             // that wrote every event and back the source off. The visible cost is a gap in one source's
