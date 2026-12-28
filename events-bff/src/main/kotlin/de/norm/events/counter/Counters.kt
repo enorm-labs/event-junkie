@@ -2,7 +2,7 @@ package de.norm.events.counter
 
 import de.norm.events.common.BERLIN
 import de.norm.events.common.ClientKind
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -70,21 +70,16 @@ class Counters(
         userAgent: String?
     ) = addSite(feature.count, userAgent)
 
-    // A failed write is logged and the job runs again; `rethrowIfCancelled` keeps a cancellation a cancellation.
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation")
     @Scheduled(fixedDelayString = "\${app.counters.flush-interval-ms:60000}")
     suspend fun flush() {
         val eventRows = drain(events)
         val siteRows = drain(site)
         if (eventRows.isEmpty() && siteRows.isEmpty()) return
-        try {
+        // A failed write loses the counts rather than keeping them for the next minute: a database that refuses them
+        // for long would otherwise grow this map without a bound.
+        runScheduled(logger, "Counters lost ${eventRows.size} event row(s) and ${siteRows.size} site row(s): the write failed") {
             store.add(eventRows, siteRows)
             logger.debug { "Counters flushed ${eventRows.size} event row(s) and ${siteRows.size} site row(s)" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            // The counts are lost rather than kept for the next minute: a database that refuses them for long would
-            // otherwise grow this map without a bound.
-            logger.warn(e) { "Counters lost ${eventRows.size} event row(s) and ${siteRows.size} site row(s): the write failed" }
         }
     }
 
