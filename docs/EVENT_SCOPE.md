@@ -163,6 +163,13 @@ marks it `for-children`. **A sing-along is out when the audience is the choir.**
 the songs, and no act is on stage. The `Yes Choir!` evenings are this format. The word `Mitsing` or `sing-along` alone
 does not decide it, so a predicate names the choir format and not the word.
 
+**An ice disco is in when the venue bills its DJs.** It is a club night on an ice rink, and the guests come for the DJs.
+Komplex Berlin's `… on Ice` nights are examples. It is a `PARTY`.
+
+**A market day is out when the venue bills no act.** A DJ set beside the stalls does not make it a performance.
+Lokschuppen's `wieder: BOILER ROOM SETUP + MARKETPLACE` Sundays are this format. The same day is in when the venue
+bills an act.
+
 **Gärten der Welt** set the precedent: 28 of its 41 upcoming rows were park activities. Importing them would have
 swamped the actual programme — the Arena concerts, the open-air cinema, the park festivals. It would present a concert
 venue as a tour operator. Each venue that mixes these into its programme has one predicate, on the signal its page gives:
