@@ -565,7 +565,7 @@ object AcceptedLimitations {
     val houseFamilies: Map<String, List<String>> by lazy {
         declarations
             .flatMap { declaration ->
-                val families = normalizeGenre(declaration.houseGenre).mapNotNull { genreFamily(SlugGenerator.slugify(it))?.slug }.distinct()
+                val families = normalizeGenre(declaration.houseGenre, logUnknown = false).mapNotNull { genreFamily(SlugGenerator.slugify(it))?.slug }.distinct()
                 if (families.isEmpty()) emptyList() else declaration.sources.map { it.name to families }
             }.toMap()
     }
