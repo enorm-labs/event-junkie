@@ -76,6 +76,13 @@ class TresorOverviewPageScraperTest {
     }
 
     @Test
+    fun `drops a credit for the night's video, which the listing bills as a floor's act`() {
+        // #7540: the 28.–31.12 nights list `Live Video Performance by Pixelflowers` on the Globus floor.
+        actsOf("Live Video Performance by Pixelflowers", "Globus") shouldBe emptyList()
+        actsOf("Floorplan", "Globus").map { it.name } shouldBe listOf("Floorplan")
+    }
+
+    @Test
     fun `reduces a branded floor label to the room it names`() {
         // The venue writes labels like "Globus x Black Rave Culture" and
         // "Tresor New Faces hosted by Grab The Groove / 23h", which would otherwise make a new
