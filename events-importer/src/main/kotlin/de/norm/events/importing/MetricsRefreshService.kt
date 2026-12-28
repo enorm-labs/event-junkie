@@ -1,13 +1,14 @@
 package de.norm.events.importing
 
 import de.norm.events.artist.ArtistRepository
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import de.norm.events.enrichment.DiscogsLookupService
 import de.norm.events.enrichment.EnrichmentMetrics
 import de.norm.events.event.EventRepository
 import de.norm.events.scraper.KNOWN_QUIET_SOURCES
 import de.norm.events.scraper.ScrapeFailureReason
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.Level
 import kotlinx.coroutines.flow.toList
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
@@ -60,9 +61,8 @@ class MetricsRefreshService(
      * itself detectable (`changes()` over a window), and this line says why it stopped.
      */
     @Scheduled(fixedDelayString = $$"${app.metrics.refresh-interval-ms:60000}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Intentional: monitoring must not be able to fail the application
     suspend fun refreshGauges() {
-        try {
+        runScheduled(logger, "Could not refresh the metric gauges; they keep their previous values", Level.WARN) {
             metrics.updateEventCounts(
                 total = eventRepository.count(),
                 future = eventRepository.countByEventDateGreaterThanEqual(LocalDate.now(clock))
@@ -73,9 +73,6 @@ class MetricsRefreshService(
             enrichmentMetrics.updateDiscogsUnchecked(discogsLookupService.backlog())
             republishSourceState()
             republishFailedSources()
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Could not refresh the metric gauges; they keep their previous values" }
         }
     }
 

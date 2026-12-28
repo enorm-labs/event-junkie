@@ -30,7 +30,7 @@ class OrphanArtistSweep(
 
     /** 03:30 UTC, after the data-quality snapshot, so that day's snapshot still counts these rows. */
     @Scheduled(cron = $$"${app.artists.orphan-sweep-cron:0 30 3 * * *}")
-    suspend fun sweep() = runScheduled("Orphan artist sweep", logger) { runOnce() }
+    suspend fun sweep() = runScheduled(logger, "Orphan artist sweep failed") { runOnce() }
 
     /** One pass: the number of rows deleted, or `null` when an import was running and nothing ran. */
     suspend fun runOnce(): Long? =

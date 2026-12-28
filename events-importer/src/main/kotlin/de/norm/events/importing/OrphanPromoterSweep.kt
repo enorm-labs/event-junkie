@@ -30,7 +30,7 @@ class OrphanPromoterSweep(
 
     /** 03:40 UTC, after the orphan artist sweep and before the venue programme sweep. */
     @Scheduled(cron = $$"${app.promoters.orphan-sweep-cron:0 40 3 * * *}")
-    suspend fun sweep() = runScheduled("Orphan promoter sweep", logger) { runOnce() }
+    suspend fun sweep() = runScheduled(logger, "Orphan promoter sweep failed") { runOnce() }
 
     /** One pass: the slugs deleted, or `null` when an import was running and nothing ran. */
     suspend fun runOnce(): List<String>? =

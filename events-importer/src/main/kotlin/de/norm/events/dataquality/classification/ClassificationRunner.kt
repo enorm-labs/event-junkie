@@ -82,7 +82,7 @@ class ClassificationRunner(
     }
 
     @Scheduled(cron = $$"${app.data-quality.classification.cron:$${ClassificationProperties.DEFAULT_CRON}}")
-    suspend fun nightly() = runScheduled("Nightly event classification", logger) { runNightly() }
+    suspend fun nightly() = runScheduled(logger, "Nightly event classification failed") { runNightly() }
 
     /** One pass, or `null` when another run held the lock or the month's budget is spent. */
     suspend fun runNightly(): NightlyPassResult? = lock.tryWithLock({ logger.warn { "Nightly event classification skipped: another run is going" } }) { pass() }

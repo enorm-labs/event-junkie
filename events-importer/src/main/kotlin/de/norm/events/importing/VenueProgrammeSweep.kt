@@ -30,7 +30,7 @@ class VenueProgrammeSweep(
 
     /** 03:45 UTC, after the orphan artist sweep, while no scheduled import is likely to run. */
     @Scheduled(cron = $$"${app.venues.programme-sweep-cron:0 45 3 * * *}")
-    suspend fun sweep() = runScheduled("Venue programme sweep", logger) { runOnce() }
+    suspend fun sweep() = runScheduled(logger, "Venue programme sweep failed") { runOnce() }
 
     /** One pass: the number of venue rows changed, or `null` when an import was running and nothing ran. */
     suspend fun runOnce(): Long? =

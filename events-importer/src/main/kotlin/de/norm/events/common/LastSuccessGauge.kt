@@ -1,6 +1,7 @@
 package de.norm.events.common
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.Level
 import io.micrometer.core.instrument.MeterRegistry
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicLong
@@ -23,22 +24,18 @@ interface LastSuccess {
  * Seeds from [newest], the newest pass a store holds, and logs the outcome with [job] in front. A start must not fail on
  * a gauge, so a failure leaves it at 0 with a `WARN`.
  */
-@Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // rethrowIfCancelled() rethrows; detekt cannot see it.
 suspend fun LastSuccess.seedFrom(
     job: String,
     newest: suspend () -> Instant?
 ) {
-    try {
+    runScheduled(logger, "$job gauge not seeded", Level.WARN) {
         val at = newest()
         if (at == null) {
             logger.info { "$job gauge not seeded: nothing stored yet" }
-            return
+            return@runScheduled
         }
         seed(at)
         logger.info { "$job gauge seeded from $at" }
-    } catch (e: Exception) {
-        rethrowIfCancelled()
-        logger.warn(e) { "$job gauge not seeded" }
     }
 }
 

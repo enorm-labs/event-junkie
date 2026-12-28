@@ -79,7 +79,7 @@ class InstagramDraftRunner(
     fun startPass(): Job = scope.launchLocked(lock, "Instagram pass", logger, ::InstagramRunInProgressException) { pass() }
 
     @Scheduled(cron = $$"${app.instagram.cron:$${InstagramProperties.DEFAULT_CRON}}")
-    suspend fun daily() = runScheduled("The Instagram pass", logger) { runDaily() }
+    suspend fun daily() = runScheduled(logger, "The Instagram pass failed") { runDaily() }
 
     /** One pass, or `null` when another run held the lock. */
     suspend fun runDaily(): InstagramPassResult? = lock.tryWithLock({ logger.warn { "The Instagram pass was skipped: another run is going" } }) { pass() }

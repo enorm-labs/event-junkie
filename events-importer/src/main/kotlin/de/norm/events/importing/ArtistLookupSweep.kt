@@ -79,7 +79,7 @@ class ArtistLookupSweep(
     )
     suspend fun tick() {
         if (!enabled) return
-        runScheduled("Artist lookup tick", logger) { sweep() }
+        runScheduled(logger, "Artist lookup tick failed") { sweep() }
     }
 
     /**

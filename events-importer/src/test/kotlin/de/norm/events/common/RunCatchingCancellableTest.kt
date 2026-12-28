@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.Level
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
@@ -80,7 +81,7 @@ class RunCatchingCancellableTest {
         runTest {
             var ran = false
 
-            runScheduled("Orphan artist sweep", testLogger) { ran = true }
+            runScheduled(testLogger, "Orphan artist sweep failed") { ran = true }
 
             ran shouldBe true
             appender.list.shouldBeEmpty()
@@ -89,11 +90,22 @@ class RunCatchingCancellableTest {
     @Test
     fun `runScheduled logs a failure as one ERROR line naming the pass, and swallows it`() =
         runTest {
-            runScheduled("Orphan artist sweep", testLogger) { error("database gone") }
+            runScheduled(testLogger, "Orphan artist sweep failed") { error("database gone") }
 
             val event = appender.list.single()
             event.level shouldBe LogbackLevel.ERROR
             event.formattedMessage shouldBe "Orphan artist sweep failed"
+            event.throwableProxy.message shouldBe "database gone"
+        }
+
+    @Test
+    fun `runScheduled logs at the level it is given`() =
+        runTest {
+            runScheduled(testLogger, "Could not refresh the gauges", Level.WARN) { error("database gone") }
+
+            val event = appender.list.single()
+            event.level shouldBe LogbackLevel.WARN
+            event.formattedMessage shouldBe "Could not refresh the gauges"
             event.throwableProxy.message shouldBe "database gone"
         }
 
@@ -104,7 +116,7 @@ class RunCatchingCancellableTest {
             val job =
                 launch {
                     cancel()
-                    runScheduled("Orphan artist sweep", testLogger) { error("database gone") }
+                    runScheduled(testLogger, "Orphan artist sweep failed") { error("database gone") }
                     reachedAfter = true
                 }
             job.join()

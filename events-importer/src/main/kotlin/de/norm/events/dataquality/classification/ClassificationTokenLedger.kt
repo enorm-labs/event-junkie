@@ -2,8 +2,9 @@ package de.norm.events.dataquality.classification
 
 import de.norm.events.EVENTS_SCHEMA
 import de.norm.events.ai.TokenUsage
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.Level
 import io.micrometer.core.instrument.MeterRegistry
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.reactor.awaitSingleOrNull
@@ -90,13 +91,9 @@ class ClassificationTokenLedger(
      * minutes after midnight UTC on the 1st, not at the first run of the month (#5807).
      */
     @Scheduled(fixedDelayString = $$"${app.metrics.refresh-interval-ms:60000}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Intentional: a measurement must not fail the scheduler
     suspend fun refreshGauge() {
-        try {
+        runScheduled(logger, "Could not refresh this month's classification tokens; the gauge keeps its previous value", Level.WARN) {
             monthTotal()
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Could not refresh this month's classification tokens; the gauge keeps its previous value" }
         }
     }
 
