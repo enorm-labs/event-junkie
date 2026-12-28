@@ -2019,6 +2019,12 @@ export interface components {
              */
             endDate?: string | null;
             /**
+             * Format: time
+             * @description The time the event ends, on endDate. On an update, leaving the field out keeps the current value, and null clears it. With no endDate, the end is on eventDate, or on the next day when it is before startTime
+             * @example 01:00
+             */
+            endTime?: string | null;
+            /**
              * @description The languages spoken on stage or on screen, as ISO 639-1 codes: de, en, fr, es, it, tr, ru or pl. On an update, leaving the field out keeps the current languages, and an empty list clears them. An unknown code is a 400
              * @example [
              *       "ru"
@@ -2137,6 +2143,12 @@ export interface components {
              * @example 2026-12-31
              */
             endDate?: string | null;
+            /**
+             * Format: time-local
+             * @description Time the event ends, on endDate, or null
+             * @example 01:00
+             */
+            endTime?: string | null;
             /**
              * Format: time-local
              * @description Time when doors open to the public
@@ -3324,6 +3336,11 @@ export interface components {
              * @description The last day of a run; a change pins eventDate
              */
             endDate?: string | null;
+            /**
+             * Format: time
+             * @description The time the event ends; a change pins eventDate
+             */
+            endTime?: string | null;
             /** @description Sent, it replaces the spoken languages; an empty list clears them */
             spokenLanguages?: string[] | null;
             /** @description Sent, it replaces the extra event types; an empty list clears them */
