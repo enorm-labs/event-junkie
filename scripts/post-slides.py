@@ -17,8 +17,9 @@ venue once, on two slides of four. `draft` leaves out what a post of the last 7 
 day outside the post, so run it again right before the upload. Texts can hold {total} (events in those days, rounded
 down to tens), {picks} (events on the slides), {list} (one line per event), {venues} (the Instagram accounts of the
 venues, from their pages on the site) and {artists} (the accounts of the acts: up to three per concert or comedy night,
-the first-billed act of anything else). With {list} in the caption, each line mentions its own venue and acts, and
-{venues} and {artists} hold none. {photo} credits the cover photo, which the slide does not.
+the first-billed act of anything else, then the promoters that host it). With {list} in the caption, each line mentions
+its own venue, acts and promoters, and {venues} and {artists} hold none. {photo} credits the cover photo, which the
+slide does not.
 
 "cover" can take a "photo": "image" (an https URL, or a file in the post folder), "place", "author", "licence" (an
 SPDX id: CC0-1.0, PD or CC-BY-*), "source" (the file page) and "layout" (band or full). `draft` proposes a venue's
@@ -30,6 +31,7 @@ strip above the headline. A cover photo leaves it out: on a photo the motif is l
 
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
 title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
+"hosts": true tags the event's promoters in the caption. Without it, `build` names the promoter accounts it leaves out.
 
 A `fresh` post covers the events added to the site in the last 7 days, on any later date, so its slides and its list
 show each event's date. Its draft needs the forward that `scripts/ej.sh up production` opens.
@@ -1195,12 +1197,55 @@ def artist_handles(post, found, read_event, read_artist):
     return acts
 
 
+def promoter_handles(post, found, read_event, read_promoter):
+    """The accounts of the promoters of each event on the slides, as (handle, promoter) pairs by the event's slug.
+    The event's promoter summary carries no Instagram link, so each promoter's own page is read once."""
+    pages, hosts = {}, {}
+    for entry in entries(post):
+        pairs = {}
+        for promoter in read_event(entry["slug"]).get("promoters") or []:
+            if promoter["slug"] not in pages:
+                pages[promoter["slug"]] = read_promoter(promoter["slug"])
+            page = pages[promoter["slug"]]
+            if name := handle(page.get("instagramUrl")):
+                pairs.setdefault(name, page.get("name") or name)
+        hosts[entry["slug"]] = list(pairs.items())
+    return hosts
+
+
+def chosen_hosts(post, hosts):
+    """[hosts] split into the events whose entry says "hosts": true and the others that have a promoter account."""
+    wanted = {x["slug"] for x in entries(post) if x.get("hosts") is True}
+    chosen = {slug: pairs for slug, pairs in hosts.items() if slug in wanted}
+    return chosen, {slug: pairs for slug, pairs in hosts.items() if slug not in wanted and pairs}
+
+
+def only_hosts(caption, hosts, others):
+    """The promoters' (handle, promoter) pairs the caption mentions, less the accounts it mentions as a venue or act."""
+    pairs = dict(pair for x in hosts.values() for pair in x)
+    return [
+        (h, p) for h, p in pairs.items() if h not in others and re.search(rf"(?<!\w)@{re.escape(h)}(?![\w.])", caption)
+    ]
+
+
+def too_many(caption, hosts):
+    """Why Instagram refuses the caption's mentions, or none. [hosts] are the promoter handles, the first to drop."""
+    if (count := mentions(caption)) <= MAX_MENTIONS:
+        return None
+    drop = f". Drop the promoters first: {' '.join(f'@{h}' for h in hosts)}" if hosts else ""
+    return f"No slides written. {count} mentions, and Instagram takes {MAX_MENTIONS}{drop}"
+
+
 def read_artist(slug):
     return picks.http_request(f"{picks.SITE}/api/artists/{slug}", headers={"User-Agent": picks.USER_AGENT})
 
 
 def read_event(slug):
     return picks.http_request(f"{picks.SITE}/api/events/{slug}", headers={"User-Agent": picks.USER_AGENT})
+
+
+def read_promoter(slug):
+    return picks.http_request(f"{picks.SITE}/api/promoters/{slug}", headers={"User-Agent": picks.USER_AGENT})
 
 
 def read_venue(slug):
@@ -1211,17 +1256,19 @@ def mentions(caption):
     return len(re.findall(r"(?<!\w)@\w", caption))
 
 
-def filler(post, found, total, handles=None, acts=None):
+def filler(post, found, total, handles=None, acts=None, hosts=None):
     """Replaces {total}, {picks}, {list}, {venues}, {artists} and {photo} in a text. Any other brace stays as written.
-    [handles] is each venue's account by its slug, [acts] each event's (account, act) pairs by its slug. A caption
-    with {list} mentions the accounts in each event's line, so {venues} and {artists} hold only what no line does."""
-    handles, acts = handles or {}, acts or {}
+    [handles] is each venue's account by its slug, [acts] and [hosts] each event's (account, name) pairs by its slug.
+    A caption with {list} mentions the accounts in each event's line, so {venues} and {artists} hold only what no
+    line does. The promoters follow the acts, and an account already mentioned for the event is not repeated."""
+    handles, acts, hosts = handles or {}, acts or {}, hosts or {}
+    tagged = {s: [h for h, _ in [*acts.get(s, ()), *hosts.get(s, ())]] for s in {*acts, *hosts}}
     listed, inline = [], "{list}" in post.get("caption", "")
     for entry in entries(post):
         event = found[entry["slug"]]
         venue = event["venue"]
         place = handles.get(venue.get("slug"))
-        tags = [h for h, _ in acts.get(entry["slug"], ()) if h != place]
+        tags = [h for h in dict.fromkeys(tagged.get(entry["slug"], ())) if h != place]
         title, name = entry.get("title") or event["title"], venue["name"]
         if inline:
             title += " (" + " ".join(f"@{h}" for h in tags) + ")" if tags else ""
@@ -1232,7 +1279,7 @@ def filler(post, found, total, handles=None, acts=None):
     rounded = max(total - 1, 0) // 10 * 10
     values = {"{total}": str(rounded), "{picks}": str(len(listed)), "{list}": "\n\n".join(listed)}
     places = [] if inline else list(dict.fromkeys(handles.values()))
-    shown = [] if inline else [h for h in dict.fromkeys(h for x in acts.values() for h, _ in x) if h not in places]
+    shown = [] if inline else [h for h in dict.fromkeys(h for x in tagged.values() for h in x) if h not in places]
     values["{venues}"] = "Venues: " + " ".join(f"@{h}" for h in places) if places else ""
     values["{artists}"] = "Artists: " + " ".join(f"@{h}" for h in shown) if shown else ""
     photo = post["cover"].get("photo")
@@ -1599,18 +1646,23 @@ def run_build(args):
             handles, without = venue_handles(post, found, read_venue)
         except (urllib.error.URLError, OSError) as error:
             raise SystemExit(f"cannot read a venue on {picks.SITE}: {error}") from error
-    acts = {}
+    acts, hosts, offered = {}, {}, {}
     if "{artists}" in post["caption"] or "{list}" in post["caption"]:
+        # The acts and the promoters come from one read of each event.
+        detail = functools.cache(read_event)
         try:
-            acts = artist_handles(post, found, read_event, read_artist)
+            acts = artist_handles(post, found, detail, read_artist)
+            hosts, offered = chosen_hosts(post, promoter_handles(post, found, detail, read_promoter))
         except (urllib.error.URLError, OSError) as error:
             raise SystemExit(f"cannot read an event on {picks.SITE}: {error}") from error
     total = sum(e.get("status") == "SCHEDULED" and not e.get("soldOut") for e in counted)
-    fill = filler(post, found, total, handles, acts)
+    fill = filler(post, found, total, handles, acts, hosts)
     # A post whose venues have no account leaves no gap where their line was.
     caption = re.sub(r"\n{3,}", "\n\n", fill(post["caption"])).strip() + "\n"
-    if mentions(caption) > MAX_MENTIONS:
-        raise SystemExit(f"No slides written. {mentions(caption)} mentions, and Instagram takes {MAX_MENTIONS}")
+    others = {*handles.values(), *(h for pairs in acts.values() for h, _ in pairs)}
+    hosted = only_hosts(caption, hosts, others)
+    if refused := too_many(caption, [h for h, _ in hosted]):
+        raise SystemExit(refused)
     folder = source.resolve().parent
     photo, extra = None, None
     if chosen := post["cover"].get("photo"):
@@ -1636,6 +1688,11 @@ def run_build(args):
         print(f"Not mentioned, no Instagram account on the site: {', '.join(without)}")
     for name, act in dict(pair for pairs in acts.values() for pair in pairs).items():
         print(f"Mentioned as an act, check it is theirs: @{name} for {act}")
+    for name, host in hosted:
+        print(f"Mentioned as a host, check it is theirs: @{name} for {host}")
+    for slug, pairs in offered.items():
+        named = ", ".join(f"@{h} for {p}" for h, p in pairs)
+        print(f'Not mentioned, a host has an account: {named}. Set "hosts": true on {slug} to tag it')
     if chosen:
         print(f"Photo by {chosen['author']}. Check it shows {chosen['place']} and no one up close")
         print(f"slide-1.jpg is the {chosen.get('layout', 'band')} layout, cover-alt.jpg the {other}")

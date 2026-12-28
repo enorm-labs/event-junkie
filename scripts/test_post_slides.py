@@ -192,6 +192,14 @@ def main():
         found = {"a": event("a", eventType=kind)}
         return m.artist_handles(post({"slug": "a"}), found, lambda _: {"lineup": billed[::-1]}, pages.get)["a"]
 
+    def hosted(*slugs):
+        """The promoter accounts of a post whose events bill [slugs], and how often each promoter page was read."""
+        reads = []
+        pages = {"p": {"name": "P", "instagramUrl": f"{insta}p.host/"}, "q": {"name": "Q", "instagramUrl": None}}
+        bills = {s: {"promoters": [{"slug": x} for x in ("p", "q")]} for s in slugs}
+        read = lambda x: reads.append(x) or pages[x]  # noqa: E731
+        return m.promoter_handles(post(*({"slug": s} for s in slugs)), {}, bills.get, read), reads
+
     listed = post({"slug": "a"}, {"slug": "b"}) | {"caption": "{list}"}
     two = {"a": event("a"), "b": event("b", "2026-12-26")}
     photo = {"image": "https://x.de/1.jpg", "place": "Lido", "author": "A B", "licence": "CC-BY-2.0"}
@@ -626,6 +634,46 @@ def main():
                 "{list}\n{venues}{artists}"
             )
             == "Fri: A (@x @y) at Club (@club)\n\nSat: B at Club (@club)\n",
+        ),
+        (
+            "a listed event mentions its promoters after its acts",
+            m.filler(listed, two, 0, {"club": "club"}, {"a": [("x", "")]}, {"a": [("host", ""), ("x", "")]})("{list}")
+            == "Fri: A (@x @host) at Club (@club)\n\nSat: B at Club (@club)",
+        ),
+        (
+            "a promoter whose account is the venue's is mentioned once",
+            m.filler(listed, two, 0, {"club": "club"}, {}, {"b": [("club", "")]})("{list}")
+            == "Fri: A at Club (@club)\n\nSat: B at Club (@club)",
+        ),
+        (
+            "without a list the promoters follow the acts on the artist line",
+            m.filler(post(), {}, 0, {"club": "club"}, {"a": [("a", "")]}, {"a": [("club", ""), ("h", "")]})(
+                "{venues}\n{artists}"
+            )
+            == "Venues: @club\nArtists: @a @h",
+        ),
+        (
+            "each promoter page is read once, and one without an account mentions none",
+            hosted("a", "b") == ({"a": [("p.host", "P")], "b": [("p.host", "P")]}, ["p", "q"]),
+        ),
+        (
+            "past the mention limit the promoters are named to drop first",
+            m.too_many(" ".join(f"@a{i}" for i in range(21)), ["a3"])
+            == "No slides written. 21 mentions, and Instagram takes 20. Drop the promoters first: @a3",
+        ),
+        (
+            "a host is one the caption mentions as a host only, and a longer handle is not it",
+            m.only_hosts("A (@hostel @v) at V (@v)", {"a": [("host", "H"), ("v", "V")], "b": [("hostel", "L")]}, {"v"})
+            == [("hostel", "L")],
+        ),
+        ("twenty mentions pass", m.too_many(" ".join(f"@a{i}" for i in range(20)), {}) is None),
+        (
+            "only an event that asks for its hosts tags them, and the others are offered",
+            m.chosen_hosts(
+                post({"slug": "a", "hosts": True}, {"slug": "b"}, {"slug": "c"}),
+                {"a": [("x", "X")], "b": [("y", "Y")], "c": []},
+            )
+            == ({"a": [("x", "X")]}, {"b": [("y", "Y")]}),
         ),
         ("a credited photo under CC BY passes", photo_says() == []),
         ("a file in the post folder passes", photo_says(image="lido.jpg") == []),

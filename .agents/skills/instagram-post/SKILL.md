@@ -157,6 +157,11 @@ none: a festival's logo is its trademark, so its cover takes a photo or nothing.
 - **`{artists}` mentions the acts' accounts**, from the same links: the first three acts of a concert or a comedy night, and only the first-billed act of
   anything else, so a party with a dozen DJs stays one line. An act without a link mentions nobody in its place. `build` prints each act's handle beside
   its name. A wrong handle notifies a stranger, so the operator confirms each one before the upload. Mention no other person.
+- **The promoters that host an event are mentioned only when the operator picks them**, with `"hosts": true` on the event's entry in `post.json`.
+  `build` names each promoter account it leaves out, so show those to the operator with the draft and ask which events tag their host. A picked host goes
+  after the acts in the event's line, or on the `{artists}` line without `{list}`. A promoter whose account is the venue's or an act's is mentioned
+  once. `build` prints each host's handle beside its name, and the operator confirms each one. Host mentions count toward the 20, and `build` names
+  them first as the ones to drop.
 - **A published caption cannot be changed through the API.** The operator edits it in the app.
 - A number is `{total}` or `{picks}`, never typed, so a rebuild corrects it.
 
