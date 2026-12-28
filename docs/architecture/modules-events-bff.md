@@ -54,6 +54,7 @@ flowchart TD
     feed --> venue
     festival --> common
     genretag --> common
+    mail --> common
     musicbrainz --> common
     promoter --> common
     promoter --> image

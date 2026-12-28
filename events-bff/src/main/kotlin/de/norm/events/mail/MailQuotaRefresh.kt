@@ -1,8 +1,7 @@
 package de.norm.events.mail
 
+import de.norm.events.common.runScheduled
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.reactor.awaitSingle
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -37,19 +36,13 @@ class MailQuotaRefresh(
     private val client = webClients.baseUrl(baseUrl).build()
 
     @Scheduled(initialDelayString = "\${app.mail.quota.initial-delay}", fixedDelayString = "\${app.mail.quota.refresh}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Any failure ends this run with a WARN; the gauges keep their last values.
-    suspend fun refresh() {
-        try {
+    suspend fun refresh() =
+        runScheduled(logger, "Mail quota: reading the Scaleway count failed, the gauges keep their last values") {
             val count = get("project-consumption").path("monthly_emails_count").asLong()
             val free = get("offer-subscriptions").path("offer_subscriptions").maxOfOrNull { it.path("included_monthly_emails").asLong() } ?: 0
             metrics.publish(count, free, clock.instant())
             logger.info { "Mail quota: $count mails this month, $free included" }
-        } catch (e: Exception) {
-            // common.rethrowIfCancelled, inlined: mail depends on no module.
-            currentCoroutineContext().ensureActive()
-            logger.warn(e) { "Mail quota: reading the Scaleway count failed, the gauges keep their last values" }
         }
-    }
 
     private suspend fun get(path: String) =
         json.readTree(
