@@ -1,7 +1,7 @@
 package de.norm.events.transit
 
 import de.norm.events.common.ApiUserAgent
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runExclusive
 import de.norm.events.common.seedFrom
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineDispatcher
@@ -62,22 +62,13 @@ class TransitStopImportService(
     private val running = Mutex()
 
     /** Runs one import, or returns `null` when one is already running or this one failed. */
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // A pass that fails is logged here; the callers only start it.
-    suspend fun runOnce(): TransitImportSummary? {
-        if (!running.tryLock()) {
-            logger.info { "Transit stop import skipped: an import is already running" }
-            return null
-        }
-        return try {
-            pass()
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.error(e) { "Transit stop import from ${properties.gtfsUrl} failed; the stored stations stay" }
-            null
-        } finally {
-            running.unlock()
-        }
-    }
+    suspend fun runOnce(): TransitImportSummary? =
+        running.runExclusive(
+            "Transit stop import",
+            logger,
+            busy = "an import is already running",
+            failure = "Transit stop import from ${properties.gtfsUrl} failed; the stored stations stay"
+        ) { pass() }
 
     /** Starts the gauge from the newest stored import, so a restart does not hide the age until the next one. */
     suspend fun seedLastSuccess() = metrics.seedFrom("Transit stop import") { store.newestImportedAt() }

@@ -1,13 +1,14 @@
 package de.norm.events.instagram
 
+import de.norm.events.common.launchLocked
 import de.norm.events.common.runScheduled
+import de.norm.events.common.tryWithLock
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import org.springframework.beans.factory.DisposableBean
 import org.springframework.beans.factory.annotation.Qualifier
@@ -16,7 +17,6 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.OffsetDateTime
-import kotlin.coroutines.cancellation.CancellationException
 
 /** Why a pass ended before its last venue. */
 enum class InstagramPassStop { CALL_CAP, ACCESS_REFUSED, RATE_LIMIT }
@@ -72,46 +72,17 @@ class InstagramDraftRunner(
     /** Starts a read of one venue in the background. An unknown or switched-off venue and a running pass fail here. */
     suspend fun startVenue(slug: String): Job {
         val venue = venues.findVenues().firstOrNull { it.slug == slug } ?: throw InstagramVenueNotFoundException(slug)
-        return launchLocked("Instagram read of venue '$slug'") { read(venue, properties.maxPerRun) }
+        return scope.launchLocked(lock, "Instagram read of venue '$slug'", logger, ::InstagramRunInProgressException) { read(venue, properties.maxPerRun) }
     }
 
     /** Starts a whole pass in the background, as the schedule would. */
-    fun startPass(): Job = launchLocked("Instagram pass") { pass() }
+    fun startPass(): Job = scope.launchLocked(lock, "Instagram pass", logger, ::InstagramRunInProgressException) { pass() }
 
     @Scheduled(cron = $$"${app.instagram.cron:$${InstagramProperties.DEFAULT_CRON}}")
     suspend fun daily() = runScheduled("The Instagram pass", logger) { runDaily() }
 
     /** One pass, or `null` when another run held the lock. */
-    suspend fun runDaily(): InstagramPassResult? {
-        if (!lock.tryLock()) {
-            logger.warn { "The Instagram pass was skipped: another run is going" }
-            return null
-        }
-        return try {
-            pass()
-        } finally {
-            lock.unlock()
-        }
-    }
-
-    @Suppress("TooGenericExceptionCaught") // Background: a failure must not escape unlogged
-    private fun launchLocked(
-        what: String,
-        block: suspend () -> Unit
-    ): Job {
-        if (!lock.tryLock()) throw InstagramRunInProgressException()
-        return scope.launch {
-            try {
-                block()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.error(e) { "$what failed" }
-            } finally {
-                lock.unlock()
-            }
-        }
-    }
+    suspend fun runDaily(): InstagramPassResult? = lock.tryWithLock({ logger.warn { "The Instagram pass was skipped: another run is going" } }) { pass() }
 
     private suspend fun pass(): InstagramPassResult {
         val removed = repository.deletePendingCreatedBefore(OffsetDateTime.now(clock).minusDays(properties.pendingDays))

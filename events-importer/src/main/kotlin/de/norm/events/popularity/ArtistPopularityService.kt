@@ -2,6 +2,7 @@ package de.norm.events.popularity
 
 import de.norm.events.common.BERLIN
 import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runExclusive
 import de.norm.events.popularity.ArtistPopularityMetrics.Companion.FAILED
 import de.norm.events.popularity.ArtistPopularityMetrics.Companion.READ
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -38,25 +39,16 @@ class ArtistPopularityService(
     private val running = Mutex()
 
     /** Runs one pass, or returns `null` when reading is off, a pass is already running, or this one failed. */
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // A pass that fails is logged here; the callers only start it.
     suspend fun runOnce(): PopularitySummary? {
         if (!properties.enabled) {
             logger.info { "Artist popularity pass skipped: app.popularity.enabled is false" }
             return null
         }
-        if (!running.tryLock()) {
-            logger.info { "Artist popularity pass skipped: a pass is already running" }
-            return null
-        }
-        return try {
-            pass()
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.error(e) { "Artist popularity pass failed; the stored counts stay" }
-            null
-        } finally {
-            running.unlock()
-        }
+        return running.runExclusive(
+            "Artist popularity pass",
+            logger,
+            failure = "Artist popularity pass failed; the stored counts stay"
+        ) { pass() }
     }
 
     @Suppress("TooGenericExceptionCaught") // One failed batch is logged and counted; the next one runs.

@@ -1,6 +1,6 @@
 package de.norm.events.venuecheck
 
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runExclusive
 import de.norm.events.common.seedFrom
 import de.norm.events.scraper.LogFields
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -43,23 +43,11 @@ class VenueSiteCheckService(
     /** Held while a pass runs, so the schedule and the admin trigger never run two at once. */
     private val running = Mutex()
 
-    /** Runs one pass, or returns `null` when a pass is already running. */
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // A pass that fails is logged here; the callers only start it.
-    suspend fun runOnce(): SiteCheckSummary? {
-        if (!running.tryLock()) {
-            logger.info { "Venue site check skipped: a pass is already running" }
-            return null
-        }
-        return try {
+    /** Runs one pass, or returns `null` when a pass is already running or this one failed. */
+    suspend fun runOnce(): SiteCheckSummary? =
+        running.runExclusive("Venue site check", logger) {
             pass().also { metrics.markSucceeded(Instant.now(clock)) }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.error(e) { "Venue site check failed" }
-            null
-        } finally {
-            running.unlock()
         }
-    }
 
     /** Starts the gauge from the newest stored check, so a restart does not hide the age until the next pass. */
     suspend fun seedLastSuccess() = metrics.seedFrom("Venue site check") { store.newestCheckedAt() }
