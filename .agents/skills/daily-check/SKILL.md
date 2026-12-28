@@ -227,7 +227,8 @@ jq --arg cut "$(date -u -v-14d +%FT%TZ 2>/dev/null || date -u -d '14 days ago' +
   once in Chrome instead.
 
 All verdicts go into `temp/manual-venues-<YYYY-MM-DD>.md`, in the same shape for every source. On the operator's numbers: create each event by
-[`/admin-review` Step 8](../admin-review/SKILL.md)'s `CREATE` rule, then `PUT /api/admin/venues/{id}/programme-checked`. The same word marks a
+[`/admin-review` Step 8](../admin-review/SKILL.md)'s `CREATE` rule, and find each new act's account by its "An act's Instagram" rule. Then
+`PUT /api/admin/venues/{id}/programme-checked`. The same word marks a
 NOTHING MISSING venue checked. A venue whose proposals are not entered stays unchecked.
 
 **The problem reports** (#4399). Print one line, `<n> open problem reports`: what accounts reported on the detail pages and nobody resolved. One or

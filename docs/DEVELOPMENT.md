@@ -76,6 +76,18 @@ checked in. Claude Code then asks each person to approve it once, on first use. 
 Adding one for yourself alone is `claude mcp add`, whose `--scope` **defaults to `local`**, meaning the directory you run it in and no other. Run it from your
 home directory and it applies to your home directory. `--scope project` is what writes `.mcp.json`, and that is a change to the repository.
 
+**Brave's search server is one an operator adds for their own use.** The agents search instagram.com for an act's account through it (`/admin-review`'s
+"An act's Instagram"). It needs a Brave Search API key ([LINKS.md § 12](LINKS.md), CREDENTIALS.md #31). Save the key to `~/.config/brave-search/api-key`
+with mode `0600`, then run this once, from any directory:
+
+```sh
+claude mcp add --scope user brave-search -e BRAVE_API_KEY_FILE="$HOME/.config/brave-search/api-key" \
+  -- npx -y @brave/brave-search-mcp-server@2.2.0 --transport stdio
+```
+
+The version is pinned, as for any package from outside the repository. `--scope user` keeps it out of `.mcp.json`. Restart Claude Code after the
+change. Without the server, an agent uses its built-in web search, which finds fewer accounts.
+
 **Agents get four shared Claude Code plugins.** `enabledPlugins` in [`.claude/settings.json`](../.claude/settings.json) declares them:
 
 | Plugin                                   | What it gives an agent                                                                |

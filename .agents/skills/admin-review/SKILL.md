@@ -166,6 +166,16 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   Read the night's events again, paged. Then `POST $API/events` with `sourceId` `manual:<venue-slug>:<date>-<title-slug>`, the `permalink` as
   `sourceUrl`, and the acts as `artists` (`DJ` at a party, `HEADLINER` at a concert or a comedy night, `LIVE` for a live set at a party). Send `"priceCurrency": "EUR"`
   or leave the key out: `null` is a 400 "Field 'priceCurrency' must not be null." Approve the draft with the new event's `id`.
+- **An act's Instagram**: for each act the `CREATE` made new, or whose row holds no `instagramUrl`, after the event exists:
+    1. Take the handles the venue's flyer, caption or RA line-up tags for the act.
+    2. Search instagram.com for the name as billed, without an RA tag such as `(DE)` or `(1)`: first `<name> dj site:instagram.com`, then
+       `<name> berlin site:instagram.com`. At most two searches per act. Search with Brave's `brave_web_search` tool when the session has it
+       ([DEVELOPMENT.md](../../../docs/DEVELOPMENT.md)). Otherwise use the built-in web search with `allowed_domains: ["instagram.com"]`
+       and the same two queries without `site:`. On 2026-12-28 Brave found 4 of 6 checked accounts, and the built-in search 1 of 6.
+    3. Run `scripts/artist-instagram.py <artist id> <handle> [<handle>…] --env <env>` on the candidates. Write a `CONFIRMED` handle:
+       `PATCH $API/artists/<id>` with `{"instagramUrl": "https://www.instagram.com/<handle>/", "expect": {"instagramUrl": null}}`. List a `LIKELY`
+       handle for the operator, who compares the photos. Write nothing for `NO MATCH` or `UNREADABLE`.
+    4. Never open `instagram.com` in a browser (it stops at the splash screen), and never fetch it.
 - **`I…` `REJECT`**: `POST $API/instagram-drafts/<draft id>/reject`.
 - **`A…`**: `scripts/musicbrainz-review.py apply <env> <file>`, the dry run first, then `--apply`, with only the named rows left as `PROPOSE`.
 - **`V…`**: `scripts/admin-write.py venue <id> --env <env> --set <field>=<json> --apply`, one field: `reviewedAt` (now, `'"2026-12-27T12:00:00Z"'`),

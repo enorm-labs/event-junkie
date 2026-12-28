@@ -255,7 +255,19 @@ version. The links here are for people.
 
 ---
 
-## 12. Where the detail lives, in this repository
+## 12. Brave Search — the agents' web search
+
+The operator's agents search the web through Brave's API, through Brave's MCP server, set up per person (DEVELOPMENT.md). Nothing of the product calls it.
+A query holds what the agent searches for, such as an act's name.
+
+| Link                                               | What it is                                                                   | Status                  |
+| -------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------- |
+| <https://api-dashboard.search.brave.com/>          | **The API dashboard.** The key, the plan, and the month's queries against it | In use since 2026-12-28 |
+| <https://github.com/brave/brave-search-mcp-server> | Brave's MCP server, pinned in the `claude mcp add` line of DEVELOPMENT.md    | In use since 2026-12-28 |
+
+---
+
+## 13. Where the detail lives, in this repository
 
 | Document                                                    | Answers                                                                                       |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
