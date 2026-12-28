@@ -1,5 +1,5 @@
 import { buildScan, expectNoViolations, newScan, transitionsSettled } from './axe'
-import { expect, test } from './test'
+import { expect, test, type Page } from './test'
 import { json, mockBff } from './bff-mocks'
 import { displaySetting } from './header-nav'
 import { skipWithoutWebGL } from './webgl'
@@ -124,23 +124,41 @@ for (const route of dataRoutes) {
  * Past chips in light mode, where their token pair failed contrast (#2659). The mock puts its events on the window's
  * first day: the grid's 2026-07-27 is past the clock. A phone's list starts today, so a step back puts them in the past.
  */
-test('the calendar in light mode, with past events, has no detectable accessibility violations', async ({
-  page,
-  isMobile,
-}) => {
+async function openLightCalendar(page: Page): Promise<void> {
   await page.clock.setFixedTime(new Date('2026-08-15T16:00:00Z'))
   await mockBff(page)
   await page.goto('/en/calendar')
   await (await displaySetting(page, 'Theme', 'Light')).click()
   await expect(page.locator('html')).not.toHaveClass(/dark/)
-  if (isMobile) await page.getByRole('button', { name: /^Previous/ }).click()
+}
 
-  await expect(page.getByRole('link', { name: /Tonight Show/ })).toHaveClass(/\bfc-event-past\b/)
-  await transitionsSettled(page)
+test.describe('the calendar grid', () => {
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip(({ isMobile }) => isMobile, 'a phone shows the list')
 
-  const results = await buildScan(page).analyze()
+  test('in light mode, with past events, has no detectable accessibility violations', async ({ page }) => {
+    await openLightCalendar(page)
 
-  expectNoViolations(results)
+    await expect(page.getByRole('link', { name: /Tonight Show/ })).toHaveClass(/\bfc-event-past\b/)
+    await transitionsSettled(page)
+
+    expectNoViolations(await buildScan(page).analyze())
+  })
+})
+
+test.describe('the calendar list', () => {
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip(({ isMobile }) => !isMobile, 'a desktop shows the grid')
+
+  test('in light mode, with past events, has no detectable accessibility violations', async ({ page }) => {
+    await openLightCalendar(page)
+    await page.getByRole('button', { name: /^Previous/ }).click()
+
+    await expect(page.getByRole('link', { name: /Tonight Show/ })).toHaveClass(/\bfc-event-past\b/)
+    await transitionsSettled(page)
+
+    expectNoViolations(await buildScan(page).analyze())
+  })
 })
 
 /** The header search, open over the page with every kind of result: a dialog the static pass never opens. */
