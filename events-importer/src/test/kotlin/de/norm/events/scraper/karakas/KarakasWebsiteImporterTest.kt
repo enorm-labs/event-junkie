@@ -3,6 +3,7 @@ package de.norm.events.scraper.karakas
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.stubFetcher
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -68,6 +70,47 @@ class KarakasWebsiteImporterTest {
             val katharina = result.events.single { it.eventDate == LocalDate.of(2027, 1, 16) }
             katharina.sourceId shouldBe "karakas:9392eb90-a164-4a18-8f0c-ce7b1e0b0e1d"
         }
+
+    @Test
+    fun `a tour card that bills the calendar title cut before the colon is the calendar's entry`() {
+        val entry = show("Hoes of Berlin: A Comedy Show For Your Inner Hoe!", "karakas:calendar", ticketUrl = null, startTime = LocalTime.of(19, 30))
+        val card = show("Hoes of Berlin", "karakas:card", ticketUrl = null)
+
+        mergeTourCards(listOf(entry), listOf(card)) shouldBe listOf(entry)
+    }
+
+    @Test
+    fun `a tour card that links the calendar entry's ticket page is the calendar's entry`() {
+        val entry = show("Hoes of Berlin: A Comedy Show For Your Inner Hoe!", "karakas:calendar")
+        val card = show("Hoes Of Berlin Tour", "karakas:card")
+
+        mergeTourCards(listOf(entry), listOf(card)) shouldBe listOf(entry)
+    }
+
+    @Test
+    fun `a tour card on a night with an unrelated calendar show stays`() {
+        val entry = show("Comedy Open Mic", "karakas:calendar", ticketUrl = "https://www.eventbrite.de/e/open-mic")
+        val card = show("Hoes of Berlin", "karakas:card")
+        val partOfAWord = show("Comedy Op", "karakas:word", ticketUrl = null)
+        val otherNight = show("Comedy Open Mic", "karakas:later", date = LocalDate.of(2026, 12, 28))
+
+        mergeTourCards(listOf(entry), listOf(card, partOfAWord, otherNight)) shouldBe listOf(entry, card, partOfAWord, otherNight)
+    }
+
+    private fun show(
+        title: String,
+        sourceId: String,
+        ticketUrl: String? = "https://www.eventbrite.de/e/hoes-of-berlin",
+        date: LocalDate = LocalDate.of(2026, 12, 27),
+        startTime: LocalTime? = null
+    ) = ScrapedEvent(
+        title = title,
+        eventDate = date,
+        startTime = startTime,
+        sourceUrl = comedyUrl,
+        sourceId = sourceId,
+        ticketUrl = ticketUrl
+    )
 
     @Test
     fun `importEvents tries the next script when the first carries no calendar`() =
