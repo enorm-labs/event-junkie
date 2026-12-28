@@ -24,6 +24,7 @@ import de.norm.events.scraper.withTitleCrews
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.TextNode
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -186,21 +187,80 @@ class VoidClubOverviewPageScraper(
      * per-floor lines do. A `b2b` or ` x ` *within* a segment does open a second slot, unless the segment
      * is parenthesised — the brackets hold a duo's members, Kater's guard.
      *
+     * A night on several floors bills them in blocks, each opened by a `<strong>` heading
+     * (`Hall of Souls · from 00:00`), then a line that names the floor's music, then the acts (#7543).
+     * The heading before `·` is each act's stage. Its `from HH:MM` is the floor's opening time, not a
+     * set time, so it is dropped.
+     *
      * An act billed twice would produce two `event_artist` rows for one (event, artist) pair and
      * hit the unique constraint, failing the whole import, so the first billing wins.
      */
     private fun parseLineup(paragraph: Element?): List<ScrapedArtist> {
         if (paragraph == null) return emptyList()
-        return bodyText(paragraph)
-            .split(',')
-            .flatMap(::actsOf)
+        val floors = if (paragraph.selectFirst("strong") == null) listOf(Floor(null, listOf(bodyText(paragraph)))) else floorsOf(paragraph)
+        return floors
+            .flatMap { floor -> floor.actLines.flatMap { it.split(',') }.flatMap { actsOf(it, floor.stage) } }
             .distinctBy { it.name.lowercase() }
     }
 
     /**
+     * The `<br>`-separated lines of a billing with floor headings, grouped under each `<strong>`. A
+     * block with two or more lines opens with its music line, which names no act.
+     */
+    private fun floorsOf(paragraph: Element): List<Floor> {
+        val blocks = mutableListOf<Pair<String?, MutableList<String>>>(null to mutableListOf())
+        val line = StringBuilder()
+
+        fun endLine() {
+            line
+                .toString()
+                .replace(WHITESPACE, " ")
+                .trim()
+                .takeIf { it.isNotEmpty() }
+                ?.let { blocks.last().second += it }
+            line.clear()
+        }
+        val nodes = paragraph.childNodes().filterNot { it is Element && it.hasClass("void-event-label") }
+        for (node in nodes) {
+            when {
+                node is TextNode -> {
+                    line.append(node.text())
+                }
+
+                node !is Element -> {}
+
+                node.normalName() == "br" -> {
+                    endLine()
+                }
+
+                node.normalName() == "strong" -> {
+                    endLine()
+                    blocks += node
+                        .text()
+                        .substringBefore('·')
+                        .trim()
+                        .ifEmpty { null } to mutableListOf()
+                }
+
+                else -> {
+                    line.append(node.text())
+                }
+            }
+        }
+        endLine()
+        return blocks.map { (stage, lines) -> Floor(stage, if (stage != null && lines.size > 1) lines.drop(1) else lines) }
+    }
+
+    /** One floor of a billing: its name, `null` for the acts above the first heading, and the lines that bill its acts. */
+    private data class Floor(
+        val stage: String?,
+        val actLines: List<String>
+    )
+
+    /**
      * The room the whole night is in: `.void-event-venue` names `VOID CLUB`, `VOID HALL` or `VOID
      * CLUB & HALL`, stored as `Club`, `Hall` or `Club & Hall` because the venue's name already says
-     * VOID. A two-room night does not say who plays where, so no act carries a stage.
+     * VOID. An act carries a stage only when the billing names its floor ([parseLineup]).
      */
     private fun roomOf(card: Element): String? =
         card
@@ -223,12 +283,15 @@ class VoidClubOverviewPageScraper(
      * duo name, `Alex Pastore & Krushak as Intervention`, are the act `Intervention`. A bracket after the act is its crew
      * or its members, so `Primal Rhapsody (DAHRAXT)` bills `Primal Rhapsody`.
      */
-    private fun actsOf(segment: String): List<ScrapedArtist> {
+    private fun actsOf(
+        segment: String,
+        stage: String? = null
+    ): List<ScrapedArtist> {
         val act = segment.replace(UNANNOUNCED_TAIL, "").trim()
         if (STRAY_ORIGIN_TAG.matches(act)) return emptyList()
         val alias = MEMBERS_AS_ALIAS.matchEntire(act)?.groupValues?.get(1)
         val isAlias = alias != null && '(' !in act
-        return parseActSlot(if (isAlias) alias else act, if (isAlias) SlotJoins.NONE else SlotJoins.B2B_AND_CROSS) {
+        return parseActSlot(if (isAlias) alias else act, if (isAlias) SlotJoins.NONE else SlotJoins.B2B_AND_CROSS, stage) {
             stripLineupBracket(stripArtistSuffix(it))
         }
     }
@@ -282,6 +345,9 @@ class VoidClubOverviewPageScraper(
                 """\s*[—–-]*\s*\b(?:and\s+more|more\s+to\s+be\s+announced|to\s+be\s+announced)\b.*$""",
                 RegexOption.IGNORE_CASE
             )
+
+        /** A run of whitespace inside one `<br>`-separated line, the page's source indentation included. */
+        val WHITESPACE = Regex("""\s+""")
 
         /** A comma segment that is only a country code in brackets: `(ITA)`, `(UK/DE)`. */
         val STRAY_ORIGIN_TAG = Regex("""\(\s*[A-Z]{2,3}(?:\s*[/,+&-]\s*[A-Z]{2,3})*\s*\)""")
