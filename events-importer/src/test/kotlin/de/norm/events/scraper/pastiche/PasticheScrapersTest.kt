@@ -75,6 +75,16 @@ class PasticheScrapersTest {
     }
 
     @Test
+    fun `reads next year's month from a December run, as January 2027`() {
+        val january = scrape(fixtureText("pastiche/pastiche-programme-january.html"), at = "2026-12-28T10:00:00Z")
+
+        val jam = january.single { it.title == "Ambient Jam Night" }
+        jam.eventDate shouldBe LocalDate.of(2027, 1, 28)
+        jam.startTime shouldBe LocalTime.of(19, 30)
+        january.map { it.eventDate }.forEach { it.year shouldBe 2027 }
+    }
+
+    @Test
     fun `keeps a night whose printed weekday is wrong on its coming date, as Elena Colombi in December 2026`() {
         val appender = ListAppender<ILoggingEvent>().apply { start() }
         val scraperLogger = LoggerFactory.getLogger(PasticheProgrammePageScraper::class.java) as Logger

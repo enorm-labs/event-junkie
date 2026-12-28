@@ -15,6 +15,7 @@ import de.norm.events.scraper.VenueLimitations
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.Level
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import org.springframework.stereotype.Component
 import java.net.URI
 
@@ -25,7 +26,8 @@ private val logger = KotlinLogging.logger {}
  *
  * The venue names the programme page after the month (`/programme-december`) and leaves the old one stale or dead, so the
  * source URL is the homepage. Each run takes the homepage's first `/programme` or `/programme-<slug>` link that does not
- * answer 404 or 410 (#5904). A homepage with no such link fails the run with the homepage named.
+ * answer 404 or 410 (#5904). An in-page `#programme-<slug>` link counts as `/programme-<slug>`. A homepage with no such
+ * link fails the run with the homepage named.
  *
  * The programme page lists the current month in server-rendered HTML, without a year
  * ([PasticheProgrammePageScraper]). Each event's page adds the poster and the full text
@@ -87,7 +89,8 @@ class PasticheWebsiteImporter(
 
         /**
          * The [homepage]'s links to a programme page on its own host, in page order, each once. Cargo links an
-         * image through a `media-item`, so any element with an `href` counts.
+         * image through a `media-item`, so any element with an `href` counts. Cargo also links a page in place, by
+         * a fragment: `#programme-january` opens `/programme-january`.
          */
         fun programmeLinks(
             homepage: Document,
@@ -96,9 +99,18 @@ class PasticheWebsiteImporter(
             val host = URI(url).host
             return homepage
                 .select("[href]")
-                .map { it.absUrl("href").substringBefore('#').substringBefore('?') }
+                .map { pageUrl(it, url).substringBefore('#').substringBefore('?') }
                 .filter { PROGRAMME_PAGE.containsMatchIn(it) && runCatching { URI(it).host }.getOrNull() == host }
                 .distinct()
+        }
+
+        private fun pageUrl(
+            link: Element,
+            url: String
+        ): String {
+            val href = link.attr("href")
+            if (!href.startsWith('#')) return link.absUrl("href")
+            return runCatching { URI(url).resolve("/" + href.drop(1)).toString() }.getOrDefault("")
         }
     }
 }
