@@ -1,5 +1,6 @@
 package de.norm.events.scraper.zigzag
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
@@ -190,5 +191,51 @@ class ZigZagOverviewPageScraperTest {
                 .single { it.sourceUrl.endsWith("/keithchris") }
 
         night.title shouldBe "A Soulful Christmas - Keith Tynes & Band"
+    }
+
+    @Test
+    fun `cuts the booking note off the title and the act`() {
+        // Events 6817 and 7433, #7544: the item, the page's heading and its JSON-LD all carry the note.
+        val december = Clock.fixed(Instant.parse("2026-12-28T08:00:00Z"), ZoneId.of("Europe/Berlin"))
+        val nights =
+            ZigZagOverviewPageScraper(EventSource.ZIG_ZAG_JAZZ_CLUB, december)
+                .scrape(fixtureDocument("zigzag/zigzag-programm-booking-note.html", sourceUrl), sourceUrl)
+
+        mapOf(
+            "/mattikleinsoul26" to "Matti Klein Soul Trio",
+            "/backy27" to "Toby's Birthday Bash Dream Band"
+        ).forEach { (path, act) ->
+            val night = nights.single { it.sourceUrl.endsWith(path) }
+            night.title shouldBe act
+            night.artists.map { it.name to it.role } shouldBe listOf(act to ArtistRole.HEADLINER)
+        }
+        nights.filter { it.title.contains("Reservierung", ignoreCase = true) }.shouldBeEmpty()
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "Matti Klein Soul Trio (reservierung möglich)",
+            "Matti Klein Soul Trio ( Reservierungen erbeten ) ",
+            "Matti Klein Soul Trio (Reservierungen noch möglich!) | Zusatzshow 18 Uhr · 20:30 Uhr ausverkauft"
+        ]
+    )
+    fun `cuts a booking note in any letter case and spacing, and before the shows' clocks`(title: String) {
+        val night = singleNight(title)
+        night.title shouldBe "Matti Klein Soul Trio"
+        night.artists.map { it.name } shouldBe listOf("Matti Klein Soul Trio")
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "Trio (Soul, Jazz)",
+            "Reservierung (Band)",
+            "Trio (Reservierungen noch möglich!) live",
+            "Trio (Reservierungsfrei)"
+        ]
+    )
+    fun `keeps a bracket that is not a trailing booking note`(title: String) {
+        singleNight(title).title shouldBe title
     }
 }
