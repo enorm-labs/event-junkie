@@ -962,6 +962,33 @@ window.EJ_LINKS = {
     },
     {
       "number": 12,
+      "title": "Brave Search — the agents' web search",
+      "columns": [
+        "Link",
+        "What it is",
+        "Status"
+      ],
+      "rows": [
+        {
+          "url": "https://api-dashboard.search.brave.com/",
+          "label": "api-dashboard.search.brave.com/",
+          "what": "<strong>The API dashboard.</strong> The key, the plan, and the month's queries against it",
+          "whatText": "The API dashboard. The key, the plan, and the month's queries against it",
+          "status": "In use since 2026-12-28",
+          "statusText": "In use since 2026-12-28"
+        },
+        {
+          "url": "https://github.com/brave/brave-search-mcp-server",
+          "label": "github.com/brave/brave-search-mcp-server",
+          "what": "Brave's MCP server, pinned in the <code>claude mcp add</code> line of DEVELOPMENT.md",
+          "whatText": "Brave's MCP server, pinned in the claude mcp add line of DEVELOPMENT.md",
+          "status": "In use since 2026-12-28",
+          "statusText": "In use since 2026-12-28"
+        }
+      ]
+    },
+    {
+      "number": 13,
       "title": "Where the detail lives, in this repository",
       "columns": [
         "Document",
