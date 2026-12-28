@@ -14,6 +14,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
@@ -301,6 +302,17 @@ class FieldCoverageServiceTest {
             coEvery { stats.save(any()) } throws IllegalStateException("stats table is gone")
 
             service.record(source(), events(count = 40)) shouldBe emptyList()
+        }
+
+    /** A cancelled future's exception, while the import runs on, is a failed measurement, not a stop (#3541). */
+    @Test
+    fun `a stray cancellation is a failed measurement with a warning`() =
+        runTest {
+            coEvery { stats.save(any()) } throws CancellationException("a cancelled future")
+
+            service.record(source(), events(count = 40)) shouldBe emptyList()
+
+            warnings() shouldBe listOf("Could not record field coverage for 'alpha'; its history will have a gap")
         }
 
     @Test

@@ -1,7 +1,7 @@
 package de.norm.events.importing
 
+import de.norm.events.common.rethrowIfCancelled
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -65,7 +65,7 @@ class ImportJobLauncher(
         launch(description) { eventImportService.importFromSource(source, force) }
     }
 
-    @Suppress("TooGenericExceptionCaught") // Fire-and-forget: never let a background failure escape unlogged
+    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Fire-and-forget: never let a background failure escape unlogged
     private fun launch(
         description: String,
         block: suspend () -> Unit
@@ -75,9 +75,8 @@ class ImportJobLauncher(
                 logger.info { "Background import for $description started" }
                 block()
                 logger.info { "Background import for $description finished" }
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                rethrowIfCancelled()
                 logger.error(e) { "Background import for $description failed" }
             }
         }

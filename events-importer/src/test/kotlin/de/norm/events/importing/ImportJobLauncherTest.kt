@@ -1,10 +1,15 @@
 package de.norm.events.importing
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -13,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 
 /**
  * The launcher's scope is built from the injected dispatcher; using
@@ -60,6 +66,27 @@ class ImportJobLauncherTest {
             launcher.triggerImportBySlug("privatclub", force = true)
 
             coVerify(timeout = TIMEOUT_MS) { eventImportService.importFromSource(source, force = true) }
+        }
+
+    /** A cancelled future's exception, while the job runs on, is a failed import with a line, not a silent stop (#3541). */
+    @Test
+    fun `a stray cancellation is logged as a failed import`() =
+        runTest {
+            val source = mockk<EventSourceEntity>()
+            coEvery { eventSourceRepository.findBySlug("privatclub") } returns source
+            coEvery { eventImportService.importFromSource(source, any()) } throws CancellationException("a cancelled future")
+            val logger = LoggerFactory.getLogger(ImportJobLauncher::class.java) as Logger
+            val appender = ListAppender<ILoggingEvent>().apply { start() }
+            logger.addAppender(appender)
+            try {
+                launcher.triggerImportBySlug("privatclub")
+            } finally {
+                logger.detachAppender(appender)
+            }
+
+            val failure = appender.list.single { it.level == Level.ERROR }
+            failure.formattedMessage shouldBe "Background import for source 'privatclub' failed"
+            failure.throwableProxy.message shouldBe "a cancelled future"
         }
 
     @Test

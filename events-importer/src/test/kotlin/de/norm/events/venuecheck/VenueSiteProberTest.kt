@@ -10,6 +10,7 @@ import de.norm.events.scraper.ScraperProperties
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.netty.channel.ConnectTimeoutException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.web.reactive.function.client.WebClient
+import reactor.core.publisher.Mono
 import java.net.ConnectException
 import java.net.UnknownHostException
 import java.time.Duration
@@ -125,6 +127,15 @@ class VenueSiteProberTest {
             returned shouldBe null
         }
     }
+
+    /** A cancelled future's exception, while the pass runs on, is this site's fault, not the end of the pass (#3541). */
+    @Test
+    fun `a stray cancellation is an OTHER failure, and the pass goes on`() =
+        runTest {
+            val client = WebClient.builder().filter { _, _ -> Mono.error(CancellationException("a cancelled future")) }.build()
+
+            VenueSiteProber(client).probe(url("/")).outcome shouldBe SiteOutcome.OTHER
+        }
 
     @Test
     fun `a forbidden host is skipped without a request`() =
