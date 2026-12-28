@@ -14,7 +14,7 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/compact-comments` — classify each comment block DELETE → RENAME → EXTRACT → RELOCATE → KEEP, apply in that order, measure the drop
 - `/daily-check [--no-auto]` — the start of the day: failed runs, bot issues, unread reports, security, logs, traffic, search, `/admin-review`; merges the ready bot PRs, drafts the rest; then acts on every verdict but `UNSURE`, with an undo file, unless `--no-auto`
 - `/data-quality-audit [<env>]` — read-only audit of the whole `events` database, production by default; leaves the names to `/artist-cleanup`
-- `/enrich [--count N] [--venues]` — websites, Instagram links and descriptions for the promoters with the most upcoming events, from their own sites, into `docs/promoters/REVIEWED.tsv` and one PR; 35 rows a run, the search budget's size
+- `/enrich [--count N] [--venues]` — websites, Instagram links and descriptions for the promoters with the most upcoming events, from their own sites, into `docs/promoters/REVIEWED.tsv` and one PR; 35 rows a run, the size one review takes
 - `/event-gaps [--no-browser]` — what Berlin's listing sites recommend, against the events we hold: the highlights, the gaps by cause and the week's topics; `/daily-check` names it about twice a week
 - `/feature-ideas` — features the product and the backlog lack, each checked against the code, all issues and the privacy rules; proposes, files nothing
 - `/fix-events [<url> ["<note>"]…]` — events the operator saw wrong on the site, or with no argument the "Report a problem" queue (#4399), each to a verdict: a parser fix with a test in one PR, a scope rule, an accepted limitation, or a numbered hand fix applied only on the operator's word
