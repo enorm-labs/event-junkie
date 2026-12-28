@@ -148,7 +148,7 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   `POST $API/data-quality/suggestions/<id>/accept`. "No new pin: the event already held the value" means nothing changed: `DISMISS` it instead, and say so.
 - **`S…` `ACCEPT` on `artists`**: the proposed value is a `; `-separated list of names, and the field is `artists`, which pins `lineup`. Build the
   line-up as `proposedLineup` in `events-admin/src/api/suggestions.ts` does. An act the event already bills keeps its role and stage. Any other name is
-  `scripts/admin-write.py artist '<name>' --env <env> --apply`: the exact match, else a new artist. An RA tag is handled as in `I…` `CREATE`.
+  `scripts/admin-write.py artist '<name>' --env <env> --apply`: the exact match, or one in another letter case, else a new artist. An RA tag is handled as in `I…` `CREATE`.
   At a `PARTY`, every new act is `DJ`. At any other type, a new act is `HEADLINER` in first position and `SUPPORT` after it. `billingOrder` is the position and
   `stage` is null. The type is the one the GET returns, so apply a named `eventType` suggestion of the same event first. Then `--set artists='[…]'` and accept as above.
 - **`S…` `ACCEPT` on `features`**: the proposed value is the full `; `-separated set, and it already holds the stored features. GET
@@ -157,7 +157,7 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   stored set still equals `storedValue` gets the same PUT, as the app's `applyToShowDates` does.
 - **`S…` `DISMISS`**: `POST $API/data-quality/suggestions/<id>/dismiss`.
 - **`I…` `APPROVE #`**: `POST $API/instagram-drafts/<draft id>/approve` with `{"eventId": <id>}`.
-- **`I…` `CREATE`**: for each act, `scripts/admin-write.py artist '<name>' --env <env> --apply`: the exact match, else a new artist.
+- **`I…` `CREATE`**: for each act, `scripts/admin-write.py artist '<name>' --env <env> --apply`: the exact match, or one in another letter case, else a new artist.
   **A name that ends in an RA tag** (`\s\((?:[A-Z]{2}|\d+)\)$`) exits 3 and lists the rows under the bare name; pass the spelling chosen below with
   `--as '<name>'`. RA adds the tag to keep its own artists apart,
   so the tag is not part of the act's name. With no row under the bare name, create the bare name: `Two Dots (FR)` becomes `Two Dots`. With a row under

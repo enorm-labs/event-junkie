@@ -159,7 +159,7 @@ this order, one call each:
 1. **Start time**, only when Step 4 proposed it: `PATCH localhost:28081/api/admin/events/<id>` with `{"startTime": "HH:mm"}`. It goes first,
    because the timetable call reads it.
 2. **New artists**: `scripts/admin-write.py artist '<name>' --env production --apply` for each. It takes an artist of exactly that name when one
-   appeared since Step 3, else creates it. Keep each printed `id`. A name with an RA tag exits 3: pass the spelling the proposal
+   appeared since Step 3, or one that differs only in letter case, else creates it. Keep each printed `id`. A name with an RA tag exits 3: pass the spelling the proposal
    chose with `--as '<name>'`.
 3. **Lineup**: `PATCH localhost:28081/api/admin/events/<id>` with `{"artists": [{"artistId", "role", "billingOrder", "stage"}, …]}`. It replaces the
    whole lineup, so the body carries every act that stays, the untimed ones too. `billingOrder` follows the running order, floor by floor, from 0.

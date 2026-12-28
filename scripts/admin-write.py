@@ -21,10 +21,11 @@ says whether the event already held the value or the field was already pinned.
 After a venue PATCH, an image or a description the response lost fails the run.
 
 `artist` reads `GET /artists?exactName=` (#7510) and keeps the rows of exactly that name. A cluster without #7510
-ignores the parameter and lists every artist, which the filter still gets right, only slower. With none it creates the
-artist. A name that ends in a Resident Advisor tag, `Two Dots (FR)`, also lists the rows under the bare name and
-creates nothing until `--as` names the spelling to find or create: which one is a judgement for the caller
-(`/admin-review` Step 8).
+ignores the parameter and lists every artist, which the filter still gets right, only slower. With none it reads
+`GET /artists?name=` and keeps the rows whose name differs only in letter case, `Laurix` for `LAURIX`: one is found
+under its stored spelling, more than one needs a choice. With none of those either it creates the artist. A name
+that ends in a Resident Advisor tag, `Two Dots (FR)`, also lists the rows under the bare name and creates nothing
+until `--as` names the spelling to find or create: which one is a judgement for the caller (`/admin-review` Step 8).
 
 `resolve` closes the "Report a problem" reports on one subject: a bare id is an event, `artists/<id>`, `promoters/<id>`
 and `venues/<id>` the others. Every reporter on the subject reads `--reply`, so the operator sees it first. For an event
@@ -161,16 +162,25 @@ def venue(api: str, args) -> None:
 
 
 def exact(api: str, name: str) -> list:
+    """The rows named [name], else the rows whose name differs only in letter case (#7547).
+
+    The slug ignores case, so creating `LAURIX` beside a stored `Laurix` is the importer's 409.
+    """
     url = f"{api}/artists?exactName={urllib.parse.quote(name)}"
-    return [a for a in admin_api.pages(admin_api.http_get, url) if a.get("name") == name]
+    rows = [a for a in admin_api.pages(admin_api.http_get, url) if a.get("name") == name]
+    if rows:
+        return rows
+    folded = name.casefold()
+    url = f"{api}/artists?name={urllib.parse.quote(name)}"
+    return [a for a in admin_api.pages(admin_api.http_get, url) if (a.get("name") or "").casefold() == folded]
 
 
 def artist(api: str, args) -> None:
     name = args.chosen or args.name
     found = exact(api, name)
     if len(found) > 1:
-        ids = ", ".join(str(a["id"]) for a in found)
-        raise Refused(EXIT_SKIPPED, f"skipped: {len(found)} artists are named {name!r} ({ids}). Pick one by id.")
+        listed = ", ".join(f"{a['id']} {show(a['name'])}" for a in found)
+        raise Refused(EXIT_SKIPPED, f"skipped: {len(found)} artists match {name!r} ({listed}). Pick one by id.")
     if found:
         print(f"found {found[0]['id']} {show(found[0]['name'])} {found[0].get('slug', '')}".rstrip())
         return

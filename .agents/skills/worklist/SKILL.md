@@ -170,8 +170,8 @@ Apply only the numbers the operator names, one at a time, on the environment's i
 3. **A venue fix** is `scripts/admin-write.py venue <id> --env <env> --set <field>=<json>`, the same way: a `PATCH` of one field. It fails with exit 4
    when the response lost the image or a description.
 
-4. **A new artist for a line-up**: `scripts/admin-write.py artist '<name>' --env <env>` prints `found <id>` for the artist of exactly that name, else
-   `would create`. Then the same with `--apply` creates it and prints `created <id>`. Exit 3 means two artists share the name, or the name ends in an
+4. **A new artist for a line-up**: `scripts/admin-write.py artist '<name>' --env <env>` prints `found <id>` for the artist of exactly that name, or of that name in
+   another letter case, else `would create`. Then the same with `--apply` creates it and prints `created <id>`. Exit 3 means two artists share the name, in any letter case, or the name ends in an
    RA tag, `Two Dots (FR)` or `EMA (1)`. For the tag, the script lists the rows under the bare name, and you follow the rule of
    [`/admin-review`](../admin-review/SKILL.md) Step 8, `I…` `CREATE`: keep the tag only beside another act. Pass the spelling you chose with
    `--as '<name>'`. Then put the `id` as `artistId` in the event's `artists`, and fix the event as in item 1, with `--set artists='[…]'`.

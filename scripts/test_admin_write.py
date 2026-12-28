@@ -85,9 +85,13 @@ class Fake:
         return {**self.rows.get(url, {}), **fields, "pinnedFields": pins if pins is not None else []}
 
     def get(self, url):
+        """`exactName` keeps the exact name, `name` the names that contain it in any letter case."""
         self.calls.append(("GET", url, None))
-        name = admin_write.urllib.parse.unquote(url.split("exactName=")[1].split("&")[0])
-        rows = [a for a in self.artists if a["name"] == name]
+        query = admin_write.urllib.parse.parse_qs(admin_write.urllib.parse.urlsplit(url).query)
+        if "exactName" in query:
+            rows = [a for a in self.artists if a["name"] == query["exactName"][0]]
+        else:
+            rows = [a for a in self.artists if query["name"][0].lower() in a["name"].lower()]
         return {"content": rows if "page=0" in url else [], "totalElements": len(rows)}
 
     def writes(self):
@@ -223,7 +227,24 @@ def main() -> int:
     check(f"{API}/artists?exactName=Two%20Dots&page=0" in fake.calls[0][1], "the lookup asks for the exact name")
     fake = Fake(artists=artists)
     code, out, _ = run(fake, "artist", "two dots")
-    check(code == 0 and "would create" in out and not fake.writes(), "a match in another letter case is not exact")
+    check(code == 0 and 'found 1 "Two Dots"' in out, "a name in another letter case finds the stored spelling")
+    check(
+        f"{API}/artists?name=two%20dots&page=0" in fake.calls[1][1], "the second lookup asks for the name in any case"
+    )
+    fake = Fake(artists=[{"id": 537, "name": "Luiselle", "slug": "luiselle"}])
+    code, out, _ = run(fake, "artist", "LUISELLE", "--apply")
+    check(
+        code == 0 and "found 537" in out and not fake.writes(), "an artist stored in another case is not created again"
+    )
+    fake = Fake(artists=[{"id": 5, "name": "Amo", "slug": "amo"}, {"id": 6, "name": "AMO", "slug": "amo-2"}])
+    code, _, err = run(fake, "artist", "amo", "--apply")
+    check(
+        code == 3 and '5 "Amo"' in err and '6 "AMO"' in err and not fake.writes(),
+        "two names in another case need a choice",
+    )
+    fake = Fake(artists=artists)
+    run(fake, "artist", "Two Dots", "--apply")
+    check(len(fake.calls) == 1, "an exact match needs no second lookup")
     fake = Fake(artists=artists)
     code, out, _ = run(fake, "artist", "Amo", "--apply")
     check(
@@ -233,12 +254,20 @@ def main() -> int:
     fake = Fake(artists=artists)
     code, _, err = run(fake, "artist", "Two Dots (FR)", "--apply")
     check(code == 3 and not fake.writes() and "1 two-dots" in err, "an RA tag lists the bare name and creates nothing")
+    fake = Fake(artists=[{"id": 14995, "name": "Laurix", "slug": "laurix"}])
+    code, _, err = run(fake, "artist", "LAURIX (DE)", "--apply")
+    check(code == 3 and "14995 laurix" in err, "an RA tag lists the bare name in another letter case")
+    fake = Fake(artists=[{"id": 14995, "name": "Laurix", "slug": "laurix"}])
+    code, out, _ = run(fake, "artist", "LAURIX (DE)", "--as", "LAURIX", "--apply")
+    check(
+        code == 0 and "found 14995" in out and not fake.writes(), "--as in another letter case finds the stored artist"
+    )
     fake = Fake(artists=artists)
     code, out, _ = run(fake, "artist", "Two Dots (FR)", "--as", "Two Dots", "--apply")
     check(code == 0 and "found 1" in out, "--as finds the chosen spelling")
     fake = Fake(artists=[*artists, {"id": 3, "name": "Two Dots", "slug": "two-dots-2"}])
     code, _, err = run(fake, "artist", "Two Dots", "--apply")
-    check(code == 3 and "1, 3" in err, "two exact matches need a choice")
+    check(code == 3 and '1 "Two Dots", 3 "Two Dots"' in err, "two exact matches need a choice")
 
     controller = kotlin / "account/ReportAdminController.kt"
     check(
