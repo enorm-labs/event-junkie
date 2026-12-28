@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonValue
  *
  * **The 23 pre-2001 districts, not the 12 boroughs that replaced them** (#1307). The 2001 reform
  * merged Friedrichshain with Kreuzberg and Prenzlauer Berg into Pankow, and nobody in Berlin says
- * either of the merged names. With the boroughs, 36 of 86 venues sat in one filter value. The old
+ * either of the merged names. When #1307 was filed, 36 of 86 venues sat in one borough. The old
  * districts are the level people name, and each is a union of today's *Ortsteile*, so the mapping is
  * a fixed table rather than a judgement.
  *
