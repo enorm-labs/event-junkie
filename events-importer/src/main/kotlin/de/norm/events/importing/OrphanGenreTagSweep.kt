@@ -30,7 +30,7 @@ class OrphanGenreTagSweep(
 
     /** 03:50 UTC, after the venue programme sweep. */
     @Scheduled(cron = $$"${app.genre-tags.orphan-sweep-cron:0 50 3 * * *}")
-    suspend fun sweep() = runScheduled("Orphan genre tag sweep", logger) { runOnce() }
+    suspend fun sweep() = runScheduled(logger, "Orphan genre tag sweep failed") { runOnce() }
 
     /** One pass: the slugs deleted, or `null` when an import was running and nothing ran. */
     suspend fun runOnce(): List<String>? =

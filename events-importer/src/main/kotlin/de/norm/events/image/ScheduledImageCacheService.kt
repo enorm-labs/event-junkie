@@ -29,7 +29,7 @@ class ScheduledImageCacheService(
 
     @Scheduled(fixedDelayString = "\${app.images.tick-millis:300000}")
     suspend fun tick() =
-        runScheduled("Image cache pass", logger) {
+        runScheduled(logger, "Image cache pass failed") {
             lock.withLock {
                 // Fetch first, then derive. A derivative needs an original, so deriving first would
                 // simply find nothing on the pass that fetched it.
@@ -48,5 +48,5 @@ class ScheduledImageCacheService(
      * [ImageRemovalService.sweep] takes [ImageWorkLock] itself, so this tick and the admin route wait for a running cache pass alike.
      */
     @Scheduled(fixedDelayString = "\${app.images.sweep.tick-millis:21600000}")
-    suspend fun sweepTick() = runScheduled("Image sweep", logger) { removalService.sweep() }
+    suspend fun sweepTick() = runScheduled(logger, "Image sweep failed") { removalService.sweep() }
 }

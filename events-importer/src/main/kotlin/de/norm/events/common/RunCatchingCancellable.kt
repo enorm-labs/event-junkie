@@ -1,6 +1,7 @@
 package de.norm.events.common
 
 import io.github.oshai.kotlinlogging.KLogger
+import io.github.oshai.kotlinlogging.Level
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -33,19 +34,23 @@ suspend fun rethrowIfCancelled() = currentCoroutineContext().ensureActive()
 /**
  * The body of a `@Scheduled` suspend function, with the catch-all every one of them carries. Spring
  * runs the next tick either way (`ScheduledFailureTest`), but logs an escaped failure as one `WARN`
- * on its own logger, naming no pass. Here it is one `ERROR` line, `"<what> failed"`, on [logger].
+ * on its own logger, naming no pass. Here it is one line at [level], [failure], on [logger].
  */
 @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation")
 suspend fun runScheduled(
-    what: String,
     logger: KLogger,
+    failure: String,
+    level: Level = Level.ERROR,
     block: suspend () -> Unit
 ) {
     try {
         block()
     } catch (e: Exception) {
         rethrowIfCancelled()
-        logger.error(e) { "$what failed" }
+        logger.at(level) {
+            message = failure
+            cause = e
+        }
     }
 }
 

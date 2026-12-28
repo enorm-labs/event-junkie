@@ -1,7 +1,8 @@
 package de.norm.events.image
 
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.Level
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 
@@ -39,14 +40,10 @@ class ImageMetricsRefreshService(
      * this line says why it froze.
      */
     @Scheduled(fixedDelayString = $$"${app.metrics.refresh-interval-ms:60000}")
-    @Suppress("TooGenericExceptionCaught") // Intentional: monitoring must not be able to fail the application
     suspend fun refreshGauges() {
-        try {
+        runScheduled(logger, "Could not refresh the image cache gauges; they keep their previous values", Level.WARN) {
             metrics.updateUrlStates(repository.countUrlStates())
             metrics.updateDerivativeBacklog(repository.countNeedingDerivatives(imgproxyProperties.expectedVariants))
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Could not refresh the image cache gauges; they keep their previous values" }
         }
     }
 }

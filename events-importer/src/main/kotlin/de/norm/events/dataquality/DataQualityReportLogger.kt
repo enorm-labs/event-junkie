@@ -1,6 +1,6 @@
 package de.norm.events.dataquality
 
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import de.norm.events.importing.EventSourceRepository
 import de.norm.events.scraper.AcceptedLimitations
 import de.norm.events.scraper.LimitedAspect
@@ -57,23 +57,19 @@ class DataQualityReportLogger(
      * repeat them. Failures are caught for the reason [snapshot] gives: a start must not fail on a
      * measurement.
      */
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Intentional: measurement must not be able to fail the application
     suspend fun publishStoredRegressions() {
-        try {
+        runScheduled(logger, "Could not republish the data-quality regression gauge at start; it stays empty until the nightly run", Level.WARN) {
             val today = LocalDate.now(clock)
             val rows = snapshots.findBySnapshotDate(today).toList()
             if (rows.isEmpty()) {
                 logger.info { "No data-quality snapshot for $today yet; the regression gauge waits for the nightly run" }
-                return
+                return@runScheduled
             }
             val verdicts = judge(today, rows)
             logger.info {
                 "Republished the data-quality regression gauge from $today's snapshot: " +
                     "${verdicts.size} series, ${verdicts.count { it.regressed }} regressed"
             }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Could not republish the data-quality regression gauge at start; it stays empty until the nightly run" }
         }
     }
 
@@ -90,9 +86,8 @@ class DataQualityReportLogger(
      * snapshot row is itself detectable — a gap in the series.
      */
     @Scheduled(cron = $$"${app.data-quality.snapshot-cron:0 0 3 * * *}")
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Intentional: measurement must not be able to fail the application
     suspend fun snapshot() {
-        try {
+        runScheduled(logger, "Could not write or check the data-quality snapshot; the series may have a gap for today", Level.WARN) {
             val report = service.report()
             val today = LocalDate.now(clock)
 
@@ -132,9 +127,6 @@ class DataQualityReportLogger(
             logger.info { summaryLine(report, rows.size, today) }
 
             checkForRegressions(today, rows)
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Could not write or check the data-quality snapshot; the series may have a gap for today" }
         }
         purgePastDismissals()
     }
@@ -163,14 +155,10 @@ class DataQualityReportLogger(
         }
 
     /** Its own catch, so a failed snapshot still purges, and a failed purge leaves the snapshot alone. */
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Intentional: measurement must not be able to fail the application
     private suspend fun purgePastDismissals() {
-        try {
+        runScheduled(logger, "Could not delete the worklist dismissals of past events; they hide nothing and the next run retries", Level.WARN) {
             val purged = dismissals.purgePastDismissals()
             logger.info { "Deleted $purged worklist dismissal(s) of past events" }
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Could not delete the worklist dismissals of past events; they hide nothing and the next run retries" }
         }
     }
 
