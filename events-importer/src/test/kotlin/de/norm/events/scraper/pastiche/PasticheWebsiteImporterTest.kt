@@ -114,6 +114,19 @@ class PasticheWebsiteImporterTest {
             coVerify(exactly = 0) { htmlFetcher.fetch("https://pasticheinternational.com/programme-dez", any(), any(), any()) }
         }
 
+    // The homepage of 2026-12-28 links its programme only in place, as `#programme-january`.
+    @Test
+    fun `follows a programme link the homepage makes in place`() =
+        runTest {
+            val january = "https://pasticheinternational.com/programme-january"
+            coEvery { htmlFetcher.fetchDocument(homepage) } returns fixtureDocument("pastiche/pastiche-homepage-2026-12-28.html", homepage)
+            coEvery { htmlFetcher.fetch(january, any(), any(), any()) } returns FetchResult.Success(Jsoup.parse("<html></html>", january), "\"v3\"", null)
+
+            importer.importEvents(homepage).shouldBeInstanceOf<ImportResult.Success>()
+
+            coVerify(exactly = 1) { htmlFetcher.fetch(january, any(), any(), any()) }
+        }
+
     @Test
     fun `fails naming the homepage when it links no programme page`() =
         runTest {
