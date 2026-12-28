@@ -1,6 +1,8 @@
 package de.norm.events.dataquality.classification
 
+import de.norm.events.common.launchLocked
 import de.norm.events.common.runScheduled
+import de.norm.events.common.tryWithLock
 import de.norm.events.dataquality.ClassificationRunInProgressException
 import de.norm.events.dataquality.DataQualityMetrics
 import de.norm.events.dataquality.flyer.FlyerLineupCheck
@@ -12,7 +14,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import org.springframework.beans.factory.DisposableBean
 import org.springframework.beans.factory.annotation.Qualifier
@@ -20,7 +21,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.time.Clock
-import kotlin.coroutines.cancellation.CancellationException
 
 /** Why a nightly pass ended before its last source. */
 enum class PassStop { NIGHT_CAP, TOKEN_BUDGET }
@@ -76,27 +76,8 @@ class ClassificationRunner(
         force: Boolean
     ): Job {
         sourceRepository.findBySlug(slug) ?: throw EventSourceNotFoundException(slug)
-        if (!lock.tryLock()) throw ClassificationRunInProgressException()
-        return scope.launch {
-            try {
-                runSource(slug, force)
-            } finally {
-                lock.unlock()
-            }
-        }
-    }
-
-    @Suppress("TooGenericExceptionCaught") // Background: a failure must not escape unlogged
-    private suspend fun runSource(
-        slug: String,
-        force: Boolean
-    ) {
-        try {
+        return scope.launchLocked(lock, "Background event classification of source '$slug'", logger, ::ClassificationRunInProgressException) {
             check.checkSource(slug, force, properties.maxPerRun)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            logger.error(e) { "Background event classification of source '$slug' failed" }
         }
     }
 
@@ -104,17 +85,7 @@ class ClassificationRunner(
     suspend fun nightly() = runScheduled("Nightly event classification", logger) { runNightly() }
 
     /** One pass, or `null` when another run held the lock or the month's budget is spent. */
-    suspend fun runNightly(): NightlyPassResult? {
-        if (!lock.tryLock()) {
-            logger.warn { "Nightly event classification skipped: another run is going" }
-            return null
-        }
-        return try {
-            pass()
-        } finally {
-            lock.unlock()
-        }
-    }
+    suspend fun runNightly(): NightlyPassResult? = lock.tryWithLock({ logger.warn { "Nightly event classification skipped: another run is going" } }) { pass() }
 
     /** Every pass that ends is stamped, a spent month's skip too: `ej-classification-budget` reports that one. */
     private suspend fun pass(): NightlyPassResult? = runPass().also { passMetrics.markSucceeded(clock.instant()) }

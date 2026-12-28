@@ -2,8 +2,12 @@ package de.norm.events.common
 
 import io.github.oshai.kotlinlogging.KLogger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 
 /**
  * [runCatching] for a block that suspends: the same [Result], but a [CancellationException] is
@@ -42,5 +46,71 @@ suspend fun runScheduled(
     } catch (e: Exception) {
         rethrowIfCancelled()
         logger.error(e) { "$what failed" }
+    }
+}
+
+/**
+ * [block] under this lock, or `null` after [onBusy] when another run holds it. A failure escapes to the
+ * caller, and the lock is freed either way.
+ */
+inline fun <T> Mutex.tryWithLock(
+    onBusy: () -> Unit,
+    block: () -> T
+): T? {
+    if (!tryLock()) {
+        onBusy()
+        return null
+    }
+    return try {
+        block()
+    } finally {
+        unlock()
+    }
+}
+
+/**
+ * One pass under this lock, or `null` when another pass holds it or this one fails. A held lock is one
+ * `INFO` line, `"<what> skipped: <busy>"`. A failure is one `ERROR` line, [failure].
+ */
+@Suppress("TooGenericExceptionCaught")
+suspend fun <T> Mutex.runExclusive(
+    what: String,
+    logger: KLogger,
+    busy: String = "a pass is already running",
+    failure: String = "$what failed",
+    block: suspend () -> T
+): T? =
+    tryWithLock({ logger.info { "$what skipped: $busy" } }) {
+        try {
+            block()
+        } catch (e: Exception) {
+            rethrowIfCancelled()
+            logger.error(e) { failure }
+            null
+        }
+    }
+
+/**
+ * Starts [block] in this scope under [lock], or throws [busy] at once when another run holds it, so a
+ * route can answer 409. A failure is one `ERROR` line, `"<what> failed"`, and the lock is freed either way.
+ */
+@Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Background: a failure must not escape unlogged.
+fun CoroutineScope.launchLocked(
+    lock: Mutex,
+    what: String,
+    logger: KLogger,
+    busy: () -> Exception,
+    block: suspend () -> Unit
+): Job {
+    if (!lock.tryLock()) throw busy()
+    return launch {
+        try {
+            block()
+        } catch (e: Exception) {
+            rethrowIfCancelled()
+            logger.error(e) { "$what failed" }
+        } finally {
+            lock.unlock()
+        }
     }
 }
