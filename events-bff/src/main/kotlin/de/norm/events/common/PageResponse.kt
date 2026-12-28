@@ -9,9 +9,9 @@ import org.springframework.data.domain.Pageable
  * The list endpoints return pagination metadata so the frontend can render page controls
  * (total counts, "page X of N") without an extra count request.
  *
- * The importer's admin API answers in the same envelope, and did not until #810 — where a bare array
- * let a script write 20 of 86 sources and report success. **The two copies must stay the same shape**,
- * because one API answering differently from the other is the asymmetry that caused it.
+ * The importer's admin API answers in the same envelope (#810): a bare array cannot tell a whole table
+ * from part of one. **The two copies must stay the same shape**, because one API answering differently
+ * from the other is the asymmetry that caused #810.
  */
 @Schema(description = "A page of results with pagination metadata")
 data class PageResponse<T>(

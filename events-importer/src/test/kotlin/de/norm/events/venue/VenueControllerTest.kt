@@ -136,9 +136,7 @@ class VenueControllerTest : BaseControllerTest() {
 
     @Test
     fun `reports the whole table when a page holds only part of it`() {
-        // The case this endpoint had no test for, and the one #810 is about: a client that reads
-        // once must be able to tell 3 rows from 3-of-5. Before the envelope both answers were the
-        // same JSON array, and `apply-licence-review.py` wrote 20 of 86 sources reporting success.
+        // #810: a client that reads once must be able to tell 3 rows from 3-of-5.
         repeat(5) { createVenue("Truncation Venue $it") }
 
         val page =
