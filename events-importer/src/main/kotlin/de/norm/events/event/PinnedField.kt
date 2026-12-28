@@ -25,8 +25,8 @@ enum class PinnedField(
         e.copy(status = s.status, relocatedTo = s.relocatedTo, relocatedOn = s.relocatedOn)
     }),
 
-    // The end belongs to the date, so a hand change to the last day pins it (#4972).
-    EVENT_DATE("eventDate", { listOf(it.eventDate, it.endDate) }, { e, s ->
+    // The end belongs to the date, so a hand change to the last day or the end time pins it (#4972, #7550).
+    EVENT_DATE("eventDate", { listOf(it.eventDate, it.endDate, it.endTime) }, { e, s ->
         e.copy(eventDate = s.eventDate, endDate = s.endDate, endTime = s.endTime)
     }),
     DOORS_TIME("doorsTime", { it.doorsTime }, { e, s -> e.copy(doorsTime = s.doorsTime) }),

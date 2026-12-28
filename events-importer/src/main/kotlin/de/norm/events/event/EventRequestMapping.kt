@@ -133,8 +133,14 @@ internal fun EventRequest.requireDescriptionFits(stored: String? = null) {
     }
 }
 
-/** An end before the start is a 400, not the database's `event_end_after_start` refusal as a 500. */
+/**
+ * An end before the start is a 400, not the database's `event_end_after_start` refusal as a 500. So is an end time
+ * with an end day the same request clears, which `event_end_time_has_date` would refuse.
+ */
 internal fun EventRequest.requireEndNotBeforeStart() {
+    if (endDate?.isPresent == false && endTime?.isPresent == true) {
+        throw ServerWebInputException("endTime ${endTime.get()} needs an end day, and endDate null clears it")
+    }
     val end = endDate?.orElse(null) ?: return
     if (end.isBefore(eventDate)) throw ServerWebInputException("endDate $end is before eventDate $eventDate")
 }
@@ -152,7 +158,7 @@ fun endsBeforeStartSameDay(
 
 /**
  * A row that ends on its start day before its start is a 400, not the database's refusal as a 500. A request
- * carries no end time, so a new start can fall after the stored one; a new end date clears that time.
+ * that leaves the end time out keeps it, so a new start can fall after the stored one; a new end date clears that time.
  */
 internal fun EventEntity.requireEndTimeNotBeforeStart() {
     if (endsBeforeStartSameDay(eventDate, startTime, endDate, endTime)) {
@@ -162,12 +168,20 @@ internal fun EventEntity.requireEndTimeNotBeforeStart() {
 
 /**
  * This row with the end [request] sets: left out keeps the row's end, an explicit null clears it and the end time with it.
- * A new end day keeps the stored end time only on the same day.
+ * A new end day keeps the stored end time only on the same day. A sent end time needs a day: the end day, or else the
+ * start day, and the next day when the time is before the start on it, as [endsBeforeStartSameDay] reads an overnight end.
  */
 internal fun EventEntity.withEndFrom(request: EventRequest): EventEntity {
-    val requested = request.endDate ?: return this
-    val end = requested.orElse(null)
-    return copy(endDate = end, endTime = endTime.takeIf { end != null && end == endDate })
+    val dated =
+        request.endDate?.let { requested ->
+            val end = requested.orElse(null)
+            copy(endDate = end, endTime = endTime.takeIf { end != null && end == endDate })
+        } ?: this
+    val time = request.endTime ?: return dated
+    val at = time.orElse(null) ?: return dated.copy(endTime = null)
+    val day = dated.endDate ?: eventDate
+    val overnight = endsBeforeStartSameDay(eventDate, startTime, day, at)
+    return dated.copy(endDate = if (overnight) day.plusDays(1) else day, endTime = at)
 }
 
 /**

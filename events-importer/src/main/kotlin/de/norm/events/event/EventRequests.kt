@@ -169,6 +169,21 @@ data class EventRequest(
     )
     val endDate: Optional<LocalDate>? = null,
     /**
+     * The time the event ends (#7550), on [endDate]. Left out, an update keeps the stored end time; an explicit JSON `null`
+     * clears it. A value with no end day sets [endDate] to [eventDate], and an end before the start on that day to the next day.
+     */
+    @get:JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(
+        description =
+            "The time the event ends, on endDate. On an update, leaving the field out keeps the current value, and null " +
+                "clears it. With no endDate, the end is on eventDate, or on the next day when it is before startTime",
+        type = "string",
+        format = "time",
+        nullable = true,
+        example = "01:00"
+    )
+    val endTime: Optional<LocalTime>? = null,
+    /**
      * What is said on stage or on screen (#6707), as [SpokenLanguage] codes. Left out, an update keeps the stored languages,
      * which the importer reads from the listing; an empty list clears them. An unknown code is a 400.
      */

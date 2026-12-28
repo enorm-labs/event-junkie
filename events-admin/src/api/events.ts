@@ -72,7 +72,7 @@ export type AdminEvent = Answer<'EventResponse'>
 
 /**
  * `EventRequest`: the body of a POST or a PUT. Left out, `festivalId`, `featuredUntil`,
- * `relocatedTo`, `relocatedOn` and `endDate` keep the stored value; null clears it. Left out,
+ * `relocatedTo`, `relocatedOn`, `endDate` and `endTime` keep the stored value; null clears it. Left out,
  * `spokenLanguages` and `extraEventTypes` keep the stored values too; an empty list clears them.
  */
 export type EventRequest = Schema<'EventRequest'>

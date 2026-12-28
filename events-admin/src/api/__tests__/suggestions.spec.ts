@@ -53,6 +53,7 @@ const stored: AdminEvent = {
   promoterIds: [5],
   pinnedFields: [],
   endDate: null,
+  endTime: null,
   createdAt: null,
   updatedAt: null,
   featuredUntil: null,

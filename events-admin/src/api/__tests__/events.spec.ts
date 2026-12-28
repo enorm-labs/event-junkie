@@ -63,6 +63,7 @@ function adminEvent(overrides: Partial<AdminEvent> = {}): AdminEvent {
     promoterIds: [9],
     pinnedFields: [],
     endDate: null,
+    endTime: null,
     createdAt: null,
     updatedAt: null,
     featuredUntil: null,
