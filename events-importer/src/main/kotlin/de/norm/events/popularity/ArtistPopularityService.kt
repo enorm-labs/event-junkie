@@ -59,7 +59,7 @@ class ArtistPopularityService(
         }
     }
 
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // One failed batch is logged and counted; the next one runs.
+    @Suppress("TooGenericExceptionCaught") // One failed batch is logged and counted; the next one runs.
     private suspend fun pass(): PopularitySummary {
         val today = LocalDate.now(clock)
         val targets = store.targets(today, today.plusDays(properties.horizonDays))
