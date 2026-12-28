@@ -49,7 +49,7 @@ export async function runSiteCheck(fetchFn: typeof fetch = fetch): Promise<void>
 /** `programmeCheckedAt` is null when nobody read the programme, `newestEventCreatedAt` when the venue has no event. */
 export type ManualVenue = Answer<'ManualVenueResponse'>
 
-/** A venue is due again this many days after its last check: about 8 of 110 venues a day (#2993). */
+/** A venue is due again this many days after its last check (#2993). */
 export const PROGRAMME_CHECK_DAYS = 14
 
 const DAY_MS = 24 * 60 * 60 * 1000
