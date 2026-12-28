@@ -19,7 +19,8 @@ import java.time.Clock
  * complete-enough fallback event (title, weekday-inferred date, flyer, ticket link).
  * 3. Each detail page via [SodaDetailPageScraper] — the primary source: schema.org `MusicEvent`
  * JSON-LD (exact date, start time, status, the shop's online price) plus description and
- * admission price from the markup.
+ * admission price from the markup. A night the page places in the Kesselhaus or the Maschinenhaus is dropped
+ * ([SodaDetailPageScraper.isOutOfScope]): that house's importer owns it (#7541).
  *
  * @see SodaOverviewPageScraper for overview parsing (discovery, year-less date fallback).
  * @see SodaDetailPageScraper for detail parsing (date, time, prices, description, status).
@@ -30,7 +31,12 @@ class SodaWebsiteImporter(
     htmlFetcher: HtmlFetcher,
     /** Clock for the overview scraper's weekday-based year inference; override in tests. */
     clock: Clock = Clock.system(BERLIN)
-) : AbstractTwoPageWebsiteImporter(htmlFetcher, SodaOverviewPageScraper(clock)::scrape, SodaDetailPageScraper()::scrape) {
+) : AbstractTwoPageWebsiteImporter(
+        htmlFetcher,
+        SodaOverviewPageScraper(clock)::scrape,
+        SodaDetailPageScraper()::scrape,
+        SodaDetailPageScraper()::isOutOfScope
+    ) {
     override val eventSource: EventSource = EventSource.SODA
     override val listsWholeProgramme: Boolean = true
 }
