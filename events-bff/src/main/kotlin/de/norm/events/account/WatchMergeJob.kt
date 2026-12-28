@@ -1,7 +1,7 @@
 package de.norm.events.account
 
 import de.norm.events.common.BERLIN
-import de.norm.events.common.rethrowIfCancelled
+import de.norm.events.common.runScheduled
 import de.norm.events.musicbrainz.MusicBrainzSearch
 import de.norm.events.musicbrainz.MusicBrainzUnavailableException
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -31,21 +31,16 @@ class WatchMergeJob(
     private val clock: Clock
 ) {
     @Scheduled(fixedDelayString = "\${app.watch.merge-check-delay}", initialDelayString = "\${app.watch.merge-check-initial-delay}")
-    // Any other failure ends this run with a WARN. The month is claimed, and the next month tries again.
-    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation")
-    suspend fun run() {
-        try {
+    // A failed month stays claimed, so the next month tries again.
+    suspend fun run() =
+        runScheduled(logger, "Watch merge check failed") {
             val month = LocalDate.now(clock.withZone(BERLIN)).withDayOfMonth(1)
             if (!watches.claimMonth(month)) {
                 logger.debug { "Watch merge check: $month is claimed already" }
-                return
+                return@runScheduled
             }
             check(month)
-        } catch (e: Exception) {
-            rethrowIfCancelled()
-            logger.warn(e) { "Watch merge check failed" }
         }
-    }
 
     private suspend fun check(month: LocalDate) {
         val ids = watches.ids()
