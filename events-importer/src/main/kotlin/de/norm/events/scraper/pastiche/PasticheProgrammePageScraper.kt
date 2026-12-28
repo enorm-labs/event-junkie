@@ -177,7 +177,8 @@ class PasticheProgrammePageScraper(
     companion object {
         /**
          * Whether a row is a participation format or a market (EVENT_SCOPE.md §3.2, §3.3), on its title or format line.
-         * Its blurb counts for a workshop only: a concert's blurb can name the record fair it shares a weekend with.
+         * Its blurb counts for a workshop only: a concert's blurb can name the record fair it shares a weekend with. A course is a
+         * workshop: `for Beginners` in the title, `learn the basics` in the blurb, as the Ableton course of January 2027.
          */
         fun isOutOfScope(
             title: String,
@@ -209,8 +210,8 @@ class PasticheProgrammePageScraper(
         private const val PAST_TOLERANCE_DAYS = 31L
         private const val VENUE_NAME = "Pastiche"
         private val DAY = Regex("""^(\p{L}+)\.?,?\s+(\d{1,2})(?:st|nd|rd|th)?\.?\s+(\p{L}+)""", RegexOption.IGNORE_CASE)
-        private val OUT_OF_SCOPE = Regex("""\bworkshops?\b|\bfairs?\b|\bplattenb(?:ö|oe)rse\b""", RegexOption.IGNORE_CASE)
-        private val WORKSHOP = Regex("""\bworkshops?\b""", RegexOption.IGNORE_CASE)
+        private val OUT_OF_SCOPE = Regex("""\bworkshops?\b|\bfor beginners\b|\bfairs?\b|\bplattenb(?:ö|oe)rse\b""", RegexOption.IGNORE_CASE)
+        private val WORKSHOP = Regex("""\bworkshops?\b|\blearn the basics\b""", RegexOption.IGNORE_CASE)
         private val LIVE = Regex("""\blive\b""", RegexOption.IGNORE_CASE)
         private val JAM = Regex("""\bjam (?:night|session)$""", RegexOption.IGNORE_CASE)
         private val DJ = Regex("""\bdj\b""", RegexOption.IGNORE_CASE)

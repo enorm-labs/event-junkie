@@ -84,6 +84,15 @@ class PasticheScrapersTest {
         january.map { it.eventDate }.forEach { it.year shouldBe 2027 }
     }
 
+    // The Ableton course bolds only `for Beginners`, so that is the title the row reads.
+    @Test
+    fun `drops a beginners' course, as the Ableton course of January 2027`() {
+        val january = scrape(fixtureText("pastiche/pastiche-programme-january.html"), at = "2026-12-28T10:00:00Z")
+
+        january.map { it.title } shouldContainExactly listOf("Quiz Night", "Ambient Jam Night")
+        PasticheProgrammePageScraper.isOutOfScope("Live Set", null, "Learn the basics of music production.") shouldBe true
+    }
+
     @Test
     fun `keeps a night whose printed weekday is wrong on its coming date, as Elena Colombi in December 2026`() {
         val appender = ListAppender<ILoggingEvent>().apply { start() }
