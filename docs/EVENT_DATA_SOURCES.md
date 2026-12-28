@@ -962,6 +962,35 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Little Stage Bar                  | https://littlestageclubneukoelln.wordpress.com/                  | Bar          | WordPress.com posts; none since a 2026-09-26 gig                                                                                                           | More events / re-check     |
 | Galli Theater                     | https://www.galli-theater.de/                                    | Theater      | `robots.txt` disallows every path; children's theatre                                                                                                      | Site change                |
 
+## Reading RA in the operator's Chrome
+
+[Blocked](#-blocked--deferred) says why Resident Advisor is not a source. No script reads RA. This section gives the one
+case in which an agent may read an RA page: by hand, in the operator's Chrome. The operator decided it on 2026-12-28
+(#7562).
+
+**When.** Only in an interactive session, with the operator present and `claude-in-chrome` connected. Never in an
+`/afk` run, a cron or `/loop` run, a cloud task or a GitHub workflow. Never in a subagent that runs while the operator
+is away.
+Then nobody is at the browser, and that is the automated access that RA's terms forbid.
+
+**What.** One view of a named RA page, to check a fact. The page is an event, a club or an artist page. The fact is
+the date, the time, the line-up, the status, or an artist's own links.
+
+1. Open the page with `navigate`.
+2. Wait about 3 seconds. RA routes on the client, and an early read returns the previous page.
+3. Read the page once.
+4. Close the tab.
+
+What the page shows is a lead for a hand fix or a check. It is never rows to import.
+
+**Limits.** No loop over pages. No search and no crawl of a listing. No GraphQL and no script. At most 10 RA pages
+for each task. For more than 10, ask the operator.
+
+**Report.** The task's report names every RA page that the agent read.
+
+**The operator's word in advance.** This section is that word. A prompt does not ask again for a read inside this
+rule.
+
 ## 📣 Promoters
 
 A promoter is a different kind of source from a venue. It lists events at many houses and has no house of its own.

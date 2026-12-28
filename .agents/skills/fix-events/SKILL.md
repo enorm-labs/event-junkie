@@ -27,7 +27,8 @@ each with an optional note on what looks wrong, or with no argument the "Report 
   the pull request opens as a draft without asking, and every hand fix and `R` resolve is applied. Run alone, this command never assumes it.
 - **Never copy a contact into the repository.** A venue's text can carry an e-mail address, a phone number or a full name with a contact (AGENTS.md §
   Privacy). A test fixture uses `example.de` and `030 12345678`; an issue, a PR and a commit name the event by its id.
-- **Never script Resident Advisor.** Its terms forbid automated access. Read the venue's own page.
+- **Never script Resident Advisor.** A read in the operator's Chrome follows [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
+  Read the venue's own page first. A fact only RA shows may be confirmed under that rule.
 - `git --no-pager`, `gh` non-interactive.
 
 ## Arguments

@@ -25,7 +25,8 @@ after the operator's word the writes through the admin API.
   app. That is the point for a one-night timetable; say it in the proposal, so the operator knows.
 - **Never copy a person's contact into the repository**, an issue or a commit (AGENTS.md § Privacy). Flyer handles (`@name`) are evidence for a name, not
   data to store.
-- **Never script Resident Advisor or Instagram.** Both forbid automated access. Work from what the operator hands over; ask for a screenshot instead.
+- **Never script Resident Advisor.** A read in the operator's Chrome follows [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
+- **Never script Instagram.** Its terms forbid automated access. Work from what the operator hands over; ask for a screenshot instead.
 - The admin app's event editor sets stages and times by hand too. This command is for a whole running order at once.
 
 ## Arguments

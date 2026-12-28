@@ -15,7 +15,9 @@ Usage: `/add-venue <name> [<url>]…`, one venue or a batch of about 25.
 
 - **The operator confirms every fact before it is written.** Address, district, coordinates and "still open" are facts only a person can settle. Two
   agreeing geocoders are not proof: `scripts/geocode-venues.py` records a district both Google and OpenStreetMap got wrong. Draft, show, wait.
-- **Never fetch `ra.co`, `dice.fm`, `facebook.com`, `instagram.com` or `eventbrite.com` by script.** Their terms forbid automated access (#356, #5902). A
+- **Never script Resident Advisor.** A read in the operator's Chrome follows [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
+- **Never fetch `dice.fm`, `facebook.com`, `instagram.com` or `eventbrite.com` by script.** Their terms forbid automated access (#356, #5902). For Instagram,
+  Meta's Graph API is the one way in: `scripts/instagram-posts.sh` ([ADR-048](../../../docs/adr/ADR-048_INSTAGRAM_POSTS_THROUGH_BUSINESS_DISCOVERY.md)). A
   Resident Advisor or DICE page may be the programme link; find its URL in a search snippet or let the operator read it in a browser. A 403 or a `robots.txt` refusal on the venue's
   own site is an answer, not an obstacle.
 - **No event source, no import request.** A venue with a source is an imported venue, and that is `/scaffold-importer`.

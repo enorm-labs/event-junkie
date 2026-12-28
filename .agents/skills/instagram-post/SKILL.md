@@ -78,8 +78,10 @@ role**: the cover takes its turn, the end slide the next ground, and the list sl
   and Meta's terms forbid automating it.
 - **The operator's picks come first**, and every one is used or named as left out, with the reason.
 - **Vary the rest**: type, genre, district and price. At least one free or cheap night where there is one. One event per venue on a slide.
-- **Read the venue's page for every event** before it goes on a slide: the date, the time, and that it still happens. An Instagram, Facebook, `ra.co` or
-  `lauschangriff-berlin.de` page is not fetched. Name those events to the operator as unchecked.
+- **Read the venue's page for every event** before it goes on a slide: the date, the time, and that it still happens. An Instagram, Facebook or
+  `lauschangriff-berlin.de` page is not fetched. Name those events to the operator as unchecked. Never script Resident Advisor. A read in the
+  operator's Chrome follows [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
+  An event whose only page is on `ra.co` is checked under that rule. Without `claude-in-chrome`, it is unchecked too.
 - **No flyer, no press photo and no artist picture** on a slide: the rights are the venue's or the photographer's. The one exception is
   [the cover photo](#the-cover-photo).
 - **Facts come from the event.** No adjective the venue's page does not support, and no "best". A `note` says what the title does not, such as
