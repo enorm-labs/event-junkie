@@ -22,7 +22,9 @@ import java.time.Clock
  * fetches the page's published scripts until one carries the calendar's props
  * ([KarakasCalendarScraper]). A page that shows the calendar but whose scripts do not carry it
  * fails, so a changed publish format cannot pass as an empty programme. A tour card on a
- * calendar night with the same title is the same show, and the calendar's entry wins.
+ * calendar night is the same show when it links the same ticket page as an entry of that night,
+ * or when its title starts that entry's title, since a card often bills the title cut before the
+ * colon (#7542). The calendar's entry wins ([mergeTourCards]).
  *
  * The home page's own announcement and the live music and karaoke page are not read.
  *
@@ -58,7 +60,7 @@ class KarakasWebsiteImporter(
         val document = htmlFetcher.fetchDocument(pageUrl)
         val scripts = pageScraper.calendarScripts(document)
         val calendar = if (scripts.isEmpty()) emptyList() else readCalendar(scripts, pageUrl, type)
-        return (calendar + pageScraper.scrape(document, pageUrl, type)).distinctBy { it.eventDate to it.title.lowercase() }
+        return mergeTourCards(calendar, pageScraper.scrape(document, pageUrl, type))
     }
 
     private suspend fun readCalendar(
@@ -75,6 +77,22 @@ class KarakasWebsiteImporter(
     private companion object {
         val PROGRAMME_PAGES = listOf("comedy-shows" to EventType.COMEDY, "pub-quiz-1" to EventType.QUIZ)
     }
+}
+
+/** The calendar's entries, then each tour card that no entry of its night already lists. */
+internal fun mergeTourCards(
+    calendar: List<ScrapedEvent>,
+    cards: List<ScrapedEvent>
+): List<ScrapedEvent> =
+    (calendar + cards.filterNot { card -> calendar.any { it.isSameShowAs(card) } })
+        .distinctBy { it.eventDate to it.title.lowercase() }
+
+private fun ScrapedEvent.isSameShowAs(card: ScrapedEvent): Boolean {
+    if (eventDate != card.eventDate) return false
+    if (card.ticketUrl != null && card.ticketUrl == ticketUrl) return true
+    val prefix = card.title.lowercase()
+    val full = title.lowercase()
+    return full.startsWith(prefix) && (full.length == prefix.length || !full[prefix.length].isLetterOrDigit())
 }
 
 val KARAKAS_LIMITATIONS =
