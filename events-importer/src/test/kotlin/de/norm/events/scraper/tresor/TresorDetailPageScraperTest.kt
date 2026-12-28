@@ -5,6 +5,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -62,6 +63,16 @@ class TresorDetailPageScraperTest {
 
         night.artists.filter { it.stage == "Globus" }.map { it.name } shouldBe listOf("Stella Zekri", "CRYME")
         night.artists.map { it.name } shouldContain "Samuel Kerridge"
+    }
+
+    @Test
+    fun `drops a credit for the night's video, and keeps the DJs`() {
+        // #7540: the Globus floor bills `Live Video Performance by Pixelflowers` beside the DJs, with no time.
+        val night = scrape("tresor-detail-video-credit.html", "20261228-tresor-invites-floorplan-x-fjaak")
+        night.shouldNotBeNull()
+
+        night.artists.map { it.name } shouldContainExactlyInAnyOrder
+            listOf("Morgenstern", "Augusto Taito", "Shaleen", "DJ Westfa", "Floorplan", "FJAAK")
     }
 
     @Test

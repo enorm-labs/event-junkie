@@ -664,6 +664,25 @@ class NonArtistNamesTest {
     }
 
     @Test
+    fun `a credit for the video, the visuals or the lights is no act`() {
+        isNonArtistName("Live Video Performance by Pixelflowers") shouldBe true
+        isNonArtistName("Visuals by 4C") shouldBe true
+        isNonArtistName("VJ set by Pixelflowers") shouldBe true
+        isNonArtistName("Light Show by Lumen Collective") shouldBe true
+        isNonArtistName("visual art by Anna") shouldBe true
+    }
+
+    @Test
+    fun `a credit that names no medium, or does not lead, stays a name`() {
+        isNonArtistName("Live Performance by Mira") shouldBe false
+        isNonArtistName("Visions by Night") shouldBe false
+        isNonArtistName("Video") shouldBe false
+        isNonArtistName("Lights") shouldBe false
+        isNonArtistName("Klubnacht with visuals by Pixelflowers") shouldBe false
+        isNonArtistName("Videoclub by Night") shouldBe false
+    }
+
+    @Test
     fun `a night hosted by an act, or a handle with an at sign, is left alone`() {
         isNonArtistName("Klubnacht hosted by Ben Klock") shouldBe false
         isNonArtistName("Host") shouldBe false

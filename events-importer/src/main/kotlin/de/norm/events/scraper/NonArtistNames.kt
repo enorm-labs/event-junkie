@@ -498,11 +498,19 @@ private val RECORD_LABEL = Regex("""(?!the\s)[^-–—\s][^-–—]*\s(?:records
  */
 private val HOST_CREDIT = Regex("""(?:floor\s+)?host(?:ed|ing)\s+by\s.*""", RegexOption.IGNORE_CASE)
 
+/**
+ * A credit for the night's video, visuals or lights, billed beside the DJs: Tresor bills `Live Video Performance by
+ * Pixelflowers` (#7540). The medium must lead, so `Live Performance by Mira` and a night `<name> by <act>` stay.
+ */
+private val MEDIA_CREDIT =
+    Regex("""(?:live\s+)?(?:video|visuals?|vj|lights?|light\s?show)(?:\s+(?:performance|show|set|art))?\s+by\s.*""", RegexOption.IGNORE_CASE)
+
 /** A web address inside a line-up entry: Renate bills `Sign Up Here: https://forms.gle/…`. */
 private val WEB_ADDRESS = Regex("""https?://""", RegexOption.IGNORE_CASE)
 
 private fun isHeadCountOrLabel(name: String): Boolean =
-    isHeadCount(name) || RECORD_LABEL.matches(name.trim()) || HOST_CREDIT.matches(name.trim()) || WEB_ADDRESS.containsMatchIn(name)
+    isHeadCount(name) || RECORD_LABEL.matches(name.trim()) || HOST_CREDIT.matches(name.trim()) || MEDIA_CREDIT.matches(name.trim()) ||
+        WEB_ADDRESS.containsMatchIn(name)
 
 /**
  * A number of performers rather than a performer: Gretchen bills `Afro Haus Soundsystem / + 20 DJ's`
