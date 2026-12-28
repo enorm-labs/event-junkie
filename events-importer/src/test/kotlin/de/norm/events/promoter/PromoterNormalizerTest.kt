@@ -457,6 +457,10 @@ class PromoterNormalizerTest {
             canonicalPromoterName("LCC Productions") shouldBe "LCC Productions"
             canonicalPromoterName("www.berlinkonzerte.de") shouldBe "New Berlin Konzerte"
             canonicalPromoterName("berlinkonzerte.de") shouldBe "New Berlin Konzerte"
+            canonicalPromoterName("https://www.alberlin.com/") shouldBe "AL.Berlin"
+            canonicalPromoterName("www.alberlin.com") shouldBe "AL.Berlin"
+            canonicalPromoterName("alberlin.com") shouldBe "AL.Berlin"
+            canonicalPromoterName("AL.Berlin") shouldBe "AL.Berlin"
             // A domain stays a name where it is the brand; only the curated entries change.
             canonicalPromoterName("Aufgeigen.at") shouldBe "Aufgeigen.at"
             canonicalPromoterName("therapi.live") shouldBe "therapi.live"
