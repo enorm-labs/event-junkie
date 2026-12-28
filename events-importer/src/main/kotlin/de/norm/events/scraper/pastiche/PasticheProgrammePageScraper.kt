@@ -37,7 +37,8 @@ import java.time.MonthDay
 /**
  * Pure parser for Pastiche's Cargo programme page, one month at a time. Each event is a `column-set` under
  * `div.pages`: the first `column-unit` holds `Thurs, 22nd Oct` over `21:00 - 23:00`, the second the title in
- * `<b>` over a format line (`Live Set*`), the third a short text and a button to the event's own page.
+ * `<b>` over a format line (`Live Set*`), the third a short text and a button to the event's own page. A bold part that
+ * starts lower case after other heading text continues it: `Music Production<br><b>for Beginners</b>` is one title.
  *
  * The page prints no year, so the year is the one nearest today on the printed weekday ([inferYearForWeekday]).
  * A weekday the page mistypes would put the night in the past year: the December 2026 page printed `Sat, 20th Dec`
@@ -299,21 +300,21 @@ class PasticheProgrammePageScraper(
                 ?.apply { select("a").remove() }
                 ?.paragraphText()
 
-        private fun Element.titleText(): String? =
-            unit(TITLE_SLOT)
-                ?.select("b")
-                ?.firstNotNullOfOrNull { cleanTitle(it.text()) }
+        private fun Element.titleText(): String? {
+            val bold = unit(TITLE_SLOT)?.firstTitleBold() ?: return null
+            return partlyBoldHeading(bold) ?: cleanTitle(bold.text())
+        }
 
-        /** The title's lines, one per `<br>` in its `<b>`. */
-        private fun Element.titleLines(): List<String> =
-            unit(TITLE_SLOT)
-                ?.select("b")
-                ?.firstOrNull { cleanTitle(it.text()) != null }
-                ?.html()
-                ?.split(LINE_BREAK_TAG)
-                ?.mapNotNull { cleanTitle(Jsoup.parse(it).text()) }
-                .orEmpty()
+        /** The title's lines, one per `<br>` in its `<b>`. A heading bold only in part is one line. */
+        private fun Element.titleLines(): List<String> {
+            val bold = unit(TITLE_SLOT)?.firstTitleBold() ?: return emptyList()
+            partlyBoldHeading(bold)?.let { return listOf(it) }
+            return bold
+                .html()
+                .split(LINE_BREAK_TAG)
+                .mapNotNull { cleanTitle(Jsoup.parse(it).text()) }
                 .let { lines -> if (lines.size > 1 && lines.first().equals(VENUE_NAME, ignoreCase = true)) lines.drop(1) else lines }
+        }
     }
 }
 
@@ -376,6 +377,25 @@ private data class Programme(
 private fun Element.pageButton(): Element? = selectFirst("> column-unit[slot=2] a[href]:not([href^=#])")
 
 private fun Element.pageHref(): String? = pageButton()?.attr("href")?.blankToNull()
+
+private fun Element.firstTitleBold(): Element? = select("b").firstOrNull { cleanTitle(it.text()) != null }
+
+/**
+ * The heading when its [bold] part starts lower case after text of its own, as one line up to the end of the bold part:
+ * `Music Production<br><b>for Beginners</b>` is `Music Production for Beginners`. Null for any other heading.
+ */
+private fun partlyBoldHeading(bold: Element): String? {
+    val boldText = bold.text()
+    if (boldText.firstOrNull()?.isLowerCase() != true) return null
+    val lead =
+        bold
+            .parent()
+            ?.takeIf { it.tagName() == "span" }
+            ?.text()
+            ?.substringBefore(boldText)
+            ?.trim()
+    return lead?.takeIf { it.isNotEmpty() }?.let { cleanTitle("$it $boldText") }
+}
 
 private fun cleanTitle(text: String): String? =
     text

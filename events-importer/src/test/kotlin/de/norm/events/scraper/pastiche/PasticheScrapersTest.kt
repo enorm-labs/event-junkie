@@ -93,6 +93,24 @@ class PasticheScrapersTest {
         PasticheProgrammePageScraper.isOutOfScope("Live Set", null, "Learn the basics of music production.") shouldBe true
     }
 
+    // #7581: the January 2027 course printed `Music Production<br><b>for Beginners</b>`.
+    @Test
+    fun `reads a heading bold only in part as one title`() {
+        val html =
+            """
+            <div class="pages"><div class="page"><bodycopy><column-set>
+            <column-unit slot="0" span="3"><span>Sat, 5th Dec</span><br><br><span>20:00</span></column-unit>
+            <column-unit slot="1" span="5"><span>Gavsborg<br><b>live at dusk</b></span><i><br><span>Live*</span></i></column-unit>
+            <column-unit slot="2" span="4"><span>Text.</span></column-unit>
+            </column-set></bodycopy></div></div>
+            """
+
+        val night = scrape(html, at = "2026-12-03T10:00:00Z").single()
+
+        night.title shouldBe "Gavsborg live at dusk"
+        night.artists.map { it.name } shouldNotContain "live at dusk"
+    }
+
     @Test
     fun `keeps a night whose printed weekday is wrong on its coming date, as Elena Colombi in December 2026`() {
         val appender = ListAppender<ILoggingEvent>().apply { start() }
