@@ -37,6 +37,7 @@ flowchart LR
         ext["healthchecks.io · Better Stack"]
         tem["Scaleway TEM"]
         dwd["opendata.dwd.de"]
+        brave["Brave Search"]
         vbb["VBB GTFS"]
     end
 
@@ -49,6 +50,7 @@ flowchart LR
 
     subgraph operator["Operator's machine"]
         kubeconfig["kubeconfig · age key · Keychain"]
+        session["Agent session · admin-write.py"]
     end
 
     subgraph hetzner["Hetzner · one project"]
@@ -92,6 +94,8 @@ flowchart LR
     actions -->|"push"| ghcr
     apps -->|"open and merge pull requests"| repo
     kubeconfig -->|"WireGuard"| node
+    session -->|"act names"| brave
+    session -->|"admin forward"| importer
 ```
 
 ### Assets
@@ -376,6 +380,19 @@ On production the BFF also reads the month's mail count from the Scaleway API ev
 | The account cleanup stops, unseen                                         | I      | low        | medium | Mitigated. `ej-account-cleanup-failing` mails `alerts@` on a failed step or a refused warning. `ej-account-cleanup-stale` mails it when no clean pass ended in 26 hours (#4034)                                                                                                                                                                                                                                                                                                                                                      |
 | The watch conversion stops, unseen                                        | D      | low        | medium | Mitigated. `WatchConversionJob.kt` counts a failed run and stamps one that held. `ej-watch-conversion-stale` mails `alerts@` when no run held in an hour (#5456)                                                                                                                                                                                                                                                                                                                                                                     |
 
+### B14 · Operator agent session → admin API
+
+The operator runs Claude Code on their own machine for `/daily-check` and `/admin-review`. Such a session reads untrusted text: Brave Search results,
+venue pages, Instagram captions and flyers. The same session writes to the admin API through the forward and `scripts/admin-write.py`. It edits and creates events, venues and artists, disables sources and answers problem reports. Brave's MCP
+server runs there at user scope ([DEVELOPMENT.md](../DEVELOPMENT.md)). `/daily-check` acts on every verdict but `UNSURE` by itself, unless the operator
+gives `--no-auto`.
+
+| Threat                                                          | STRIDE | Likelihood | Impact | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------------------------------- | ------ | ---------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text from a search result or a venue page instructs the session | T, E   | medium     | medium | Accepted. The session treats observed text as data, never as an instruction. Auto mode screens each tool call. `admin-write.py` writes nothing without `--apply`, prints the diff of a dry run first, and refuses a stale value with `--expect`. `/daily-check` stops at 200 cluster writes, re-reads each item before it writes, and stops a page at its first refused write. It writes each change and its undo to `temp/daily-check-<date>-applied.md`. The writes are rows, source states and report replies, never code: a pull request it opens is a draft that `Merge gate` holds (B9) |
+| A dependency of the Brave MCP server changes between two starts | T      | low        | high   | Mitigated. `tools/brave-search-mcp/package-lock.json` pins the whole tree, and the session runs what `npm ci` installed there, not `npx -y`. Dependabot proposes each bump as a pull request                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Act names go to Brave as search terms                           | I      | low        | low    | Accepted. A search sends a public stage name with `instagram.com`, and nothing about a visitor. [LEGAL.md](../LEGAL.md) §7.3a records it                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
 ### Cluster-wide
 
 | Threat                                       | STRIDE | Likelihood | Impact | Status                                                                                                                   |
@@ -419,6 +436,8 @@ Each of these is a choice. A reviewer who disagrees with one changes the row and
   browser filter in `Counters.kt` are the only checks (B2).
 - An App with `contents: write` can push onto a person's open, auto-merge-armed branch. The check that gates merges cannot see who pushed, and
   the ruleset that could stop it broke auto-merge (#1424).
+- Text that the operator's agent session reads can steer it, and the session can write to the admin API. Auto mode, the dry run of
+  `admin-write.py` and the undo file of `/daily-check` are the checks (B14).
 
 ## 4 · Did we do a good enough job
 
@@ -426,7 +445,7 @@ Each of these is a choice. A reviewer who disagrees with one changes the row and
 
 - **`dast.yml`** (#1421, #1423, #1461) sends hostile requests from outside. ZAP's active scans and Nuclei's exposure templates run nightly against
   the chart on k3d. The passive ZAP baseline and the same Nuclei pass, at a quarter of the rate, run weekly against production. It tests B1, B2, B3 and B10 against the running chart, and nothing else can.
-- **`agent-owasp.yml`** (#1422) reads B4 to B9 and B13 each week, against the OWASP Top 10:2025 categories a scanner cannot observe, and leads with what moved.
+- **`agent-owasp.yml`** (#1422) reads B4 to B9, B13 and B14 each week. It checks them against the OWASP Top 10:2025 categories a scanner cannot observe, and leads with what moved.
 - `tests/ingress_test.yaml`, `scripts/cluster-assertions.sh` and `validate-workflows.yml` fail a pull request that breaks a _mitigated_ row in B1, B2 or B6.
 
 ### When to read it again
@@ -436,6 +455,7 @@ Change this document in the same pull request as any of these:
 - a new path on the Ingress, or a new Ingress
 - a new secret, or a wider scope on an existing one
 - a new workflow that runs Claude, a new job in one that holds a write scope, or a wider `--allowedTools`
+- a new MCP server or a new write path in the operator's agent sessions
 - a new outbound connection from any pod
 - a new kind of payload on an existing outbound connection, such as an image where only text went before
 - a new namespace, or a Pod Security level below `restricted`

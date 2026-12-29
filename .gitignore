@@ -46,6 +46,8 @@ perf/lighthouse/node_modules/
 tools/jscpd/node_modules/
 # The pinned Skillland validator that `validate-docs.yml` runs, for the same reason.
 tools/skillland/node_modules/
+# The pinned Brave Search MCP server that an operator's agent sessions run, for the same reason.
+tools/brave-search-mcp/node_modules/
 
 # The heap dump gradle.properties asks for on an OutOfMemoryError lands in the project root, at ~750 MB.
 *.hprof
