@@ -9,7 +9,6 @@
  */
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Minus, Plus } from '@lucide/vue'
-import { layers, namedFlavor } from '@protomaps/basemaps'
 import {
   addProtocol,
   AttributionControl,
@@ -18,7 +17,6 @@ import {
   Map as MapLibreMap,
   Marker,
   setWorkerUrl,
-  type StyleSpecification,
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { allowMapStrings } from '@/lib/trustedTypes'
@@ -36,9 +34,10 @@ import {
 import { useI18n } from 'vue-i18n'
 import MapPanel from '@/components/MapPanel.vue'
 import { Button } from '@/components/ui/button'
-import { circlePolygon, type Position } from '@/lib/geo'
+import { type Position } from '@/lib/geo'
 import { revealOnFocus } from '@/lib/mapFocus'
 import { coreBounds, type MapPin, overlapGroups } from '@/lib/mapPins'
+import { ATTRIBUTION, radiusData, radiusRing, style, tokenColor } from '@/lib/mapStyle'
 import { CARD_LIST_CLASS } from '@/lib/utils'
 
 const props = defineProps<{
@@ -62,8 +61,6 @@ const BERLIN: [[number, number], [number, number]] = [
 const MAX_FIT_ZOOM = 15
 /** Centres closer than a two-digit badge is wide draw one marker over another. */
 const OVERLAP_PX = 36
-const ATTRIBUTION =
-  '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a>'
 
 const { t, locale } = useI18n()
 const container = ref<HTMLElement | null>(null)
@@ -100,22 +97,8 @@ function isDark(): boolean {
   return document.documentElement.classList.contains('dark')
 }
 
-function style(): StyleSpecification {
-  const base = new URL(`${import.meta.env.BASE_URL}map/`, window.location.origin).href
-  const flavor = isDark() ? 'dark' : 'light'
-  return {
-    version: 8,
-    glyphs: `${base}fonts/{fontstack}/{range}.pbf`,
-    sprite: `${base}sprites/${flavor}`,
-    sources: {
-      protomaps: {
-        type: 'vector',
-        url: `pmtiles://${base}berlin.pmtiles`,
-        attribution: ATTRIBUTION,
-      },
-    },
-    layers: layers('protomaps', namedFlavor(flavor), { lang: locale.value }),
-  }
+function mapStyle() {
+  return style(isDark(), locale.value)
 }
 
 // Focus is an outline: a `ring-*` is a box-shadow, which a live pin's pulse overrides (#2664).
@@ -292,7 +275,7 @@ function frame() {
   const instance = map.value
   if (!instance) return
   const bounds = new LngLatBounds()
-  const circle = radiusRing()
+  const circle = radiusRing(props.origin, props.radiusKm)
   if (!circle && props.focus) {
     instance.jumpTo({ center: [props.focus.longitude, props.focus.latitude], zoom: MAX_FIT_ZOOM })
     return
@@ -308,30 +291,15 @@ function frame() {
 
 const RADIUS_SOURCE = 'near-radius'
 
-function radiusRing(): [number, number][] | null {
-  return props.origin && props.radiusKm ? circlePolygon(props.origin, props.radiusKm) : null
-}
-
-/**
- * A CSS custom property as `rgb()`. The tokens are `oklch()`, which MapLibre's style colours do not
- * parse; a canvas converts any colour the browser knows.
- */
-function tokenColor(name: string): string {
-  const canvas = document.createElement('canvas').getContext('2d')
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-  if (!canvas || !value) return 'grey'
-  canvas.fillStyle = value
-  canvas.fillRect(0, 0, 1, 1)
-  const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data
-  return `rgb(${r}, ${g}, ${b})`
-}
-
 // A style swap (theme, language) drops every added layer, so this runs on each `style.load`.
 function addRadiusLayers() {
   const instance = map.value
   if (!instance || instance.getSource(RADIUS_SOURCE)) return
   const color = tokenColor('--primary')
-  instance.addSource(RADIUS_SOURCE, { type: 'geojson', data: radiusData() })
+  instance.addSource(RADIUS_SOURCE, {
+    type: 'geojson',
+    data: radiusData(props.origin, props.radiusKm),
+  })
   instance.addLayer({
     id: `${RADIUS_SOURCE}-fill`,
     type: 'fill',
@@ -346,20 +314,12 @@ function addRadiusLayers() {
   })
 }
 
-function radiusData(): Parameters<GeoJSONSource['setData']>[0] {
-  const ring = radiusRing()
-  return {
-    type: 'FeatureCollection',
-    features: ring
-      ? [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }]
-      : [],
-  }
-}
-
 function renderOrigin() {
   const instance = map.value
   if (!instance) return
-  ;(instance.getSource(RADIUS_SOURCE) as GeoJSONSource | undefined)?.setData(radiusData())
+  ;(instance.getSource(RADIUS_SOURCE) as GeoJSONSource | undefined)?.setData(
+    radiusData(props.origin, props.radiusKm),
+  )
   if (!props.origin) {
     originMarker?.remove()
     originMarker = null
@@ -441,7 +401,7 @@ async function revealSelection() {
 }
 
 // The theme toggle flips a class on <html>, so the basemap follows it without an event bus.
-const themeObserver = new MutationObserver(() => map.value?.setStyle(style(), { diff: false }))
+const themeObserver = new MutationObserver(() => map.value?.setStyle(mapStyle(), { diff: false }))
 
 onMounted(() => {
   if (!container.value) return
@@ -450,7 +410,7 @@ onMounted(() => {
     map.value = markRaw(
       new MapLibreMap({
         container: container.value,
-        style: style(),
+        style: mapStyle(),
         bounds: BERLIN,
         maxBounds: [
           [12.9, 52.2],
@@ -510,7 +470,7 @@ watch([selected, group], () => {
   restyleSelection()
   void revealSelection()
 })
-watch(locale, () => map.value?.setStyle(style(), { diff: false }))
+watch(locale, () => map.value?.setStyle(mapStyle(), { diff: false }))
 
 onBeforeUnmount(() => {
   themeObserver.disconnect()
