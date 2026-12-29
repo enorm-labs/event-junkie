@@ -176,7 +176,8 @@ useful — a problem concentrated at one venue usually points at that importer. 
 
 - `EVENT_DATE` — `event_date` in the far past (stale listings) or implausibly far future — the usual cause is year inference on a year-less date, and a
   venue declaring `EVENT_DATE` has dates that are derived rather than announced. Bucket by how far from
-  `current_date`, never from a date written into this prompt.
+  `current_date`, never from a date written into this prompt. For the far past, bucket by `coalesce(end_date, event_date)`: an exhibition's
+  `event_date` is its opening day, and one that opened a year ago and runs until next year is current, not stale.
 - `DOORS_TIME` — `start_time` earlier than `doors_time` (doors should be ≤ start).
 - `PRICE_PRESALE` / `PRICE_BOX_OFFICE` — Negative or absurd prices; `price_presale`/`price_box_office` with `free = true`; `price_currency` other than
   `EUR`.
