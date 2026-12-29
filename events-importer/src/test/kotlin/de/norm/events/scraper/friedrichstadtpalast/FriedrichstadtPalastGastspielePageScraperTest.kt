@@ -67,6 +67,51 @@ class FriedrichstadtPalastGastspielePageScraperTest {
     }
 
     @Test
+    fun `a blank line separates the paragraphs and a br inside one keeps a single break`() {
+        val description = show("Drei Haselnüsse für Aschenbrödel").description!!
+
+        description shouldContain "wie das Funkeln der Kerzen"
+        description.split("\n\n") shouldHaveSize 5
+        description.split("\n\n")[1] shouldStartWith "Doch nicht nur im Fernsehen"
+        description.split("\n\n").last() shouldBe "Orchester: Deutsches Filmorchester Babelsberg\nLeitung: Svetlomir Zlatkov"
+        description shouldNotContain "\n\n\n"
+    }
+
+    @Test
+    fun `an empty paragraph adds no blank line and a long paragraph stays whole`() {
+        val long = "Ein langer Absatz. ".repeat(200).trim()
+        val description =
+            scrapeSection(
+                """
+                <p><a name="5"></a><strong>Some Act</strong></p>
+                <p class="smaller">Erster Absatz,<br> zweite Zeile.</p>
+                <p class="smaller"> </p>
+                <p class="smaller"></p>
+                <p class="smaller">$long</p>
+                <p class="smaller">Veranstalter: Example GmbH<br>Musterstraße 1</p>
+                <a class="button" href="x"><span>Tickets 13.02.2027, 20:00 Uhr</span></a>
+                """.trimIndent()
+            ).single().description
+
+        description shouldBe "Erster Absatz,\nzweite Zeile.\n\n$long"
+    }
+
+    @Test
+    fun `a show whose only prose is the promoter block has no description`() {
+        val event =
+            scrapeSection(
+                """
+                <p><a name="6"></a><strong>Some Act</strong></p>
+                <p class="smaller">Veranstalter: Example GmbH<br>Musterstraße 1</p>
+                <a class="button" href="x"><span>Tickets 13.02.2027, 20:00 Uhr</span></a>
+                """.trimIndent()
+            ).single()
+
+        event.description.shouldBeNull()
+        event.promoters shouldContainExactly listOf("Example GmbH")
+    }
+
+    @Test
     fun `two performances on one date get the time in their id`() {
         events.filter { it.title == "Drei Haselnüsse für Aschenbrödel" }.map { it.sourceId } shouldContainExactly
             listOf("friedrichstadtpalast:99150-2026-12-28-1600", "friedrichstadtpalast:99150-2026-12-28-1930")

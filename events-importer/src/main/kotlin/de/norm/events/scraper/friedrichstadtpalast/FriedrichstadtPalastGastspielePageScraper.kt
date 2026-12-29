@@ -81,11 +81,15 @@ class FriedrichstadtPalastGastspielePageScraper {
         }
     }
 
-    /** The prose, up to each paragraph's `Veranstalter:` line, which opens the promoter's address and contact block. */
+    /**
+     * The prose, up to each paragraph's `Veranstalter:` line, which opens the promoter's address and contact block.
+     * A blank line separates the paragraphs, and a `<br>` inside one keeps its single line break (#7588).
+     */
     private fun description(paragraphs: List<Element>): String? =
         paragraphs
-            .flatMap { paragraph -> paragraph.textLines().takeWhile { !it.startsWith(PROMOTER_LABEL) } }
-            .joinToString("\n")
+            .map { paragraph -> paragraph.textLines().takeWhile { !it.startsWith(PROMOTER_LABEL) }.joinToString("\n") }
+            .filter { it.isNotBlank() }
+            .joinToString("\n\n")
             .blankToNull()
 
     private fun performance(
