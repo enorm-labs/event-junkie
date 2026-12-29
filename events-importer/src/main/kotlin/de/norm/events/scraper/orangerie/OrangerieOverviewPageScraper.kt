@@ -31,6 +31,7 @@ import tools.jackson.databind.JsonNode
  * A schema.org `ItemList` of `Event`s carries the name, the dated start and the price, so it decides the rows.
  * Each `div.card` with the same `h3.card-title` adds the cover, the style tags and the Rausgegangen ticket link.
  * A `tag-food` tag names a food pop-up and a `Musikbingo` tag a game night, not a style, so neither reaches the genre.
+ * A bingo the title names is a game night too (event 21864); its host is a promoter, not an act.
  * An `Exhibition Presentation` tag types the night an exhibition and is no style either, and so does a `Vernissage` or a
  * `Finissage` in the name, which the venue also spells `Finnisage` (event 17795).
  */
@@ -64,14 +65,7 @@ class OrangerieOverviewPageScraper {
                 .orEmpty()
                 .partition { it.hasClass(FOOD_TAG) }
                 .let { (food, style) -> food to style.map(::tagText).filter { it.isNotBlank() } }
-        val eventType =
-            when {
-                tags.any(BINGO_TAG::containsMatchIn) -> EventType.QUIZ
-                tags.any(EXHIBITION_TAG::containsMatchIn) || EXHIBITION_TITLE.containsMatchIn(name) -> EventType.EXHIBITION
-                tags.any { it.equals(CONCERT_TAG, ignoreCase = true) } || name.startsWith(LIVE_SERIES) -> EventType.CONCERT
-                tags.isEmpty() && foodTags.isNotEmpty() -> EventType.OTHER
-                else -> EventType.PARTY
-            }
+        val eventType = eventTypeOf(name, tags, hasFoodTag = foodTags.isNotEmpty())
         val price = node.schemaOfferPrices().firstOrNull()
         return ScrapedEvent(
             title = name,
@@ -91,8 +85,8 @@ class OrangerieOverviewPageScraper {
             genre = tags.filterNot(::namesAFormat).joinToString(", ").ifBlank { null },
             priceBoxOffice = price?.takeIf { it.signum() > 0 },
             free = price?.signum() == 0,
-            artists = artists(name, eventType, node.stringOrNull("description")),
-            promoters = listOfNotNull(name.takeIf { presentsTheNight(it, node.stringOrNull("description")) })
+            artists = if (eventType == EventType.QUIZ) emptyList() else artists(name, eventType, node.stringOrNull("description")),
+            promoters = listOfNotNull(hostOf(name, eventType).takeIf { presentsTheNight(it, node.stringOrNull("description")) })
         )
     }
 
@@ -148,6 +142,31 @@ class OrangerieOverviewPageScraper {
                     .containsMatchIn(description)
         }
     }
+
+    /** A bingo, then an exhibition, then a concert, by tag or name; a food pop-up alone is `OTHER`, and the rest are parties. */
+    private fun eventTypeOf(
+        name: String,
+        tags: List<String>,
+        hasFoodTag: Boolean
+    ): EventType =
+        when {
+            tags.any(BINGO_TAG::containsMatchIn) || BINGO_TAG.containsMatchIn(name) -> EventType.QUIZ
+            tags.any(EXHIBITION_TAG::containsMatchIn) || EXHIBITION_TITLE.containsMatchIn(name) -> EventType.EXHIBITION
+            tags.any { it.equals(CONCERT_TAG, ignoreCase = true) } || name.startsWith(LIVE_SERIES) -> EventType.CONCERT
+            tags.isEmpty() && hasFoodTag -> EventType.OTHER
+            else -> EventType.PARTY
+        }
+
+    /** Who may present the night: the crew it is named after, or for a game night the crew after `w/` (`Musikbingo w/ DUCT TAPE`). */
+    private fun hostOf(
+        name: String,
+        eventType: EventType
+    ): String =
+        WITH
+            .split(name, limit = 2)
+            .getOrNull(1)
+            ?.trim()
+            ?.takeIf { eventType == EventType.QUIZ } ?: name
 
     /** Whether the description says `präsentiert von` the crew the night is named after: `DUCT TAPE` (event 15288). */
     private fun presentsTheNight(

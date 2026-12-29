@@ -1,6 +1,7 @@
 package de.norm.events.scraper.peteredel
 
 import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
@@ -164,7 +165,7 @@ class PeterEdelOverviewPageScraperTest {
             "woher-wohin-veronika-fischer-persoenlich-00006 | READING",
             // `livepodcast` and `live-podcast`: the venue spells it both ways.
             "mama-leisa-100878 | READING",
-            "secret-screening-mit-beau-miles-00018 | READING",
+            "luca-leander-wolz-104669 | READING",
             "fil-00007 | COMEDY",
             "sinatra-and-the-swingin-ladies-101106 | CONCERT",
             "tanztee-im-peter-edel-100137 | PARTY"
@@ -196,6 +197,36 @@ class PeterEdelOverviewPageScraperTest {
     @Test
     fun `reads the styles a dance café names`() {
         event("sonntagsschoen-00017").genre shouldBe "Indie, Wave"
+    }
+
+    @Test
+    fun `reads the decade a party names as its genre`() {
+        event("gays-and-friends-00016").genre shouldBe "90s"
+    }
+
+    @Test
+    fun `types a screening by its title over the venue's live-podcast category and bills its guest`() {
+        val screening = event("secret-screening-mit-beau-miles-00018")
+
+        screening.eventType shouldBe EventType.SCREENING.name
+        screening.artists shouldContainExactly listOf(ScrapedArtist("Beau Miles", ArtistRole.HEADLINER, titleDerived = true))
+    }
+
+    @Test
+    fun `bills the guest of an evening and of a talk, and the talk's host as support`() {
+        event("bad-meditators-club-00008").artists shouldContainExactly
+            listOf(ScrapedArtist("Michael Curse Kurth", ArtistRole.HEADLINER, titleDerived = true))
+        event("woher-wohin-veronika-fischer-persoenlich-00006").artists shouldContainExactly
+            listOf(
+                ScrapedArtist("Veronika Fischer", ArtistRole.HEADLINER, titleDerived = true),
+                ScrapedArtist("Kai Suttner", ArtistRole.SUPPORT, titleDerived = true)
+            )
+    }
+
+    @Test
+    fun `bills a host alone as the headliner`() {
+        card("Klubgespräch", "Moderiert von Anna Muster", types = "gespräch").artists shouldContainExactly
+            listOf(ScrapedArtist("Anna Muster", ArtistRole.HEADLINER, titleDerived = true))
     }
 
     @Test

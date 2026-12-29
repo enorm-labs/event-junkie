@@ -256,4 +256,20 @@ class OrangerieOverviewPageScraperTest {
         other.eventType shouldBe EventType.PARTY.name
         other.promoters.shouldBeEmpty()
     }
+
+    @Test
+    fun `types a bingo the title names a quiz and credits its host as the promoter (event 21864)`() {
+        val html =
+            """<html><head><script type="application/ld+json">{"@type":"ItemList","itemListElement":[{"@type":"Event",""" +
+                """"name":"Musikbingo w/ DUCT TAPE","startDate":"2027-01-28T20:00:00+01:00",""" +
+                """"description":"Drei Runden, präsentiert von DUCT TAPE, Berlins Drag-Kollektiv."}]}</script></head><body>""" +
+                """<div class="card"><h3 class="card-title">Musikbingo w/ DUCT TAPE</h3><span class="og-genres">""" +
+                """<span class="event-tag og-tag tag-special"><span lang="de">Community</span><span lang="en">Community</span></span></span></div></body></html>"""
+
+        val bingo = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+
+        bingo.eventType shouldBe EventType.QUIZ.name
+        bingo.promoters shouldContainExactly listOf("DUCT TAPE")
+        bingo.artists.shouldBeEmpty()
+    }
 }

@@ -106,6 +106,9 @@ class DistelCalendarPageScraperTest {
             "Dernière: Gut im Abgang | Der DISTEL-Jahresrückblick 2026 | COMEDY |",
             "Matinee: Mit aller Kraft liegen lassen | Dauerbaustelle Deutschland | COMEDY |",
             "Bunter Weihnachtsteller: Die Rückkehr der Späti-Ritter | Kiosk. Krise. Kanzlerschaft. | COMEDY |",
+            // events 22246 and 22247: a guest producer's series names no comedian
+            "SCHNACK-COMEDY: Allstars |  | COMEDY |",
+            "SCHNACK Stand-Up: SCHNACK ALLSTARS | Die besten Comedians des Landes | COMEDY |",
             // event 20793: the act, then a dash and the subtitle
             "FIL – Lieder of the world | Lieder of the world | COMEDY | FIL",
             "FIL – Lieder of the world | Neues Programm | COMEDY |",

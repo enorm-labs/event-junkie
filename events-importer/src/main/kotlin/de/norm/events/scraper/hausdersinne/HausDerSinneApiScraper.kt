@@ -13,6 +13,7 @@ import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseTecPage
 import de.norm.events.scraper.performersBilledWith
 import de.norm.events.scraper.splitDjList
+import de.norm.events.scraper.splitSupportActs
 import de.norm.events.scraper.stringOrNull
 import de.norm.events.scraper.tecCostAmounts
 import de.norm.events.scraper.tecDateTime
@@ -90,7 +91,7 @@ class HausDerSinneApiScraper {
     /**
      * The acts the title bills. A milonga bills its DJs after `mit den DJs`, or else in the prose as `DJ Juliana begleitet …`.
      * A live milonga bills its band, then its DJ. A concert bills its acts after `mit`, or else its head before a colon or a
-     * dash. A reading bills only a `mit` list of people.
+     * dash. A reading's acts are [readingActs].
      */
     private fun actsOf(
         title: String,
@@ -111,7 +112,7 @@ class HausDerSinneApiScraper {
             }
 
             EventType.READING.name -> {
-                performersBilledWith(billing.split(DASH, limit = 3).take(2).joinToString(" – "))
+                readingActs(billing, description)
             }
 
             else -> {
@@ -119,6 +120,37 @@ class HausDerSinneApiScraper {
             }
         }
     }
+
+    /**
+     * A reading bills a `mit` list of people, else a Lesebühne's crew (`Die Brauseboys-Lesebühne`, event 22191), else
+     * the head when the text opens with it in quotes (`„A Schwoazzes Gebiss“ spielt …`, event 22189). A novel the text
+     * quotes later stays a title (`Tango Vicioso`). A guest after `zu Gast ist` or `Stargast:` follows as [ArtistRole.GUEST].
+     */
+    private fun readingActs(
+        billing: String,
+        description: String?
+    ): List<ScrapedArtist> {
+        val segments = billing.split(DASH, limit = 3)
+        val head = segments.first().trim()
+        val acts =
+            performersBilledWith(segments.take(2).joinToString(" – "))
+                .ifEmpty {
+                    listOfNotNull(
+                        LESEBUEHNE
+                            .find(head)
+                            ?.groupValues
+                            ?.get(1)
+                            ?.let(::readingAct)
+                    )
+                }.ifEmpty { listOfNotNull(head.takeIf { description?.trimStart()?.startsWith("„$head“") == true }?.let(::readingAct)) }
+        val guests =
+            GUEST.find(billing)?.groupValues?.get(1)?.let(::splitSupportActs).orEmpty().filterNot(::isNonArtistName).map {
+                ScrapedArtist(name = it, role = ArtistRole.GUEST, titleDerived = true)
+            }
+        return acts + guests
+    }
+
+    private fun readingAct(name: String) = ScrapedArtist(name = name, role = ArtistRole.HEADLINER, titleDerived = true)
 
     private fun djs(
         list: String,
@@ -183,5 +215,11 @@ class HausDerSinneApiScraper {
         val HEAD_END = Regex("""\s*:\s+|\s+[–-]\s+""")
 
         val DASH = Regex("""\s+[–-]\s+""")
+
+        /** `Die Brauseboys-Lesebühne`: the crew before the format. */
+        val LESEBUEHNE = Regex("""^(.+?)-Lesebühne$""")
+
+        /** `zu Gast ist der Musiker George Leitenberger`, `Stargast: Moses Wolff`; an article and a job word before the name are dropped. */
+        val GUEST = Regex("""(?:\bzu Gast ist|\bStargast:)\s+(?:(?:der|die)\s+\p{Lu}\p{Ll}+\s+)?(\p{Lu}.*?)\s*$""")
     }
 }

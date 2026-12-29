@@ -1,6 +1,8 @@
 package de.norm.events.scraper.bigfeeling
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -130,6 +132,26 @@ class BigFeelingEventPageScraperTest {
         val url = "https://www.stadthalle-am-steintor.de/de/event/x"
 
         scraper.enrich(row("Magic Gregorian Night", url), Jsoup.parse(html, url)).shouldNotBeNull().soldOut shouldBe false
+    }
+
+    @Test
+    fun `a comedy whose subtitle is a quoted programme bills its title (event 21860)`() {
+        fun page(subtitle: String) =
+            Jsoup.parse(
+                """<article class="bf-event-detail"><div class="bf-event-detail__subtitle"><p class="bf-event__subtitle">$subtitle</p></div>""" +
+                    """<div class="bf-event-detail__description"><div class="bf-event__body"><p>Diese Geschichten werde ich erzählen.</p></div></div></article>"""
+            )
+
+        fun acts(
+            title: String,
+            subtitle: String,
+            type: EventType = EventType.COMEDY
+        ) = scraper.enrich(row(title, "https://www.stadthalle-am-steintor.de/de/event/x", type), page(subtitle)).shouldNotBeNull().artists
+
+        acts("HORST EVERS", "„DASJADAKNÜLLA“") shouldBe listOf(ScrapedArtist("HORST EVERS", ArtistRole.HEADLINER, titleDerived = true))
+        acts("HORST EVERS", "Ein Abend voller Geschichten").shouldBeEmpty()
+        acts("HORST EVERS", "„DASJADAKNÜLLA“", EventType.CONCERT).map { it.name } shouldBe listOf("HORST EVERS")
+        acts("Die große Weihnachtsshow mit allen", "„Festlich“").shouldBeEmpty()
     }
 
     @Test

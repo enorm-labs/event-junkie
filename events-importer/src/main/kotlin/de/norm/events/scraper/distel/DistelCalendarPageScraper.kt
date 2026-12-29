@@ -133,8 +133,8 @@ internal fun distelEventType(
  * The acts a calendar title bills: the guest and the host of a `<series> – <A> zu Gast bei <B>`
  * talk, else a band's whole title, else the act before a dash that repeats the subtitle
  * (`FIL – Lieder of the world`), else the names before the first colon. A performance marker
- * before the colon (`PREMIERE: Gut im Abgang`) bills nobody, and nor does any other title with no
- * colon: the ensemble's shows.
+ * before the colon (`PREMIERE: Gut im Abgang`) bills nobody, and nor does a guest series ([GUEST_SERIES]) or any
+ * other title with no colon: the ensemble's shows.
  */
 internal fun distelActs(
     title: String,
@@ -150,7 +150,7 @@ internal fun distelActs(
     val wholeAct = if (isBandTitle(title)) title.trim() else actBeforeSubtitle(title, subtitle)
     if (wholeAct != null) return listOf(titleAct(wholeAct))
     val names = title.substringBefore(": ", "").trim()
-    if (names.isEmpty() || PERFORMANCE_MARKER.matches(names)) return emptyList()
+    if (names.isEmpty() || PERFORMANCE_MARKER.matches(names) || GUEST_SERIES.containsMatchIn(names)) return emptyList()
     return names
         .split(',')
         .flatMap { splitSegmentOnConjunctions(it.trim()) }
@@ -180,6 +180,12 @@ private val GUEST_AT_HOST = Regex("""^[^:–]+?(?::|\s+[–-])\s+(.+?)\s+zu Gast
 /** A prefix that marks one performance of an ensemble show, not an act. */
 private val PERFORMANCE_MARKER =
     Regex("""premiere|voraufführung|generalprobe|dernière|derniere|matinee|bunter weihnachtsteller""", RegexOption.IGNORE_CASE)
+
+/**
+ * A guest producer's series before the colon: `SCHNACK-COMEDY: Allstars`, `SCHNACK Stand-Up: SCHNACK ALLSTARS` (events 22246,
+ * 22247). The calendar names no comedian for these nights.
+ */
+private val GUEST_SERIES = Regex("""^schnack\b""", RegexOption.IGNORE_CASE)
 
 private val BAND_SUFFIX = Regex("""\b(?:trio|quartett|band)$""", RegexOption.IGNORE_CASE)
 

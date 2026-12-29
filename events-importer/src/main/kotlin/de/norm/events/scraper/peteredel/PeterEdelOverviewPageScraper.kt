@@ -50,17 +50,17 @@ import java.time.LocalDate
  * [PeterEdelDetailPageScraper] reads for doors, the ticket shop and the description. That page's last path segment
  * (`flower-face-00004`) is the `sourceId`: up to four children's concerts on one day share one title.
  *
- * - **Type**: the first category in [VENUE_TAG_TYPES]. A card with none, like a lone `kinder`, falls back to
- * [VENUE_FORMAT_KEYWORDS], [inferUnmarkedTitleType], a support billing and last the blurb's words
- * ([DESCRIPTION_CUES], #2992). Else `OTHER` — never a default `CONCERT`, which would also mint the event's name as a
- * headliner. The `kinder` category marks a children's show (#3796).
+ * - **Type**: a screening the title names ([SCREENING_TITLE]), else the first category in [VENUE_TAG_TYPES]. A card with
+ * none falls back to [VENUE_FORMAT_KEYWORDS], [inferUnmarkedTitleType], a support billing and the blurb ([DESCRIPTION_CUES],
+ * #2992), else `OTHER`: a default `CONCERT` would mint the name as a headliner. `kinder` marks a children's show (#3796).
  * - **Prices** come from the desktop blocks: presale (`VVK (inkl. Geb.) ab`) and box office (`Abendkasse`). The page
  * renders an unannounced price as `0.00 €` (the event page says `TBA` there), so a zero is no price, never free. A
  * free event has no price blocks but a `card-event__free` line, `Eintritt frei`.
  * - **Promoter** is the card's `Veranstalter:`, unless it is the house itself.
  * - **Artists**: the card names no performer, so [buildArtistList] takes an act only where a support billing confirms
  * one. A quoted show after a dash confirms one too ([dashedQuotedShowActs]), and a concert has three more
- * confirmations ([concertActNames]): a `- mit <name>` tail, a tour, and a quoted work in the subtitle.
+ * confirmations ([concertActNames]): a `- mit <name>` tail, a tour, and a quoted work in the subtitle. A talk or a
+ * screening names its guest and host in words ([talkActs]).
  * - A booking note in the subtitle (`ZUSATZSHOW!`, `Terminverschiebung …`, a leading `+++ … +++`) goes to
  * [ScrapedEvent.statusNote] ([bookingNoteAndSubtitle]). An `[Abgesagt!]` or `[Achtung: Terminverschiebung!]` title
  * marker sets the status and is stripped from the stored title.
@@ -130,13 +130,13 @@ class PeterEdelOverviewPageScraper {
         val tags = card.attr("data-types").split(',').mapNotNull { it.trim().lowercase().blankToNull() }
         val support = extractSupportFromSubtitle(subtitle)
         val description = card.selectFirst(".card-event__description")?.descriptionText()?.blankToNull()
-        val tagType = tags.firstNotNullOfOrNull { VENUE_TAG_TYPES[it] }
+        val tagType = EventType.SCREENING.name.takeIf { SCREENING_TITLE.containsMatchIn(title) } ?: tags.firstNotNullOfOrNull { VENUE_TAG_TYPES[it] }
         val eventType = tagType ?: typeOf(title, subtitle, hasSupport = support.isNotEmpty(), description = description)
         val event =
             ScrapedEvent(
                 title = title,
                 subtitle = subtitle,
-                genre = danceCafeGenre(subtitle),
+                genre = danceCafeGenre(subtitle) ?: decadeGenre(subtitle),
                 description = description,
                 eventType = eventType,
                 // A comedian headliner can still type an untyped night: FIL (#4007).
@@ -270,6 +270,24 @@ class PeterEdelOverviewPageScraper {
                 Regex("""album|alben|konzert|concerts?|orchest(?:er|ra)|duett(?:e|s)?""", RegexOption.IGNORE_CASE) to EventType.CONCERT.name
             )
 
+        /** `Secret Screening mit Beau Miles` (event 22229): the venue files it as a live podcast. */
+        private val SCREENING_TITLE = Regex("""\bscreening\b""", RegexOption.IGNORE_CASE)
+
+        /** A party's decade: `Party mit DJ's - 90'ziger Jahre` (event 22226), `80er`. */
+        private val DECADE = Regex("""(?<![\d\p{L}])([5-9]0)['’]?(?:ziger|er)(?!\p{L})""", RegexOption.IGNORE_CASE)
+
+        /** The guest of an evening in the subtitle: `Ein Abend mit Michael Curse Kurth` (event 22216). */
+        private val EVENING_WITH = Regex("""^Ein Abend mit\s+(\S.*)$""", RegexOption.IGNORE_CASE)
+
+        /** The guest of a talk series in the title: `Woher Wohin - Veronika Fischer persönlich` (event 22217). */
+        private val IN_PERSON = Regex("""\s[-–—]\s+(\S.*?)\s+persönlich$""", RegexOption.IGNORE_CASE)
+
+        /** A format and its guest in the title: `Secret Screening mit Beau Miles` (event 22229). */
+        private val FORMAT_WITH_GUEST = Regex("""\smit\s+(\p{Lu}[\p{L}'.-]*(?:\s+\p{Lu}[\p{L}'.-]*){1,3})$""")
+
+        /** The host in the subtitle: `Moderiert von Kai Suttner` (event 22217). */
+        private val HOSTED_BY = Regex("""^Moderiert von\s+(\S.*)$""", RegexOption.IGNORE_CASE)
+
         /** A concert title's closing `- mit <names>`: `Klassische Adventsmatinée - mit Yannick Rafalimanana` (event 10095). */
         private val BILLED_WITH_TAIL = Regex("""\s[-–—]\s+[Mm]it\s+(\S.*)$""")
 
@@ -317,6 +335,9 @@ class PeterEdelOverviewPageScraper {
 
         private fun List<String>.joined(): String? = mapNotNull { it.trim().blankToNull() }.joinToString(" ").blankToNull()
 
+        /** The decade a subtitle names ([DECADE]) as its genre tag, `90s`; `null` for none. */
+        fun decadeGenre(subtitle: String?): String? = subtitle?.let { DECADE.find(it) }?.let { "${it.groupValues[1]}s" }
+
         /** The known genres among the styles before `Tanzcafé` ([TANZCAFE_STYLE]), or `null`. */
         fun danceCafeGenre(subtitle: String?): String? = knownGenresInStyleTail(subtitle?.let { TANZCAFE_STYLE.find(it) }?.groupValues?.get(1))
 
@@ -348,10 +369,37 @@ class PeterEdelOverviewPageScraper {
                     emptyList()
                 } else {
                     dashedQuotedShowActs(title).ifEmpty { knownSoloPerformer(title) }.ifEmpty {
-                        if (eventType == EventType.CONCERT.name) concertActs(title, subtitle) else emptyList()
+                        if (eventType == EventType.CONCERT.name) concertActs(title, subtitle) else talkActs(title, subtitle)
                     }
                 }
             }
+
+        /**
+         * The guest of a talk, a reading or a screening ([EVENING_WITH], [IN_PERSON], [FORMAT_WITH_GUEST]), then its host
+         * ([HOSTED_BY]) as support, as Quatsch bills a host. A host with no guest is the headliner.
+         */
+        fun talkActs(
+            title: String,
+            subtitle: String?
+        ): List<ScrapedArtist> {
+            val guests =
+                (
+                    subtitle?.let { EVENING_WITH.find(it) }
+                        ?: IN_PERSON.find(title)
+                        ?: FORMAT_WITH_GUEST.find(title)
+                )?.groupValues?.get(1)?.let(::splitSupportActs).orEmpty().filterNot(::isNonArtistName)
+            val hosts =
+                subtitle
+                    ?.let { HOSTED_BY.find(it) }
+                    ?.groupValues
+                    ?.get(1)
+                    ?.let(::splitSupportActs)
+                    .orEmpty()
+                    .filterNot(::isNonArtistName)
+            val hostRole = if (guests.isEmpty()) ArtistRole.HEADLINER else ArtistRole.SUPPORT
+            return guests.map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER, titleDerived = true) } +
+                hosts.map { ScrapedArtist(name = it, role = hostRole, titleDerived = true) }
+        }
 
         private fun concertActs(
             title: String,
