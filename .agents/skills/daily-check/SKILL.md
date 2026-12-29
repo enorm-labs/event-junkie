@@ -336,7 +336,7 @@ python3 scripts/instagram-comments.py refresh    # only with the tunnel up
 python3 scripts/instagram-comments.py next
 ```
 
-Information, never ACT: print the lines as they come. The operator comments in the app, then runs `done` or `skip`. Never run either here, also not in
+Information, never ACT: print the lines as they come. A draft is a friendly line to be seen by, never an ad: propose a better one in that voice where it helps, with no site and no price, and an emoji that fits the post. A comment can be helpful too, with the row's fact said the same way: `Doors at 20:00, have fun!`. Before posting, the operator reads the comments already under the post, and fits ours to their tone and language without repeating one. The operator comments in the app, then runs `done` or `skip`. Never run either here, also not in
 auto mode. "Stopped early: Meta reports … % of the rate limit used" goes under Not checked, because the next run goes on from there. Any other stop,
 such as a Graph error for an expired token, is ACT.
 
