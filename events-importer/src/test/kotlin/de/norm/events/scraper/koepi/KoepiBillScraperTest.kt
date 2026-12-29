@@ -98,4 +98,43 @@ class KoepiBillScraperTest {
         val bill = parseKoepiBill("\"Krime\" (Hardcore Punk, Netherlands) - \"Sense\" (Punk, Bremen)\nDJs: Lithium, Zongeh")
         bill.artists.map { it.name to it.role } shouldBe listOf("Krime" to ArtistRole.HEADLINER, "Sense" to ArtistRole.SUPPORT)
     }
+
+    @Test
+    fun `reads a bulleted line-up after its heading, without labels and slot markers (event 21742)`() {
+        val bill =
+            parseKoepiBill(
+                """
+                SAPIO 013 Record Release · Goodbye ·
+
+                Line-up:
+                * redHat *live (LyciD Music)
+                * EYE-D (of the Outside Agency)
+                * Magnutze & Daniel Jaeger feat. Geigerzaehler *live hybrid (LyciD Music | Criminal Bassline)
+                * Wompe (A_Sound)
+
+                The evening is also a farewell. LyciD Music Tribe is moving on.
+                """.trimIndent()
+            )
+        bill.artists.map { it.name to it.role } shouldBe
+            listOf(
+                "redHat" to ArtistRole.HEADLINER,
+                "EYE-D" to ArtistRole.SUPPORT,
+                "Magnutze" to ArtistRole.SUPPORT,
+                "Daniel Jaeger" to ArtistRole.SUPPORT,
+                "Geigerzaehler" to ArtistRole.GUEST,
+                "Wompe" to ArtistRole.SUPPORT
+            )
+        bill.genre.shouldBeNull()
+    }
+
+    @Test
+    fun `reads a Lineup heading with dash bullets, bills a dj slot as a DJ, and stops at the first line that is no bullet`() {
+        val bill = parseKoepiBill("Lineup:\n- Krime\n- Lithium *dj set\nDoors at eight\n- Not An Act")
+        bill.artists.map { it.name to it.role } shouldBe listOf("Krime" to ArtistRole.HEADLINER, "Lithium" to ArtistRole.DJ)
+    }
+
+    @Test
+    fun `bills no one for bullets without a line-up heading`() {
+        parseKoepiBill("Bring:\n* friends\n* water").artists.shouldBeEmpty()
+    }
 }
