@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   262 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   263 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -69,6 +69,7 @@ schema change.
 | Berghain / Panorama Bar          | https://www.berghain.berlin/de/program/                                                   | Techno Club  | Server-rendered; list + detail                                                      |
 | Bergwerk-Club                    | https://www.bergwerk-club.de/veranstaltungen/                                             | Club         | Potsdam; off: Cloudflare refuses the clusters (#6512); Instagram drafts             |
 | Berliner Ensemble                | https://www.berliner-ensemble.de/spielplan                                                | Theater      | Drupal Spielplan, four pages; production pages read once, DE + EN                   |
+| Berliner Kriminal Theater        | https://www.kriminaltheater.de/spielplan/                                                 | Theater      | WordPress Spielplan, one page; production pages read once; ship readings out        |
 | Bi Nuu                           | https://binuu.de/                                                                         | Club         | No genre or prices on site; only via ticket link                                    |
 | BKA Theater                      | https://www.bka-theater.de/spielplan/                                                     | Theater      | PHP list a year out; JSON-LD prices for next 30                                     |
 | BlueMax Theater                  | https://showslot.com/de/staedte/berlin/bluemax-theater/                                   | Theater      | ShowSlot cards; one row per run; no times or prices                                 |
@@ -303,7 +304,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-262 importer classes cover 262 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+263 importer classes cover 263 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -340,7 +341,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-96 sources have a second language, 163 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
+96 sources have a second language, 164 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -399,6 +400,7 @@ the upsert stores none.
 | Berghain / Panorama Bar          | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://www.berghain.berlin/en/program/                                                                                            |
 | Bergwerk-Club                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Berliner Ensemble                | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.berliner-ensemble.de/en/production/three-sisters-drei-schwestern                                                       |
+| Berliner Kriminal Theater        | No              | —                                                    | —                  |                                                                                                                                    |
 | Bi Nuu                           | Yes             | `/en` path, `hreflang`                               | Not on the listing | https://binuu.de/en                                                                                                                |
 | BKA Theater                      | No              | —                                                    | —                  |                                                                                                                                    |
 | BlueMax Theater                  | Yes             | `/en/` path                                          | Translated         | https://showslot.com/en/cities/berlin/bluemax-theater/                                                                             |

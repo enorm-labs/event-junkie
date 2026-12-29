@@ -1,0 +1,847 @@
+ 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+	
+	
+	<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PSLED2992S">
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-PSLED2992S');
+</script>
+	
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-title" content="Berliner Kriminal Theater - Erleben Sie Hochspannung im Umspannwerk Ost!">
+	<meta name="format-detection" content="telephone=no">
+	<link rel="profile" href="http://gmpg.org/xfn/11">
+	<link rel="pingback" href="https://www.kriminaltheater.de/xmlrpc.php">
+	<title>Sie müssen mir glauben &#8211; Berliner Kriminal Theater</title>
+<meta name='robots' content='max-image-preview:large' />
+<link rel='dns-prefetch' href='//www.kriminaltheater.de' />
+<link rel='dns-prefetch' href='//s.w.org' />
+<link rel="alternate" type="application/rss+xml" title="Berliner Kriminal Theater &raquo; Feed" href="https://www.kriminaltheater.de/feed/" />
+<link rel="alternate" type="application/rss+xml" title="Berliner Kriminal Theater &raquo; Kommentar-Feed" href="https://www.kriminaltheater.de/comments/feed/" />
+		<script type="text/javascript">
+			window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/13.0.1\/72x72\/","ext":".png","svgUrl":"https:\/\/s.w.org\/images\/core\/emoji\/13.0.1\/svg\/","svgExt":".svg","source":{"wpemoji":"https:\/\/www.kriminaltheater.de\/wp-includes\/js\/wp-emoji.js?ver=5.7.22","twemoji":"https:\/\/www.kriminaltheater.de\/wp-includes\/js\/twemoji.js?ver=5.7.22"}};
+			/**
+ * @output wp-includes/js/wp-emoji-loader.js
+ */
+
+( function( window, document, settings ) {
+	var src, ready, ii, tests;
+
+	// Create a canvas element for testing native browser support of emoji.
+	var canvas = document.createElement( 'canvas' );
+	var context = canvas.getContext && canvas.getContext( '2d' );
+
+	/**
+	 * Checks if two sets of Emoji characters render the same visually.
+	 *
+	 * @since 4.9.0
+	 *
+	 * @private
+	 *
+	 * @param {number[]} set1 Set of Emoji character codes.
+	 * @param {number[]} set2 Set of Emoji character codes.
+	 *
+	 * @return {boolean} True if the two sets render the same.
+	 */
+	function emojiSetsRenderIdentically( set1, set2 ) {
+		var stringFromCharCode = String.fromCharCode;
+
+		// Cleanup from previous test.
+		context.clearRect( 0, 0, canvas.width, canvas.height );
+		context.fillText( stringFromCharCode.apply( this, set1 ), 0, 0 );
+		var rendered1 = canvas.toDataURL();
+
+		// Cleanup from previous test.
+		context.clearRect( 0, 0, canvas.width, canvas.height );
+		context.fillText( stringFromCharCode.apply( this, set2 ), 0, 0 );
+		var rendered2 = canvas.toDataURL();
+
+		return rendered1 === rendered2;
+	}
+
+	/**
+	 * Detects if the browser supports rendering emoji or flag emoji.
+	 *
+	 * Flag emoji are a single glyph made of two characters, so some browsers
+	 * (notably, Firefox OS X) don't support them.
+	 *
+	 * @since 4.2.0
+	 *
+	 * @private
+	 *
+	 * @param {string} type Whether to test for support of "flag" or "emoji".
+	 *
+	 * @return {boolean} True if the browser can render emoji, false if it cannot.
+	 */
+	function browserSupportsEmoji( type ) {
+		var isIdentical;
+
+		if ( ! context || ! context.fillText ) {
+			return false;
+		}
+
+		/*
+		 * Chrome on OS X added native emoji rendering in M41. Unfortunately,
+		 * it doesn't work when the font is bolder than 500 weight. So, we
+		 * check for bold rendering support to avoid invisible emoji in Chrome.
+		 */
+		context.textBaseline = 'top';
+		context.font = '600 32px Arial';
+
+		switch ( type ) {
+			case 'flag':
+				/*
+				 * Test for Transgender flag compatibility. This flag is shortlisted for the Emoji 13 spec,
+				 * but has landed in Twemoji early, so we can add support for it, too.
+				 *
+				 * To test for support, we try to render it, and compare the rendering to how it would look if
+				 * the browser doesn't render it correctly (white flag emoji + transgender symbol).
+				 */
+				isIdentical = emojiSetsRenderIdentically(
+					[ 0x1F3F3, 0xFE0F, 0x200D, 0x26A7, 0xFE0F ],
+					[ 0x1F3F3, 0xFE0F, 0x200B, 0x26A7, 0xFE0F ]
+				);
+
+				if ( isIdentical ) {
+					return false;
+				}
+
+				/*
+				 * Test for UN flag compatibility. This is the least supported of the letter locale flags,
+				 * so gives us an easy test for full support.
+				 *
+				 * To test for support, we try to render it, and compare the rendering to how it would look if
+				 * the browser doesn't render it correctly ([U] + [N]).
+				 */
+				isIdentical = emojiSetsRenderIdentically(
+					[ 0xD83C, 0xDDFA, 0xD83C, 0xDDF3 ],
+					[ 0xD83C, 0xDDFA, 0x200B, 0xD83C, 0xDDF3 ]
+				);
+
+				if ( isIdentical ) {
+					return false;
+				}
+
+				/*
+				 * Test for English flag compatibility. England is a country in the United Kingdom, it
+				 * does not have a two letter locale code but rather an five letter sub-division code.
+				 *
+				 * To test for support, we try to render it, and compare the rendering to how it would look if
+				 * the browser doesn't render it correctly (black flag emoji + [G] + [B] + [E] + [N] + [G]).
+				 */
+				isIdentical = emojiSetsRenderIdentically(
+					[ 0xD83C, 0xDFF4, 0xDB40, 0xDC67, 0xDB40, 0xDC62, 0xDB40, 0xDC65, 0xDB40, 0xDC6E, 0xDB40, 0xDC67, 0xDB40, 0xDC7F ],
+					[ 0xD83C, 0xDFF4, 0x200B, 0xDB40, 0xDC67, 0x200B, 0xDB40, 0xDC62, 0x200B, 0xDB40, 0xDC65, 0x200B, 0xDB40, 0xDC6E, 0x200B, 0xDB40, 0xDC67, 0x200B, 0xDB40, 0xDC7F ]
+				);
+
+				return ! isIdentical;
+			case 'emoji':
+				/*
+				 * So easy, even a baby could do it!
+				 *
+				 *  To test for Emoji 13 support, try to render a new emoji: Man Feeding Baby.
+				 *
+				 * The Man Feeding Baby emoji is a ZWJ sequence combining 👨 Man, a Zero Width Joiner and 🍼 Baby Bottle.
+				 *
+				 * 0xD83D, 0xDC68 == Man emoji.
+				 * 0x200D == Zero-Width Joiner (ZWJ) that links the two code points for the new emoji or
+				 * 0x200B == Zero-Width Space (ZWS) that is rendered for clients not supporting the new emoji.
+				 * 0xD83C, 0xDF7C == Baby Bottle.
+				 *
+				 * When updating this test for future Emoji releases, ensure that individual emoji that make up the
+				 * sequence come from older emoji standards.
+				 */
+				isIdentical = emojiSetsRenderIdentically(
+					[0xD83D, 0xDC68, 0x200D, 0xD83C, 0xDF7C],
+					[0xD83D, 0xDC68, 0x200B, 0xD83C, 0xDF7C]
+				);
+
+				return ! isIdentical;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Adds a script to the head of the document.
+	 *
+	 * @ignore
+	 *
+	 * @since 4.2.0
+	 *
+	 * @param {Object} src The url where the script is located.
+	 * @return {void}
+	 */
+	function addScript( src ) {
+		var script = document.createElement( 'script' );
+
+		script.src = src;
+		script.defer = script.type = 'text/javascript';
+		document.getElementsByTagName( 'head' )[0].appendChild( script );
+	}
+
+	tests = Array( 'flag', 'emoji' );
+
+	settings.supports = {
+		everything: true,
+		everythingExceptFlag: true
+	};
+
+	/*
+	 * Tests the browser support for flag emojis and other emojis, and adjusts the
+	 * support settings accordingly.
+	 */
+	for( ii = 0; ii < tests.length; ii++ ) {
+		settings.supports[ tests[ ii ] ] = browserSupportsEmoji( tests[ ii ] );
+
+		settings.supports.everything = settings.supports.everything && settings.supports[ tests[ ii ] ];
+
+		if ( 'flag' !== tests[ ii ] ) {
+			settings.supports.everythingExceptFlag = settings.supports.everythingExceptFlag && settings.supports[ tests[ ii ] ];
+		}
+	}
+
+	settings.supports.everythingExceptFlag = settings.supports.everythingExceptFlag && ! settings.supports.flag;
+
+	// Sets DOMReady to false and assigns a ready function to settings.
+	settings.DOMReady = false;
+	settings.readyCallback = function() {
+		settings.DOMReady = true;
+	};
+
+	// When the browser can not render everything we need to load a polyfill.
+	if ( ! settings.supports.everything ) {
+		ready = function() {
+			settings.readyCallback();
+		};
+
+		/*
+		 * Cross-browser version of adding a dom ready event.
+		 */
+		if ( document.addEventListener ) {
+			document.addEventListener( 'DOMContentLoaded', ready, false );
+			window.addEventListener( 'load', ready, false );
+		} else {
+			window.attachEvent( 'onload', ready );
+			document.attachEvent( 'onreadystatechange', function() {
+				if ( 'complete' === document.readyState ) {
+					settings.readyCallback();
+				}
+			} );
+		}
+
+		src = settings.source || {};
+
+		if ( src.concatemoji ) {
+			addScript( src.concatemoji );
+		} else if ( src.wpemoji && src.twemoji ) {
+			addScript( src.twemoji );
+			addScript( src.wpemoji );
+		}
+	}
+
+} )( window, document, window._wpemojiSettings );
+		</script>
+		<style type="text/css">
+img.wp-smiley,
+img.emoji {
+	display: inline !important;
+	border: none !important;
+	box-shadow: none !important;
+	height: 1em !important;
+	width: 1em !important;
+	margin: 0 .07em !important;
+	vertical-align: -0.1em !important;
+	background: none !important;
+	padding: 0 !important;
+}
+</style>
+	<link rel='stylesheet' id='wp-block-library-css'  href='https://www.kriminaltheater.de/wp-includes/css/dist/block-library/style.css?ver=5.7.22' type='text/css' media='all' />
+<link rel='stylesheet' id='contact-form-7-css'  href='https://www.kriminaltheater.de/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=5.4.1' type='text/css' media='all' />
+<link rel='stylesheet' id='cmplz-general-css'  href='https://www.kriminaltheater.de/wp-content/plugins/complianz-gdpr/assets/css/cookieblocker.css?ver=6.4.31798547473' type='text/css' media='all' />
+<link rel='stylesheet' id='child-understrap-owl-styles-css'  href='https://www.kriminaltheater.de/wp-content/themes/understrap-child/owlcarousel/assets/owl.carousel.min.css?ver=0.3.5' type='text/css' media='all' />
+<link rel='stylesheet' id='child-understrap-owl-theme-styles-css'  href='https://www.kriminaltheater.de/wp-content/themes/understrap-child/owlcarousel/assets/owl.theme.default.min.css?ver=0.3.5' type='text/css' media='all' />
+<link rel='stylesheet' id='child-understrap-owl-animate-styles-css'  href='https://www.kriminaltheater.de/wp-content/themes/understrap-child/owlcarousel/assets/animate.css?ver=0.3.5' type='text/css' media='all' />
+<link rel='stylesheet' id='child-understrap-styles-css'  href='https://www.kriminaltheater.de/wp-content/themes/understrap-child/css/child-theme.min.css?ver=0.3.5' type='text/css' media='all' />
+<script type='text/javascript' src='https://www.kriminaltheater.de/wp-includes/js/jquery/jquery.js?ver=3.5.1' id='jquery-core-js'></script>
+<script type='text/javascript' src='https://www.kriminaltheater.de/wp-includes/js/jquery/jquery-migrate.js?ver=3.3.2' id='jquery-migrate-js'></script>
+<script type='text/javascript' src='https://www.kriminaltheater.de/wp-content/themes/understrap/js/popper.min.js?ver=5.7.22' id='popper-scripts-js'></script>
+<link rel="https://api.w.org/" href="https://www.kriminaltheater.de/wp-json/" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.kriminaltheater.de/xmlrpc.php?rsd" />
+<link rel="wlwmanifest" type="application/wlwmanifest+xml" href="https://www.kriminaltheater.de/wp-includes/wlwmanifest.xml" /> 
+<meta name="generator" content="WordPress 5.7.22" />
+<link rel="canonical" href="https://www.kriminaltheater.de/events/true-crime-veikko-bartel-sie-muessen-mir-glauben/" />
+<link rel='shortlink' href='https://www.kriminaltheater.de/?p=2279' />
+<link rel="alternate" type="application/json+oembed" href="https://www.kriminaltheater.de/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.kriminaltheater.de%2Fevents%2Ftrue-crime-veikko-bartel-sie-muessen-mir-glauben%2F" />
+<link rel="alternate" type="text/xml+oembed" href="https://www.kriminaltheater.de/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.kriminaltheater.de%2Fevents%2Ftrue-crime-veikko-bartel-sie-muessen-mir-glauben%2F&#038;format=xml" />
+<style>.cmplz-hidden{display:none!important;}</style><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Berliner Kriminal Theater - Erleben Sie Hochspannung im Umspannwerk Ost!">
+<style type="text/css">.recentcomments a{display:inline !important;padding:0 !important;margin:0 !important;}</style><link rel="icon" href="https://www.kriminaltheater.de/wp-content/uploads/2023/05/cropped-android-chrome-384x384-1-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://www.kriminaltheater.de/wp-content/uploads/2023/05/cropped-android-chrome-384x384-1-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://www.kriminaltheater.de/wp-content/uploads/2023/05/cropped-android-chrome-384x384-1-180x180.png" />
+<meta name="msapplication-TileImage" content="https://www.kriminaltheater.de/wp-content/uploads/2023/05/cropped-android-chrome-384x384-1-270x270.png" />
+
+			<link rel="apple-touch-icon" sizes="180x180" href="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/favicon/apple-touch-icon.png">
+		<link rel="icon" type="image/png" sizes="32x32" href="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/favicon/favicon-32x32.png">
+		<link rel="icon" type="image/png" sizes="16x16" href="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/favicon/favicon-16x16.png">
+		<link rel="manifest" href="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/favicon/site.webmanifest">
+		<link rel="mask-icon" href="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/favicon/safari-pinned-tab.svg" color="#5bbad5">
+		<meta name="msapplication-TileColor" content="#da532c">
+		<meta name="theme-color" content="#ffffff">
+	
+			</head>
+
+<body data-cmplz=1 class="events-template-default single single-events postid-2279 wp-custom-logo">
+
+<div class="hfeed site" id="page">
+
+	<!-- ******************* The Navbar Area ******************* -->
+	<div class="wrapper-fluid wrapper-navbar" id="wrapper-navbar">
+
+		<a class="skip-link screen-reader-text sr-only" href="#content">Zum Inhalt springen</a>
+
+		<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+					<div class="container">
+		
+				
+
+				
+									<a class="navbar-brand" rel="home" href="https://www.kriminaltheater.de/" title="Berliner Kriminal Theater"><img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/icons/Button_Logo_mobil.svg" alt="Berliner Kriminal Theater" width="174" height="auto"></a>
+				
+				<div class="top-wrapper margin-top-xs">
+									<div class="top-info">
+						<div class="top-info-left">
+							<ul class="top-top-menu">
+								<li class="menu-item menu-item-type-post_type menu-item-object-page page_item"><a title="Spielplan" href="https://www.kriminaltheater.de/tickets/" class="nav-link">Tickets</a></li>
+							</ul>
+							<img class="phone" src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/icons/Icon_Telefon.svg"> <span>(030) 47 99 74 88</span>
+						</div>
+						<div class="top-info-right">
+							<!-- start search form -->
+							<div class="search-form">
+							<form method="get" id="searchform" action="https://www.kriminaltheater.de/">
+							  <div>
+							    <input type="text" value="Suche" onfocus="if(this.value==this.defaultValue)this.value='';" onblur="if(this.value=='')this.value=this.defaultValue;" name="s" id="s" />
+							    <input type="submit" id="searchsubmit" value="Search" />
+							  </div>
+							</form>
+							</div>
+							<!-- end search form -->
+						</div>
+					</div>
+								
+				<div class="mobile-wrapper">
+					<div class="mobile-search">
+						<img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/icons/Button_Lupe_mobil.svg">
+						<!-- start mobile search form -->
+						<div class="search-form search-form-mobile">
+						<form method="get" id="searchform" action="https://www.kriminaltheater.de/">
+						  <div>
+						    <input type="text" value="Suche" onfocus="if(this.value==this.defaultValue)this.value='';" onblur="if(this.value=='')this.value=this.defaultValue;" name="s" id="s" />
+						    <input type="submit" id="searchsubmit" value="Search" />
+						  </div>
+						</form>
+						</div>
+						<!-- end mobile search form -->
+					</div>
+					<div class="mobile-tickets">
+						<a href="https://www.kriminaltheater.de/tickets/">
+							<img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/icons/Button_Ticket.svg">
+						</a>
+					</div>
+				</div>
+
+				<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+					<span class="navbar-toggler-icon"></span>
+				</button>
+
+				<!-- The WordPress Menu goes here -->
+				
+				<div class="desktop-menu">
+					<div id="navbarNavDropdown1" class="collapse navbar-collapse"><ul id="main-menu" class="navbar-nav"><li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-74" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-74 nav-item"><a title="Spielplan" href="https://www.kriminaltheater.de/spielplan/" class="nav-link">Spielplan</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-384" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-384 nav-item"><a title="On Tour" href="https://www.kriminaltheater.de/on-tour/" class="nav-link">On Tour</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-96" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-96 nav-item"><a title="Stücke" href="https://www.kriminaltheater.de/stuecke/" class="nav-link">Stücke</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-109" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-109 nav-item"><a title="Ensemble" href="https://www.kriminaltheater.de/ensemble/" class="nav-link">Ensemble</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-108" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-108 nav-item"><a title="News" href="https://www.kriminaltheater.de/news/" class="nav-link">News</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-123" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-123 nav-item"><a title="Spielstätte" href="https://www.kriminaltheater.de/spielstaette/" class="nav-link">Spielstätte</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-1589" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1589 nav-item"><a title="Die Gründer" href="https://www.kriminaltheater.de/die-gruender/" class="nav-link">Die Gründer</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-136" class="no-slash menu-item menu-item-type-post_type menu-item-object-page menu-item-136 nav-item"><a title="Kontakt" href="https://www.kriminaltheater.de/kontakt/" class="nav-link">Kontakt</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-252" class="desktop-none mobile-phone menu-item menu-item-type-custom menu-item-object-custom menu-item-252 nav-item"><a title="(030) 47 99 74 88" href="tel:+493047997488" class="nav-link">(030) 47 99 74 88</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-253" class="tickets desktop-none menu-item menu-item-type-post_type menu-item-object-page menu-item-253 nav-item"><a title="Tickets" href="https://www.kriminaltheater.de/tickets/" class="nav-link">Tickets</a></li>
+</ul></div>				</div>
+				
+
+
+						</div><!-- .container -->
+						</div>
+			<div class="mobile-menu">
+				<div id="navbarNavDropdown" class="collapse navbar-collapse"><ul id="main-menu" class="navbar-nav"><li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-74 nav-item"><a title="Spielplan" href="https://www.kriminaltheater.de/spielplan/" class="nav-link">Spielplan</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-384 nav-item"><a title="On Tour" href="https://www.kriminaltheater.de/on-tour/" class="nav-link">On Tour</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-96 nav-item"><a title="Stücke" href="https://www.kriminaltheater.de/stuecke/" class="nav-link">Stücke</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-109 nav-item"><a title="Ensemble" href="https://www.kriminaltheater.de/ensemble/" class="nav-link">Ensemble</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-108 nav-item"><a title="News" href="https://www.kriminaltheater.de/news/" class="nav-link">News</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-123 nav-item"><a title="Spielstätte" href="https://www.kriminaltheater.de/spielstaette/" class="nav-link">Spielstätte</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1589 nav-item"><a title="Die Gründer" href="https://www.kriminaltheater.de/die-gruender/" class="nav-link">Die Gründer</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="no-slash menu-item menu-item-type-post_type menu-item-object-page menu-item-136 nav-item"><a title="Kontakt" href="https://www.kriminaltheater.de/kontakt/" class="nav-link">Kontakt</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="desktop-none mobile-phone menu-item menu-item-type-custom menu-item-object-custom menu-item-252 nav-item"><a title="(030) 47 99 74 88" href="tel:+493047997488" class="nav-link">(030) 47 99 74 88</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" class="tickets desktop-none menu-item menu-item-type-post_type menu-item-object-page menu-item-253 nav-item"><a title="Tickets" href="https://www.kriminaltheater.de/tickets/" class="nav-link">Tickets</a></li>
+</ul></div>			</div>
+			
+		</nav><!-- .site-navigation -->
+
+	</div><!-- .wrapper-navbar end -->
+
+	<div class="wrapper owl-carousel  ">
+		
+			<div>
+								<div style="background-image:url(https://www.kriminaltheater.de/wp-content/uploads/2025/07/Die-Geheimnisse-der-Aussagepsychologie-Facebook-Titelbilder-1024x379.png);" class="desktop-img-owl owl-img"></div>
+
+												
+							</div>
+
+			</div>
+
+<div class="wrapper" id="full-width-page-wrapper">
+
+	<div class="container" id="content">
+
+		<div class="row">
+
+			<div class="col-md-12 content-area" id="primary">
+
+				<main class="site-main" id="main" role="main">
+					<div class="inner-max-width">
+	                    <section class="entry-content cf section modul  scroll-section" itemprop="articleBody">
+	                        
+							<div class="container margin-bottom-xl margin-top-xl">
+							<div class="row spielplan-headline">True Crime</div>
+							<div class="row margin-bottom-l"><h1 class="width-full text-center rockwell-light">Sie müssen mir glauben</h1></div>
+							  <div class="row">
+							  
+							    
+							    
+							    <div class="col-md-12 news-teaser-text col-sm-12 margin-bottom-l">
+							      <ul class="nav nav-tabs" role="tablist">
+							        <li class="nav-item">
+							          <a class="nav-link active" href="#inhalt" role="tab" data-toggle="tab">Inhalt</a>
+							        </li>
+							        <li class="nav-item">
+							          <a class="nav-link" href="#tickets" role="tab" data-toggle="tab">Tickets</a>
+							        </li>
+							        <li class="nav-item">
+							          <a class="nav-link" href="#team" role="tab" data-toggle="tab">Team</a>
+							        </li>
+							      </ul>
+
+							      <!-- Tab panes -->
+							      <div class="tab-content margin-top-xl">
+
+
+							      	
+								        <div role="tabpanel" class="tab-pane fade in active show col-md-8 center-block" id="inhalt">
+								          								          								            								              								              <div class="event-description"><p><strong>Wenn Sie nach diesem Abend noch jemand erfolgreich anlügen kann, bekommen Sie Ihren Eintrittspreis zurück.</strong></p>
+<p>&nbsp;</p>
+<p>Tauchen Sie ein in die fesselnde Welt der Wahren Verbrechen und blicken Sie hinter die Kulissen des Gerichtssaals!</p>
+<p>&nbsp;</p>
+<p>Strafverteidiger Veikko Bartel lädt Sie zu einem spannenden Abend ein, der sich den komplexen Fragen rund um Aussagepsychologie und den oft heiklen Fällen widmet, in denen Aussage gegen Aussage steht.</p>
+<p>Erfahren Sie aus erster Hand, wie die Wahrheit in den Untiefen menschlicher Erinnerungen und Erzählungen gesucht wird und welche entscheidende Rolle die Glaubwürdigkeit von Zeugenaussagen in Strafprozessen spielt. Veikko Bartel beleuchtet anhand packender Fallbeispiele die Herausforderungen und Fallstricke, wenn es um die Aufklärung von Verbrechen geht und nur das gesprochene Wort als Beweis dient.</p>
+<p>&nbsp;</p>
+<p>Ein Muss für alle, die sich für Kriminalfälle, Psychologie und die Feinheiten des Rechtssystems interessieren!</p>
+<p>&nbsp;</p>
+<p>https://www.veikko-bartel.de/</p>
+</div>
+								              
+								              								            								          								        </div>
+
+								    
+							        <div role="tabpanel" class="tab-pane fade col-md-8 center-block" id="tickets">
+							          							          							            							              							              <div class="ticket-slot-holder col-md-12 margin-bottom-s">
+							                <p>Di <span class="rot">///</span> 16.03.2027 / 20:00 Uhr</p>
+							                <a class="buy-ticket" href="https://kriminaltheater-shop.comfortticket.de/de/veranstaltung/57678a4e-f59a-42ed-965e-a76eca48cb14/6779" target="_blank"></a>
+							              </div>
+							            							          							        </div>
+
+
+
+							        <div role="tabpanel" class="tab-pane fade" id="team">
+							          <div class="row">
+							            
+							            							              							                      <div class="col-md-6 col-lg-4 stueck-wrapper margin-bottom-m">
+							                        <div class="stueck-inner">
+							                          <div class="image-box">
+							                            							                            <div class="stueck-img" style="background-image:url(https://www.kriminaltheater.de/wp-content/uploads/2019/06/VeikkoBarthel_Webseite-1024x465.jpg)"><a href="https://www.kriminaltheater.de/darsteller/veikko-bartel/"></a></div>
+							                          </div>
+							                          <div class="stueck-titel">
+							                            <h2><a href="https://www.kriminaltheater.de/darsteller/veikko-bartel/">Veikko Bartel</a></h2>
+							                          </div>
+							                          <div class="stuck-bottom">
+							                            <a class="stueck-link team-link" href="https://www.kriminaltheater.de/darsteller/veikko-bartel/">mehr</a>
+							                          </div>
+							                        </div>
+							                      </div>
+							                    							                  							                    
+							            							            
+
+
+							          </div>
+							        </div>
+
+
+
+							      </div>
+
+							    </div>
+
+							    
+							  </div>
+							  <div class="row">
+							    <div class="col-12">
+							      <div class="text-center">
+							        <div class="btn margin-bottom-l btn-red"><a href="https://www.kriminaltheater.de/stuecke/">zurück zur Übersicht</a></div>
+							      </div>
+							    </div>
+							  </div>
+							  <div class="row">
+							    <div class="col-12">
+							      <hr class="margin-bottom-xl">
+							    </div>
+							  </div>
+							</div>        
+	                    </section>   
+				    </div>
+				</main><!-- #main -->
+
+			</div><!-- #primary -->
+
+		</div><!-- .row end -->
+
+	</div><!-- Container end -->
+
+</div><!-- Wrapper end -->
+
+
+
+<div class="footer-top-menu-wrapper text-center margin-bottom-xl">
+	<nav class="nav col-md-8 center-block">
+		<div class="footer-top-menu"><ul id="menu-footer-top-menu" class="menu"><li id="menu-item-231" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-231"><a href="https://www.kriminaltheater.de/tickets/">Tickets</a></li>
+<li id="menu-item-219" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-219"><a href="https://www.kriminaltheater.de/stuecke/">Stücke</a></li>
+<li id="menu-item-220" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-220"><a href="https://www.kriminaltheater.de/spielplan/">Spielplan</a></li>
+<li id="menu-item-218" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-218"><a href="https://www.kriminaltheater.de/spielstaette/">Spielstätte</a></li>
+<li id="menu-item-217" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-217"><a href="https://www.kriminaltheater.de/kontakt/">Kontakt</a></li>
+</ul></div>	</nav>
+</div>
+
+<div class="wrapper" id="wrapper-footer">
+
+	<div class="container">
+
+		<div class="row">
+
+			<div class="col-md-12">
+
+				<footer class="site-footer" id="colophon">
+
+											<div class="row footer-newsletter">
+							<div class="col-md-12 text-center">
+								<h2 class="margin-bottom-s rockwell-light mobile-none">Das perfekte Geschenk</h2>
+								<a href="https://kriminaltheater-shop.comfortticket.de/de/kategorie/3">Gutscheinkauf in unserem Shop</a><br><br>
+								<a href="https://kriminaltheater-shop.comfortticket.de/de/kategorie/3">
+									<img class="mb-3" src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/Gutschein_PR_2019.jpg" width="300" heigt="auto">
+								</a>
+								<br><br>
+								<a href="https://app.atento.me/merchants/3814?utm_source=Website&utm_campaign=5578DaWe_1298">Love Local Gutscheinkauf</a><br><br>
+								<a href="https://app.atento.me/merchants/3814?utm_source=Website&utm_campaign=5578DaWe_1298">
+									<img class="mb-3" src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/love_local_stamp-white-background.png" width="200" heigt="auto">
+								</a>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-12">
+								<hr class="margin-bottom-l margin-top-l">
+						    </div>
+						</div>
+					
+											<div class="row footer-newsletter">
+							<div class="col-md-12 text-center">
+								<h2 class="margin-bottom-s rockwell-light mobile-none">Nichts spannendes mehr verpassen</h2>
+								<iframe frameborder="0" marginheight="0" marginwidth="0" scrolling="no" width="400" height="500" allowtransparency="true" src="https://t48297d4d.emailsys1a.net/3/1096/6f7104ca69/subscribe/form.html"></iframe>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-12">
+								<hr class="margin-bottom-l margin-top-l">
+						    </div>
+						</div>
+						<style type="text/css">
+							@media screen and (max-width: 768px){
+								.footer-newsletter iframe{
+									max-width: 90%;
+									height: 350px!important;
+								}
+							}
+						</style>
+					
+					<div class="row footer-newsletter">
+						<div class="col-md-12 text-center">
+							<h2 class="margin-bottom-s rockwell-light mobile-none">Verfolgen Sie doch ruhig unsere Spur:</h2>
+							<a class="margin-right-s social-icon" href="https://www.facebook.com/kriminaltheater/" target="_blank"><img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/Button_Facebook.svg" width="52px" height="52px"></a>
+							<a class="margin-right-s social-icon" href="https://twitter.com/kriminaltheater/" target="_blank"><img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/Button_Twitter.svg" width="52px" height="52px"></a>
+							
+							<a class="margin-right-s social-icon" href="https://www.instagram.com/berlinerkriminaltheater/" target="_blank"><img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/Button_instagram.svg" width="52px" height="52px"></a>
+							<a class="margin-right-s social-icon" href="https://www.youtube.com/channel/UCYoTd0UOR1P7Gjznp9X7Ksw" target="_blank"><img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/Button_youtube.svg" width="52px" height="52px"></a>
+							<a class="margin-right-s social-icon" href="https://soundcloud.com/berliner-kriminal-theater" target="_blank"><img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/Button_soundcloud.svg" width="52px" height="52px"></a>
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-12">
+							<hr class="margin-bottom-l margin-top-l">
+					    </div>
+					</div>
+
+					<div class="row footer-newsletter medienpartner">
+						<div class="col-md-12 text-center">
+							<h2 class="margin-bottom-s rockwell-light mobile-none">Unsere Partner</h2>
+							<a class="margin-right-s" href="https://www.schlagerradio.de/" target="_blank"><img width="84" height="auto" src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/SchlagerRadio_Logo.png"></a>
+							<a class="margin-right-s" href="https://www.morgenpost.de" target="_blank"><img src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/Sponsoren_Mopo.svg"></a>
+							<a href="https://www.berlin-buehnen.de/de/" target="_blank" ><img width="160" height="47" src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/BB.png"></a>
+						
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-12">
+							<hr class="margin-bottom-m margin-top-l">
+					    </div>
+					</div>
+					<div class="row footer-newsletter medienpartner">
+						<div class="col-md-12 text-center">
+							<h2 class="margin-bottom-s rockwell-light mobile-none">WIR DANKEN FÜR DIE FÖRDERUNG<br>
+ 								durch die Beauftragte der Bundesregierung für Kultur und Medien.</h2>
+							<a href="https://www.dthg.de/" target="_blank"><img width="500" height="auto" src="https://www.kriminaltheater.de/wp-content/themes/understrap-child/src/img/footer/Infrastruktur_bkm_dthg_neustart_.jpg"></a>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-12">
+							<hr class="margin-bottom-m margin-top-l">
+					    </div>
+					</div>
+					<div class="row text-center">
+						<div class="col-12">
+							<div class="footer-bottom-menu-wrapper">
+								<nav class="nav">
+									<div class="footer-bottom-menu"><ul id="menu-footer-bottom-menu" class="menu"><li id="menu-item-216" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-216"><a href="https://www.kriminaltheater.de/pressematerial/">Login</a></li>
+<li id="menu-item-248" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-248"><a href="https://www.kriminaltheater.de/partner/">Partner</a></li>
+<li id="menu-item-249" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-249"><a href="https://www.kriminaltheater.de/?page_id=236">Förderverein</a></li>
+<li id="menu-item-247" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-247"><a href="https://www.kriminaltheater.de/besucherordnung-agb-des-berliner-kriminaltheaters-im-umspannwerk-ost/">AGB</a></li>
+<li id="menu-item-250" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-250"><a href="https://www.kriminaltheater.de/impressum/">Impressum</a></li>
+<li id="menu-item-791" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-privacy-policy menu-item-791"><a href="https://www.kriminaltheater.de/datenschutz/">Datenschutz</a></li>
+</ul></div>								</nav>
+							</div>
+						</div>
+					</div>
+
+				</footer><!-- #colophon -->
+
+			</div><!--col end -->
+
+		</div><!-- row end -->
+
+	</div><!-- container end -->
+
+</div><!-- wrapper end -->
+
+</div><!-- #page we need this extra closing tag here -->
+
+
+<!-- Consent Management powered by Complianz | GDPR/CCPA Cookie Consent https://wordpress.org/plugins/complianz-gdpr -->
+<div id="cmplz-cookiebanner-container"><div class="cmplz-cookiebanner cmplz-hidden banner-1 optin cmplz-center cmplz-categories-type-no" aria-modal="true" data-nosnippet="true" role="dialog" aria-live="polite" aria-labelledby="cmplz-header-1-optin" aria-describedby="cmplz-message-1-optin">
+	<div class="cmplz-header">
+		<div class="cmplz-logo"></div>
+		<div class="cmplz-title" id="cmplz-header-1-optin">Cookie-Zustimmung verwalten</div>
+		<div class="cmplz-close" tabindex="0" role="button" aria-label="close-dialog">
+			<svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="times" class="svg-inline--fa fa-times fa-w-11" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512"><path fill="currentColor" d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"></path></svg>
+		</div>
+	</div>
+
+	<div class="cmplz-divider cmplz-divider-header"></div>
+	<div class="cmplz-body">
+		<div class="cmplz-message" id="cmplz-message-1-optin">Um dir ein optimales Erlebnis zu bieten, verwenden wir Technologien wie Cookies, um Geräteinformationen zu speichern und/oder darauf zuzugreifen. Wenn du diesen Technologien zustimmst, können wir Daten wie das Surfverhalten oder eindeutige IDs auf dieser Website verarbeiten. Wenn du deine Zustimmung nicht erteilst oder zurückziehst, können bestimmte Merkmale und Funktionen beeinträchtigt werden.</div>
+		<!-- categories start -->
+		<div class="cmplz-categories">
+			<details class="cmplz-category cmplz-functional" >
+				<summary>
+						<span class="cmplz-category-header">
+							<span class="cmplz-category-title">Funktional</span>
+							<span class='cmplz-always-active'>
+								<span class="cmplz-banner-checkbox">
+									<input type="checkbox"
+										   id="cmplz-functional-optin"
+										   data-category="cmplz_functional"
+										   class="cmplz-consent-checkbox cmplz-functional"
+										   size="40"
+										   value="1"/>
+									<label class="cmplz-label" for="cmplz-functional-optin" tabindex="0"><span class="screen-reader-text">Funktional</span></label>
+								</span>
+								Immer aktiv							</span>
+							<span class="cmplz-icon cmplz-open">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"  height="18" ><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"/></svg>
+							</span>
+						</span>
+				</summary>
+				<div class="cmplz-description">
+					<span class="cmplz-description-functional">Die technische Speicherung oder der Zugang ist unbedingt erforderlich für den rechtmäßigen Zweck, die Nutzung eines bestimmten Dienstes zu ermöglichen, der vom Teilnehmer oder Nutzer ausdrücklich gewünscht wird, oder für den alleinigen Zweck, die Übertragung einer Nachricht über ein elektronisches Kommunikationsnetz durchzuführen.</span>
+				</div>
+			</details>
+
+			<details class="cmplz-category cmplz-preferences" >
+				<summary>
+						<span class="cmplz-category-header">
+							<span class="cmplz-category-title">Vorlieben</span>
+							<span class="cmplz-banner-checkbox">
+								<input type="checkbox"
+									   id="cmplz-preferences-optin"
+									   data-category="cmplz_preferences"
+									   class="cmplz-consent-checkbox cmplz-preferences"
+									   size="40"
+									   value="1"/>
+								<label class="cmplz-label" for="cmplz-preferences-optin" tabindex="0"><span class="screen-reader-text">Vorlieben</span></label>
+							</span>
+							<span class="cmplz-icon cmplz-open">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"  height="18" ><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"/></svg>
+							</span>
+						</span>
+				</summary>
+				<div class="cmplz-description">
+					<span class="cmplz-description-preferences">Die technische Speicherung oder der Zugriff ist für den rechtmäßigen Zweck der Speicherung von Präferenzen erforderlich, die nicht vom Abonnenten oder Benutzer angefordert wurden.</span>
+				</div>
+			</details>
+
+			<details class="cmplz-category cmplz-statistics" >
+				<summary>
+						<span class="cmplz-category-header">
+							<span class="cmplz-category-title">Statistiken</span>
+							<span class="cmplz-banner-checkbox">
+								<input type="checkbox"
+									   id="cmplz-statistics-optin"
+									   data-category="cmplz_statistics"
+									   class="cmplz-consent-checkbox cmplz-statistics"
+									   size="40"
+									   value="1"/>
+								<label class="cmplz-label" for="cmplz-statistics-optin" tabindex="0"><span class="screen-reader-text">Statistiken</span></label>
+							</span>
+							<span class="cmplz-icon cmplz-open">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"  height="18" ><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"/></svg>
+							</span>
+						</span>
+				</summary>
+				<div class="cmplz-description">
+					<span class="cmplz-description-statistics">Die technische Speicherung oder der Zugriff, der ausschließlich zu statistischen Zwecken erfolgt.</span>
+					<span class="cmplz-description-statistics-anonymous">Die technische Speicherung oder der Zugriff, der ausschließlich zu anonymen statistischen Zwecken verwendet wird. Ohne eine Vorladung, die freiwillige Zustimmung deines Internetdienstanbieters oder zusätzliche Aufzeichnungen von Dritten können die zu diesem Zweck gespeicherten oder abgerufenen Informationen allein in der Regel nicht dazu verwendet werden, dich zu identifizieren.</span>
+				</div>
+			</details>
+			<details class="cmplz-category cmplz-marketing" >
+				<summary>
+						<span class="cmplz-category-header">
+							<span class="cmplz-category-title">Marketing</span>
+							<span class="cmplz-banner-checkbox">
+								<input type="checkbox"
+									   id="cmplz-marketing-optin"
+									   data-category="cmplz_marketing"
+									   class="cmplz-consent-checkbox cmplz-marketing"
+									   size="40"
+									   value="1"/>
+								<label class="cmplz-label" for="cmplz-marketing-optin" tabindex="0"><span class="screen-reader-text">Marketing</span></label>
+							</span>
+							<span class="cmplz-icon cmplz-open">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"  height="18" ><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"/></svg>
+							</span>
+						</span>
+				</summary>
+				<div class="cmplz-description">
+					<span class="cmplz-description-marketing">Die technische Speicherung oder der Zugriff ist erforderlich, um Nutzerprofile zu erstellen, um Werbung zu versenden oder um den Nutzer auf einer Website oder über mehrere Websites hinweg zu ähnlichen Marketingzwecken zu verfolgen.</span>
+				</div>
+			</details>
+		</div><!-- categories end -->
+			</div>
+
+	<div class="cmplz-links cmplz-information">
+		<a class="cmplz-link cmplz-manage-options cookie-statement" href="#" data-relative_url="#cmplz-manage-consent-container">Optionen verwalten</a>
+		<a class="cmplz-link cmplz-manage-third-parties cookie-statement" href="#" data-relative_url="#cmplz-cookies-overview">Dienste verwalten</a>
+		<a class="cmplz-link cmplz-manage-vendors tcf cookie-statement" href="#" data-relative_url="#cmplz-tcf-wrapper">Anbieter verwalten</a>
+		<a class="cmplz-link cmplz-external cmplz-read-more-purposes tcf" target="_blank" rel="noopener noreferrer nofollow" href="https://cookiedatabase.org/tcf/purposes/">Lese mehr über diese Zwecke</a>
+			</div>
+
+	<div class="cmplz-divider cmplz-footer"></div>
+
+	<div class="cmplz-buttons">
+		<button class="cmplz-btn cmplz-accept">Akzeptieren</button>
+		<button class="cmplz-btn cmplz-deny">Ablehnen</button>
+		<button class="cmplz-btn cmplz-view-preferences">Einstellungen ansehen</button>
+		<button class="cmplz-btn cmplz-save-preferences">Einstellungen speichern</button>
+		<a class="cmplz-btn cmplz-manage-options tcf cookie-statement" href="#" data-relative_url="#cmplz-manage-consent-container">Einstellungen ansehen</a>
+			</div>
+
+	<div class="cmplz-links cmplz-documents">
+		<a class="cmplz-link cookie-statement" href="#" data-relative_url="">{title}</a>
+		<a class="cmplz-link privacy-statement" href="#" data-relative_url="">{title}</a>
+		<a class="cmplz-link impressum" href="#" data-relative_url="">{title}</a>
+			</div>
+
+</div>
+</div>
+					<div id="cmplz-manage-consent" data-nosnippet="true"><button class="cmplz-btn cmplz-hidden cmplz-manage-consent manage-consent-1">Zustimmung verwalten</button>
+
+</div><script type='text/javascript' src='https://www.kriminaltheater.de/wp-includes/js/dist/vendor/wp-polyfill.js?ver=7.4.4' id='wp-polyfill-js'></script>
+<script type='text/javascript' id='wp-polyfill-js-after'>
+( 'fetch' in window ) || document.write( '<script src="https://www.kriminaltheater.de/wp-includes/js/dist/vendor/wp-polyfill-fetch.js?ver=3.0.0"></scr' + 'ipt>' );( document.contains ) || document.write( '<script src="https://www.kriminaltheater.de/wp-includes/js/dist/vendor/wp-polyfill-node-contains.js?ver=3.42.0"></scr' + 'ipt>' );( window.DOMRect ) || document.write( '<script src="https://www.kriminaltheater.de/wp-includes/js/dist/vendor/wp-polyfill-dom-rect.js?ver=3.42.0"></scr' + 'ipt>' );( window.URL && window.URL.prototype && window.URLSearchParams ) || document.write( '<script src="https://www.kriminaltheater.de/wp-includes/js/dist/vendor/wp-polyfill-url.js?ver=3.6.4"></scr' + 'ipt>' );( window.FormData && window.FormData.prototype.keys ) || document.write( '<script src="https://www.kriminaltheater.de/wp-includes/js/dist/vendor/wp-polyfill-formdata.js?ver=3.0.12"></scr' + 'ipt>' );( Element.prototype.matches && Element.prototype.closest ) || document.write( '<script src="https://www.kriminaltheater.de/wp-includes/js/dist/vendor/wp-polyfill-element-closest.js?ver=2.0.2"></scr' + 'ipt>' );( 'objectFit' in document.documentElement.style ) || document.write( '<script src="https://www.kriminaltheater.de/wp-includes/js/dist/vendor/wp-polyfill-object-fit.js?ver=2.3.4"></scr' + 'ipt>' );
+</script>
+<script type='text/javascript' id='contact-form-7-js-extra'>
+/* <![CDATA[ */
+var wpcf7 = {"api":{"root":"https:\/\/www.kriminaltheater.de\/wp-json\/","namespace":"contact-form-7\/v1"}};
+/* ]]> */
+</script>
+<script type='text/javascript' src='https://www.kriminaltheater.de/wp-content/plugins/contact-form-7/includes/js/index.js?ver=5.4.1' id='contact-form-7-js'></script>
+<script type='text/javascript' src='https://www.kriminaltheater.de/wp-content/themes/understrap-child/js/child-theme.min.js?ver=0.3.5' id='child-understrap-scripts-js'></script>
+<script type='text/javascript' src='https://www.kriminaltheater.de/wp-content/themes/understrap-child/owlcarousel/owl.carousel.min.js?ver=0.3.5' id='child-understrap-owl-scripts-js'></script>
+<script type='text/javascript' src='https://www.kriminaltheater.de/wp-content/themes/understrap-child/js/slider_settings.js?ver=0.3.5' id='child-understrap-slider-scripts-js'></script>
+<script type='text/javascript' id='cmplz-cookiebanner-js-extra'>
+/* <![CDATA[ */
+var complianz = {"prefix":"cmplz_","user_banner_id":"1","set_cookies":[],"block_ajax_content":"","banner_version":"19","version":"6.4.31798547473","store_consent":"","do_not_track_enabled":"1","consenttype":"optin","region":"eu","geoip":"","dismiss_timeout":"","disable_cookiebanner":"","soft_cookiewall":"","dismiss_on_scroll":"","cookie_expiry":"365","url":"https:\/\/www.kriminaltheater.de\/wp-json\/complianz\/v1\/","locale":"lang=de&locale=de_DE","set_cookies_on_root":"","cookie_domain":"","current_policy_id":"16","cookie_path":"\/","categories":{"statistics":"Statistiken","marketing":"Marketing"},"tcf_active":"","placeholdertext":"Klicke hier, um {category}-Cookies zu akzeptieren und diesen Inhalt zu aktivieren","css_file":"https:\/\/www.kriminaltheater.de\/wp-content\/uploads\/complianz\/css\/banner-{banner_id}-{type}.css?v=19","page_links":{"eu":{"cookie-statement":{"title":"Cookie-Richtlinie ","url":"https:\/\/www.kriminaltheater.de\/cookie-richtlinie-eu\/"},"privacy-statement":{"title":"Datenschutz","url":"https:\/\/www.kriminaltheater.de\/datenschutz\/"},"impressum":{"title":"Impressum","url":"https:\/\/www.kriminaltheater.de\/impressum\/"}},"us":{"impressum":{"title":"Impressum","url":"https:\/\/www.kriminaltheater.de\/impressum\/"}},"uk":{"impressum":{"title":"Impressum","url":"https:\/\/www.kriminaltheater.de\/impressum\/"}},"ca":{"impressum":{"title":"Impressum","url":"https:\/\/www.kriminaltheater.de\/impressum\/"}},"au":{"impressum":{"title":"Impressum","url":"https:\/\/www.kriminaltheater.de\/impressum\/"}},"za":{"impressum":{"title":"Impressum","url":"https:\/\/www.kriminaltheater.de\/impressum\/"}},"br":{"impressum":{"title":"Impressum","url":"https:\/\/www.kriminaltheater.de\/impressum\/"}}},"tm_categories":"","forceEnableStats":"","preview":"","clean_cookies":""};
+/* ]]> */
+</script>
+<script defer type='text/javascript' src='https://www.kriminaltheater.de/wp-content/plugins/complianz-gdpr/cookiebanner/js/complianz.js?ver=6.4.31798547473' id='cmplz-cookiebanner-js'></script>
+<script type='text/javascript' src='https://www.kriminaltheater.de/wp-includes/js/wp-embed.js?ver=5.7.22' id='wp-embed-js'></script>
+<style type="text/css">
+	.wpcf7 input[type=submit]:disabled {
+	    color: rgba(255, 255, 255, 0.5);
+	    background-color: transparent;
+	}
+	.wpcf7 input[type=submit]:hover {
+	    background-color: transparent;
+	    border-color: rgba(255, 255, 255, 0.5);
+	}
+	.btn-outline-primary.focus, .btn-outline-primary:focus, .wpcf7 input.focus[type=submit], .wpcf7 input[type=submit]:focus {
+	    -webkit-box-shadow: 0 0 0 3px rgba(0, 123, 255, 0);
+	    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0);
+	}
+	.stueck-wrapper .stueck-inner .stueck-datum {
+    color: #ffffff;
+}
+</style>
+</body>
+
+</html>
+

@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Berliner Kriminal Theater",
+        "address": "Palisadenstraße 48",
+        "city": "Berlin",
+        "postalCode": "10243",
+        "district": "friedrichshain",
+        "latitude": 52.5182037,
+        "longitude": 13.4399455,
+        "websiteUrl": "https://www.kriminaltheater.de/",
+        "instagramUrl": "https://www.instagram.com/berlinerkriminaltheater/",
+        "description": "A theatre for crime plays and thrillers only, founded in 2000 and playing in the Umspannwerk Ost, a restored transformer station off Karl-Marx-Allee. It stages Agatha Christie classics, Sebastian Fitzek thrillers and crime comedies, with matinees beside the evening shows.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Theater nur für Krimis und Thriller, im Jahr 2000 gegründet, im Umspannwerk Ost, einem sanierten Umspannwerk nahe der Karl-Marx-Allee. Es spielt Krimiklassiker von Agatha Christie, Thriller nach Sebastian Fitzek und Kriminalkomödien, neben den Abendvorstellungen auch Nachmittagsvorstellungen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["theatre"]
+    },
+    "sources": [
+        {
+            "name": "Berliner Kriminal Theater",
+            "url": "https://www.kriminaltheater.de/spielplan/",
+            "sourceType": "BERLINER_KRIMINAL_THEATER",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
