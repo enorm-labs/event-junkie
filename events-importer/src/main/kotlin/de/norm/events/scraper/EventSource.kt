@@ -375,6 +375,9 @@ enum class EventSource {
     /** LARK Berlin – a live-music club in the railway arches on Holzmarktstraße, programming indie, folk, pop and singer-songwriter shows. */
     LARK,
 
+    /** Leopold Bloom – a 43-seat jazz club in Charlottenburg, laid out like a living room, with international jazz on most Monday and Wednesday nights. */
+    LEOPOLD_BLOOM,
+
     /** Lido Berlin – a former 1950s cinema on the Spree staging touring indie, rock and electronic acts as well as club nights. */
     LIDO,
 
