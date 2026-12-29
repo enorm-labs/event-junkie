@@ -18,8 +18,9 @@ const tonight: ReportedSubject = {
       problems: ['GENRE', 'OTHER'],
       note: 'Support act missing',
       updatedAt: '2026-11-02T08:00:00Z',
+      byOperator: false,
     },
-    { problems: ['ARTISTS'], note: null, updatedAt: '2026-11-02T09:00:00Z' },
+    { problems: ['ARTISTS'], note: null, updatedAt: '2026-11-02T09:00:00Z', byOperator: false },
   ],
 }
 
@@ -31,7 +32,9 @@ const club: ReportedSubject = {
   eventDate: null,
   venue: null,
   sourceSlug: null,
-  reports: [{ problems: ['ADDRESS'], note: null, updatedAt: '2026-11-02T10:00:00Z' }],
+  reports: [
+    { problems: ['ADDRESS'], note: null, updatedAt: '2026-11-02T10:00:00Z', byOperator: false },
+  ],
 }
 
 let events: ReportedSubject[] = []

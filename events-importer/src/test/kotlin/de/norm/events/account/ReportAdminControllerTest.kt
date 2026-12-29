@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
 import org.springframework.r2dbc.core.awaitSingle
+import java.util.UUID
 
 /** The operator's side of "Report a problem" (#4399, #5603, #5308): the queue of every kind, resolving it with a note, and the allowlist. */
 class ReportAdminControllerTest : BaseControllerTest() {
@@ -77,7 +78,25 @@ class ReportAdminControllerTest : BaseControllerTest() {
             .isEqualTo(2)
             .jsonPath("$[1].reports[0].problems")
             .isEqualTo(listOf("TITLE"))
-            .consumeWith { it.responseBody!!.decodeToString().contains("example.de") shouldBe false }
+            .jsonPath("$[*].reports[*].byOperator")
+            .isEqualTo(List(5) { false })
+            .consumeWith {
+                val body = it.responseBody!!.decodeToString()
+                body.contains("example.de") shouldBe false
+                body.contains("00000000-0000-4000-8000-00000000000") shouldBe false
+            }
+    }
+
+    @Test
+    fun `a report by a listed operator account is byOperator, one by another account is not`() {
+        val store = ReportAdminStore(databaseClient, ReportProperties(setOf(UUID.fromString("00000000-0000-4000-8000-000000000001"))))
+
+        val rows = runBlocking { store.list() }
+
+        rows.filter { it.byOperator }.map { it.kind to it.id }.toSet() shouldBe
+            setOf(ReportSubject.VENUE to venue, ReportSubject.EVENT to later, ReportSubject.EVENT to tonight)
+        rows.filterNot { it.byOperator }.map { it.kind to it.id } shouldBe listOf(ReportSubject.EVENT to tonight, ReportSubject.ARTIST to artist)
+        ReportProperties(setOf(UUID.randomUUID())).toString().contains("-") shouldBe false
     }
 
     private fun resolve(query: String) =

@@ -134,6 +134,15 @@ spec:
                holds two connection configurations. Locally Docker Compose support supplies both; in a cluster
                the JDBC half is the one forgotten, and its failure is a migration that never runs. */}}
             {{- include "event-junkie.flywayEnv" $ | nindent 12 }}
+            {{- /* The operator's own account ids, so the admin report list can mark their reports (#7615). From the
+               importer's database Secret and never from values: the ids are not committed in the clear. Optional, so a
+               Secret without the key starts the importer with no report marked. */}}
+            - name: APP_REPORTS_OPERATOR_ACCOUNT_IDS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.database.existingSecret | quote }}
+                  key: APP_REPORTS_OPERATOR_ACCOUNT_IDS
+                  optional: true
             {{- if .Values.images.enabled }}
             - name: APP_IMAGES_FETCH_ENABLED
               value: "true"

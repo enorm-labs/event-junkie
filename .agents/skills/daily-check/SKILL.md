@@ -231,11 +231,13 @@ All verdicts go into `temp/manual-venues-<YYYY-MM-DD>.md`, in the same shape for
 `PUT /api/admin/venues/{id}/programme-checked`. The same word marks a
 NOTHING MISSING venue checked. A venue whose proposals are not entered stays unchecked.
 
-**The problem reports** (#4399). Print one line, `<n> open problem reports`: what accounts reported on the detail pages and nobody resolved. One or
-more is ACT: "run `/fix-events`", which reads the queue when it gets no argument.
+**The problem reports** (#4399). Print one line, `<n> open problem reports (<m> yours)`: what accounts reported on the detail pages and nobody
+resolved. `<m>` counts the entries whose reports are all the operator's own, `byOperator` (#7615). One or more is ACT: "run `/fix-events`", which
+reads the queue when it gets no argument.
 
 ```sh
-curl -sf 'http://localhost:28081/api/admin/reports' | jq -r 'if type == "array" then "\(length) open problem reports" else error end' \
+curl -sf 'http://localhost:28081/api/admin/reports' \
+  | jq -r 'if type == "array" then "\(length) open problem reports (\(map(select(all(.reports[]; .byOperator))) | length) yours)" else error end' \
   || echo 'problem reports: not readable'
 ```
 

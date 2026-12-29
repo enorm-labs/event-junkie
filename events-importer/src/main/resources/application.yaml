@@ -224,6 +224,10 @@ app:
     enabled: ${APP_POPULARITY_ENABLED:true}
     cron: "0 15 5 * * MON"
     horizon-days: 30
+  reports:
+    # The operator's own account ids, comma-separated, from the cluster secret: their problem reports answer
+    # `byOperator: true` in the admin list (#7615). Empty marks no report as the operator's.
+    operator-account-ids: ${APP_REPORTS_OPERATOR_ACCOUNT_IDS:}
   scheduling:
     # Reset sources stuck in RUNNING longer than this to FAILED (Duration format, e.g. 30m, 1h)
     staleness-timeout: 30m

@@ -48,12 +48,16 @@ Every signed-in account can report problems on event, act, promoter and venue pa
 
 ```sh
 curl -sf localhost:28081/api/admin/reports \
-  | jq '.[] | {kind, id, slug, name, eventDate, venue, sourceSlug, reports: [.reports[] | {problems, note}]}'
+  | jq '.[] | {kind, id, slug, name, eventDate, venue, sourceSlug, reports: [.reports[] | {problems, note, byOperator}]}'
 ```
 
 A failed call prints nothing, which is not an empty queue: say "queue not readable" with the status, and stop. A 404 means the release with
 the route (#4399) has not reached production. An empty list, `[]`, is "No open reports", and the run ends. Otherwise each `events` entry becomes one URL, `https://event-junkie.de/de/events/<slug>`, and one note:
 the ticked problems in words, then each reporter's free text. Two reports on one event are one entry with both notes.
+
+**`byOperator` marks the operator's own report** (#7615): the importer compares the reporter with `app.reports.operator-account-ids` and names no
+reporter. An entry whose reports are all `byOperator` is the operator's own. An entry with at least one `byOperator: false` report has a visitor's
+report in it, and keeps the visitor rules of Step 6, the `Reply:` included.
 
 An `artists`, `promoters` or `venues` entry is not an event, so Steps 1 to 5 do not apply. List each one after the events with its page URL,
 `https://event-junkie.de/de/<kind>/<slug>`, and its problems, and propose one of these as a numbered verdict:
@@ -207,7 +211,7 @@ Print one line per URL:
 2. 11757 <p-hidden_…> (kulturhaus-spandau) · Out of scope · an art auction, EVENT_SCOPE.md §3.2 · dropped on the next import
 ```
 
-A queued event's line ends with `· queue, <n> reports`.
+A queued event's line ends with `· queue, <n> reports`. An entry whose reports are all the operator's ends in `· yours` after that.
 
 **A note that asks a question gets a `Reply:` line** under its verdict line, whatever the verdict: a note that ends in `?`, or an old `QUESTION`
 report. The reply is one sentence that the operator can pass on to the reporter as it stands:
@@ -217,12 +221,24 @@ report. The reply is one sentence that the operator can pass on to the reporter 
    Reply: The venue names no genre, so we show none; we may take one from the headliner later.
 ```
 
+**The operator's own entry gets a `Reply:` line too, always**, because the operator reads the outcome under the bell on the site. It is one
+sentence for the operator: the verdict and its cause, with the pull request where one fixes it ("Fixed in #7618: the bulleted line-up is now read").
+A note of theirs that asks or doubts ("Probably it's just Punk") also opens a discussion: put it under the verdict line as a point for the operator,
+with the evidence for and against, and write the reply once they decide.
+
+```text
+4. 15012 Kotzreiz (koepi) · Correct as it is · the venue bills it as Punk · queue, 1 reports · yours
+   To discuss: your note says "Probably it's just Punk"; the venue's text says Punk only, the Discogs entry says Hardcore Punk.
+   Reply: The venue bills it as Punk, so the genre stays.
+```
+
 Then the other events the change touches (Step 3), and the hand-fix proposals, numbered, in [`/worklist`](../worklist/SKILL.md) Step 5's shape. For a
 queue run, then the resolve proposals, numbered `R1`, `R2`… — one per event that Step 2 resolves now, with a hand-fixed event marked "after <n>", the number of its hand fix:
 
 ```text
 R1. resolve 11760 Sonntag (sisyphos) · unchanged · reply: "Die Venue kündigt es so an."
 R2. resolve 11731 Berlin Grindfest 2026 (orwohaus) · fixed · after 1
+R3. resolve 15012 Kotzreiz (koepi) · unchanged · yours · reply: "The venue bills it as Punk, so the genre stays."
 ```
 
 When a verdict showed a knowledge note to be wrong or short, show the change as a diff of the note, with its source and today's date. It goes into its
@@ -249,7 +265,7 @@ python3 scripts/admin-write.py resolve <id | kind/id> --env production --outcome
 python3 scripts/admin-write.py resolve <id | kind/id> --env production --outcome <fixed|unchanged> --reply '<reply>' --apply    # writes
 ```
 
-Leave `--reply` out for no reply. A reply over 500 characters is refused before the call. Report both counts. A `0` means someone resolved it in
+Leave `--reply` out for no reply. The operator's own entry always takes one. A reply over 500 characters is refused before the call. Report both counts. A `0` means someone resolved it in
 the admin app first; that is fine.
 
 A proposed hand fix is applied only when the operator names its number, as [`/worklist`](../worklist/SKILL.md) Step 7 applies one: re-read the event,
