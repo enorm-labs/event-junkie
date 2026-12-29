@@ -546,6 +546,27 @@ class HtmlFetcherTest {
     }
 
     @Nested
+    inner class Frame {
+        @Test
+        fun `fetchFrame asks for the page as an iframe and parses the answer`() =
+            runTest {
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "text/html; charset=UTF-8")
+                        .body("<div class=\"cal\"><h2>December <span>2026</span></h2></div>")
+                        .build()
+                )
+
+                val document = fetcher.fetchFrame(baseUrl() + "/_assets/remote/embed/codelet/abc/index.html")
+
+                document.selectFirst(".cal h2")!!.text() shouldBe "December 2026"
+                server.takeRequest().headers["Sec-Fetch-Dest"] shouldBe "iframe"
+            }
+    }
+
+    @Nested
     inner class ErrorHandling {
         @Test
         fun `fetchHtml throws HttpFetchException on a 404`() =

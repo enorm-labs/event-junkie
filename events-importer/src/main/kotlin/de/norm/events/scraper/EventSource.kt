@@ -594,6 +594,9 @@ enum class EventSource {
     /** Sisyphos Berlin – the sprawling Rummelsburg garden club in a former dog-biscuit factory, running weekend-long techno and house parties. */
     SISYPHOS,
 
+    /** Slap'd Berlin – a bar on Revaler Straße with a stage, running Afro and Latin dance nights, poetry and murder-mystery parties. */
+    SLAPD,
+
     /** Slaughterhouse Berlin – a volunteer-run club in the courtyard of the Kulturfabrik Moabit, with young bands and the monthly Factory wave party. */
     SLAUGHTERHOUSE,
 

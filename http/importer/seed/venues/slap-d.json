@@ -1,0 +1,29 @@
+{
+    "venue": {
+        "name": "Slap'd",
+        "address": "Revaler Str. 17",
+        "city": "Berlin",
+        "postalCode": "10245",
+        "district": "friedrichshain",
+        "latitude": 52.507168,
+        "longitude": 13.457461,
+        "websiteUrl": "https://slapd.de",
+        "instagramUrl": "https://www.instagram.com/slapdberlin/",
+        "description": "An art-filled room on Revaler Straße by day and a red-lit bar with a stage by night, with Afro and Latin dance nights, the Sticks and Stones poetry night and murder-mystery cocktail parties.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Tagsüber ein heller Raum voller Kunst an der Revaler Straße, abends eine rot beleuchtete Bar mit Bühne: Afro- und Latin-Tanznächte, die Poetry-Nacht Sticks and Stones und Krimi-Cocktailpartys.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar", "live-venue"],
+        "capacity": 200
+    },
+    "sources": [
+        {
+            "name": "Slap'd",
+            "url": "https://slapd.de/",
+            "sourceType": "SLAPD",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
