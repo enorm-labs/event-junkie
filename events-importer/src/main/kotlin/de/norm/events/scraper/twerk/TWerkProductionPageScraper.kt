@@ -1,5 +1,6 @@
 package de.norm.events.scraper.twerk
 
+import de.norm.events.scraper.H_MM_FORMATTER
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.parseGermanMonthAbbreviation
@@ -8,7 +9,6 @@ import org.jsoup.nodes.Document
 import java.math.BigDecimal
 import java.time.LocalTime
 import java.time.MonthDay
-import java.time.format.DateTimeFormatter
 
 /** What a T-Werk production page adds to each of its dates. */
 data class TWerkProduction(
@@ -76,12 +76,11 @@ class TWerkProductionPageScraper {
         val (day, month, clock) = match.destructured
         val monthOfYear = parseGermanMonthAbbreviation(month) ?: return null
         val monthDay = runCatching { MonthDay.of(monthOfYear, day.toInt()) }.getOrNull() ?: return null
-        return monthDay to LocalTime.parse(clock, CLOCK)
+        return monthDay to LocalTime.parse(clock, H_MM_FORMATTER)
     }
 
     private companion object {
         val DATE_TIME = Regex("""(\d{1,2})\.\s*(\p{L}+)\.?\s+(\d{1,2}:\d{2})\s*Uhr""")
-        val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
 
         /** The first amount after `Eintritt:`, past `Vorstellungen im T-Werk:` and `Erwachsene`. */
         val ADULT = Regex("""Eintritt:\D*?(\d+(?:[.,]\d{1,2})?)\s*(?:Euro|€)""", RegexOption.IGNORE_CASE)

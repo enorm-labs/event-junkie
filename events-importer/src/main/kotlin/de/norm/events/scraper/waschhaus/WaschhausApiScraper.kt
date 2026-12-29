@@ -3,6 +3,7 @@ package de.norm.events.scraper.waschhaus
 import de.norm.events.common.BERLIN
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.MYSQL_DATE_TIME
 import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.buildArtistsForEventType
@@ -24,7 +25,6 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure parser for one response of the Waschhaus event list, the Odoo JSON-RPC route `/theme_prime_waschhaus/events`
@@ -147,7 +147,6 @@ class WaschhausApiScraper {
 
     private companion object {
         val BASE: URI = URI("https://www.waschhaus.de/")
-        val ODOO_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
         const val FAMILY = "Familienprogramm"
         const val INTERACTIVE = "Interaktiv"
@@ -181,7 +180,7 @@ class WaschhausApiScraper {
 
         /** Odoo's UTC wall time as Berlin time. */
         fun berlinTime(utc: String): LocalDateTime? =
-            runCatching { LocalDateTime.parse(utc, ODOO_TIME) }
+            runCatching { LocalDateTime.parse(utc, MYSQL_DATE_TIME) }
                 .getOrNull()
                 ?.let { ZonedDateTime.of(it, ZoneOffset.UTC).withZoneSameInstant(BERLIN).toLocalDateTime() }
     }

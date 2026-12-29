@@ -2,6 +2,8 @@ package de.norm.events.scraper.fabrikpotsdam
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.H_MM_FORMATTER
+import de.norm.events.scraper.MYSQL_DATE_TIME
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.endOn
@@ -84,13 +86,10 @@ class FabrikPotsdamSpielplanScraper {
         val COMPANY = Regex("""^(?<start>\d{1,2}:\d{2})(?:\s*[–-]\s*(?<end>\d{1,2}:\d{2}))?\s*\|?\s*(?<rest>.*)$""")
         val FREE = Regex("""free admission""", RegexOption.IGNORE_CASE)
         val KEY: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")
-        val DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
-        fun parseDateTime(text: String): LocalDateTime? = runCatching { LocalDateTime.parse(text.trim(), DATE_TIME) }.getOrNull()
+        fun parseDateTime(text: String): LocalDateTime? = runCatching { LocalDateTime.parse(text.trim(), MYSQL_DATE_TIME) }.getOrNull()
 
-        val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
-
-        fun parseFabrikPotsdamClock(text: String): LocalTime? = runCatching { LocalTime.parse(text, CLOCK) }.getOrNull()
+        fun parseFabrikPotsdamClock(text: String): LocalTime? = runCatching { LocalTime.parse(text, H_MM_FORMATTER) }.getOrNull()
     }
 }
 

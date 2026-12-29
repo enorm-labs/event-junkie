@@ -1,7 +1,10 @@
 package de.norm.events.scraper.twerk
 
 import de.norm.events.common.BERLIN
+import de.norm.events.scraper.COMPACT_DATE
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
+import de.norm.events.scraper.H_MM_FORMATTER
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
@@ -16,7 +19,6 @@ import org.jsoup.nodes.Element
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure HTML parser for the T-Werk front page, which lists the whole programme, half a year ahead.
@@ -63,16 +65,17 @@ class TWerkProgrammScraper(
                 ?.blankToNull() ?: return null
         val title = row.textAt(".title")?.replace(WHITESPACE, " ") ?: return null
         val time = TIME.find(row.textAt(".time").orEmpty())
-        val start = time?.groupValues?.get(1)?.let { LocalTime.parse(it, CLOCK) }
+        val start = time?.groupValues?.get(1)?.let { LocalTime.parse(it, H_MM_FORMATTER) }
         val note = time?.groupValues?.get(2)?.blankToNull()
         val company = row.textAt(".company")
+        val showing = start?.let { "-" + it.format(FOUR_DIGIT_CLOCK) }.orEmpty()
         return ScrapedEvent(
             title = title,
             subtitle = listOfNotNull(company, note).joinToString(" · ").blankToNull(),
             eventDate = date,
             startTime = start,
             sourceUrl = url,
-            sourceId = "${EventSource.T_WERK.sourceIdPrefix}${lastPathSegment(url)}-${date.format(DAY)}${start?.let { "-" + it.format(HOUR) }.orEmpty()}",
+            sourceId = "${EventSource.T_WERK.sourceIdPrefix}${lastPathSegment(url)}-${date.format(COMPACT_DATE)}$showing",
             ticketUrl = row.selectFirst(".ticket a[href^=http]")?.absUrl("href")?.blankToNull(),
             soldOut = row.hasClass("ausverkauft")
         ).forChildrenIf(CHILD_AGE.find(title)?.value)
@@ -89,9 +92,6 @@ class TWerkProgrammScraper(
         val PRODUCTION = Regex("""updateHref\('([^']+)'\)""")
         val DATE = Regex("""^(\p{L}{2})\.?\s+(\d{1,2})\.\s*(\p{L}+)\.?""")
         val TIME = Regex("""(\d{1,2}:\d{2})\s*Uhr\s*(.*)""")
-        val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
-        val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-        val HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
     }
 }
 

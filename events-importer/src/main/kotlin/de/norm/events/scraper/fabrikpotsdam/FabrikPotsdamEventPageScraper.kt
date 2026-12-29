@@ -1,5 +1,6 @@
 package de.norm.events.scraper.fabrikpotsdam
 
+import de.norm.events.scraper.MYSQL_DATE_TIME
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.detectFree
@@ -7,7 +8,6 @@ import de.norm.events.scraper.textAt
 import org.jsoup.nodes.Document
 import java.math.BigDecimal
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 /** What a fabrik Potsdam event page adds to each of its dates. */
 data class FabrikPotsdamEventPage(
@@ -57,7 +57,7 @@ class FabrikPotsdamEventPageScraper {
                 content
                     .select("#datelist time[datetime]")
                     .mapNotNull { date ->
-                        val start = runCatching { LocalDateTime.parse(date.attr("datetime").trim(), DATE_TIME) }.getOrNull()
+                        val start = runCatching { LocalDateTime.parse(date.attr("datetime").trim(), MYSQL_DATE_TIME) }.getOrNull()
                         val room = date.textAt(".location")
                         if (start != null && room != null) start to room else null
                     }.toMap()
@@ -67,8 +67,6 @@ class FabrikPotsdamEventPageScraper {
     private fun euro(amount: String): BigDecimal? = amount.replace(',', '.').toBigDecimalOrNull()
 
     private companion object {
-        val DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-
         /** `Advance sale:`, `Advance booking:`, and once `Advance bookin:`. */
         val PRESALE = Regex("""Advance (?:sale|book\w*):\s*(\d+(?:[.,]\d{1,2})?)\s*€""", RegexOption.IGNORE_CASE)
         val BOX_OFFICE = Regex("""(?:box office|\bFee):\s*(\d+(?:[.,]\d{1,2})?)\s*€""", RegexOption.IGNORE_CASE)

@@ -2,6 +2,7 @@ package de.norm.events.scraper.theaterschiffpotsdam
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.dateCheckedAgainstWeekday
@@ -14,7 +15,6 @@ import org.jsoup.nodes.Element
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure parser for the Elementor loop on `/spielplan/`, one item per showing. The fields repeat for tablet and mobile,
@@ -109,7 +109,7 @@ class TheaterschiffPotsdamSpielplanScraper {
     private fun sourceIdOf(
         date: LocalDate,
         start: LocalTime?
-    ): String = "${EventSource.THEATERSCHIFF_POTSDAM.sourceIdPrefix}$date${start?.let { "-" + it.format(SHOWING) }.orEmpty()}"
+    ): String = "${EventSource.THEATERSCHIFF_POTSDAM.sourceIdPrefix}$date${start?.let { "-" + it.format(FOUR_DIGIT_CLOCK) }.orEmpty()}"
 
     private fun Element.field(elementId: String): String? = selectFirst(".elementor-element-$elementId")?.text().blankToNull()
 
@@ -134,7 +134,6 @@ class TheaterschiffPotsdamSpielplanScraper {
         const val IMAGE = ".elementor-widget-theme-post-featured-image img[src]"
         const val HOUSE = "Theaterschiff"
 
-        val SHOWING: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
         val DATE = Regex("""([A-Za-zäöüÄÖÜ]+),?\s+(\d{1,2})\.(\d{1,2})\.""")
         val MONTH_TAG = Regex("""\btag-\d{1,2}-[a-zäöü]+-(\d{4})\b""")
         val CLOCK = Regex("""\b(\d{1,2}):(\d{2})\b""")

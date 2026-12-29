@@ -2,13 +2,13 @@ package de.norm.events.scraper.meinfreundharvey
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 
 /**
@@ -54,7 +54,7 @@ data class MeinFreundHarveyWeeklyShow(
             endDate = endTime?.let { if (it < startTime) date.plusDays(1) else date },
             endTime = endTime,
             sourceUrl = sourceUrl,
-            sourceId = "${EventSource.MEIN_FREUND_HARVEY.sourceIdPrefix}$date-${startTime.format(ID_TIME)}",
+            sourceId = "${EventSource.MEIN_FREUND_HARVEY.sourceIdPrefix}$date-${startTime.format(FOUR_DIGIT_CLOCK)}",
             ticketUrl = ticketUrl,
             genre = genre,
             free = free,
@@ -64,7 +64,5 @@ data class MeinFreundHarveyWeeklyShow(
     companion object {
         /** Eight weeks, as at Havanna: a month-ahead view, and no further than a standing schedule plausibly holds. */
         const val OCCURRENCE_WEEKS: Int = 8
-
-        private val ID_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
     }
 }
