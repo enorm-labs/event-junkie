@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 import ErrorLine from '@/components/ErrorLine.vue'
 import EventCard from '@/components/EventCard.vue'
+import EventMetaLine, { type MetaItem } from '@/components/EventMetaLine.vue'
 import EventRow from '@/components/EventRow.vue'
 import type { EventSummary } from '@/api/types'
 import { useAsync } from '@/composables/useAsync'
@@ -62,6 +63,12 @@ const isCurrent = computed(() => formatIsoWeek(week.value) === formatIsoWeek(cur
 const previous = computed(() => shiftWeek(week.value, -1))
 const next = computed(() => shiftWeek(week.value, 1))
 
+// "This week" is a word in the range line, not an eyebrow above the title (#1239).
+const rangeItems = computed<MetaItem[]>(() => [
+  ...(isCurrent.value ? [{ text: t('week.thisWeek'), class: 'font-medium text-primary' }] : []),
+  { text: weekRange(week.value, lang.value) },
+])
+
 // A visitor who wants filters gets the events list for the week; this page keeps none of its own.
 const filterLink = computed(() => {
   const range = weekListRange(week.value)
@@ -76,9 +83,8 @@ function dayLink(date: string) {
 <template>
   <main class="mx-auto max-w-5xl space-y-8 p-4 sm:p-8">
     <header class="space-y-1">
-      <p v-if="isCurrent" class="text-body font-medium text-primary">{{ t('week.thisWeek') }}</p>
       <h1 :class="PAGE_TITLE_CLASS">{{ weekTitle(week, lang) }}</h1>
-      <p class="text-body text-muted-foreground">{{ weekRange(week, lang) }}</p>
+      <EventMetaLine :items="rangeItems" data-testid="week-range" />
       <p v-if="past" class="text-body text-muted-foreground" data-testid="past-week">
         {{ t('week.past') }}
       </p>
