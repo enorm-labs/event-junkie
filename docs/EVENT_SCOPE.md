@@ -84,6 +84,9 @@ events in a month buys no useful filter (#332).
 **A ceilidh is a `CONCERT`.** A band plays, and the audience dances to it. Kesselhaus files The Berlin Ceilidh under
 `tanz`, so its scraper types the night by its title and bills the band from the subtitle.
 
+**A milonga is a `PARTY`.** DJs play tango, and the guests dance. A live milonga is a `CONCERT`, because an
+orchestra plays. A tango class or a práctica is a participation format (§3.2).
+
 **An open stage, a jam session or a song slam is a `CONCERT` with no act.** Its venue declares the `ARTISTS`
 limitation, so the `concertsWithoutArtist` check does not count the night as a defect. A club night that has no
 category gets `PARTY` from the signal on its venue's own page. That signal is a late start, a `Dj:` line or a dancefloor
@@ -260,6 +263,7 @@ venue as a tour operator. Each venue that mixes these into its programme has one
 | Stadthalle Falkensee                                                                                            | `NO_PROGRAMME` (`StadthalleFalkenseeOverviewPageScraper.kt`)                     | A title or text that names a `Netzwerkfrühstück` or a `Steuererklärung`: the town's breakfast for founders and the tax office's ELSTER session                                                                                                                                                                                             |
 | Orangerie Oranienburg                                                                                           | `OrangerieOranienburgEventPageScraper.eventTypeOf`                               | A page with no stage category: only `Essen und Trinken`, a tour, a workshop or a market. A crime dinner filed under food and theatre stays                                                                                                                                                                                                 |
 | Zeiss-Großplanetarium, Archenhold-Sternwarte, Wilhelm-Foerster-Sternwarte, Planetarium am Insulaner, Helleum II | `PlanetariumApiScraper.inScope`                                                  | The `Kino` and `Workshops & Kurse` categories beside any other. A `Sternwarte` row that is no dome show: the observing nights and the tours. A row filed only under `Planetarium`, `Wissenschaftstheater` or `Kita & Schule`: the regular dome shows and the group bookings                                                                |
+| Haus der Sinne                                                                                                  | `HausDerSinneApiScraper` (`PARTICIPATION_CATEGORIES`)                            | The `Workshop/Tanzunterricht` or `Tango Práctica` category: the tango classes, the prácticas and the Tuesday class before its milonga                                                                                                                                                                                                      |
 
 A market in a venue's feed stays out, a Christmas market too. Christmas markets get their own page, entered by hand
 (§3.7). The predicates above do not change for it.
