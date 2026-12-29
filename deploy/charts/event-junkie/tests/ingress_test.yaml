@@ -289,7 +289,7 @@ tests:
 
   # --- the rate limit, which is two limits and therefore two objects ---------------------------
   # `inFlightReq` bounds concurrency by request host; `rateLimit` groups by client address, which the
-  # hostPort preserves since #1013. **ONE TYPE PER OBJECT IS THE INVARIANT, AND IT IS NOT A STYLE
+  # hostPort preserves (#1013). **ONE TYPE PER OBJECT IS THE INVARIANT, AND IT IS NOT A STYLE
   # RULE**: Traefik refuses a Middleware carrying two types (`multi-types middleware not supported`) and
   # drops every router naming it, so the whole site answers 404 — and `helm template`, `helm unittest`
   # and `flux schema validate` all pass the manifest, because the CRD models the types as optional

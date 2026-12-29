@@ -6,10 +6,8 @@
 # resolving when the `-0` is removed. A range that differed from staging's would prove nothing about
 # staging.
 #
-# Note what this does NOT do: side-load anything. #263's rehearsal built images locally and pushed
-# them into the cluster with `k3d image import`, which was the only option before #264 published
-# anything. This pulls the real chart and the real images from GHCR anonymously, so the registry path
-# — the one part of the deploy that a laptop could never test before — is genuinely exercised.
+# Note what this does NOT do: side-load images with `k3d image import`. It pulls the real chart and
+# the real images from GHCR anonymously, so the registry path of the deploy is exercised too.
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:

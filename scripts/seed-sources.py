@@ -96,7 +96,7 @@ ListingError = PartialListing
 def fetch_all(host, path, query=""):
     """Read every page, and check the count against the total the API reports.
 
-    The listings carry `totalElements` since #810, so a partial read is detectable rather than
+    The listings carry `totalElements` (#810), so a partial read is detectable rather than
     indistinguishable from a small table."""
     return pages(request, f"{host}{path}?{query}{'&' if query else ''}sort=name,asc", max_pages=MAX_PAGES)
 

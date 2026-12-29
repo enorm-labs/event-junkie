@@ -7,7 +7,7 @@ name: Validate Helm Chart
 # thing — an ingress routing /actuator, an importer at two replicas (#430).
 
 # The version scripts are in the `push:` filter because `version-test.sh` runs here, where Helm is.
-# On pull requests the filter is moot — since #443 this workflow runs on every one.
+# On pull requests the filter is moot: this workflow runs on every one (#443).
 
 on:
   push:
@@ -48,9 +48,8 @@ permissions:
 env:
   CHART: deploy/charts/event-junkie
   # Matched to the Helm SDK helm-controller embeds — the client that gates the chart is the one that
-  # installs it. It was 3.x until #1006 on a lapsed premise, and Helm 4's `--strict` rejects an unknown
-  # `Chart.yaml` key that 3's let through: **the gate must not be weaker than the hook in front of
-  # it.** Every copy of this pin moves together.
+  # installs it. Helm 4's `--strict` rejects an unknown `Chart.yaml` key that 3's lets through (#1006):
+  # **the gate must not be weaker than the hook in front of it.** Every copy of this pin moves together.
   HELM_VERSION: 4.3.3
   # `flux schema validate` replaced kubeconform (#414). Strings in YAML, invisible to Dependabot, so
   # Renovate's `customManagers` watch them (ADR-024).

@@ -24,7 +24,7 @@ The match rule, which the ADR quotes:
    (#302); the head pass is the detector, and its false-positive count is what says whether it is
    usable.
 
-The importer runs this rule for real since #1567 (`MusicBrainzMatcher.kt`), with one tightening the
+The importer runs this rule (`MusicBrainzMatcher.kt`, #1567), with one tightening the
 spike's numbers argued for: there, a sort-name or alias hit alone is `ambiguous`, never `exact`.
 
 `--source` says who answers (#7362). `auto`, the default, reads the local mirror of

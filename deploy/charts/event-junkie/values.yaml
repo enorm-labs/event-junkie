@@ -383,7 +383,7 @@ ingress:
     # Concurrent requests, grouped by request host. It guards the resource that runs out first: each BFF
     # replica holds ten R2DBC connections. `k6 run perf/spike.js` re-derives it.
     inFlightRequests: 100
-    # The per-client request rate, ON since #1013 gave Traefik the visitor's own address. **Both numbers
+    # The per-client request rate, ON because Traefik sees the visitor's own address (#1013). **Both numbers
     # are large on purpose**: one Ingress carries the whole site, so a first visit spends ~30 of this
     # budget on assets and images, and with no AAAA record a mobile visitor shares one carrier-NAT
     # address with every other subscriber. `perf/ratelimit.js` fails a run that rejects a visitor and one

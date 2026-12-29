@@ -409,7 +409,7 @@ tests:
       database.existingSecret: "events-db"
       # Forced: staging serves cached images, and this case asserts the serving-off policy.
       images.serving.enabled: false
-      # Forced: staging enforces the policy since #854, and this case is about the report-only header.
+      # Forced: staging enforces the policy (#854), and this case is about the report-only header.
       ingress.securityHeaders.contentSecurityPolicy.reportOnly: true
     documentSelector:
       path: metadata.name
