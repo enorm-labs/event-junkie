@@ -8,6 +8,8 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.json.JsonMapper
@@ -136,6 +138,16 @@ class HausDerSinneApiScraperTest {
         val vernissage = event("vernissage-ellen-ernst-berlin-zwischen-stadtwelten-und-zeitbruecken")
         vernissage.eventType shouldBe "EXHIBITION"
         vernissage.description!! shouldStartWith "Wie kann Bewegung im Bild erlebbar werden?"
+    }
+
+    @Test
+    fun `drops Avada's YouTube consent box and keeps the text around it`() {
+        page.events.mapNotNull { it.description }.forEach {
+            it shouldNotContain "Einwilligung"
+            it shouldNotContain "Akzeptieren"
+        }
+        event("milonga-pista-doble-mit-den-djs-juliana-neo-und-maria-august-traditional").description!! shouldContain "Hier geht’s zum Trailer:"
+        event("live-milonga-orquesta-de-senoritas-aus-rosario-argentinien-und-djingo-neo-trad-mix").description!! shouldContain "Drum herum legt DJingo"
     }
 
     @Test

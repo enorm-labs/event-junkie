@@ -20,8 +20,11 @@ import java.time.format.DateTimeParseException
 
 private val logger = KotlinLogging.logger {}
 
-/** The plugin's own blocks inside a block-editor description: schedule, price, venue, export links. */
-private const val TEC_TEMPLATE_BLOCKS = ".tribe-events-schedule, .tribe-block"
+/**
+ * The plugin's own blocks inside a block-editor description: schedule, price, venue, export links. Also the Avada
+ * theme's stand-in for a video until the visitor consents: `Aus datenschutzrechtlichen Gründen benötigt YouTube …` (#7649).
+ */
+private const val TEC_TEMPLATE_BLOCKS = ".tribe-events-schedule, .tribe-block, .fusion-privacy-placeholder"
 
 /** The plugin's largest page, so a programme takes the fewest requests. */
 private const val TEC_PER_PAGE = 50
