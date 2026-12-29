@@ -273,7 +273,7 @@ while its IPv4 host refused the TLS handshake (#5366). Then one verdict per sour
 A source disabled on purpose, such as a takedown, keeps its last status and does not appear.
 
 **A disabled source whose issue has a `Manual read: <url>` line** is checked by hand while it stays disabled. The line names the page
-that still carries the venue's programme, such as a ticket shop behind a bot queue: #6173 names Peter Edel's Eventim Light page. A script
+that still carries the venue's programme, such as a ticket shop behind a bot queue. A script
 does not read that page, because a bot queue is there to stop one. Read it as the RA pages are read in Step 5's manual venues. Ask
 once in the action list. On the operator's yes, read the page once in the operator's Chrome
 (`claude-in-chrome`): one page view, never a loop. If the page shows a queue, wait for the operator's browser to come through it. Compare its
