@@ -167,7 +167,7 @@ class EventImportServiceTest : EventImportServiceTestBase() {
             runTest {
                 val emptyService =
                     EventImportService(
-                        eventSourceRepository = eventSourceRepository,
+                        statusService = statusService,
                         eventUpsertService = eventUpsertService,
                         eventEnrichmentService = eventEnrichmentService,
                         eventImporters = emptyList(),
@@ -177,7 +177,6 @@ class EventImportServiceTest : EventImportServiceTestBase() {
                         fieldCoverageService = fieldCoverageService,
                         descriptionTranslationService = descriptionTranslationService,
                         artistLookupSweep = artistLookupSweep,
-                        robotsRulesCache = robotsRulesCache,
                         venueProgrammeStore = venueProgrammeStore,
                         festivalLinker = festivalLinker,
                         maxConcurrency = EventImportService.DEFAULT_MAX_CONCURRENCY

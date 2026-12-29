@@ -113,6 +113,9 @@ abstract class EventImportServiceTestBase {
                 RobotsCheck(host = "example.com", robotsTxtUrl = null, allowed = true, checkedAt = Instant.EPOCH)
         }
 
+    /** Real, over the mocked repository: the suites assert the transitions through the pipeline. */
+    protected val statusService = EventSourceStatusService(eventSourceRepository, metrics, robotsRulesCache)
+
     protected fun source(
         id: Long = 1L,
         slug: String = "test-source",
@@ -200,7 +203,7 @@ abstract class EventImportServiceTestBase {
 
         service =
             EventImportService(
-                eventSourceRepository = eventSourceRepository,
+                statusService = statusService,
                 eventUpsertService = eventUpsertService,
                 eventEnrichmentService = eventEnrichmentService,
                 eventImporters = listOf(cassiopeiaImporter),
@@ -210,7 +213,6 @@ abstract class EventImportServiceTestBase {
                 fieldCoverageService = fieldCoverageService,
                 descriptionTranslationService = descriptionTranslationService,
                 artistLookupSweep = artistLookupSweep,
-                robotsRulesCache = robotsRulesCache,
                 venueProgrammeStore = venueProgrammeStore,
                 festivalLinker = festivalLinker,
                 maxConcurrency = EventImportService.DEFAULT_MAX_CONCURRENCY

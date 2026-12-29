@@ -28,7 +28,7 @@ export async function fetchSource(
  * Whether `current` shows a run that ended after the click that read `lastImportAtBefore`. The
  * importer claims the source in the background after its `202`, so a read straight after can still
  * show the previous run's `SUCCESS`: the status alone does not say the new run ended. Every run
- * writes `lastImportAt` when it claims the source and again when it ends (`EventImportService.kt`),
+ * writes `lastImportAt` when it claims the source and again when it ends (`EventSourceStatusService.kt`),
  * so a later `lastImportAt` and a status other than `RUNNING` mark the end of a newer run.
  */
 export function importEnded(lastImportAtBefore: string | null, current: EventSource): boolean {

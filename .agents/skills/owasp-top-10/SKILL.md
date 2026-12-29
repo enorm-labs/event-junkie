@@ -43,6 +43,7 @@ git --no-pager log --since="$SINCE days ago" --format='%h %ad %s' --date=short -
   events-bff/src/main/kotlin/de/norm/events/event/EventSearchRepository.kt \
   events-bff/src/main/kotlin/de/norm/events/image \
   events-importer/src/main/kotlin/de/norm/events/importing/EventImportService.kt \
+  events-importer/src/main/kotlin/de/norm/events/importing/EventSourceStatusService.kt \
   events-bff/src/main/kotlin/de/norm/events/account \
   'events-importer/src/main/kotlin/**/*Controller.kt' 'events-bff/src/main/kotlin/**/*Controller.kt'
 ```
@@ -150,8 +151,8 @@ when the window moved it; read the last commit's diff when it did not, and say `
 ### A10 · Mishandling of Exceptional Conditions
 
 - **Evidence:** `GlobalExceptionHandler.kt` in the BFF and in the importer, `ProblemDetailErrorHandler.kt`, `NulByteFilter.kt`, `.zap/rules-k3d-api.tsv` rows `100000` and `100001`,
-  `CachedImageGate.kt` and `ImageObjectReader.kt` (what happens when Object Storage is down), `EventImportService.kt` (what a scraper exception does to the
-  source's status and the previous rows), `values.yaml` `ingress.rateLimit`.
+  `CachedImageGate.kt` and `ImageObjectReader.kt` (what happens when Object Storage is down), `EventImportService.kt` and `EventSourceStatusService.kt` (what a scraper
+  exception does to the source's status and the previous rows), `values.yaml` `ingress.rateLimit`.
 - **Question:** where does a failure fail open? A 500 whose body carries a message, an image gate that hands out the venue's URL when the cache is
   unreachable, an import that deletes rows because a page answered 200 with nothing on it. Name the code path and what the caller sees.
 - **ZAP covers:** the shape of a 4xx and 5xx body, and any 500 on any fuzzed input.
