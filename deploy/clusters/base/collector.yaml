@@ -519,8 +519,15 @@ spec:
       # hour on staging, 99%, against 820 from the BFF. **Restated in full because Helm replaces lists**;
       # the first three are the chart's own, and dropping any re-opens a collector-logs-about-collector loop.
       receivers:
-        filelog/std:
-          # What makes `start_at: beginning` mean "from where I stopped".
+        # The chart's key, removed: `filelog` is a deprecated alias (#7624). The four settings below `file_log/std` were its.
+        filelog/std: null
+        file_log/std:
+          include: [/var/log/pods/*/*/*.log]
+          start_at: beginning
+          include_file_path: true
+          include_file_name: false
+          # What makes `start_at: beginning` mean "from where I stopped". The offsets file is named for the canonical
+          # type, `receiver_filelog_std` in 0.166.0; a bump that changes it re-reads every log, so check it then.
           storage: file_storage
           exclude:
             - /var/log/pods/*/otel-collector/*.log
@@ -690,8 +697,9 @@ spec:
           - file_storage
         pipelines:
           logs:
-            # Restated because Helm replaces lists; `receivers` and `exporters` are absent because those are
-            # maps this does not change.
+            # Restated because Helm replaces lists; `exporters` is absent because this does not change it.
+            receivers:
+              - file_log/std
             processors:
               - memory_limiter
               # Before the enrichers, so a dropped line is not enriched first.
@@ -705,7 +713,7 @@ spec:
           # The same receiver, so every record reaches both filters.
           logs/smoke_test:
             receivers:
-              - filelog/std
+              - file_log/std
             processors:
               - memory_limiter
               - resourcedetection
