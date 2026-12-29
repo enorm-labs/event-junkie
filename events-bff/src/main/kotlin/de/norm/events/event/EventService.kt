@@ -43,6 +43,7 @@ import java.time.LocalDate
 class EventService(
     private val eventRepository: EventRepository,
     private val eventSearchRepository: EventSearchRepository,
+    private val relatedEventsRepository: RelatedEventsRepository,
     private val eventArtistRepository: EventArtistRepository,
     private val eventPromoterRepository: EventPromoterRepository,
     private val eventGenreTagRepository: EventGenreTagRepository,
@@ -219,7 +220,7 @@ class EventService(
     @Transactional(readOnly = true)
     suspend fun related(slug: String): List<EventSummaryResponse> {
         val event = eventRepository.findBySlug(slug) ?: throw EventNotFoundException(slug)
-        return summariesFor(hydrateOrdered(eventSearchRepository.related(event, RELATED_LIMIT)))
+        return summariesFor(hydrateOrdered(relatedEventsRepository.related(event, RELATED_LIMIT)))
     }
 
     /**

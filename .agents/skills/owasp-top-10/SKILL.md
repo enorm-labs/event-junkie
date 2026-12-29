@@ -41,6 +41,7 @@ git --no-pager log --since="$SINCE days ago" --format='%h %ad %s' --date=short -
   events-bff/src/main/kotlin/de/norm/events/ProblemDetailErrorHandler.kt \
   events-bff/src/main/kotlin/de/norm/events/NulByteFilter.kt \
   events-bff/src/main/kotlin/de/norm/events/event/EventSearchRepository.kt \
+  events-bff/src/main/kotlin/de/norm/events/event/RelatedEventsRepository.kt \
   events-bff/src/main/kotlin/de/norm/events/image \
   events-importer/src/main/kotlin/de/norm/events/importing/EventImportService.kt \
   events-importer/src/main/kotlin/de/norm/events/importing/EventSourceStatusService.kt \
@@ -102,8 +103,9 @@ when the window moved it; read the last commit's diff when it did not, and say `
 
 ### A05 · Injection
 
-- **Evidence:** `EventSearchRepository.kt` (the `SORT_COLUMNS` allow-list and every string that reaches `DatabaseClient.sql(`), every `@Query` in both
-  modules (`grep -rn '@Query' events-bff/src/main/kotlin events-importer/src/main/kotlin`), every `DatabaseClient.sql(` call, and `NulByteFilter.kt`.
+- **Evidence:** `EventSearchRepository.kt` and `RelatedEventsRepository.kt` (the `SORT_COLUMNS` allow-list and every string that reaches
+  `DatabaseClient.sql(`), every `@Query` in both modules (`grep -rn '@Query' events-bff/src/main/kotlin events-importer/src/main/kotlin`), every
+  `DatabaseClient.sql(` call, and `NulByteFilter.kt`.
 - **Question:** did the window add raw SQL that interpolates a request value instead of binding it? A `$EVENTS_SCHEMA` interpolation is the convention and
   not a finding; a `$q` or `${filter}` inside a SQL string is.
 - **ZAP covers:** the fuzzing itself — every parameter of every endpoint, nightly, past the rate limiter.
