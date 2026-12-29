@@ -32,6 +32,19 @@ GET https://event-junkie.de/api/events/<slug>      # ticketUrl
 
 Checked: 2026-12-26
 
+## Koka36
+
+- Koka36 was a ticket office in Kreuzberg, on Oranienstraße. The Berliner Zeitung calls it the ticket office of the club SO36.
+- Koka36 filed for insolvency in February 2026. The Berliner Zeitung names the Amtsgericht Charlottenburg.
+- The shop closed in February 2026. Tickets already bought through Koka36 stayed valid, RA reported.
+- In March 2026, it was not known whether Koka36 would open again. We found no later report.
+- On 2026-12-29, one upcoming Privatclub event still linked to a Koka36 ticket page. The link comes from the venue's own page.
+
+So a post does not send readers to Koka36 for tickets.
+
+Sources: [Berliner Zeitung, 2026-02-18](https://www.berliner-zeitung.de/panorama/koka36-ist-insolvent-muss-auch-der-legendaere-club-so36-schliessen-li.10019666) · [RA, 2026-03-02](https://ra.co/news/84677) · `GET /api/events/<slug>` (`ticketUrl`)
+Checked: 2026-12-29
+
 ## A venue's Eventim dates
 
 - berlin.de has a ticket page for each venue. It lists the venue's Eventim dates under "Tickets and dates at this venue".
