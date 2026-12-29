@@ -160,7 +160,7 @@ class MusicBrainzSearch(
                     log(what, "$subject: ${Outcome.NOT_FOUND.tag}", Outcome.NOT_FOUND, started)
                     return null
                 }
-                log(what, "$subject: answered ${e.statusCode.value()}", Outcome.UNAVAILABLE, started)
+                log(what, "$subject: answered ${e.statusCode.value()}${rateLimitWho(e)}", Outcome.UNAVAILABLE, started)
                 e
             } catch (e: Exception) {
                 rethrowIfCancelled()
@@ -182,9 +182,11 @@ class MusicBrainzSearch(
             paced(request)
         } catch (e: WebClientResponseException) {
             if (e.statusCode != HttpStatus.SERVICE_UNAVAILABLE) throw e
-            log(what, "$subject: answered 503, retrying once", Outcome.RETRIED, started)
+            log(what, "$subject: answered 503${rateLimitWho(e)}, retrying once", Outcome.RETRIED, started)
             paced(request)
         }
+
+    private fun rateLimitWho(e: WebClientResponseException): String = rateLimitWho(e.headers.getFirst(RATE_LIMIT_WHO))
 
     private fun count(result: Any?): String = (result as? List<*>)?.let { ", ${it.size} candidates" }.orEmpty()
 

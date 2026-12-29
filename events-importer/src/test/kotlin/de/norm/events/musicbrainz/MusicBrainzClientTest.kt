@@ -137,6 +137,23 @@ class MusicBrainzClientTest {
         }
 
     @Test
+    fun `a 503 names the rate limit that refused it`() =
+        runTest {
+            repeat(4) {
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(503)
+                        .addHeader("X-RateLimit-Who", "search-shed")
+                        .build()
+                )
+            }
+
+            shouldThrow<MusicBrainzUnavailableException> { client().search("Pici") }.message shouldContain
+                "answered 503 (X-RateLimit-Who: search-shed) 4 times"
+        }
+
+    @Test
     fun `a timeout is retried like a 503, and a fourth one is unavailable with the timeout as its cause`() =
         runTest {
             server.enqueue(slow())

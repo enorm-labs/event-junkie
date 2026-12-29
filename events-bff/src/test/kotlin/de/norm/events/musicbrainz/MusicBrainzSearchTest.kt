@@ -1,5 +1,8 @@
 package de.norm.events.musicbrainz
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.longs.shouldBeGreaterThanOrEqual
@@ -11,6 +14,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import org.springframework.web.reactive.function.client.WebClient
 import java.time.Duration
 import java.util.concurrent.TimeUnit
@@ -128,6 +132,35 @@ class MusicBrainzSearchTest {
             server.requestCount shouldBe 2
             outcome("unavailable") shouldBe 1.0
             search.search("Moderat").map { it.name } shouldContainExactly listOf("Moderat")
+        }
+
+    @Test
+    fun `a 503 line names the rate limit that refused it`() =
+        runBlocking<Unit> {
+            val appender = ListAppender<ILoggingEvent>().apply { start() }
+            val logger = LoggerFactory.getLogger(MusicBrainzSearch::class.java) as Logger
+            logger.addAppender(appender)
+            try {
+                repeat(2) {
+                    server.enqueue(
+                        MockResponse
+                            .Builder()
+                            .code(503)
+                            .addHeader("X-RateLimit-Who", "global")
+                            .build()
+                    )
+                }
+
+                shouldThrow<MusicBrainzUnavailableException> { search.search("Moderat") }
+
+                appender.list.map { it.formattedMessage.substringBeforeLast(" (") } shouldContainExactly
+                    listOf(
+                        "MusicBrainz search for a term of 7 characters: answered 503 (X-RateLimit-Who: global), retrying once",
+                        "MusicBrainz search for a term of 7 characters: answered 503 (X-RateLimit-Who: global)"
+                    )
+            } finally {
+                logger.detachAppender(appender)
+            }
         }
 
     @Test

@@ -185,10 +185,21 @@ class MusicBrainzClient(
                 .uri(uri)
                 .awaitExchange { response ->
                     when {
-                        response.statusCode() == HttpStatus.SERVICE_UNAVAILABLE -> Fetched.Retry("answered 503")
-                        response.statusCode() == HttpStatus.NOT_FOUND -> Fetched.Missing
-                        response.statusCode().isError -> throw MusicBrainzUnavailableException("MusicBrainz answered ${response.statusCode().value()}")
-                        else -> Fetched.Body(body(response))
+                        response.statusCode() == HttpStatus.SERVICE_UNAVAILABLE -> {
+                            Fetched.Retry("answered 503${rateLimitWho(response.headers().header(RATE_LIMIT_WHO).firstOrNull())}")
+                        }
+
+                        response.statusCode() == HttpStatus.NOT_FOUND -> {
+                            Fetched.Missing
+                        }
+
+                        response.statusCode().isError -> {
+                            throw MusicBrainzUnavailableException("MusicBrainz answered ${response.statusCode().value()}")
+                        }
+
+                        else -> {
+                            Fetched.Body(body(response))
+                        }
                     }
                 }
         }
