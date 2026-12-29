@@ -94,9 +94,8 @@ which helper lives where — is not repeated; `grep` answers that.
       input the site accepts today. Add the starter when a BFF body is all shape-only fields, such as a contact form.
 - **Pagination**: `Pageable` from the query string, `@PageableDefault` per controller, `findAllBy(pageable): Flow<Entity>`. The event list bulk-loads
   associations in three extra queries. Two traps:
-    - **Both APIs answer a list in the same `PageResponse` envelope**, and the importer's did not until #810 — a bare array cannot say it was cut short, and a
-      script wrote 20 of 86 sources reporting `Wrote 20 of 20.` The type is duplicated per module on purpose (`events-core` has no web dependency), so change
-      both together, and a client compares `totalElements`.
+    - **Both APIs answer a list in the same `PageResponse` envelope** (#810): a bare array cannot say it was cut short. The type is duplicated per module
+      on purpose (`events-core` has no web dependency), so change both together, and a client compares `totalElements`.
     - **`StableSortPageableArgumentResolver`** (registered by `WebFluxConfiguration` in **both** modules, duplicated for the same reason) appends `id` as the
       final sort key, because every list sorts on a non-unique column and `LIMIT`/`OFFSET` over ties can show a row twice and skip another. **Do not move it
       to `@PageableDefault`** — that applies only when the request carries no `sort`, and the SPA always sends one. `EventSearchRepository` builds its own
