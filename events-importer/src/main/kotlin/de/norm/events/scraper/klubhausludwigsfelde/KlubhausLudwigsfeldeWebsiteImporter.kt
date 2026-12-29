@@ -34,5 +34,10 @@ val KLUBHAUS_LUDWIGSFELDE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PROMOTERS, "a night the town presents names no outside promoter", verified = "2026-12-14"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-12-14"),
         AcceptedLimitation(LimitedAspect.CANCELLATION, "the collection has no status field, so a cancelled date can only disappear", verified = "2026-12-14"),
-        AcceptedLimitation(LimitedAspect.END_TIME, "the site prints an end only for a daytime fair", verified = "2026-12-14")
+        AcceptedLimitation(LimitedAspect.END_TIME, "the site prints an end only for a daytime fair", verified = "2026-12-14"),
+        AcceptedLimitation(
+            LimitedAspect.ARTISTS,
+            "many nights are not gigs (a slide-show talk, wrestling, a musical production) and name no act",
+            verified = "2026-12-29"
+        )
     )

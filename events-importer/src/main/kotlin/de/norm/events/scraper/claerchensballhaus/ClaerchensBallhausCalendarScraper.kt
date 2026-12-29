@@ -108,6 +108,7 @@ class ClaerchensBallhausCalendarScraper {
     ): String {
         val words = "$title ${text.orEmpty()}"
         return when {
+            FILM.containsMatchIn(words) -> EventType.SCREENING.name
             READING.containsMatchIn(words) -> EventType.READING.name
             CONCERT.containsMatchIn(words) -> EventType.CONCERT.name
             DANCE_NIGHT.containsMatchIn(words) -> EventType.PARTY.name
@@ -138,6 +139,12 @@ private val SING_ALONG = Regex("""werdet Teil""", RegexOption.IGNORE_CASE)
 
 /** The YesChoir! sing-along by its title, because some of its entries carry no text; a concert's text may name it. */
 private val YES_CHOIR = Regex("""\bYes\s?Choir\b""", RegexOption.IGNORE_CASE)
+
+/**
+ * `Filmvorführung – Berlin: Die Sinfonie der Großstadt (1927)` (event 21896). Read first, so a screening with live music stays a
+ * screening. The word must start there, as in [OUT_OF_SCOPE], so `Filmmusik` is no film.
+ */
+private val FILM = Regex("""(?<!\p{L})Filmvorführung""", RegexOption.IGNORE_CASE)
 private val READING = Regex("""\bSlam\b|\bSalon\b|\bLesung\b""", RegexOption.IGNORE_CASE)
 private val CONCERT = Regex("""Konzert|Kammermusik|Soprano|Tenors|Choir""", RegexOption.IGNORE_CASE)
 

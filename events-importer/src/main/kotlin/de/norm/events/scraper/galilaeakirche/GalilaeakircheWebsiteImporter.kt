@@ -42,5 +42,10 @@ val GALILAEAKIRCHE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.END_TIME, "the site states a start and a doors time, not an end", verified = "2026-10-16"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "the band fields hold prose or a video, so the act comes from the title", verified = "2026-10-16"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the site names an organiser only in the event text", verified = "2026-10-16"),
-        AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-10-16")
+        AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site states no ticket status", verified = "2026-10-16"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "most events sell only at the door or are free, and their pages link no shop",
+            verified = "2026-12-29"
+        )
     )

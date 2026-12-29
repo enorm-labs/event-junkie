@@ -80,5 +80,10 @@ val BERLINER_FESTSPIELE_LIMITATIONS =
             LimitedAspect.PROMOTERS,
             "the Berliner Festspiele present every festival themselves; a partner is named only in prose",
             verified = "2026-12-26"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.ARTISTS,
+            "the performing-arts productions name a company or a director only in the prose, and bill no acts",
+            verified = "2026-12-29"
         )
     )

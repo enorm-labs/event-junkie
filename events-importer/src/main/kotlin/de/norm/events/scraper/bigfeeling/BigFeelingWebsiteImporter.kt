@@ -90,6 +90,11 @@ val BIGFEELING_LIMITATIONS =
                     LimitedAspect.PROMOTERS,
                     "the pages name no organiser, but for a rare line in the text (`als Hauptveranstalter`)",
                     verified = "2026-12-14"
+                ),
+                AcceptedLimitation(
+                    LimitedAspect.EVENT_TYPE,
+                    "only the `Konzerte` and `Comedy` categories name a type; a night in another category is typed from its title",
+                    verified = "2026-12-29"
                 )
             )
     )

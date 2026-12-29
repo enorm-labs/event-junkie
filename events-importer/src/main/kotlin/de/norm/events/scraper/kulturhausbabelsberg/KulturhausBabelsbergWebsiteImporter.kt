@@ -54,5 +54,10 @@ val KULTURHAUS_BABELSBERG_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.GENRE, "the site names no genre", verified = "2026-12-16"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "only some texts name a doors time", verified = "2026-12-16"),
         AcceptedLimitation(LimitedAspect.PRICE_BOX_OFFICE, "only some texts name a box-office price", verified = "2026-12-16"),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the AWO runs the house and names no promoter", verified = "2026-12-16")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the AWO runs the house and names no promoter", verified = "2026-12-16"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "some nights, the readings and the puppet theatre among them, take reservations by phone or e-mail only, and a talk names no sale",
+            verified = "2026-12-29"
+        )
     )

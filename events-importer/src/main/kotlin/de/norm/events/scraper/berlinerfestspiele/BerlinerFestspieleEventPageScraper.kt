@@ -24,6 +24,9 @@ import java.math.BigDecimal
  * a `form` label, a schema.org-style `eventType`, the entry text and one `times` entry per performance. Its `location` is a
  * `bfs:location` node, inline or referenced by id. Only a performance at the Haus der Berliner Festspiele is kept (ADR-043
  * rule 1): another room's own source is the authority there.
+ *
+ * The ticket link is the event's `externTicketLink`. Without one, it is the house shop's link for the date, from the page's
+ * JSON-LD `offers.url`. A free date has an empty offer and keeps no link.
  */
 class BerlinerFestspieleEventPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -59,7 +62,8 @@ class BerlinerFestspieleEventPageScraper {
 
             else -> {
                 val billing = billing(payload, page, event, title, type, location, document)
-                performances(event).mapNotNull { time -> performance(billing, time) }
+                val shopLinks = BerlinerFestspieleShopLinks(document)
+                performances(event).mapNotNull { time -> performance(billing, time, shopLinks) }
             }
         }
     }
@@ -100,7 +104,8 @@ class BerlinerFestspieleEventPageScraper {
 
     private fun performance(
         billing: Billing,
-        time: JsonNode
+        time: JsonNode,
+        shopLinks: BerlinerFestspieleShopLinks
     ): ScrapedEvent? {
         val start = time.flightStringOrNull("startBfsDe").parseOffsetToBerlin()
         val id = time.flightStringOrNull("@id")
@@ -126,7 +131,7 @@ class BerlinerFestspieleEventPageScraper {
             sourceUrl = billing.url,
             festivalHint = billing.festival,
             sourceId = "${EventSource.BERLINER_FESTSPIELE.sourceIdPrefix}$id",
-            ticketUrl = billing.ticketUrl,
+            ticketUrl = billing.ticketUrl ?: shopLinks.forDate(time.flightStringOrNull("eventimTicketId"), start.toInstant()),
             pricePresale = billing.presale,
             priceNote = billing.entry,
             free = time.path("isFreeEntry").asBoolean(false) || detectFree(pricePresale = billing.presale, priceNote = billing.entry),

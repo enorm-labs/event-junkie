@@ -40,5 +40,11 @@ val SUPAMOLLY_LIMITATIONS =
             "the programme line is a date, a time and the acts with their own links, and names no style",
             verified = "2026-12-07"
         ),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13"),
+        AcceptedLimitation(
+            LimitedAspect.DESCRIPTION,
+            "a programme line is the acts and their links; an act's note is a style or one line, and many nights have none",
+            verified = "2026-12-29"
+        ),
+        AcceptedLimitation(LimitedAspect.IMAGE, "many programme lines carry no poster", verified = "2026-12-29")
     )

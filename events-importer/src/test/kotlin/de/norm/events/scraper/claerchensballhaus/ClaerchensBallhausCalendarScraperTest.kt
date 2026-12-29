@@ -173,6 +173,27 @@ class ClaerchensBallhausCalendarScraperTest {
         titles shouldContainExactly listOf("Filmvorführung – Berlin: Die Sinfonie der Großstadt (1927)", "Aufführung im Spiegelsaal", "Weißführung")
     }
 
+    // Event 21896 was OTHER.
+    @Test
+    fun `types a Filmvorführung as a screening, also with a concert word, and not a word that only contains Film`() {
+        val page =
+            """<script>var c = { eventSources: [[""" +
+                """{"title":"Filmvorführung – Berlin: Die Sinfonie der Großstadt (1927)","start":"2027-01-25T20:00:00",""" +
+                """"details":"<p>Mit Live-Begleitung am Flügel, ein Konzert zum Stummfilm</p>","permalink":"https://claerchensball.haus/film/"},""" +
+                """{"title":"Filmmusik – Konzert","start":"2027-01-26T20:00:00","details":"","permalink":"https://claerchensball.haus/filmmusik/"},""" +
+                """{"title":"Kurzfilmabend","start":"2027-01-27T20:00:00","details":"","permalink":"https://claerchensball.haus/kurzfilm/"}""" +
+                """]] };</script>"""
+
+        val types = ClaerchensBallhausCalendarScraper().scrape(Jsoup.parse(page, BASE_URL), BASE_URL).associate { it.title to it.eventType }
+
+        types shouldBe
+            mapOf(
+                "Filmvorführung – Berlin: Die Sinfonie der Großstadt (1927)" to EventType.SCREENING.name,
+                "Filmmusik" to EventType.CONCERT.name,
+                "Kurzfilmabend" to EventType.OTHER.name
+            )
+    }
+
     @Test
     fun `keeps a concert the audience sings along to`() {
         val page =
