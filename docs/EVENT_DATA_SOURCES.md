@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   263 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   264 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -92,6 +92,7 @@ schema change.
 | Der Weiße Hase                   | https://derweissehase.club/events                                                         | Club         | Contao; invalid `<p>` nesting; RA ticket links                                      |
 | Deutsche Oper Berlin             | https://deutscheoperberlin.de/de_DE/calendar                                              | Theater      | culturebase `event.json`, paged; music and club nights only                         |
 | Deutsches Theater                | https://www.deutschestheater.de/programm/spielplan                                        | Theater      | TYPO3 Spielplan + production pages; school visits dropped                           |
+| Die Stachelschweine              | https://diestachelschweine.de/spielplan                                                   | Theater      | Contao Spielplan, all month panels on one page; programme pages read once           |
 | Die Wühlmäuse                    | https://wuehlmaeuse.de/                                                                   | Theater      | WooCommerce Store API; one product per seat tier                                    |
 | Donau115                         | https://www.donau115.de/                                                                  | Bar          | Firebase RTDB `events.json`; a date's acts are one night                            |
 | Downstairs Comedy Club           | https://www.downstairscomedy.shop/tickets                                                 | Comedy Club  | tickettoaster Turbo frame; JSON-LD per performance                                  |
@@ -304,7 +305,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-263 importer classes cover 263 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+264 importer classes cover 264 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -341,7 +342,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-96 sources have a second language, 164 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
+96 sources have a second language, 165 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -423,6 +424,7 @@ the upsert stores none.
 | Der Weiße Hase                   | Yes             | Separate page `/events-2`, `hreflang`                | Not on the listing | https://derweissehase.club/events-2                                                                                                |
 | Deutsche Oper Berlin             | Yes             | `/en_EN/` path                                       | Translated         | https://deutscheoperberlin.de/en_EN/calendar                                                                                       |
 | Deutsches Theater                | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.deutschestheater.de/en/program/productions/spirit-and-the-dust                                                         |
+| Die Stachelschweine              | No              | —                                                    | —                  |                                                                                                                                    |
 | Die Wühlmäuse                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Donau115                         | No              | —                                                    | —                  |                                                                                                                                    |
 | Downstairs Comedy Club           | No              | —                                                    | —                  |                                                                                                                                    |

@@ -633,6 +633,9 @@ enum class EventSource {
     /** Spindler & Klatt Berlin – an event location on the Spree at the former East-West border, whose club hosts themed party nights. */
     SPINDLER_KLATT,
 
+    /** Die Stachelschweine – Berlin's oldest Kabarett, founded in 1949 and playing political satire with music in the Europa-Center since 1965. */
+    STACHELSCHWEINE,
+
     /** Stadthalle am Steintor – Bernau's town hall for concerts, tribute and variety shows, comedy and Ü50 parties, run by BigFeeling. */
     STADTHALLE_AM_STEINTOR,
 

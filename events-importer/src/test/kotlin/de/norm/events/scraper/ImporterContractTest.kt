@@ -439,6 +439,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.SOPHIENSAELE,
         EventSource.SPEAKEAZY,
         EventSource.SPINDLER_KLATT,
+        EventSource.STACHELSCHWEINE,
         EventSource.STADTHALLE_AM_STEINTOR,
         EventSource.STADTKLUBHAUS_HENNIGSDORF,
         EventSource.S_ARENA_BERNAU,

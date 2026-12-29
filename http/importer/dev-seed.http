@@ -4060,6 +4060,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Die Stachelschweine
+# ————————————————————————————————————————————————————————————
+
+### --- Create Die Stachelschweine venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Die Stachelschweine",
+    "address": "Tauentzienstr. 9-12",
+    "city": "Berlin",
+    "postalCode": "10789",
+    "district": "charlottenburg",
+    "latitude": 52.5047,
+    "longitude": 13.3369,
+    "websiteUrl": "https://diestachelschweine.de",
+    "instagramUrl": "https://www.instagram.com/stachelschweine/",
+    "description": "Berlin's oldest Kabarett, founded in 1949 and in the basement of the Europa-Center since 1965, where its ensemble plays political satire with music beside solo Kabarett programmes and live podcasts.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Das älteste Kabarett Berlins, 1949 gegründet und seit 1965 im Keller des Europa-Centers, wo das Ensemble politische Satire mit Musik spielt, neben Solo-Kabarettprogrammen und Live-Podcasts.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre"]
+}
+
+> {%
+    client.global.set("venue_id_die_stachelschweine", response.body.id);
+    client.test("Die Stachelschweine venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Die Stachelschweine event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_die_stachelschweine}},
+    "name": "Die Stachelschweine",
+    "url": "https://diestachelschweine.de/spielplan",
+    "sourceType": "STACHELSCHWEINE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Die Stachelschweine event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Die Stachelschweine import ---
+POST {{importer-host}}/api/admin/event-sources/die-stachelschweine/import
+Accept: application/json
+
+> {%
+    client.test("Die Stachelschweine import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Die Wühlmäuse
 # ————————————————————————————————————————————————————————————
 
