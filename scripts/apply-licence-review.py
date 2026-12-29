@@ -69,9 +69,9 @@ def fold(s):
 def fetch_all_sources(host):
     """Read every source, and check the count against the total the API reports.
 
-    The listing carries `totalElements` since #810. Before it, a first page and a complete list were
-    the same JSON array, and this script wrote 20 of 86 sources reporting success. The comparison at
-    the end is the part that matters: paging correctly and paging completely are different claims.
+    The listing carries `totalElements` (#810), so a first page and a complete list differ. The
+    comparison at the end is the part that matters: paging correctly and paging completely are
+    different claims.
     """
     return pages(request, f"{host}/api/admin/event-sources?sort=name,asc", max_pages=MAX_PAGES)
 

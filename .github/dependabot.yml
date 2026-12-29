@@ -59,18 +59,14 @@ updates:
   # together are grouped by family, and everything else is swept up by `frontend-minor-patch`.
   # Majors outside a family stay ungrouped on purpose: a Vite or Vue major deserves its own PR.
   #
-  # **A dependency does NOT land in the first group it matches.** Since dependabot-core#13044
-  # (2025-09-11, on for everyone since #14861, 2026-05-19) it lands in the group whose pattern scores
-  # *most specific*: an exact name scores 1000, a name without wildcards 500, a wildcard pattern such
-  # as `eslint-*` about 90 to 100 — and **a group with no `patterns:` at all scores 500 for every
-  # dependency**. File order plays no part. So a catch-all declared only by `update-types` beat every
-  # wildcard in the families above it, and `eslint-plugin-oxlint`, `@types/node`, `@vue/test-utils`
-  # and every other glob-only member arrived in `frontend-minor-patch` while the exact names next to
-  # them stayed in their family. That is what split the oxlint pair in #484/#485 and #1101/#1102
-  # (#494). The sweep now carries `patterns: ["*"]` — the universal wildcard scores 1, below any
-  # family pattern — which makes precedence what this file always claimed it was. Reproduced with
-  # `dependabot update -f <job> --local <tree>` on the tree that produced #1101: without the `"*"`
-  # the linting PR carried `oxlint` and `oxfmt` alone; with it, every family member listed here.
+  # **A dependency does NOT land in the first group it matches.** It lands in the group whose pattern
+  # scores *most specific* (dependabot-core#13044): an exact name scores 1000, a name without
+  # wildcards 500, a wildcard pattern such as `eslint-*` about 90 to 100 — and **a group with no
+  # `patterns:` at all scores 500 for every dependency**. File order plays no part. So the sweep
+  # carries `patterns: ["*"]`, which scores 1, below any family pattern. Without it a catch-all
+  # declared only by `update-types` beats every wildcard in the families above it and takes their
+  # glob-only members, which splits a family such as the oxlint pair (#494).
+  # `dependabot update -f <job> --local <tree>` reproduces it.
   - package-ecosystem: "npm"
     directory: "/events-frontend"
     schedule:
@@ -293,10 +289,9 @@ updates:
   # A directory per Dockerfile, because the ecosystem discovers them per directory and each module
   # owns its own. All three are grouped into one PR: the two backends pin the same JRE, so a single
   # release would otherwise open two identical PRs, and the frontend's nginx is cheap to carry along.
-  # compose.yaml belonged to no ecosystem until #819. The `docker` updater above reads Dockerfiles
-  # only, so `postgres` sat unwatched here for as long as it has existed — the MinIO added for the
-  # image cache merely joined it. Docker Compose is its own ecosystem in dependabot-core, not a
-  # directory of the `docker` one, which is why this is a separate entry rather than another path.
+  # The `docker` updater above reads Dockerfiles only, so compose.yaml needs an entry of its own
+  # (#819). Docker Compose is its own ecosystem in dependabot-core, not a directory of the `docker`
+  # one, which is why this is a separate entry rather than another path.
   #
   # These are development services. A stale pin here never reaches production, and it does decide
   # what a local run and a Testcontainers test exercise — so a Postgres that drifts from the

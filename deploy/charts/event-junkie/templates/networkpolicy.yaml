@@ -483,7 +483,7 @@ metadata:
   annotations:
     kubernetes.io/description: >-
       Lets a metrics collector reach the management port. Without this the meters are exposed, the pods are annotated, the collector finds them, and every
-      scrape is refused — the state this chart was in until #271 ran it. Note that `-allow-scraping` is the opposite direction: the importer scraping venue
+      scrape is refused (#271). Note that `-allow-scraping` is the opposite direction: the importer scraping venue
       websites.
 spec:
   podSelector:

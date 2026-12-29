@@ -178,7 +178,7 @@ preload_images() {
     if [ -f "$tar" ] && [ "$(cat "$dir/version" 2>/dev/null)" = "$ver" ]; then
         # Verified again rather than trusted: tarballs written before #533 carry a marker with no check
         # behind them, and re-reading costs a second. Failure rebuilds rather than dies — the cache is keyed
-        # on the k3s version alone, which once made a bad tarball permanent.
+        # on the k3s version alone, so a bad tarball would never be replaced.
         if verify_airgap_tar "$tar"; then
             info "airgap images already prepared for $ver"
             return 0
@@ -248,9 +248,8 @@ create_cluster() {
     # looks, the tarball is silently ignored, and the failure is identical to the one this fixes.
     [ "${K3D_PRELOAD_IMAGES:-0}" = "1" ] && airgap=(--volume "$PWD/$STATE_DIR/airgap:/var/lib/rancher/k3s/agent/images@server:0;agent:0")
     # ${arr[@]+"${arr[@]}"} rather than "${arr[@]}": an empty array under `set -u` is only safe from bash
-    # 4.4, and macOS ships 3.2. `|| die` because this runs on the left of an `&&` chain in `main`, which
-    # exempts the whole function from errexit (see `main`); without it a failed creation was reported as
-    # success (#692). Only stdout is redirected, so k3d's own ERRO/FATA lines still show.
+    # 4.4, and macOS ships 3.2. `|| die`: see `main` (#692). Only stdout is redirected, so k3d's own
+    # ERRO/FATA lines still show.
     k3d cluster create "$CLUSTER" --port "8080:80@loadbalancer" --agents 1 ${airgap[@]+"${airgap[@]}"} >/dev/null ||
         die "k3d could not create the cluster — its own ERRO/FATA lines are above.
 The usual cause here is something already listening on 8080, which is what the BFF binds under 'bootRun':
@@ -260,7 +259,6 @@ k3d rolls its own changes back, so there is nothing left to clean up."
     # Read into a variable and asserted rather than interpolated: a printed line is not an assertion, and
     # `cluster up ()` — an empty architecture from a `kubectl` that had just said "context was not found"
     # — is how a cluster that was never created looked like one that was (#541).
-    # found" — which is what made a cluster that was never created look like one that was.
     local arch
     arch="$(k get nodes -o jsonpath='{.items[0].status.nodeInfo.architecture}' 2>/dev/null)" || arch=""
     [ -n "$arch" ] || die "the cluster reports no nodes — k3d returned 0 but context '$CONTEXT' has nothing in it"
@@ -295,9 +293,7 @@ Every pod resolving the database host would fail. Check 'kubectl -n kube-system 
     # k3s installs its bundled Traefik through a HelmChart CR reconciled asynchronously, so `k3d cluster
     # create` returns BEFORE `traefik.io/v1alpha1` is a kind the API server knows. Install inside that
     # window and Helm fails the whole release with "no matches for kind Middleware" — nothing is
-    # installed at all. Reachable since #286 turned `noindex` on for the rehearsal, which is the first
-    # Traefik kind the chart rendered here. Polled, because `kubectl wait` cannot wait for a resource that
-    # does not exist yet.
+    # installed at all. Polled, because `kubectl wait` cannot wait for a resource that does not exist yet.
     log "Waiting for Traefik's CRDs — the chart renders Middleware objects and Helm resolves kinds up front"
     local waited=0
     until k get crd middlewares.traefik.io >/dev/null 2>&1; do
@@ -374,11 +370,7 @@ prepare_database() {
 cmd_up() {
     require k3d kubectl helm docker yq
 
-    # EVERY FALLIBLE STEP BELOW CARRIES AN EXPLICIT `|| die`, AND THAT IS NOT BELT-AND-BRACES: `main`
-    # runs this on the left of an `&&` chain, and a command in an AND-list is exempt from errexit for the
-    # whole function, recursively. Without these a release that installed nothing was reported as success
-    # and four assertions measured an empty cluster (#525). `up` builds a precondition and fails fast;
-    # `verify` measures and accumulates into FAILURES.
+    # Every fallible step below carries an explicit `|| die`: see `main` (#525).
     log "Building the four images"
     ./gradlew -q :events-bff:bootJarLayers :events-importer:bootJarLayers ||
         die "the Gradle build failed — there is no jar to put in an image"
@@ -430,8 +422,7 @@ cmd_up() {
     k get pods -l "app.kubernetes.io/instance=$RELEASE" --no-headers | sed 's/^/   /'
 
     # `--wait` establishes Ready, and Ready is not the bar: the rehearsal asks for Ready **and no
-    # restarts**, because a pod that recovered after crashing is a different result — #541 survived two
-    # rehearsals with four importer restarts because the only evidence was a column printed for a human.
+    # restarts**, because a pod that recovered after crashing is a different result (#541).
     # `bad` rather than `die`: a restart count is a measurement, so the rest of the rehearsal still runs.
     # Summed across containers, so a workload that gains a sidecar stays covered.
     local restarted
@@ -461,9 +452,9 @@ cmd_verify() {
         type="$(curl -s -o /dev/null -w '%{content_type}' -H "$HOST_HEADER" --max-time 10 "$BASE$1")"
     }
 
-    # The negatives prove nothing if the positives fail, and until #544 nothing enforced it: with the
-    # ingress misrouting, `/actuator/health` answers Traefik's error page and `/api/admin/sources` answers
-    # 404, both "ok" and neither about the security property they are named for. `unproven` does NOT
+    # The negatives prove nothing if the positives fail (#544): with the ingress misrouting,
+    # `/actuator/health` answers Traefik's error page and `/api/admin/sources` answers 404, both "ok" and
+    # neither about the security property they are named for. `unproven` does NOT
     # touch FAILURES: the positive that failed already counted the outage.
     local positives=ok
     unproven() { printf '   \033[33m----\033[0m %s — unproven, the positive routing above failed\n' "$*"; }
@@ -507,8 +498,8 @@ cmd_verify() {
     # the only evidence is the bytes nginx hands back: the image's copy says `Allow: /` and names a
     # production `Sitemap:`, the mounted one says `Disallow: /`.
     #
-    # EVERY ASSERTION BELOW IS PHRASED AS AN ABSENCE, AND AN ABSENCE IS TRUE OF NOTHING AT ALL — the first
-    # version reported passes against an ingress answering 000. Each fetch establishes a real 200 with a
+    # EVERY ASSERTION BELOW IS PHRASED AS AN ABSENCE, AND AN ABSENCE IS TRUE OF NOTHING AT ALL — an
+    # ingress answering 000 passes every one of them. Each fetch establishes a real 200 with a
     # body first. Not gated on `positives`: `fetched` establishes a stronger precondition than "the
     # ingress routes /".
     log "The noindex body half — proves the subPath mount reached nginx, not just the manifest"
@@ -724,8 +715,8 @@ cmd_images() {
     fi
 }
 
-# Piped, so `pipefail` carries helm's status out and errexit stops the run at the `&&` in `main` —
-# correctly, and until #544 silently. Capture first, then judge, so the transcript names the step.
+# Piped, so `pipefail` carries helm's status out and errexit stops the run at the `&&` in `main`
+# (#544). Capture first, then judge, so the transcript names the step.
 cmd_test() {
     guard_context
     log "helm test"
@@ -750,15 +741,12 @@ cmd_flux_up() {
     create_cluster
     prepare_database "$FLUX_NS"
 
-    # EVERY FALLIBLE STEP BELOW CARRIES AN EXPLICIT `|| die`, for the reason `cmd_up` states: an AND-list
-    # exempts the function from errexit. #525's lesson reached the helm half only (#544), so `f install`
-    # and `k apply` could fail and the run would report "OCIRepository never became Ready".
+    # Every fallible step below carries an explicit `|| die`, for the reason `main` states (#544).
     log "Installing the Flux controllers"
     f install >/dev/null ||
         die "flux install failed — there are no controllers, and every failure after this point would be a symptom of that rather than of the chart"
     # A count printed as a fact is how #533 and #541 hid: `0 controllers installed` prints as calmly as
     # `6`. Naming the two this rehearsal cannot work without beats counting them.
-    # between versions, so an exact number would be brittle for no gain.
     for c in source-controller helm-controller; do
         k -n flux-system get "deploy/$c" >/dev/null 2>&1 ||
             die "flux install reported success without a $c — the OCIRepository/HelmRelease below would never reconcile, and would say nothing about why"
@@ -796,9 +784,8 @@ cmd_flux_verify() {
     range="$(k -n flux-system get ocirepository event-junkie -o jsonpath='{.spec.ref.semver}')"
     # THE `-0` IS THE ASSERTION, NOT THE KIND OF CHART THAT RESOLVED. A snapshot is a SemVer prerelease
     # and a range without a prerelease comparator skips it silently, which is the trap `flux-trap`
-    # demonstrates. Asserting "a snapshot resolved" was a proxy for that, and it is wrong for the window
-    # between a release and the next merge to main: `cut-release.yml` publishes 0.23.0, which outranks
-    # every snapshot before it, so the correct resolution is a release and the run failed on it (#1699).
+    # demonstrates. Asserting a snapshot resolved fails between a release and the next merge to main,
+    # because the release outranks every earlier snapshot (#1699).
     case "$range" in
         *-0*) ok "the range admits prereleases: $range" ;;
         *) bad "the range is '$range' — without the -0 no snapshot can ever resolve" ;;
@@ -867,7 +854,7 @@ cmd_flux_trap() {
     # TWO OUTCOMES, BOTH CORRECT, AND WHICH ONE DEPENDS ON WHETHER A RELEASE EXISTS YET. With only
     # snapshots published the range matches nothing at all. Once a release is out it matches that
     # release, and the trap is that every snapshot after it is invisible — the same silence, one version
-    # later. Asserting only the first left this red for the window after a cut (#1699).
+    # later (#1699).
     if [ "$ready" = "False" ]; then
         ok "without the -0 the range matches nothing: $message"
     elif [ -n "$after" ] && [ "$after" != "$before" ]; then
@@ -895,7 +882,7 @@ cmd_flux_trap() {
 }
 
 # Breaks a release on purpose and watches the rollback — the single most valuable thing to see
-# outside an incident, and #263's rehearsal had no equivalent.
+# outside an incident.
 cmd_flux_break() {
     guard_context
     log "Breaking the release on purpose"

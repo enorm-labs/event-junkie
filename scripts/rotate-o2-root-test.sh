@@ -140,7 +140,7 @@ cat >"$BIN/o2-query" <<'EOF'
 #!/usr/bin/env bash
 if [ -n "${FAKE_ROWS:-}" ]; then echo "$FAKE_ROWS"; else echo '[{"n":7}]'; fi
 EOF
-# FAKE_DRIFT=1 leaves record-only on the old password, as before #5425. Another rule's drift must not matter.
+# FAKE_DRIFT=1 leaves record-only on the old password, the drift #5425 repairs. Another rule's drift must not matter.
 cat >"$BIN/alerts-apply" <<'EOF'
 #!/usr/bin/env bash
 echo "${EJ_NODE:-}$*" >>"$FAKE/alerts.log"

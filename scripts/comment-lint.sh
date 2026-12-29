@@ -19,7 +19,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # A block's length is its lines that carry something, not its lines. Blank ` # ` separators between
-# paragraphs are structure and do not count (#750), matching `LongComment` since #741; delimiters and
+# paragraphs are structure and do not count (#750), matching `LongComment` (#741); delimiters and
 # indentation do. So 25 is what a reader scrolls past, minus the breaks that make it scrollable.
 MAX_BLOCK="${COMMENT_LINT_MAX_BLOCK:-25}"
 # A file header is the script's only `--help` in most of these files, and documents an interface

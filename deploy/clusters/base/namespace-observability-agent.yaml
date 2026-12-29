@@ -3,9 +3,8 @@
 # is the honest state**: the agent mounts the node (`hostPath` of `/`, `/var/log`,
 # `/var/lib/docker/containers`, plus the checkpoint), `hostPath` is restricted under `baseline` and
 # `restricted` alike, and a rejected agent is a log pipeline that stops quietly (#625). **What the
-# split buys is the blast radius**: before #709 this one pod held OpenObserve, the exporter, the
-# bridge and the gateway at `privileged` beside it; now the ungoverned namespace holds one DaemonSet
-# and nothing with a credential. **`audit` and `warn` will name the agent on every restart, and that
+# split buys is the blast radius**: the ungoverned namespace holds one DaemonSet and nothing with a
+# credential, not OpenObserve, the exporter, the bridge and the gateway beside it. **`audit` and `warn` will name the agent on every restart, and that
 # is the design** — its own drift arrives named, and so does anything that lands here by mistake.
 apiVersion: v1
 kind: Namespace
