@@ -112,6 +112,20 @@ class EventRelatedTest : BaseControllerTest() {
         }
 
     @Test
+    fun `finds a series by a title of several hundred characters`(): Unit =
+        runBlocking {
+            val lido = insertVenue("Lido", "lido")
+            val sameHeaven = insertVenue("SameHeaven", "sameheaven")
+            val lineup = (1..40).joinToString(" b2b ") { "Resident DJ Number $it" }
+            insertEvent(lido, "Marathon: $lineup", "source", today.plusDays(1), eventType = "PARTY")
+
+            insertEvent(sameHeaven, "Marathon Reprise: $lineup", "next-in-series", today.plusDays(3), eventType = "PARTY")
+            insertEvent(sameHeaven, "Kantinenfest", "unlike-title", today.plusDays(2), eventType = "PARTY")
+
+            relatedSlugs().isEqualTo(listOf("next-in-series"))
+        }
+
+    @Test
     fun `leaves out the night's own dates, which the page lists as more dates (#6939)`(): Unit =
         runBlocking {
             val orwo = insertVenue("ORWOhaus", "orwohaus")
