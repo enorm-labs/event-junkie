@@ -224,8 +224,15 @@ data class ScrapedEvent(
      */
     fun storedGenre(): String? = genre?.takeUnless { genreRepeatsTitle() }
 
-    /** The subtitle as stored, composed to NFC: null when it only repeats [storedTitle], ignoring case and spacing, which adds nothing to it. */
-    fun storedSubtitle(): String? = subtitle?.toNfc()?.takeUnless { comparable(it) == comparable(storedTitle()) }
+    /**
+     * The subtitle as stored, composed to NFC. Null when it only repeats [storedTitle], ignoring case and spacing, or when it is only a
+     * status word the row already shows through [status] or [soldOut]: Tempodrom's `ABGESAGT!` beside the cancelled pill (#7688).
+     * A status word the row contradicts stays, because it is then the only sign that the status is wrong.
+     */
+    fun storedSubtitle(
+        status: String,
+        soldOut: Boolean
+    ): String? = subtitle?.toNfc()?.takeUnless { comparable(it) == comparable(storedTitle()) || repeatsStatus(it, status, soldOut) }
 
     fun genreRepeatsTitle(): Boolean {
         val stated = genre?.let(::comparable)
@@ -382,3 +389,29 @@ data class ScrapedArtist(
 }
 
 private fun comparable(text: String): String = text.collapseWhitespace().lowercase()
+
+private fun repeatsStatus(
+    subtitle: String,
+    status: String,
+    soldOut: Boolean
+): Boolean {
+    val word =
+        subtitle
+            .replace(NON_LETTERS, " ")
+            .collapseWhitespace()
+            .trim()
+            .lowercase()
+    return (soldOut && word in SOLD_OUT_WORDS) || STATUS_WORDS[word]?.contains(status) == true
+}
+
+private val NON_LETTERS = Regex("""\P{L}+""")
+
+private val SOLD_OUT_WORDS = setOf("ausverkauft", "sold out", "soldout")
+
+private val STATUS_WORDS: Map<String, Set<String>> =
+    run {
+        val cancelled = setOf(EventStatus.CANCELLED.name)
+        val moved = setOf(EventStatus.POSTPONED.name, EventStatus.RELOCATED.name)
+        listOf("abgesagt", "cancelled", "canceled", "entfällt", "fällt aus").associateWith { cancelled } +
+            listOf("verschoben", "verlegt", "postponed").associateWith { moved }
+    }
