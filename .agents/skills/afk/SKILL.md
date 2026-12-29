@@ -22,8 +22,8 @@ newest handover, without working any issue.
   `tofu`, `flux`, `helm install` or anything against a cluster, run `sudo`, force-push a branch this run did not create, or start an issue outside the
   queue. Work that needs one of these is **parked** (see below), never worked around.
 - **Nothing waits for the user.** A question that needs the user goes into the PR and the handover, and the run moves on. The run never ends on a question.
-- **The handover file is the state.** Context is summarized during a long run, and a summary loses detail. After a compaction, read
-  `temp/afk-handover-<date>.md` before doing anything else. It says which issues are done, parked and next.
+- **The handover file is the state.** Context is summarized during a long run, and a summary loses detail. Name its path in the run's first
+  message, so the summary keeps it. After a compaction, read that file before doing anything else. It says which issues are done, parked and next.
 - **Merging is the user's, and so is auto-merge.** The merge guide proposes the next PR and prepares it; the user merges. See [The merge guide](#the-merge-guide).
 - **Two lanes.** The heavy lane runs one issue at a time, in one worktree that every heavy issue reuses: any issue whose gates need Gradle,
   `scripts/dev-env.sh` or `/importer-smoke`. AGENTS.md keeps branch work out of the main checkout. Those share ports, the dev database and the Gradle daemon, and parallel gates flake. The light lane runs up to three issues at once,
@@ -46,8 +46,9 @@ newest handover, without working any issue.
 2. **Check the session can run unattended.** The working tree is clean and `gh auth status` passes. If the tree is dirty, stop and say so. A dirty tree
    belongs to the user and goes into no branch.
 
-3. **Open the handover** at `temp/afk-handover-<YYYY-MM-DD>.md`, with the structure in [The handover](#the-handover). If the file exists from earlier the
-   same day, continue it.
+3. **Open the handover** at `temp/afk-handover-<YYYY-MM-DD>-<HHMM>.md`, the run's start in Berlin time, with the structure in
+   [The handover](#the-handover). One file per run: several runs can share a day, and each one writes only its own. List
+   `temp/afk-handover-<YYYY-MM-DD>*` first. Continue a file only when this session's run wrote it, as after a compaction. Never write over another run's.
 
 4. **Sort the queue into lanes**, then start one subagent per issue (`general-purpose`, `run_in_background`). A fresh context per issue keeps the main
    session small. The main session holds only the queue and the handover. Before the first heavy issue, create the heavy lane's worktree once:
@@ -126,8 +127,8 @@ newest handover, without working any issue.
     - Remove the heavy lane's worktree and each light-lane worktree with `git worktree remove`. Each branch is pushed. Stop anything this run started: `scripts/dev-env.sh down`, and every
       background watcher.
     - Write the handover's **Merge order** (see [The handover](#the-handover)), finish its summary, then run
-      `scripts/format-markdown.sh temp/afk-handover-<date>.md`.
-    - Send a push notification: "AFK run done: <n> PRs, <m> parked. Handover: temp/afk-handover-<date>.md".
+      `scripts/format-markdown.sh <the run's handover>`.
+    - Send a push notification: "AFK run done: <n> PRs, <m> parked. Handover: <the run's handover>".
     - Print the handover as the final message.
 
 ## Lanes

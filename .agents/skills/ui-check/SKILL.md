@@ -136,7 +136,8 @@ Read the screenshots. Not all 430: every page at **390 dark de** and **1280 ligh
 Posters below the first one and a half screens load lazily, so a full-page shot shows them as empty ground. That is the shot, not the page.
 
 A full-page shot at `deviceScaleFactor: 2` runs to tens of thousands of pixels: 67,000 on `/week` on 2026-12-27. Crop the top three screens and halve
-the width before reading it (`sips -c <h> <w> --cropOffset 0 0` and `sips --resampleWidth` on macOS). For one element, a clipped `page.screenshot` around
+the width before reading it: `ffmpeg -i <shot> -vf "crop=<w>:<h>:0:0,scale=iw/2:-1" <out>`. `sips -c` with `--cropOffset 0 0` cuts around the centre,
+not from the top. For one element, a clipped `page.screenshot` around
 its bounding box reads better than any crop.
 
 ## Step 5 — Sort every finding
