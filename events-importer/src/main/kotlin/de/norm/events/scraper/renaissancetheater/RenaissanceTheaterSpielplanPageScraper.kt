@@ -7,9 +7,9 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.GERMAN_MONTH_NAMES
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.childrensShowPhrase
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
@@ -74,7 +74,7 @@ class RenaissanceTheaterSpielplanPageScraper(
         val url = productionUrl(row) ?: return null
         val slug = lastPathSegment(url).blankToNull() ?: return null
         val heading = link.selectFirst("h4") ?: return null
-        val title = heading.ownText().replace(WHITESPACE, " ").blankToNull() ?: return null
+        val title = heading.ownText().collapseWhitespace().blankToNull() ?: return null
         val eventDate = dateOf(row) ?: return null
         val startTime = row.textAt(".rt-sp-time")?.let(::parseClock)
         val note =

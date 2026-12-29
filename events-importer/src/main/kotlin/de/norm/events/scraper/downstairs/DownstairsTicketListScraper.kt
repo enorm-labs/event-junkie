@@ -3,8 +3,8 @@ package de.norm.events.scraper.downstairs
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.textAt
@@ -46,7 +46,7 @@ class DownstairsTicketListScraper {
         val id = item.id().removePrefix("tickets_ticket_").takeIf { it.isNotBlank() } ?: return null
         val url = item.selectFirst("[data-clickable-href-value]")?.absUrl("data-clickable-href-value")?.takeIf { it.isNotEmpty() } ?: return null
         val date = SLUG_DATE.find(url)?.destructured?.let { (day, month, year) -> LocalDate.of(year.toInt(), month.toInt(), day.toInt()) } ?: return null
-        val title = item.textAt(".ds-event-row__title")?.replace(WHITESPACE, " ")?.trim() ?: return null
+        val title = item.textAt(".ds-event-row__title")?.collapseWhitespace() ?: return null
         if (WORKSHOP.containsMatchIn(title) && !SHOW.containsMatchIn(title)) return null
         return ScrapedEvent(
             title = title,

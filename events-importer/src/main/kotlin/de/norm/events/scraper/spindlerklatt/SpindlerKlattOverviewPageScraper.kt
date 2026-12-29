@@ -7,6 +7,7 @@ import de.norm.events.scraper.NUMERIC_DAY_MONTH
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.inferUnmarkedTitleType
@@ -68,7 +69,7 @@ class SpindlerKlattOverviewPageScraper(
                 .selectFirst("h3")
                 ?.textLines()
                 ?.joinToString(" ")
-                ?.replace(WHITESPACE, " ")
+                ?.collapseWhitespace()
                 .blankToNull()
         if (title == null) {
             logger.warn { "Spindler & Klatt night on $date has no title, skipping" }

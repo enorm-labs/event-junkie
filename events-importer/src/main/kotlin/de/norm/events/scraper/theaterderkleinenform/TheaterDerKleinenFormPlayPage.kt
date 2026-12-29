@@ -2,8 +2,8 @@ package de.norm.events.scraper.theaterderkleinenform
 
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.encodeForUri
 import org.jsoup.nodes.Document
@@ -57,7 +57,7 @@ class TheaterDerKleinenFormPlayPage(
                     document
                         .selectFirst("h4 ~ h5")
                         ?.text()
-                        ?.replace(WHITESPACE, " ")
+                        ?.collapseWhitespace()
                         .blankToNull(),
                 description = body?.descriptionText()?.replace(MAC_ROMAN_SHARP_S, "ß"),
                 imageUrl = image,

@@ -9,6 +9,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.classifyByGenreKeyword
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.germanDecimalOrNull
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.mapSkippingFailures
@@ -111,7 +112,7 @@ class ZebranoTheaterProgrammPageScraper {
                 node is Element -> lines.last().append(node.text())
             }
         }
-        return lines.mapNotNull { it.toString().replace(WHITESPACE, " ").blankToNull() }
+        return lines.mapNotNull { it.toString().collapseWhitespace().blankToNull() }
     }
 
     /** `Johannes Kirchberg : Im Leuchtturm` loses the space before the colon. */

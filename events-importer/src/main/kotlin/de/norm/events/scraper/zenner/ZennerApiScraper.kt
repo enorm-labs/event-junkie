@@ -11,9 +11,9 @@ import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.SUPPORT_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dropPastEvents
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.inferUnmarkedTitleType
@@ -312,7 +312,7 @@ private val BARE_DURATION_SERIES_PATTERN = Regex("""^\d+\s*min(?:utes)?$""", Reg
  * True when [title] is nothing but a recurring series name ([BARE_SERIES_TITLES]).
  */
 private fun isBareSeriesTitle(title: String): Boolean {
-    val normalized = title.trim().replace(WHITESPACE, " ")
+    val normalized = title.collapseWhitespace()
     return BARE_DURATION_SERIES_PATTERN.matches(normalized) || normalized.lowercase() in BARE_SERIES_TITLES
 }
 

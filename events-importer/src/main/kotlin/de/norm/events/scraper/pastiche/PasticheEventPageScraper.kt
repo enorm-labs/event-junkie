@@ -3,8 +3,8 @@ package de.norm.events.scraper.pastiche
 import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.scraper.LINE_BREAK_TAG
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.isNonArtistName
@@ -98,7 +98,7 @@ internal fun Element.paragraphText(keepMarkup: Boolean = false): String? {
         .parse(marked)
         .text()
         .split(PARAGRAPH_MARK)
-        .mapNotNull { it.replace(WHITESPACE, " ").blankToNull() }
+        .mapNotNull { it.collapseWhitespace().blankToNull() }
         .joinToString("\n")
         .blankToNull()
 }

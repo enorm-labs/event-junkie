@@ -472,8 +472,7 @@ private fun phraseForm(text: String): String =
         .withoutMarks(Normalizer.Form.NFKD)
         .lowercase()
         .replace(NOT_PHRASE_CHARACTER, "")
-        .replace(WHITESPACE, " ")
-        .trim()
+        .collapseWhitespace()
 
 /** Whether [term] stands in [descriptionPhrase] as a whole word, both already in [phraseForm]. */
 private fun namedIn(

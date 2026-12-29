@@ -3,8 +3,8 @@ package de.norm.events.scraper.zebranotheater
 import de.norm.events.common.stripMarkup
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.writeMarkup
 import org.jsoup.nodes.Document
@@ -73,8 +73,7 @@ class ZebranoTheaterEventPageScraper {
                     .map { it.trim() }
                     .filterNot { MORE_ABOUT.containsMatchIn(stripMarkup(it)) }
                     .joinToString(" ")
-                    .replace(WHITESPACE, " ")
-                    .trim()
+                    .collapseWhitespace()
             }.filter { it.isNotEmpty() }
 
     /** The column's own text, a `br` as a line break, without its headings, ticket box and back link. */
