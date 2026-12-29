@@ -77,6 +77,10 @@ class FreilandListingPageScraperTest {
         potshow.doorsTime shouldBe LocalTime.of(19, 0)
         potshow.startTime shouldBe LocalTime.of(20, 0)
         potshow.ticketUrl shouldBe "https://tixforgigs.shop/de/events/78837"
+        events.single { it.title.startsWith("„Richter") }.ticketUrl shouldBe
+            "https://www.eventim-light.com/de/a/673b53cce0db067b95620456/e/6afb59bbeb88553b0f8612f5"
+        events.filter { it.ticketUrl != null }.map { it.title }.toSet() shouldBe
+            setOf("Potshow im Januar", events.single { it.title.startsWith("„Richter") }.title)
 
         val lounge = events.first { it.title == "DJ Lounge" }
         lounge.free shouldBe true
