@@ -86,6 +86,7 @@ class AdmiralspalastDetailPageScraper {
                 document
                     .textAt(PROMOTER)
                     ?.replaceFirst(PROMOTER_LABEL, "")
+                    ?.let(::promoterName)
                     ?.blankToNull()
             )
         // The blurb is the production's too (#4032). Not `.field.apzusatz` above it: that is the house's admission notice.
@@ -94,7 +95,12 @@ class AdmiralspalastDetailPageScraper {
 
         return rows.mapSkippingFailures(logger, "an Admiralspalast performance on $sourceUrl") { row ->
             parsePerformance(row, sourceUrl, slug, category, promoters)?.let { event ->
-                event.copy(description = description, artists = billedActs(event.title, event.eventType ?: EventType.SHOW.name, plainDescription))
+                event.copy(
+                    description = description,
+                    artists =
+                        actPerformingWork(event.title)
+                            ?: billedActs(event.title, event.eventType ?: EventType.SHOW.name, plainDescription)
+                )
             }
         }
     }
@@ -174,7 +180,8 @@ class AdmiralspalastDetailPageScraper {
      * A concert title bills its act before the dash, without the house's act tails, and a tribute
      * or score frame bills none but an ensemble named after it. A programme part that ends `mit der <ensemble>` bills only the
      * ensemble. An act part `<headliner> with <guest>` bills the guest as a guest. A ballet names its work before the
-     * dash and bills only a company named after it: `Der Nussknacker - Imperial Ballet & Live Orchestra`.
+     * dash and bills only a company named after it: `Der Nussknacker - Imperial Ballet & Live Orchestra`. A work followed by
+     * `– Performed by <act>` bills only the act ([actPerformingWork]).
      * These rules stay here and out of the shared lists, which other venues read (#3150).
      */
     private fun billedActs(
@@ -380,4 +387,20 @@ class AdmiralspalastDetailPageScraper {
                 "zaubershow" to EventType.SHOW.name
             )
     }
+}
+
+/** A work, then the act that plays it: `The Wall and The Dark Side of the Moon – Performed by Friends of Floyd` (#7592). */
+private val PERFORMED_BY = Regex("""\s[-–—]\s+performed\s+by\s+(.+)$""", RegexOption.IGNORE_CASE)
+
+/** The act a title names after `Performed by`, or `null` when the title names none. */
+private fun actPerformingWork(title: String): List<ScrapedArtist>? =
+    PERFORMED_BY.find(title)?.let { listOf(ScrapedArtist(name = it.groupValues[1].trim(), role = ArtistRole.HEADLINER, titleDerived = true)) }
+
+/**
+ * The company name of a credit that goes on with its address: `Culture Nation Nordic, <street> 12, 39232 Kalmar, Schweden`.
+ * The cut is at the first comma, and only when a later part holds a house number or a postcode.
+ */
+private fun promoterName(credit: String): String {
+    val parts = credit.split(',')
+    return if (parts.drop(1).any { part -> part.any(Char::isDigit) }) parts.first().trim() else credit
 }
