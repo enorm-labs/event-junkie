@@ -222,6 +222,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.KULTURHAUS_ALTE_SCHULE,
         EventSource.KULTURHAUS_BABELSBERG,
         EventSource.LABSAAL,
+        EventSource.LEOPOLD_BLOOM,
         EventSource.LIDO,
         EventSource.LINDENPARK,
         EventSource.LIQUIDROM,
@@ -478,6 +479,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
 /** The importers that fail a page without their programme's marker rather than report an empty programme. */
 private val REFUSES_AN_EMPTY_PAGE: Set<EventSource> =
     setOf(
+        EventSource.LEOPOLD_BLOOM,
         EventSource.PASTICHE,
         EventSource.QUATSCH,
         EventSource.SLAPD,

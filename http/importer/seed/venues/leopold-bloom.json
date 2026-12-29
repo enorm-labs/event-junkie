@@ -1,0 +1,29 @@
+{
+    "venue": {
+        "name": "Leopold Bloom",
+        "address": "Bleibtreustraße 47",
+        "city": "Berlin",
+        "postalCode": "10623",
+        "district": "charlottenburg",
+        "latitude": 52.50439,
+        "longitude": 13.320127,
+        "websiteUrl": "https://leopoldbloom.berlin/",
+        "instagramUrl": "https://www.instagram.com/leopoldbloomberlin/",
+        "description": "A 43-seat jazz club in Charlottenburg, laid out like a living room, with international jazz musicians on most Monday and Wednesday nights.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Jazzclub mit 43 Plätzen in Charlottenburg, eingerichtet wie ein Wohnzimmer, mit internationalen Jazzmusikern an den meisten Montag- und Mittwochabenden.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar", "live-venue"],
+        "capacity": 60
+    },
+    "sources": [
+        {
+            "name": "Leopold Bloom",
+            "url": "https://leopoldbloom.berlin/",
+            "sourceType": "LEOPOLD_BLOOM",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

@@ -9200,6 +9200,69 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Leopold Bloom
+# ————————————————————————————————————————————————————————————
+
+### --- Create Leopold Bloom venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Leopold Bloom",
+    "address": "Bleibtreustraße 47",
+    "city": "Berlin",
+    "postalCode": "10623",
+    "district": "charlottenburg",
+    "latitude": 52.50439,
+    "longitude": 13.320127,
+    "websiteUrl": "https://leopoldbloom.berlin/",
+    "instagramUrl": "https://www.instagram.com/leopoldbloomberlin/",
+    "description": "A 43-seat jazz club in Charlottenburg, laid out like a living room, with international jazz musicians on most Monday and Wednesday nights.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Jazzclub mit 43 Plätzen in Charlottenburg, eingerichtet wie ein Wohnzimmer, mit internationalen Jazzmusikern an den meisten Montag- und Mittwochabenden.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar", "live-venue"],
+    "capacity": 60
+}
+
+> {%
+    client.global.set("venue_id_leopold_bloom", response.body.id);
+    client.test("Leopold Bloom venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Leopold Bloom event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_leopold_bloom}},
+    "name": "Leopold Bloom",
+    "url": "https://leopoldbloom.berlin/",
+    "sourceType": "LEOPOLD_BLOOM",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Leopold Bloom event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Leopold Bloom import ---
+POST {{importer-host}}/api/admin/event-sources/leopold-bloom/import
+Accept: application/json
+
+> {%
+    client.test("Leopold Bloom import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Lido
 # ————————————————————————————————————————————————————————————
 

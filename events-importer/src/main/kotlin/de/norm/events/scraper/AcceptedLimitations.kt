@@ -124,6 +124,7 @@ import de.norm.events.scraper.kulturgiesserei.KULTURGIESSEREI_LIMITATIONS
 import de.norm.events.scraper.kulturhausbabelsberg.KULTURHAUS_BABELSBERG_LIMITATIONS
 import de.norm.events.scraper.kulturhausspandau.KULTURHAUS_SPANDAU_LIMITATIONS
 import de.norm.events.scraper.labsaal.LABSAAL_LIMITATIONS
+import de.norm.events.scraper.leopoldbloom.LEOPOLD_BLOOM_LIMITATIONS
 import de.norm.events.scraper.lido.LIDO_LIMITATIONS
 import de.norm.events.scraper.lindenpark.LINDENPARK_LIMITATIONS
 import de.norm.events.scraper.liquidrom.LIQUIDROM_LIMITATIONS
@@ -378,6 +379,7 @@ object AcceptedLimitations {
             KULTURHAUS_SPANDAU_LIMITATIONS,
             LARK_LIMITATIONS,
             LABSAAL_LIMITATIONS,
+            LEOPOLD_BLOOM_LIMITATIONS,
             LIDO_LIMITATIONS,
             LINDENPARK_LIMITATIONS,
             LIQUIDROM_LIMITATIONS,
