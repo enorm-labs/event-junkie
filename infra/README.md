@@ -215,7 +215,7 @@ export fails loudly, merged means the safety rests entirely on `--context`.
 ### Why the database is on a volume, and what that does and does not buy
 
 The nodes here are meant to be disposable, and the configuration makes them so: `tofu apply -replace` boots a fresh node from the current `cloud-init/`.
-That is the property the design wants. It is also, until #460, the property that destroyed the database each time it was exercised.
+That is the property the design wants. On its own it also destroys the database each time it is exercised (#460).
 
 So `PGDATA` sits on an `hcloud_volume` mounted at `/var/lib/postgresql`, and the volume is declared **standalone** — `location`, never `server_id` — with a
 separate `hcloud_volume_attachment`. Both forms create the same two objects; this one states the lifetimes. Nothing about the volume references a server, so no

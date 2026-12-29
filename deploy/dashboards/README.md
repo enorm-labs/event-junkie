@@ -171,12 +171,10 @@ collector counter carries `_total`.
 [`../alerts/README.md`](../alerts/README.md) records `ej-ingest-shedding` reaching this conclusion
 first, for the same metric and the same reason — **one query per always-present series**.
 
-**`apply.sh --check` reports which queries return data on production.** The two reach panels returned none from #1179
-until #1960: they filtered on `k8s_container_name = 'frontend'`, and the nginx lines carry no container name. `p_memtable` was blank until
-the release carrying `ZO_PROMETHEUS_ENABLED: "true"` reconciled — the chart ships that setting off,
-which is why the outage had to be diagnosed from log lines — and `p_shedding`'s second query was on
-a series a healthy collector never creates. All three are resolved, so **a `NO DATA` here is a
-finding rather than a known gap**, which is the state a check is worth having in.
+**`apply.sh --check` reports which queries return data on production.** Every query returns data, so **a `NO DATA` here is a
+finding rather than a known gap**. Three causes have produced one: a filter on `k8s_container_name = 'frontend'`, which the
+nginx lines do not carry (#1960); `ZO_PROMETHEUS_ENABLED: "true"` missing, because the chart ships that setting off; and a query
+on a series a healthy collector never creates.
 
 **"Node memory available" was added after the fact.** On 2026-08-20 the node global-OOMed — load
 99 on two cores, `openobserve` killed by the kernel, the API server flapping — and nothing was

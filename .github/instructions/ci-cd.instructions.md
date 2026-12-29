@@ -55,14 +55,14 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   (`gh api "/advisories?affects=<pkg>@<ver>&ecosystem=<eco>"`) and bump them together.
 - `validate-chart.yml` — `helm lint --strict`, `helm template | flux schema validate` over every values file and cluster, `helm unittest`,
   `scripts/cluster-assertions.sh`, `scripts/uid-consistency.sh`. `HELM_VERSION` tracks the SDK helm-controller embeds (Helm 4 since v1.6.x) — a constraint,
-  not a lag; it was held at 3.x on a lapsed premise until #1006, and Helm 3's `--strict` misses what 4's rejects. Reaches no cluster. On a PR that
+  not a lag: Helm 3's `--strict` misses what 4's rejects (#1006). Reaches no cluster. On a PR that
   changes `collector.yaml` it also runs `scripts/collector-chart-diff.sh` (#7037), which needs the chart repository and ghcr.io. It diffs the merge commit
   against `main`, while `gh pr diff` diffs against the merge-base: a grouped bot PR can show a bump `main` already holds, and the job then rightly
   skips. When a step skips for a file the diff touches, run `git show origin/main:<file>` before calling it a CI gap.
 - `validate-infra.yml` — `tofu fmt -check`, `init -backend=false` + `validate` per stack in a matrix, ShellCheck on cloud-init, `check_user_data.py`. **Never
   `plan`** — nothing outside the cluster holds a credential (PLATFORM_SETUP.md §4), so no drift detection.
 - `validate-workflows.yml` — actionlint, configured in `.github/actionlint.yaml`, and zizmor at `--min-severity medium`; suppressions in `zizmor.yml` or
-  inline `# zizmor: ignore[…]`, each with a reason and a date. `unpinned-uses: hash-pin` since #443. It also runs
+  inline `# zizmor: ignore[…]`, each with a reason and a date. `unpinned-uses: hash-pin` (#443). It also runs
   `scripts/deployment-status-test.mjs`, the one run of the script in `deployment-status.yml` before a merge (#6024): a change to that script's rules
   changes the test's cases with it.
 - `validate-docs.yml` — `scripts/format-markdown.sh check` over every `.md`, plus `skill-parity.sh`, `rules-parity.sh` and the Skillland validator that `tools/skillland` pins, which fails only on a skill error. Checks, never writes (a push-back
@@ -216,7 +216,7 @@ never pushing to `main`. Decisions shared by all of them:
   keeps `Agent`, `WebFetch` and the rest, hands work to helpers, and ends its turn waiting for them (#2102). **`github_token` is never passed**, so the action
   authenticates as the Claude App: a PR pushed on `GITHUB_TOKEN` starts no check run and sits
   Pending forever. **`ACTIONS_GITHUB_TOKEN`** carries `${{ github.token }}` under a name the action leaves alone, because the action overwrites `GITHUB_TOKEN`
-  and `GH_TOKEN` with the App token, which cannot read code scanning — every run before #1021 inventoried nothing and reported clean. The two names must
+  and `GH_TOKEN` with the App token, which cannot read code scanning — on it a run inventories nothing and reports clean (#1021). The two names must
   agree, and nothing fails loudly if they stop. Dependabot alerts `403` for both tokens.
 - **A schedule cannot pass inputs**: on a cron `inputs.x` is empty, so every input reads `inputs.x || '<default>'` and the dry-run flag is additionally gated
   on `github.event_name == 'workflow_dispatch'` — "scheduled runs are live" is written down, not inherited. Scheduled workflows run from the default branch
