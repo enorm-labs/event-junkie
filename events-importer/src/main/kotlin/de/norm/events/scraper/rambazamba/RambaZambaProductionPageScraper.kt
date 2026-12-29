@@ -2,6 +2,7 @@ package de.norm.events.scraper.rambazamba
 
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.descriptionText
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -30,8 +31,7 @@ class RambaZambaProductionPageScraper {
             (page.selectFirst("header h2") ?: page.selectFirst("header .page-header-title > div:not(:has(h1))"))
                 ?.text()
                 ?.replace('\u00a0', ' ')
-                ?.replace(SPACES, " ")
-                ?.trim()
+                ?.collapseWhitespace()
                 .blankToNull()
         return RambaZambaProduction(description(document), subtitle).takeIf { it.description != null || it.subtitle != null }
     }
@@ -51,6 +51,5 @@ class RambaZambaProductionPageScraper {
     private companion object {
         /** Leichte Sprache averages about 40 characters a paragraph, the house's own text over 200. */
         const val MIN_AVERAGE_PARAGRAPH = 100
-        val SPACES = Regex("""\s+""")
     }
 }

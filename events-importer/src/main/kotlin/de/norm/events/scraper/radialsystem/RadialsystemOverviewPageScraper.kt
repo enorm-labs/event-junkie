@@ -9,6 +9,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.childrensShowPhrase
 import de.norm.events.scraper.collapseExhibitionRuns
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.cssUrlValue
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.descriptionText
@@ -219,7 +220,6 @@ class RadialsystemOverviewPageScraper {
 
         private val YEAR = Regex("""\b(?:19|20)\d{2}\b""")
         private val FESTIVAL_WORD = Regex("""\bfestival\b""", RegexOption.IGNORE_CASE)
-        private val SPACES = Regex("""\s+""")
 
         private fun isFestivalPage(url: String): Boolean = "/festivals/" in url
 
@@ -232,8 +232,7 @@ class RadialsystemOverviewPageScraper {
                 .substringBefore(':')
                 .replace(YEAR, " ")
                 .replace(FESTIVAL_WORD, " ")
-                .replace(SPACES, " ")
-                .trim()
+                .collapseWhitespace()
                 .lowercase()
                 .blankToNull()
 

@@ -6,6 +6,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.calendarEvents
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.siteTime
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -52,7 +53,6 @@ class TdBerlinCalendarScraper {
 
     private companion object {
         val RECORD_ID = Regex("""^date-(\d+)@""")
-        val SPACES = Regex("""\s+""")
 
         /** The description's lines before the page URL, as one line. */
         fun creditLine(description: String): String? =
@@ -60,8 +60,7 @@ class TdBerlinCalendarScraper {
                 .lineSequence()
                 .takeWhile { !it.trim().startsWith("http") }
                 .joinToString(" ")
-                .replace(SPACES, " ")
-                .trim()
+                .collapseWhitespace()
                 .blankToNull()
     }
 }

@@ -5,6 +5,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.parseClockPrefix
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.weekdayDayMonth
@@ -79,7 +80,6 @@ class RambaZambaSpielplanScraper(
         private const val DATE_PARTS = 3
         private const val ARROW = "→"
         private val PARTY = Regex("""\bkaraoke\b|\bparty\b""", RegexOption.IGNORE_CASE)
-        private val SPACES = Regex("""\s+""")
         private val DAY_MONTH = Regex("""^(\d{1,2})\.(\d{1,2})\.$""")
         private val IMAGE_URL = Regex(""""url"\s*:\s*"([^"]+)"""")
         private val TRAILING_DATE = Regex("""-\d{1,2}-\d{1,2}-\d{4}$""")
@@ -89,8 +89,7 @@ class RambaZambaSpielplanScraper(
             element
                 .text()
                 .replace(NBSP, ' ')
-                .replace(SPACES, " ")
-                .trim()
+                .collapseWhitespace()
                 .blankToNull()
 
         /** `kasimir-und-karoline` from `/de/spielplan/kasimir-und-karoline-16-01-2027`: every performance of a production shares its text. */

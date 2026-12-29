@@ -7,6 +7,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseBlankLines
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.isBoxOfficeLabel
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapSkippingFailures
@@ -122,8 +123,7 @@ class EightHundredAHomePageScraper {
         val secondLabel =
             row
                 .stringOrNull("price_secondary_label")
-                ?.replace(WHITESPACE, " ")
-                ?.trim()
+                ?.collapseWhitespace()
                 ?.blankToNull()
         val firstKind = tierKind(row.stringOrNull("price_label"))
         val secondKind = second?.let { tierKind(secondLabel) }
@@ -201,7 +201,6 @@ class EightHundredAHomePageScraper {
         /** `Door` and `on the door`; the shared box-office words leave a bare `door` out, but a tier label names no time. */
         val DOOR_LABEL = Regex("""(?<!\p{L})door(?!\p{L})""", RegexOption.IGNORE_CASE)
         val PRESALE_LABEL = Regex("""(?<!\p{L})(?:online|pre-?sales?|vorverkauf|vvk|advance)(?!\p{L})""", RegexOption.IGNORE_CASE)
-        val WHITESPACE = Regex("""\s+""")
 
         /** `special` is the house's one-off staged night, such as Stripper Stories. */
         val TYPES =
