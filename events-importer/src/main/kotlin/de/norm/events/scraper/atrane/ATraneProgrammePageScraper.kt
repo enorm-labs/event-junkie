@@ -9,6 +9,7 @@ import de.norm.events.scraper.LINE_BREAK_TAG
 import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
@@ -303,7 +304,6 @@ private fun splitGuests(guests: String): List<String> =
         .filter { it.isNotEmpty() && !isNonArtistName(it) }
 
 private val BARE_HYPHEN = Regex("""(?<=\S)-(?=\S)""")
-private val WORD_GAP = Regex("""\s+""")
 
 /**
  * Two guests the venue joined with a bare hyphen (`SEBASTIAN MERK-JOHN SCHRÖDER`, #4374). A hyphen splits only when
@@ -311,7 +311,7 @@ private val WORD_GAP = Regex("""\s+""")
  * (`ANNA MÜLLER-LÜDENSCHEIDT`, `HANS-PETER MEYER`) stays whole, and so does a run that has one beside the join.
  */
 private fun splitRunTogether(guests: String): List<String> {
-    fun words(text: String) = text.trim().split(WORD_GAP).count { it.isNotEmpty() }
+    fun words(text: String) = text.trim().split(WHITESPACE).count { it.isNotEmpty() }
     val segments = guests.split(BARE_HYPHEN)
     val split = mutableListOf(segments.first())
     for ((before, after) in segments.zipWithNext()) {
@@ -333,7 +333,7 @@ private fun withoutProgrammeTail(
     blurb: String?
 ): String {
     if (blurb == null || !SPECIAL_TAIL.containsMatchIn(act)) return act
-    val words = act.split(WORD_GAP)
+    val words = act.split(WHITESPACE)
     return (2..MAX_PROGRAMME_WORDS + 1)
         .filter { it < words.size }
         .map { words.dropLast(it) }

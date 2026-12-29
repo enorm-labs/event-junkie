@@ -8,6 +8,7 @@ import de.norm.events.scraper.SUPPORT_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.isNonArtistName
@@ -116,7 +117,7 @@ class AegDetailPageScraper {
 
     /** A paragraph of one short line that does not end a sentence: `Dieter Bohlen`, not a closing blurb. */
     private fun isActParagraph(lines: List<String>): Boolean =
-        lines.singleOrNull()?.let { it.split(WHITESPACE_RUN).size <= MAX_ACT_WORDS && !SENTENCE_END.containsMatchIn(it) } ?: false
+        lines.singleOrNull()?.let { it.split(WHITESPACE).size <= MAX_ACT_WORDS && !SENTENCE_END.containsMatchIn(it) } ?: false
 
     /**
      * The acts of a line that opens with a support label, `Support Act: Blancmange` (event 14579), as support. Only a
@@ -167,8 +168,6 @@ class AegDetailPageScraper {
 
         /** The most words an act's own paragraph runs to; a longer one is prose. */
         const val MAX_ACT_WORDS = 6
-
-        val WHITESPACE_RUN = Regex("""\s+""")
 
         /** A sentence's or a label's last mark; a period after an initial (`Oli P.`) is a name's. */
         val SENTENCE_END = Regex("""(?:\p{Ll}{2}\.|[!?:])$""")

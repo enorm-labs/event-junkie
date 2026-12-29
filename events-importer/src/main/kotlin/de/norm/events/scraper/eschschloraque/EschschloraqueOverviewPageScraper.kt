@@ -9,6 +9,7 @@ import de.norm.events.scraper.PRESENTS_VERBS
 import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
@@ -520,11 +521,9 @@ private val MOTTO_DASH = Regex("""\s+[–—]\s+""")
  * Whether a billing line is a tagline, not a name: five words or more with a [TAGLINE_WORD].
  * `Favorite Songs from Your Favorite Bartenders` bills nobody (event 16950).
  */
-private fun readsAsTagline(line: String): Boolean = line.trim().split(WHITESPACE_RUN).size >= TAGLINE_MIN_WORDS && TAGLINE_WORD.containsMatchIn(line)
+private fun readsAsTagline(line: String): Boolean = line.trim().split(WHITESPACE).size >= TAGLINE_MIN_WORDS && TAGLINE_WORD.containsMatchIn(line)
 
 private const val TAGLINE_MIN_WORDS = 5
-
-private val WHITESPACE_RUN = Regex("""\s+""")
 
 /** A lower-case function word that a sentence has and a band name seldom has, or `sound of` (event 21165). Case-sensitive on purpose. */
 private val TAGLINE_WORD = Regex("""\s(?:from|for|your|von|für|eure[mnr]?|sound\s+of)\s""")

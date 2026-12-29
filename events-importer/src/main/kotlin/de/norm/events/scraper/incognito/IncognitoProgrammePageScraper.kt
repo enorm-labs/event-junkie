@@ -6,6 +6,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseIsoDate
@@ -116,7 +117,6 @@ class IncognitoProgrammePageScraper {
         private const val KARAOKE = "karaoke"
         private val NAME_SEPARATOR = Regex("""\s*(?:,|&|\bund\b)\s*""")
         private val DJ_PREFIX = Regex("""^DJ\s+""")
-        private val WHITESPACE = Regex("""\s+""")
 
         /** The `format` labels the base table lacks. A drag revue, a solo show and a premiere are [EventType.SHOW] by default. */
         private val FORMAT_TYPES =

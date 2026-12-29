@@ -2,6 +2,7 @@ package de.norm.events.scraper.silentgreen
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.isNonArtistName
 
 /**
@@ -13,7 +14,7 @@ import de.norm.events.scraper.isNonArtistName
 internal fun festivalNightActs(lines: List<String>): List<ScrapedArtist> =
     lines
         .filterNot { PROGRAMME_WITH.containsMatchIn(it) }
-        .map { it.replace(WORK_TITLE, " ").replace(SPACE_RUN, " ").trim() }
+        .map { it.replace(WORK_TITLE, " ").collapseWhitespace() }
         .flatMap { it.split(LIST_COMMA) }
         .flatMap { segment ->
             val parts = segment.split(WITH_PARTNER, limit = 2)
@@ -30,8 +31,6 @@ private val FESTIVAL_YEAR_NIGHT = Regex("""^[^:|]{2,60}\s(?:19|20)\d{2}\s*:\s*\S
 
 /** A work's title in guillemets: `»After Pneuma«`. */
 private val WORK_TITLE = Regex("""»[^«]*«""")
-
-private val SPACE_RUN = Regex("""\s+""")
 
 private val LIST_COMMA = Regex(""",\s+""")
 
