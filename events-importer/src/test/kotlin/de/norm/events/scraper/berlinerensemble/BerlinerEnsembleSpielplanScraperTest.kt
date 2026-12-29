@@ -42,6 +42,13 @@ class BerlinerEnsembleSpielplanScraperTest {
     }
 
     @Test
+    fun `leaves out an event for the friends' circle only (events 21736 to 21739)`() {
+        BerlinerEnsembleSpielplanScraper.isOutOfScope("Probenbesuch: \"Geschwister\"", listOf("Exklusiv für den BE-Freundeskreis")) shouldBe true
+        BerlinerEnsembleSpielplanScraper.isOutOfScope("Freund:innen mittendrin", listOf("Exklusiv für den BE-Freundeskreis")) shouldBe true
+        BerlinerEnsembleSpielplanScraper.isOutOfScope("Geschwister", listOf("Von Lena Brasch und Sina Martens")) shouldBe false
+    }
+
+    @Test
     fun `marks a sold-out performance and reads every page alike`() {
         events.filter { it.soldOut }.shouldNotBeEmpty()
         lastPage.shouldNotBeEmpty()

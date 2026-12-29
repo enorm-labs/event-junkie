@@ -88,11 +88,12 @@ class RitterButzkeDetailPageScraperTest {
             listOf(ScrapedArtist("LEXY & K-PAUL", ArtistRole.LIVE), ScrapedArtist("MATCHY", ArtistRole.DJ))
     }
 
-    // 211126-AlanFitzpatrick billed the floor's takeover, and event 17607 the floor `SECOND FLOOR BY DISCOFORBREAKFAST`.
+    // 211126-AlanFitzpatrick billed the floor's takeover, event 17607 the floor `SECOND FLOOR BY DISCOFORBREAKFAST`, and
+    // event 21797 a heading `BZZBZZ TECHNO FLOOR:` over its floor's DJs.
     @Test
     fun `drops a floor credit from the performers and from the rendered rows`() {
         val sourceUrl = "https://club.ritterbutzke.com/event/211126-AlanFitzpatrick"
-        for (floor in listOf("Huettenbar Takeover", "SECOND FLOOR BY DISCOFORBREAKFAST")) {
+        for (floor in listOf("Huettenbar Takeover", "SECOND FLOOR BY DISCOFORBREAKFAST", "BZZBZZ TECHNO FLOOR:")) {
             val jsonLd =
                 """
                 <script type="application/ld+json">[{"@type": "MusicEvent", "name": "Night", "performer":

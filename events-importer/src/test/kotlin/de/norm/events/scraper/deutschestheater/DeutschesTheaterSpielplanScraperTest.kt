@@ -111,6 +111,12 @@ class DeutschesTheaterSpielplanScraperTest {
         event(3441).eventType shouldBe EventType.READING.name
         event(3475).eventType shouldBe EventType.READING.name
         event(3489).eventType shouldBe EventType.SHOW.name
+        // Event 21729: a book presentation, `Es liest Maren Eggert`, under a publisher's tag.
+        row(
+            title = "Buchpräsentation: Lady First – Autobiografie",
+            credits = "von und mit <strong>Christine Lagarde</strong>. Es liest Maren Eggert.",
+            tag = "Der große Sachbuchabend von Piper Verlag und Berlin Verlag"
+        ).single().eventType shouldBe EventType.READING.name
         events.map { it.eventType }.distinct() shouldContainExactlyInAnyOrder listOf(EventType.SHOW.name, EventType.READING.name, EventType.CONCERT.name)
     }
 
