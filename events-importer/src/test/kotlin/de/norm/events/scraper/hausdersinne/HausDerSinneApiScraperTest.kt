@@ -108,9 +108,21 @@ class HausDerSinneApiScraperTest {
     }
 
     @Test
-    fun `bills a Lesebühne's readers and leaves its star guest to the prose`() {
-        acts("rakete-2000-lesebuehne-mit-mareike-barmeyer-lea-streisand-jacinta-nandi-insa-sanders-eva-mirasol-stargast-moses-wolff")
-            .map { it.first } shouldContainExactly listOf("Mareike Barmeyer", "Lea Streisand", "Jacinta Nandi", "Insa Sanders", "Eva Mirasol")
+    fun `bills a Lesebühne's readers and its star guest`() {
+        acts("rakete-2000-lesebuehne-mit-mareike-barmeyer-lea-streisand-jacinta-nandi-insa-sanders-eva-mirasol-stargast-moses-wolff") shouldContainExactly
+            listOf("Mareike Barmeyer", "Lea Streisand", "Jacinta Nandi", "Insa Sanders", "Eva Mirasol").map { it to ArtistRole.HEADLINER } +
+            ("Moses Wolff" to ArtistRole.GUEST)
+    }
+
+    @Test
+    fun `bills a Lesebühne's crew and the guest after zu Gast ist`() {
+        acts("die-brauseboys-lesebuehne-52") shouldContainExactly listOf("Die Brauseboys" to ArtistRole.HEADLINER, "George Leitenberger" to ArtistRole.GUEST)
+    }
+
+    @Test
+    fun `bills a reading's head when the text opens with it in quotes`() {
+        acts("a-schwoazzes-gebiss-hochenergie-lyrik-von-dada-bis-mundart-poetry-punk") shouldContainExactly
+            listOf("A Schwoazzes Gebiss" to ArtistRole.HEADLINER)
     }
 
     @Test

@@ -1,9 +1,13 @@
 package de.norm.events.scraper.bigfeeling
 
+import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.descriptionText
+import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parsePriceValue
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -20,7 +24,8 @@ import java.time.LocalTime
  *   suffix, never clears it.
  *
  * - The acts are the ones the text lists, one per line ([listedActs]), a party's DJs too. Else the title bills them,
- *   unless it names a production ([namesAProduction]).
+ *   unless it names a production ([namesAProduction]). A comedian's text can be in the first person and never name him,
+ *   so a comedy or a show whose subtitle is only a quoted programme bills its name-shaped title ([programmeHeadliner]).
  *
  * The page's JSON-LD repeats the card's date and text, so it is not read. Null when the page holds no event.
  */
@@ -55,8 +60,20 @@ class BigFeelingEventPageScraper {
         event: ScrapedEvent,
         subtitle: String?,
         description: String?
-    ) = listedActs(description).ifEmpty {
-        if (namesAProduction(event.title)) emptyList() else buildArtistsForEventType(bigFeelingBilling(event.title), subtitle, event.eventType, description)
+    ) = listedActs(description)
+        .ifEmpty {
+            if (namesAProduction(event.title)) emptyList() else buildArtistsForEventType(bigFeelingBilling(event.title), subtitle, event.eventType, description)
+        }.ifEmpty { programmeHeadliner(event, subtitle) }
+
+    /** `HORST EVERS` over `„DASJADAKNÜLLA“` (event 21860): the title is the act, the subtitle his programme. */
+    private fun programmeHeadliner(
+        event: ScrapedEvent,
+        subtitle: String?
+    ): List<ScrapedArtist> {
+        val staged = event.eventType == EventType.COMEDY.name || event.eventType == EventType.SHOW.name
+        if (!staged || subtitle == null || !QUOTED_PROGRAMME.matches(subtitle.trim())) return emptyList()
+        val name = event.title.trim().takeIf { NAME_TITLE.matches(it) && !namesAProduction(it) && !isNonArtistName(it) } ?: return emptyList()
+        return listOf(ScrapedArtist(name = name, role = ArtistRole.HEADLINER, titleDerived = true))
     }
 
     private fun ticketUrlOf(
@@ -76,5 +93,11 @@ class BigFeelingEventPageScraper {
         const val OWN_TICKETS = ".bf-event-detail__tickets .event-ticket"
         const val BADGE = ".bf-event-detail__title ~ p.badge"
         const val SOLD_OUT = "Ausverkauft"
+
+        /** A subtitle that is only a quoted title: `„DASJADAKNÜLLA“`, `"Neues Programm"`. */
+        val QUOTED_PROGRAMME = Regex("""^[„"“][^„"“”]+[“”"]$""")
+
+        /** Two to four words of letters: a person's name, not a sentence. */
+        val NAME_TITLE = Regex("""^\p{L}[\p{L}'.-]*(?:\s+\p{L}[\p{L}'.-]*){1,3}$""")
     }
 }

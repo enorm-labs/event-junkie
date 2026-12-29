@@ -94,6 +94,25 @@ class ParkdeckApiScraperTest {
     }
 
     @Test
+    fun `a sold-out banner around the title sets the flag and moves the box-office notice to the price note`() {
+        val json =
+            """{"data":[{"date":"31.12.2026","time":"19:00","title":"- AUSVERKAUFT - SILVESTERPARTY IM PARKDECK - TICKETS AN DER ABENDKASSE VORAUSSICHTLICH AB CA. 01:00 UHR ERHÄLTLICH, WENN GÄSTE DIE VERANSTALTUNG VERLASSEN!"}]}"""
+
+        val night = ParkdeckApiScraper().scrape(json).single()
+
+        night.title shouldBe "SILVESTERPARTY IM PARKDECK"
+        night.soldOut shouldBe true
+        night.priceNote shouldBe "TICKETS AN DER ABENDKASSE VORAUSSICHTLICH AB CA. 01:00 UHR ERHÄLTLICH, WENN GÄSTE DIE VERANSTALTUNG VERLASSEN!"
+        night.sourceId shouldBe "parkdeck:2026-12-31-silvesterparty-im-parkdeck"
+    }
+
+    @Test
+    fun `a title without a banner keeps its dashes and stays available`() {
+        parkdeckTitle("FRÜHPARTY - FEIERN BEVOR DIE NACHT BEGINNT!") shouldBe ParkdeckTitle("FRÜHPARTY - FEIERN BEVOR DIE NACHT BEGINNT!", false, null)
+        parkdeckTitle("Ü30 - DATE NIGHT POTSDAM") shouldBe ParkdeckTitle("Ü30 - DATE NIGHT POTSDAM", false, null)
+    }
+
+    @Test
     fun `a row without a date is skipped and the others are kept`() {
         val json = """{"data":[{"date":"","title":"A"},{"date":"02.01.2027","time":"","title":"B"}]}"""
 
