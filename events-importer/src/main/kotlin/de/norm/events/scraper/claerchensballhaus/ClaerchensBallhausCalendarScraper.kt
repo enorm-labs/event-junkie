@@ -125,8 +125,13 @@ private val KEY_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm")
 private val CONCERT_SUFFIX = Regex("""\s+[–-]\s+Konzert$""")
 private val VOICE_TYPE = Regex("""\s+(?:Soprano|Sopran|Mezzosopran|Tenor|Bariton|Baritone)$""")
 
-/** No bare `Treffen`: a concert title can hold one. A `Dinnershow` is a show with a meal, so it stays. */
-private val OUT_OF_SCOPE = Regex("""Vortrag|Führung|Workshop|Weinmahl|Dinner(?!show)|Menü|Lesetreffen""", RegexOption.IGNORE_CASE)
+/**
+ * No bare `Treffen`: a concert title can hold one. A `Dinnershow` is a show with a meal, so it stays. A word must start with
+ * the keyword, so `Führungen` drops and the `Filmvorführung` stays (#7595), and so does a `Hausführung`. Not `\b`: on the JVM
+ * it sees a word start after an `ß` or an umlaut.
+ */
+private val OUT_OF_SCOPE =
+    Regex("""(?<!\p{L})(?:Vortrag|Führung|Workshop|Weinmahl|Dinner(?!show)|Menü|Lesetreffen)""", RegexOption.IGNORE_CASE)
 
 /** The audience is the choir: `Singt in dreistimmiger Harmonie und werdet Teil des … Konzerts`. A sing-along with acts stays. */
 private val SING_ALONG = Regex("""werdet Teil""", RegexOption.IGNORE_CASE)
