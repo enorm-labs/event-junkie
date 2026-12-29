@@ -135,8 +135,9 @@ data class ScrapedEvent(
      */
     val venueUnconfirmed: Boolean = false,
     /**
-     * The `sourceId` of the exhibition run this [detailUnavailable] day belongs to if that run is
-     * stored. Only the page says EXHIBITION, so the upsert folds the day into a stored run (#2575).
+     * The `sourceId` of the run this row belongs to if that run is stored, and the upsert folds the
+     * row into it. A [detailUnavailable] day names its exhibition run, as only the page says
+     * EXHIBITION (#2575). A show's performance names its run when too few are listed for one (#7586).
      */
     val storedRunId: String? = null,
     /**

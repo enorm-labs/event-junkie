@@ -6,6 +6,7 @@ import de.norm.events.event.EventContentStamp
 import de.norm.events.event.EventEntity
 import de.norm.events.event.EventRepository
 import de.norm.events.event.EventSlugAliasStore
+import de.norm.events.event.EventType
 import de.norm.events.event.PinnedField
 import de.norm.events.licence.SourceLicences
 import de.norm.events.promoter.canonicalPromoterName
@@ -101,28 +102,37 @@ class EventUpsertService(
 
     /**
      * Folds each day that names a stored run of this source ([ScrapedEvent.storedRunId]) into that
-     * run, before the stale cleanup could delete the run as unlisted (#2575).
+     * run, before the stale cleanup could delete the run as unlisted (#2575). A stored `SHOW` run
+     * folds its performances only while it is not over, so a show back next season under the same
+     * page starts afresh (#7586).
      */
     private suspend fun foldIntoStoredRuns(
         scrapedEvents: List<ScrapedEvent>,
         eventSourceId: Long
     ): List<ScrapedEvent> {
         val candidates = scrapedEvents.mapNotNullTo(mutableSetOf()) { it.storedRunId }
-        val storedRuns =
+        val stored =
             if (candidates.isEmpty()) {
-                emptySet()
+                emptyList()
             } else {
                 eventRepository
                     .findBySourceIdIn(candidates)
                     .toList()
                     .filter { it.eventSourceId == eventSourceId }
-                    .mapTo(mutableSetOf()) { it.sourceId }
             }
+        val today = LocalDate.now(clock)
+        val (shows, exhibitions) = stored.partition { it.eventType == EventType.SHOW.name }
+        val storedRuns = exhibitions.mapTo(mutableSetOf()) { it.sourceId }
+        val showRuns = shows.filter { !(it.endDate ?: it.eventDate).isBefore(today) }.mapTo(mutableSetOf()) { it.sourceId }
         if (storedRuns.isNotEmpty()) {
             val days = scrapedEvents.count { it.storedRunId in storedRuns }
             logger.info { "Folded $days day(s) into ${storedRuns.size} stored exhibition run(s) on event source $eventSourceId: their pages yielded nothing" }
         }
-        return scrapedEvents.foldIntoRuns(storedRuns)
+        if (showRuns.isNotEmpty()) {
+            val performances = scrapedEvents.count { it.storedRunId in showRuns }
+            logger.info { "Folded $performances performance(s) into ${showRuns.size} stored show run(s) on event source $eventSourceId: too few for a run" }
+        }
+        return scrapedEvents.foldIntoRuns(storedRuns, showRuns)
     }
 
     /**

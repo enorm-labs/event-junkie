@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import java.time.Clock
 import java.time.LocalDateTime
@@ -61,22 +62,38 @@ fun List<ScrapedEvent>.collapseExhibitionRuns(key: (ScrapedEvent) -> String?): L
 /**
  * Folds each day whose [ScrapedEvent.storedRunId] is in [runIds] into that run, as
  * [collapseExhibitionRuns] does. The day takes EXHIBITION and bills no act, as a day whose page
- * answered does (#2575).
+ * answered does (#2575). A performance whose id is in [showRunIds] folds into that `SHOW` run
+ * however few are listed, as [collapseShowRuns] folds a long one (#7586).
  */
-fun List<ScrapedEvent>.foldIntoRuns(runIds: Set<String>): List<ScrapedEvent> =
-    if (runIds.isEmpty()) {
-        this
+fun List<ScrapedEvent>.foldIntoRuns(
+    runIds: Set<String>,
+    showRunIds: Set<String> = emptySet()
+): List<ScrapedEvent> {
+    val exhibitions =
+        if (runIds.isEmpty()) {
+            this
+        } else {
+            map { if (it.storedRunId in runIds) it.copy(eventType = EventType.EXHIBITION.name, artists = emptyList()) else it }
+                .collapseExhibitionRuns { it.storedRunId?.takeIf(runIds::contains) }
+        }
+    return if (showRunIds.isEmpty()) {
+        exhibitions
     } else {
-        map { if (it.storedRunId in runIds) it.copy(eventType = EventType.EXHIBITION.name, artists = emptyList()) else it }
-            .collapseExhibitionRuns { it.storedRunId?.takeIf(runIds::contains) }
+        exhibitions
+            .map { if (it.storedRunId in showRunIds) it.copy(eventType = EventType.SHOW.name) else it }
+            .collapseShowRuns(minPerformances = 1, minDays = 0) { it.storedRunId?.takeIf(showRunIds::contains) }
     }
+}
 
 /**
  * Folds a long-running show into one `SHOW` run (EVENT_SCOPE.md): a house that lists every
  * performance, as the Wintergarten and the Chamäleon do. Rows sharing [key] with at least
  * [minPerformances] performances over [minDays] days or more become one row keyed by [key], from
- * the first listed day to the last. A run has no single start, shop link, price or status, so
- * those are cleared. Every other row passes through, and so does a row [key] returns null for.
+ * the first listed day to the last; a single day has no end. A run has no single start, shop
+ * link or price, so those are cleared, and it takes a status only when every performance has the
+ * same one. Every other row passes through, and so does a row [key] returns null for. A keyed row
+ * that is no run names [key] as its [ScrapedEvent.storedRunId]: a run whose listing fell below
+ * the threshold is still stored, and the upsert folds into it (#7586).
  */
 fun List<ScrapedEvent>.collapseShowRuns(
     minPerformances: Int = MIN_RUN_PERFORMANCES,
@@ -91,18 +108,23 @@ fun List<ScrapedEvent>.collapseShowRuns(
             }
     val folded = mutableSetOf<String>()
     return mapNotNull { event ->
-        val k = key(event)?.takeIf(runs::containsKey) ?: return@mapNotNull event
+        val eventKey = key(event) ?: return@mapNotNull event
+        val k = eventKey.takeIf(runs::containsKey) ?: return@mapNotNull event.copy(storedRunId = eventKey)
         if (!folded.add(k)) return@mapNotNull null
         val days = runs.getValue(k)
-        days.minBy { it.eventDate }.copy(
+        val opening = days.minBy { it.eventDate }
+        opening.copy(
             sourceId = k,
-            endDate = days.maxOf { it.eventDate },
+            endDate = days.maxOf { it.eventDate }.takeIf { it > opening.eventDate },
             startTime = null,
             endTime = null,
             ticketUrl = null,
             pricePresale = null,
             priceBoxOffice = null,
-            soldOut = false
+            soldOut = false,
+            status = days.map { it.status }.distinct().singleOrNull() ?: EventStatus.SCHEDULED.name,
+            statusStated = days.all { it.statusStated },
+            statusNote = days.map { it.statusNote }.distinct().singleOrNull()
         )
     }
 }

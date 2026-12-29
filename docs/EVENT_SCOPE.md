@@ -99,7 +99,8 @@ range, and the importer stores that range. A festival's days are not folded: eac
 **A long-running show is a run too.** A production that plays almost every day for several weeks at one house is one
 `SHOW` row. It goes from the first performance to the last, with `end_date` set and `end_time` empty. Roncalli's Christmas
 circus at Tempodrom, the Grand Shows at the Friedrichstadt-Palast and the shows of the Wintergarten Varieté and the Chamäleon are stored like this. When a page lists only the
-days to come, the import keeps the first day it stored. A play in a repertoire is not a run: its performances are single
+days to come, the import keeps the first day it stored. Near its end, a run lists fewer performances than a new run needs.
+A stored run stays one row then, and its performances fold into it (#7586). A play in a repertoire is not a run: its performances are single
 evenings between other plays, so each one is a row.
 
 **`COMEDY` can come from the act.** Tempodrom gives no category for a night billed by a name only. When the headliner is
