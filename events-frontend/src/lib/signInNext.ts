@@ -50,7 +50,7 @@ export function signInNext(value: unknown): string | null {
 
 /**
  * The `next` for [path] that also does [action], with the list's [query] for a search to save.
- * Too long a search returns to the bare path, as before #4969, so the link never breaks.
+ * Too long a search returns to the bare path (#4969), so the link never breaks.
  */
 export function signInReturn(
   path: string,

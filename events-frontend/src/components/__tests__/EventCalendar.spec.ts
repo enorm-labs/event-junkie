@@ -259,7 +259,7 @@ describe('EventCalendar', () => {
       { title: 'Weekender', start: `${day}T22:00:00`, end: `${addDays(day, 2)}T10:00:00` },
     ])
 
-    // FullCalendar cuts the run at midnight, as it did before #7470; only the "Uhr" goes.
+    // FullCalendar still cuts the run at midnight; #7470 drops only the "Uhr".
     expect(times).toEqual(['22:00 – 00:00', 'Läuft', '00:00 – 10:00'])
   })
 })

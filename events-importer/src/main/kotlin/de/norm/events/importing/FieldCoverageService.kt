@@ -26,7 +26,7 @@ import java.util.UUID
  * since a week of club nights legitimately has no lineup.
  *
  * A field whose aspect the source declares in its `VenueLimitations` is measured but never flagged
- * (#4797), as the data-quality gate does since #3195: the venue does not publish it reliably, so a
+ * (#4797), as the data-quality gate does (#3195): the venue does not publish it reliably, so a
  * drop is the venue and not a selector.
  */
 @Service

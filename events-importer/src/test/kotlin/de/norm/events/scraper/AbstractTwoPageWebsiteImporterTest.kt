@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 
-/** Pins [AbstractTwoPageWebsiteImporter]'s orchestration on synthetic pages, before #4643 moves it. */
+/** Pins [AbstractTwoPageWebsiteImporter]'s orchestration on synthetic pages (#4643). */
 class AbstractTwoPageWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
     private val entryUrl = "https://venue.example/events"

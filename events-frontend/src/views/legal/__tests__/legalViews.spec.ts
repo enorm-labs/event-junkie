@@ -103,9 +103,8 @@ const PRIVACY_ELEMENTS: Element[] = [
     en: /legitimate interest is operating/i,
     de: /berechtigtes Interesse ist der Betrieb/i,
   },
-  // Two Art. 28 processors since #1233: Hetzner hosts, the translation engine receives event
-  // descriptions. Art. 13 (1) (e) asks for the recipients, and a processor the notice does not name
-  // is what #1233 found.
+  // Two Art. 28 processors: Hetzner hosts, the translation engine receives event descriptions.
+  // Art. 13 (1) (e) asks for the recipients, and a processor the notice does not name is a defect (#1233).
   { what: 'recipients', en: /Hetzner/, de: /Hetzner/ },
   { what: 'the translation processor', en: /Anthropic/, de: /Anthropic/ },
   // An ensemble's Wikipedia lead, translated where only one wiki has it (#1861), is a payload of its own (#3001).
@@ -114,7 +113,7 @@ const PRIVACY_ELEMENTS: Element[] = [
     en: /Anthropic.*band's\s+description\s+from\s+Wikipedia/s,
     de: /Anthropic.*Beschreibung\s+einer\s+Band\s+aus\s+Wikipedia/s,
   },
-  // The same processor's second purpose since #3241; the notice names it, its fields and its basis (#3242).
+  // The same processor's second purpose (#3241); the notice names it, its fields and its basis (#3242).
   {
     what: 'the data-quality check sent to the translation processor',
     en: /Checking event data:.*title, subtitle and description/s,

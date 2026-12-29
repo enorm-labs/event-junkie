@@ -134,7 +134,7 @@ private val MEMBER_JOIN = Regex("""\s*(?:&|,|\band\b|\bund\b)\s*""", RegexOption
 /** An act billed on a set line is a name, not a sentence: four words plus a `Live`. */
 private const val MAX_ACT_WORDS = 5
 
-/** A dash list of acts has at least three; a pair is an act and its work until #302's rule says otherwise. */
+/** A dash list of acts has at least three; a pair is an act and its work (#302). */
 private const val MIN_DASH_LIST = 3
 
 /** A member list names at least two people; one name after the dash is a work, not a line-up. */
