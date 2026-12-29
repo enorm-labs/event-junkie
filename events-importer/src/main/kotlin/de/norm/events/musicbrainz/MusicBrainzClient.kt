@@ -1,6 +1,8 @@
 package de.norm.events.musicbrainz
 
 import de.norm.events.common.PolitePace
+import de.norm.events.common.RATE_LIMIT_WHO
+import de.norm.events.common.rateLimitWho
 import de.norm.events.common.transientTransportFailure
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.delay
