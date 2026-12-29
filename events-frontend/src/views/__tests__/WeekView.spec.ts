@@ -93,7 +93,24 @@ describe('WeekView', () => {
       'Sunday 11 October',
     ])
     expect(wrapper!.find('h1').text()).toBe('Week 41 in Berlin')
-    expect(wrapper!.text()).toContain('This week')
+  })
+
+  it('puts "This week" in the range line of this week, with nothing above the title', async () => {
+    await mountAt('/en/week/2026-41')
+
+    // An eyebrow above a page title is on the design rules' forbidden list (#1239).
+    expect(wrapper!.find('header').element.firstElementChild!.tagName).toBe('H1')
+    // The space before the dot does not break, so a wrap never opens a line on it.
+    expect(wrapper!.find('[data-testid="week-range"]').text()).toBe(
+      'This week\u00a0· 5 – 11 October 2026',
+    )
+  })
+
+  it('has no "This week" in the range line of another week, in German too', async () => {
+    await mountAt('/de/week/2026-42')
+
+    expect(wrapper!.find('header').element.firstElementChild!.tagName).toBe('H1')
+    expect(wrapper!.find('[data-testid="week-range"]').text()).toBe('12.–18. Oktober 2026')
   })
 
   it('shows twelve events of a busy day and links the rest to the events list for that day', async () => {
