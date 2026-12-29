@@ -10,7 +10,6 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseListing
-import de.norm.events.scraper.parseNumericDate
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.selectWithSelf
 import de.norm.events.scraper.stripArtistSuffix
@@ -22,6 +21,7 @@ import org.jsoup.select.Elements
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 
 /**
  * Pure HTML parser for a single Junction Bar monthly live-music program page
@@ -35,8 +35,9 @@ import java.time.LocalTime
  * band photo, and a shared `junction-bar-shop.de` ticket link. A night with no real band (only
  * a "PRIVAT PARTY" placeholder) is skipped.
  *
- * Dates render year-less, but the four-digit year comes from the URL's month folder
- * (`.../07_2026/...`), so no weekday inference. Default show times follow the venue's SHOWTIMES
+ * Dates mostly render year-less, and the year comes from the URL's month folder (`.../07_2026/...`), so no weekday
+ * inference. A page can end with a night of the next month: a date bar with a year of its own (`2.1.27`) takes that
+ * year, and a year-less one in a month earlier than the page's own is in the next year (#7612). Default show times follow the venue's SHOWTIMES
  * rule (Fri & Sat 22:00, otherwise 21:00) unless the date bar carries an explicit `HH:mm`. The
  * page's `SHOWTIMES` block can print `doors open 20:30 showtime 21:00`: those doors go to a
  * weekday night that takes the default showtime, and to no other night, because the page prints
@@ -61,12 +62,8 @@ class JunctionBarMusicOverviewPageScraper {
         document: Document,
         baseUrl: String
     ): List<ScrapedEvent> {
-        val year =
-            YEAR_IN_URL
-                .find(baseUrl)
-                ?.groupValues
-                ?.get(1)
-                ?.toIntOrNull()
+        val pageMonth =
+            MONTH_FOLDER_IN_URL.find(baseUrl)?.let { pageMonthOf(it) }
                 ?: run {
                     logger.warn { "No MM_YYYY month folder in Junction Bar URL '$baseUrl', skipping" }
                     return emptyList()
@@ -76,7 +73,7 @@ class JunctionBarMusicOverviewPageScraper {
 
         val groups = segmentIntoNights(container, ::isDateBar)
         return groups.parseListing(logger, "Junction Bar night", url = baseUrl) { group ->
-            parseNight(group, year, baseUrl, weekdayDoors)
+            parseNight(group, pageMonth, baseUrl, weekdayDoors)
         }
     }
 
@@ -96,11 +93,11 @@ class JunctionBarMusicOverviewPageScraper {
 
     private fun parseNight(
         night: Night,
-        year: Int,
+        pageMonth: YearMonth,
         baseUrl: String,
         weekdayDoors: LocalTime?
     ): ScrapedEvent? {
-        val eventDate = parseDate(night.dateBar, year) ?: return null
+        val eventDate = parseDate(night.dateBar, pageMonth) ?: return null
         val ownClock = explicitShowtime(night.dateBar)
 
         val bands = parseBands(night.content)
@@ -140,11 +137,32 @@ class JunctionBarMusicOverviewPageScraper {
      */
     private fun stripGuestsTail(name: String): String = name.replace(GUESTS_TAIL, "").trim().ifBlank { name }
 
-    /** The `DD.MM.` date from the date bar, combined with the [year] from the page URL. */
+    /**
+     * The `DD.MM.` date from the date bar. A year written after it wins (`2.1.27` is 2027). Without one, the year is
+     * the [pageMonth]'s, or the next one for a month earlier than the page's own: a December page's `2.1.` is January.
+     */
     private fun parseDate(
         dateBar: Element,
-        year: Int
-    ): LocalDate? = parseNumericDate(dateBar.text(), year)
+        pageMonth: YearMonth
+    ): LocalDate? {
+        val match = DATE_WITH_OPTIONAL_YEAR.find(dateBar.text()) ?: return null
+        val (dayText, monthText, yearText) = match.destructured
+        val day = dayText.toInt()
+        val month = monthText.toInt()
+        val year =
+            when (yearText.length) {
+                TWO_DIGIT_YEAR -> CENTURY + yearText.toInt()
+                FOUR_DIGIT_YEAR -> yearText.toInt()
+                else -> if (month < pageMonth.monthValue) pageMonth.year + 1 else pageMonth.year
+            }
+        return runCatching { LocalDate.of(year, month, day) }.getOrNull()
+    }
+
+    /** The page's month from a `MM_YYYY` folder match, or null for an impossible month such as `13`. */
+    private fun pageMonthOf(match: MatchResult): YearMonth? {
+        val (month, year) = match.destructured
+        return runCatching { YearMonth.of(year.toInt(), month.toInt()) }.getOrNull()
+    }
 
     /**
      * Band name(s) for the night. Each `.Stil1222` holds one act name, and a second or third act's
@@ -271,8 +289,14 @@ class JunctionBarMusicOverviewPageScraper {
     }
 
     companion object {
-        /** The `MM_YYYY` month folder in a program URL, capturing the four-digit year. */
-        private val YEAR_IN_URL = Regex("""/\d{2}_(\d{4})/""")
+        /** The `MM_YYYY` month folder in a program URL, capturing the month and the four-digit year. */
+        private val MONTH_FOLDER_IN_URL = Regex("""/(\d{2})_(\d{4})/""")
+
+        /** A date bar's `D.M.`, with the `yy` or `yyyy` the venue can write after it for a night of the next year. */
+        private val DATE_WITH_OPTIONAL_YEAR = Regex("""(\d{1,2})\.(\d{1,2})\.((?:\d{2}){0,2})(?!\d)""")
+        private const val TWO_DIGIT_YEAR = 2
+        private const val FOUR_DIGIT_YEAR = 4
+        private const val CENTURY = 2000
 
         /** The "two/three acts tonight" multi-act marker that shares the `musikstil` slot with real genres. */
         private val ACTS_TONIGHT = Regex("""acts?\s+tonight""", RegexOption.IGNORE_CASE)

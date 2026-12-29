@@ -232,6 +232,40 @@ class JunctionBarMusicOverviewPageScraperTest {
     }
 
     @Test
+    fun `takes the year a December date bar writes for a night of January`() {
+        val decemberUrl = "https://www.junction-bar.de/program/12_2026/12_26.html"
+        val nights = scraper.scrape(fixtureDocument("junctionbar/junctionbar-music-12_2026.html", decemberUrl), decemberUrl)
+
+        // The last date bar reads `2.1.27 SATURDAY ---- 21:00 ----` (#7612).
+        val soulSyndicate = nights.single { it.title == "SOUL SYNDICATE" }
+        soulSyndicate.eventDate shouldBe LocalDate.of(2027, 1, 2)
+        soulSyndicate.startTime shouldBe LocalTime.of(21, 0)
+        nights.filter { it.eventDate.year != 2026 }.map { it.title } shouldContainExactly listOf("SOUL SYNDICATE")
+    }
+
+    @Test
+    fun `rolls a year-less date of an earlier month into the next year and keeps the year of the page's month`() {
+        val decemberUrl = "https://www.junction-bar.de/program/12_2026/12_26.html"
+        val page =
+            Jsoup.parse(
+                """
+                <div class="gridContainer">
+                  <div><table><tr><td><strong class="datum">31.12. THURSDAY</strong></td></tr></table></div>
+                  <div><p class="Stil1222">Band A</p></div>
+                  <div><table><tr><td><strong class="datum">2.1. SATURDAY</strong></td></tr></table></div>
+                  <div><p class="Stil1222">Band B</p></div>
+                  <div><table><tr><td><strong class="datum">8.1.2027 FRIDAY</strong></td></tr></table></div>
+                  <div><p class="Stil1222">Band C</p></div>
+                </div>
+                """.trimIndent(),
+                decemberUrl
+            )
+
+        scraper.scrape(page, decemberUrl).map { it.eventDate } shouldContainExactly
+            listOf(LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 2), LocalDate.of(2027, 1, 8))
+    }
+
+    @Test
     fun `gives the SHOWTIMES doors to a weekday default night only`() {
         val nights = scraper.scrape(novemberWithWeekendBandsAndOwnClock(), novemberUrl).associateBy { it.eventDate }
 
