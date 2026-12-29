@@ -46,6 +46,11 @@ const COLOURS = [
   { token: '--muted-foreground', swatch: 'bg-muted-foreground', use: 'Secondary text' },
   { token: '--primary', swatch: 'bg-primary', use: 'The accent, and the focus ring' },
   { token: '--destructive', swatch: 'bg-destructive', use: 'Sold out, cancelled' },
+  {
+    token: '--destructive-on-tint',
+    swatch: 'bg-destructive-on-tint',
+    use: 'Text on the cancelled pill',
+  },
   { token: '--success', swatch: 'bg-success', use: 'Free' },
   { token: '--border', swatch: 'bg-border', use: 'Every rule and edge' },
 ]

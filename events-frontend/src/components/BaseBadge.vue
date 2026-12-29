@@ -16,7 +16,7 @@ const badgeVariants = cva('rounded-full px-2 py-0.5 text-meta font-medium', {
       /** Outlined, for a pill that is a link rather than a state. */
       outline: 'border border-border text-foreground/70',
       /** Cancelled, and the other non-scheduled statuses. */
-      destructive: 'bg-destructive/10 text-destructive',
+      destructive: 'bg-destructive/10 text-destructive-on-tint',
       /** Solid, for a mark that sits on a poster and must hold its colour on a grey image. */
       primary: 'bg-primary text-primary-foreground',
     },

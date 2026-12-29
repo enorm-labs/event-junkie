@@ -74,6 +74,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-on-tint: var(--destructive-on-tint);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -118,6 +119,8 @@
   --accent: oklch(0.96 0.02 295);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  /* Text on the destructive badge's 10 % tint, where --destructive measures 4.0:1 and §2 asks 4.5:1 (#7664). */
+  --destructive-on-tint: oklch(0.505 0.213 27.518);
   /* Free / available — the positive counterpart to --destructive, used the same way
      (`bg-success/10` + `text-success`). A token rather than a raw emerald-* utility so it
      flips with the theme instead of needing a hand-written dark: override. */
@@ -175,6 +178,7 @@
   --accent: oklch(0.27 0.03 295);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-on-tint: var(--destructive);
   --success: oklch(0.765 0.177 163.223);
   --poster-rock: oklch(0.3 0.05 25);
   --poster-concert: oklch(0.3 0.05 55);

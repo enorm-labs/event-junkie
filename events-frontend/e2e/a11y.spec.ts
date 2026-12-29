@@ -1,6 +1,6 @@
 import { buildScan, expectNoViolations, newScan, transitionsSettled } from './axe'
 import { expect, test, type Page } from './test'
-import { json, mockBff } from './bff-mocks'
+import { eventDetail, json, mockBff } from './bff-mocks'
 import { displaySetting } from './header-nav'
 import { skipWithoutWebGL } from './webgl'
 
@@ -119,6 +119,21 @@ for (const route of dataRoutes) {
     expectNoViolations(results)
   })
 }
+
+// Every other mock is SCHEDULED, so no pass above draws the status pill. Its light tint failed contrast (#7664), and
+// the suite runs dark by default, so the theme is stored before the page loads.
+test('a cancelled event page has no detectable accessibility violations', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'))
+  await mockBff(page)
+  await page.route(/\/api\/events\/tonight-show/, (route) =>
+    json(route, { ...eventDetail, status: 'CANCELLED' }),
+  )
+  await page.goto('/en/events/tonight-show')
+
+  await expect(page.getByText('Cancelled', { exact: true }).first()).toBeVisible()
+
+  expectNoViolations(await buildScan(page).analyze())
+})
 
 /**
  * Past chips in light mode, where their token pair failed contrast (#2659). The mock puts its events on the window's
