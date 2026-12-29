@@ -8,6 +8,7 @@ import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.PADDED_GERMAN_DATE
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.endOn
@@ -125,7 +126,7 @@ class SilentGreenDetailPageScraper {
         return lines
             .wholeText()
             .lines()
-            .map { it.replace(WHITESPACE_RUN, " ").trim() }
+            .map { it.collapseWhitespace() }
             .filter { it.isNotEmpty() && !isNonArtistName(it) }
             .distinct()
     }
@@ -249,7 +250,6 @@ class SilentGreenDetailPageScraper {
                 }
 
         val LINEUP_LABEL = Regex("""$LINE_UP_WORD:?""", RegexOption.IGNORE_CASE)
-        val WHITESPACE_RUN = Regex("""\s+""")
         val LINE_BREAKS = Regex("""\s*\n\s*""")
         val BIO_NAME_LENGTH = 2..60
 

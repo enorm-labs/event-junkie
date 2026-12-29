@@ -10,6 +10,7 @@ import de.norm.events.scraper.SlotJoins
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.crewPairFromTitle
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.hostingCrewsFromTitle
@@ -214,8 +215,7 @@ class VoidClubOverviewPageScraper(
         fun endLine() {
             line
                 .toString()
-                .replace(WHITESPACE, " ")
-                .trim()
+                .collapseWhitespace()
                 .takeIf { it.isNotEmpty() }
                 ?.let { blocks.last().second += it }
             line.clear()
@@ -345,9 +345,6 @@ class VoidClubOverviewPageScraper(
                 """\s*[—–-]*\s*\b(?:and\s+more|more\s+to\s+be\s+announced|to\s+be\s+announced)\b.*$""",
                 RegexOption.IGNORE_CASE
             )
-
-        /** A run of whitespace inside one `<br>`-separated line, the page's source indentation included. */
-        val WHITESPACE = Regex("""\s+""")
 
         /** A comma segment that is only a country code in brackets: `(ITA)`, `(UK/DE)`. */
         val STRAY_ORIGIN_TAG = Regex("""\(\s*[A-Z]{2,3}(?:\s*[/,+&-]\s*[A-Z]{2,3})*\s*\)""")
