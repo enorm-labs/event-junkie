@@ -324,6 +324,8 @@ class ActSplittingTest {
         commaListActs("Kitty, Daisy & Lewis") shouldBe listOf("Kitty, Daisy & Lewis")
         commaListActs("CRIES, Kallaloo, Vio PRG") shouldBe null
         commaListActs("juan and only") shouldBe null
+        commaListActs(",") shouldBe null
+        commaListActs(", ,") shouldBe null
     }
 
     @Test
