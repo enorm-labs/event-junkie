@@ -22,9 +22,9 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   259 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   260 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   157 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -235,6 +235,7 @@ schema change.
 | Showfenster Theater              | https://www.showfenster-show.de/%C3%BCbersichtskalender                                   | Theater      | Wix warmup JSON; Eventfrog type; players on concert page                            |
 | silent green                     | https://www.silent-green.net/programm                                                     | Concert Hall | TYPO3 news; month walk; a run listed per open day                                   |
 | Sisyphos                         | https://www.sisyphos-berlin.net/                                                          | Techno Club  | Calendar JSON + shop + sisy.fan line-ups (ADR-038)                                  |
+| Slap'd                           | https://slapd.de/                                                                         | Bar          | Canva Code month calendar in an iframe; home names it                               |
 | Slaughterhouse                   | https://slaughterhouse-berlin.de/konzerte/                                                | Club         | Block-editor post; entries between hr rules                                         |
 | SO36                             | https://www.so36.com/tickets                                                              | Club         | Cookie wall bypassed via Ticket-Toaster shop                                        |
 | Soda Club                        | https://www.soda-berlin.de/events                                                         | Club         | disco2app CMS; `MusicEvent` JSON-LD on details                                      |
@@ -300,7 +301,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-259 importer classes cover 259 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+260 importer classes cover 260 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -337,7 +338,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-96 sources have a second language, 160 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
+96 sources have a second language, 161 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -562,6 +563,7 @@ the upsert stores none.
 | Showfenster Theater              | No              | —                                                    | —                  |                                                                                                                                    |
 | silent green                     | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.silent-green.net/en/programme                                                                                          |
 | Sisyphos                         | No              | —                                                    | —                  |                                                                                                                                    |
+| Slap'd                           | No              | —                                                    | —                  |                                                                                                                                    |
 | Slaughterhouse                   | No              | —                                                    | —                  |                                                                                                                                    |
 | SO36                             | Yes             | One field: `(Deutsche Version unten)`                | One field          | [captured page](../events-importer/src/test/resources/scraper/so36/so36-detail-tiers.html)                                         |
 | Soda Club                        | No              | `hreflang` `en` redirects to the German page         | —                  |                                                                                                                                    |
@@ -923,7 +925,6 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Zemin                             | https://www.zeminberlin.de/                                      | Other        | Art space; JSON-LD has five events, last on 2026-09-11                                                                                                     | More events                |
 | Baketown                          | https://baketown.berlin/                                         | Other        | No programme page; concerts announced on Instagram                                                                                                         | Site change / manual entry |
 | Berndhain                         | https://berndhain.com/                                           | Bar          | No programme page; concerts announced on Instagram                                                                                                         | Site change / manual entry |
-| Slap'd                            | https://slapd.de/                                                | Club         | Event-agency site, rendered in the browser; no programme                                                                                                   | Site change                |
 | Alte Feuerwache THF               | https://alte-feuerwache-thf.de/calendar                          | Other        | Clean Next.js list; the last date is 2026-10-16                                                                                                            | Next season                |
 | Ballhaus Berlin                   | https://ballhaus-berlin.de/de/termine/                           | Club         | Importer built, not seeded; `robots.txt` answers 500                                                                                                       | Site change                |
 | Kunstfabrik Schlot                | https://kunstfabrik-schlot.de/programm/                          | Club         | `robots.txt` disallows every path; ~66 dated, mostly jazz                                                                                                  | Site change                |

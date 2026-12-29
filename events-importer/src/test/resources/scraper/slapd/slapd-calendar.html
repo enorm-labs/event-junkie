@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+ <head><script src="/codelet/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoia2V5In0..vrRIsVM59sUntLl3.JeQUKIgwhWJQjQgZIae3aXguXVHdsDRX_X_YJQrLfe1JiNkD1SrRCr3SBPAAPF90iXnNeEgozxUJaNrgbvnfwWOSKqJdRGN4QtwiGWi4dZZrwTRBXvF-Y-yWrXnb663VSy2m0DuZsc1wA-HMBE73zWLnNZqxBxjSj6tLLHG2jM3Kfua4vtXjO7XSeNxQQLCbYRYPhK36BNx59sdvJgdroq-YxawXELa9muqBSZMMkCqgR8IZYw7GQ4RFoKZb3-49wZFEwAY4GvqXTNwgGlV6UGlPXuNS7iYGBej9sYDS6cqIAiAUC-JMkfghTJPZ2Y7bLOoydAGf5drT0T4r_vcgofXSexJRw6osUgd5FoGlY0BjIfX9LucPb32aieBxDdG2Z0pG3ScDJhwHNAuGWV11RwpYRDNKQT9_r5QlTNrS8sOKmy_ATJpLgEk8xdG2muJky6b6uPwMFIpq0Xnnb1Jog8ij6y2NBFbnSlXNqIyGZL_DTz8GQt2Bn0HByA.E1xEAKPR7cpypGS2pVjcSA/telemetry_sdk.js?pin_id=da39e3ae3fefe9f3e8afd68ca4fa4fc3"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slap'd Berlin | Music, art, poetry, mystery and community</title>
+  <meta name="description" content="Slap'd is a multi-format cultural venue in Berlin-Friedrichshain: live music, poetry, murder mystery nights, art, sport and community. Private bookings available.">
+  <!--
+  ==========================================================================
+  SLAP'D WEBSITE  ·  v1  ·  one self-contained file (no outside services)
+  ==========================================================================
+  HOW TO EDIT
+  1. COLOURS + FONTS   -> the ":root" block right below. Change once, applies everywhere.
+  2. TEXT              -> every section is labelled with a big comment banner.
+                          Change the words between the tags, leave the tags alone.
+  3. PHOTOS            -> search this file for "PHOTO 01", "PHOTO 02" ... (13 slots).
+                          Each slot is one <img> tag. Replace what is inside src="..."
+  4. THINGS TO FILL IN -> anything with class="edit" shows a dashed gold underline
+                          on the page. Replace the text, then delete class="edit".
+  ==========================================================================
+-->
+  <style>
+  :root{
+    --bg:#0b0b0c;          /* page background */
+    --panel:#141312;       /* cards and panels */
+    --line:#2b2823;        /* hairlines */
+    --gold:#C49A45;        /* Slap'd gold */
+    --gold-hi:#E3C47E;     /* lighter gold for hover */
+    --ink:#EFEAE0;         /* main text */
+    --mute:#A29C90;        /* secondary text */
+    --display:"Anton","Bebas Neue",Impact,"DIN Condensed","HelveticaNeue-CondensedBlack","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+    --body:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --wrap:1180px;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+  img{display:block;width:100%;height:100%;object-fit:cover}
+  a{color:inherit}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+  section{padding:84px 0;border-top:1px solid var(--line)}
+  section[id]{scroll-margin-top:96px}
+
+  /* ---------- type ---------- */
+  h1,h2,h3{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.95;margin:0;letter-spacing:.01em}
+  h2{font-size:clamp(40px,8vw,92px);overflow-wrap:break-word}
+  h3{font-size:clamp(26px,3.2vw,34px);line-height:1}
+  p{margin:0 0 1em}
+  .kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:0 0 18px}
+  .lead{font-size:clamp(19px,2.2vw,23px);line-height:1.5;color:var(--ink)}
+  .mute{color:var(--mute)}
+  .gold{color:var(--gold)}
+  .edit{border-bottom:1px dashed var(--gold)}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-block;padding:15px 26px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border:1px solid var(--gold);color:var(--gold);background:transparent;cursor:pointer;font-family:var(--body);transition:background .2s,color .2s}
+  .btn:hover,.btn:focus-visible{background:var(--gold);color:#0b0b0c}
+  .btn.solid{background:var(--gold);color:#0b0b0c}
+  .btn.solid:hover,.btn.solid:focus-visible{background:var(--gold-hi);border-color:var(--gold-hi)}
+  :focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+
+  /* ---------- nav ---------- */
+  .nav{position:sticky;top:0;z-index:20;background:rgba(11,11,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+  .logo{font-family:var(--display);font-size:34px;line-height:1;color:var(--gold);text-decoration:none;letter-spacing:.02em}
+  .nav nav{min-width:0;max-width:100%}
+  .nav ul{list-style:none;display:flex;gap:26px;margin:0;padding:0;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .nav ul::-webkit-scrollbar{display:none}
+  .nav li a{font-size:12px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);white-space:nowrap;padding:8px 0;display:block}
+  .nav li a:hover{color:var(--gold)}
+  .nav li a.cta{color:var(--gold)}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;padding:0;border-top:0;overflow:hidden}
+  .hero .bg{position:absolute;inset:0}
+  .hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.35) 0%,rgba(11,11,12,.55) 45%,rgba(11,11,12,.97) 100%)}
+  .hero .wrap{position:relative;width:100%;padding-top:120px;padding-bottom:64px}
+  .hero h1{font-size:clamp(46px,12.5vw,190px);line-height:.9;overflow-wrap:break-word}
+  .hero h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px var(--gold)}
+  .hero .lead{max-width:600px;margin:26px 0 30px}
+  .actions{display:flex;gap:14px;flex-wrap:wrap}
+
+  /* ---------- ticker ---------- */
+  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:16px 0;background:var(--panel)}
+  .ticker div{display:flex;width:max-content;animation:slide 36s linear infinite}
+  .ticker span{font-family:var(--display);text-transform:uppercase;font-size:26px;letter-spacing:.04em;padding:0 22px;white-space:nowrap}
+  .ticker span:nth-child(even){color:var(--gold)}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* ---------- layout helpers ---------- */
+  .split{display:grid;grid-template-columns:1fr;gap:40px}
+  .head{margin-bottom:44px;max-width:780px}
+  .frame{background:var(--panel);border:1px solid var(--line);overflow:hidden}
+  .r45{aspect-ratio:4/5}
+  .rA{aspect-ratio:1000/1414}
+  .rPlan{aspect-ratio:16/10}
+  .r916{aspect-ratio:9/16}
+
+  /* ---------- facts ---------- */
+  .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:34px}
+  .facts div{background:var(--bg);padding:20px}
+  .facts b{display:block;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;color:var(--gold);text-transform:uppercase}
+  .facts small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+
+  /* ---------- culture cards ---------- */
+  .cards{display:grid;grid-template-columns:1fr;gap:28px}
+  .card{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
+  .card .body{padding:22px 22px 26px}
+  .tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+  .card p:last-child{margin-bottom:0;color:var(--mute);font-size:16px}
+  .card h3{margin-bottom:12px}
+
+  /* ---------- calendar ---------- */
+  .events{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .events li{display:grid;grid-template-columns:84px 1fr;gap:18px;padding:20px 0;border-bottom:1px solid var(--line);align-items:center}
+  .events .day{font-family:var(--display);font-size:44px;line-height:.9;color:var(--gold);text-transform:uppercase}
+  .events .day small{display:block;font-family:var(--body);font-size:11px;letter-spacing:.2em;color:var(--mute);margin-top:6px}
+  .events h3{font-size:26px;margin-bottom:6px}
+  .events p{margin:0;color:var(--mute);font-size:15px}
+
+  /* ---------- floor plan ---------- */
+  .areas{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+  .areas li{background:var(--bg);padding:18px 20px}
+  .areas b{font-family:var(--display);font-weight:400;font-size:22px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:4px}
+.areas b canva-richtext p{margin:0}
+  .areas span{color:var(--mute);font-size:15px}
+
+  /* ---------- reels ---------- */
+  .reel .vibe-cover{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:28%;overflow:hidden;background-color:#d7a5a0;background-image:radial-gradient(circle at 20% 18%,rgba(255,244,214,.75) 0 12%,transparent 35%),radial-gradient(circle at 80% 72%,rgba(172,91,112,.42) 0 14%,transparent 48%),repeating-linear-gradient(35deg,rgba(255,255,255,.13) 0 2px,transparent 2px 6px),repeating-linear-gradient(110deg,rgba(89,47,58,.12) 0 1px,transparent 1px 4px)}
+  .reel .vibe-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .reel .vibe-cover::before{content:none}
+  .reel .vibe-cover::after{content:none}
+  .reel .vibe-title{position:relative;z-index:1;max-width:90%;font-family:var(--display);font-size:clamp(42px,6vw,82px);line-height:.95;text-align:center;text-transform:uppercase;letter-spacing:.02em;color:#fff4dc;text-shadow:3px 4px 0 #824b5c;transform:rotate(-7deg)}
+  .reels .reel:nth-child(2) .vibe-cover{background-color:#b8c8b1;background-image:radial-gradient(circle at 76% 20%,rgba(255,243,211,.8) 0 12%,transparent 37%),radial-gradient(circle at 20% 77%,rgba(88,129,112,.43) 0 15%,transparent 50%),repeating-linear-gradient(35deg,rgba(255,255,255,.17) 0 2px,transparent 2px 6px),repeating-linear-gradient(110deg,rgba(47,86,73,.13) 0 1px,transparent 1px 4px)}
+  .reels .reel:nth-child(2) .vibe-cover::before{color:#426b59}
+  .reels .reel:nth-child(2) .vibe-cover::after{border-color:rgba(55,100,77,.5)}
+  .reels .reel:nth-child(2) .vibe-title{text-shadow:3px 4px 0 #4b7964;transform:rotate(6deg)}
+  .reels{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:18px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+  .reel{position:relative;display:block;text-decoration:none;scroll-snap-align:start}
+  .reel::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 55%,rgba(11,11,12,.92))}
+  .reel .play{position:absolute;z-index:2;top:50%;left:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border:1px solid var(--gold);border-radius:50%;background:rgba(11,11,12,.5)}
+  .reel .play::after{content:"";position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent var(--gold)}
+  .reel .cap{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;font-family:var(--display);font-size:24px;text-transform:uppercase;line-height:1}
+  .reel:hover .play{background:var(--gold)}
+  .reel:hover .play::after{border-left-color:#0b0b0c}
+
+  /* ---------- booking ---------- */
+  .ticks{list-style:none;margin:26px 0 0;padding:0}
+  .ticks li{padding:13px 0 13px 28px;border-bottom:1px solid var(--line);position:relative}
+  .ticks li::before{content:"";position:absolute;left:0;top:23px;width:14px;height:1px;background:var(--gold)}
+  form{background:var(--panel);border:1px solid var(--line);padding:26px}
+  .row{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:16px}
+  label{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+  input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:14px;font:inherit;font-size:16px;border-radius:0;-webkit-appearance:none;appearance:none}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  textarea{min-height:130px;resize:vertical}
+  .note{font-size:13px;color:var(--mute);margin:16px 0 0}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);padding:56px 0 40px;font-size:15px}
+  .foot{display:grid;grid-template-columns:1fr;gap:34px}
+  footer h3{font-size:20px;color:var(--gold);margin-bottom:12px}
+  footer p{color:var(--mute);margin:0 0 6px}
+  footer a{text-decoration:none;color:var(--ink)}
+  footer a:hover{color:var(--gold)}
+  .legal{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;letter-spacing:.08em;color:var(--mute);display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+  .footer-logo-area{margin-top:46px;padding:42px 0 8px;border-top:1px solid var(--line);text-align:center}
+  .footer-logo-area .footer-logo{display:inline-block;max-width:100%;text-decoration:none}
+  .footer-logo-area .footer-logo img{display:block;width:min(100%,1100px);height:auto;object-fit:contain}
+  .footer-logo-area .footer-logo-caption{margin:18px 0 0;color:var(--mute);font-size:11px;letter-spacing:.28em;text-transform:uppercase}
+
+  /* ---------- larger screens ---------- */
+  @media (min-width:760px){
+    .wrap{padding:0 36px}
+    section{padding:120px 0}
+    .split{grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+    .split.wide{grid-template-columns:5fr 7fr}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .facts{grid-template-columns:repeat(4,1fr)}
+    .areas{grid-template-columns:repeat(2,1fr)}
+    .row.two{grid-template-columns:1fr 1fr}
+    .row.two.ticket-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .foot{grid-template-columns:2fr 1fr 1fr}
+    .events li{grid-template-columns:120px 1fr}
+    .events .day{font-size:56px}
+  }
+  @media (min-width:1040px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .ticker div{animation:none}
+  }
+  .nl{padding:56px 0;border-top:0;background:var(--panel);border-bottom:1px solid var(--line)}
+  .nl .wrap{display:grid;grid-template-columns:1fr;gap:24px;align-items:end}
+  .nl h2{font-size:clamp(36px,6vw,64px)}
+  .nl .nl-copy{font-size:clamp(17px,1.8vw,20px);color:var(--ink);margin:14px 0 0;max-width:560px}
+  .nl .nl-act{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+  .nl-fine{font-size:12px;line-height:1.5;color:var(--mute);margin:0;max-width:420px}
+  .nl-fine a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(196,154,69,.5)}
+  .foot-nl{margin-top:44px;padding-top:30px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
+  .foot-nl h3{margin:0 0 6px}
+  .foot-nl p{margin:0}
+  @media (min-width:760px){
+    .nl{padding:64px 0}
+    .nl .wrap{grid-template-columns:7fr 5fr;gap:48px}
+    .nl .nl-act{align-items:flex-end;text-align:right}
+  }
+  /* ---------- legal panels (Impressum / Datenschutz) ---------- */
+  .lp{display:none;position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .lp:target{display:block}
+  .lp .wrap{max-width:760px;padding-top:40px;padding-bottom:80px}
+  .lp-close{display:inline-block;margin-bottom:36px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+  .lp h1{font-size:clamp(44px,9vw,84px);margin-bottom:32px;color:var(--ink)}
+  .lp h2{font-size:clamp(24px,3.4vw,32px);color:var(--gold);margin:40px 0 12px}
+  .lp h3{font-size:20px;color:var(--ink);margin:28px 0 8px}
+  .lp p,.lp li{color:var(--mute);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+  .lp a{color:var(--gold)}
+  .lp .lp-src{font-size:12px;margin-top:48px}
+</style>
+  <script src="/codelet/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoia2V5In0..vrRIsVM59sUntLl3.JeQUKIgwhWJQjQgZIae3aXguXVHdsDRX_X_YJQrLfe1JiNkD1SrRCr3SBPAAPF90iXnNeEgozxUJaNrgbvnfwWOSKqJdRGN4QtwiGWi4dZZrwTRBXvF-Y-yWrXnb663VSy2m0DuZsc1wA-HMBE73zWLnNZqxBxjSj6tLLHG2jM3Kfua4vtXjO7XSeNxQQLCbYRYPhK36BNx59sdvJgdroq-YxawXELa9muqBSZMMkCqgR8IZYw7GQ4RFoKZb3-49wZFEwAY4GvqXTNwgGlV6UGlPXuNS7iYGBej9sYDS6cqIAiAUC-JMkfghTJPZ2Y7bLOoydAGf5drT0T4r_vcgofXSexJRw6osUgd5FoGlY0BjIfX9LucPb32aieBxDdG2Z0pG3ScDJhwHNAuGWV11RwpYRDNKQT9_r5QlTNrS8sOKmy_ATJpLgEk8xdG2muJky6b6uPwMFIpq0Xnnb1Jog8ij6y2NBFbnSlXNqIyGZL_DTz8GQt2Bn0HByA.E1xEAKPR7cpypGS2pVjcSA/data_sdk.js?pin_id=da39e3ae3fefe9f3e8afd68ca4fa4fc3" type="text/javascript"></script>
+  <script src="/codelet/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoia2V5In0..vrRIsVM59sUntLl3.JeQUKIgwhWJQjQgZIae3aXguXVHdsDRX_X_YJQrLfe1JiNkD1SrRCr3SBPAAPF90iXnNeEgozxUJaNrgbvnfwWOSKqJdRGN4QtwiGWi4dZZrwTRBXvF-Y-yWrXnb663VSy2m0DuZsc1wA-HMBE73zWLnNZqxBxjSj6tLLHG2jM3Kfua4vtXjO7XSeNxQQLCbYRYPhK36BNx59sdvJgdroq-YxawXELa9muqBSZMMkCqgR8IZYw7GQ4RFoKZb3-49wZFEwAY4GvqXTNwgGlV6UGlPXuNS7iYGBej9sYDS6cqIAiAUC-JMkfghTJPZ2Y7bLOoydAGf5drT0T4r_vcgofXSexJRw6osUgd5FoGlY0BjIfX9LucPb32aieBxDdG2Z0pG3ScDJhwHNAuGWV11RwpYRDNKQT9_r5QlTNrS8sOKmy_ATJpLgEk8xdG2muJky6b6uPwMFIpq0Xnnb1Jog8ij6y2NBFbnSlXNqIyGZL_DTz8GQt2Bn0HByA.E1xEAKPR7cpypGS2pVjcSA/editing_sdk.js?pin_id=da39e3ae3fefe9f3e8afd68ca4fa4fc3" type="text/javascript"></script>
+  <script src="/codelet/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoia2V5In0..vrRIsVM59sUntLl3.JeQUKIgwhWJQjQgZIae3aXguXVHdsDRX_X_YJQrLfe1JiNkD1SrRCr3SBPAAPF90iXnNeEgozxUJaNrgbvnfwWOSKqJdRGN4QtwiGWi4dZZrwTRBXvF-Y-yWrXnb663VSy2m0DuZsc1wA-HMBE73zWLnNZqxBxjSj6tLLHG2jM3Kfua4vtXjO7XSeNxQQLCbYRYPhK36BNx59sdvJgdroq-YxawXELa9muqBSZMMkCqgR8IZYw7GQ4RFoKZb3-49wZFEwAY4GvqXTNwgGlV6UGlPXuNS7iYGBej9sYDS6cqIAiAUC-JMkfghTJPZ2Y7bLOoydAGf5drT0T4r_vcgofXSexJRw6osUgd5FoGlY0BjIfX9LucPb32aieBxDdG2Z0pG3ScDJhwHNAuGWV11RwpYRDNKQT9_r5QlTNrS8sOKmy_ATJpLgEk8xdG2muJky6b6uPwMFIpq0Xnnb1Jog8ij6y2NBFbnSlXNqIyGZL_DTz8GQt2Bn0HByA.E1xEAKPR7cpypGS2pVjcSA/resizing_sdk.js?pin_id=da39e3ae3fefe9f3e8afd68ca4fa4fc3" type="text/javascript"></script>
+ <style>@font-face{font-family:'YACgESME5ew,0';src:url('_assets/fonts/YACgESME5ew/0/aea6dd3abd9fd93e88e4c2e128f029ec.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:'YACgESME5ew,0';src:url('_assets/fonts/YACgESME5ew/0/6bdbd696ecc05c3c728a1d1dd04a814c.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:'YAFdJjTk5UU,1';src:url('_assets/fonts/YAFdJjTk5UU/1/a420aa77602626087dca4f961ddc5c97.woff') format('woff');font-weight:500;font-style:italic;font-display:swap}@font-face{font-family:'YAFdJjTk5UU,1';src:url('_assets/fonts/YAFdJjTk5UU/1/7ed0bdd08c4ec1808032d14e03248e76.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:'YAFdJjTk5UU,1';src:url('_assets/fonts/YAFdJjTk5UU/1/e8921ef923909da1cf75f53e73daf276.woff') format('woff');font-weight:700;font-style:italic;font-display:swap}@font-face{font-family:'YAFdJjTk5UU,1';src:url('_assets/fonts/YAFdJjTk5UU/1/42c7667bd4297ee76f0709726f671295.woff') format('woff');font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:'YAFdJjTk5UU,1';src:url('_assets/fonts/YAFdJjTk5UU/1/0d65a5238179ac1e33f0b51653c0612e.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:'YAFdJjTk5UU,1';src:url('_assets/fonts/YAFdJjTk5UU/1/328c351ecca270c046eda43943cc73a2.woff') format('woff');font-weight:400;font-style:italic;font-display:swap}</style></head>
+ <body>
+  <!-- ======================================================================
+     NAVIGATION
+     To use the gold logo file instead of text: replace the word SLAP'D below
+     with <img src="YOUR-LOGO" alt="Slap'd" style="height:38px;width:auto">
+     ====================================================================== -->
+  <header class="nav">
+   <div class="wrap">
+    <a class="logo" href="#top">SLAP'D</a>
+    <nav aria-label="Main">
+     <ul>
+      <li><a href="#space">The Space</a></li>
+      <li><a href="#culture">Culture</a></li>
+      <li><a href="#calendar">Calendar</a></li>
+      <li><a href="#floorplan">Floor Plan</a></li>
+      <li><a href="#reels">Reels</a></li>
+      <li><a class="cta" href="#book">Book the Space</a></li>
+     </ul>
+    </nav>
+   </div>
+  </header>
+  <main id="top">
+   <!-- ======================================================================
+     HERO
+     ====================================================================== -->
+   <section class="hero">
+    <div class="bg">
+     <!-- PHOTO 01 · Hero · landscape, at least 2400 x 1350 px. Best: a wide shot of the room with people in it. -->
+     <img alt="Inside Slap'd on an event night" src="_assets/MAHanEzzNo0/1">
+    </div>
+    <div class="wrap">
+     <p class="kicker">Revaler Str. 17 · Berlin-Friedrichshain</p>
+     <h1>Not just a bar. <span>A place to experience culture.</span></h1>
+     <p class="lead">Live music, poetry, murder mysteries, art, sport and community, under one roof. Come for a drink. Stay because something is happening.</p>
+     <div class="actions">
+      <a class="btn solid" href="#book">Book the space</a> <a class="btn" href="#calendar">What's going on</a>
+     </div>
+    </div>
+   </section>
+   <!-- TICKER · the list is written twice on purpose so the loop is seamless. Edit both halves. -->
+   <div class="ticker" aria-hidden="true">
+    <div>
+     <span>Live Music</span><span>Poetry</span><span>Murder Mystery</span><span>Art</span><span>Dance</span><span>Sport</span><span>Fitness</span><span>Community</span> <span>Live Music</span><span>Poetry</span><span>Murder Mystery</span><span>Art</span><span>Dance</span><span>Sport</span><span>Fitness</span><span>Community</span>
+    </div>
+   </div>
+   <!-- NEWSLETTER · top of page. To change the promise, edit the sentence in class="nl-copy". -->
+   <section class="nl" id="newsletter" aria-labelledby="nl-title">
+    <div class="wrap">
+     <div>
+      <p class="kicker">The Slap'd Newsletter</p>
+      <h2 id="nl-title">First to <span class="gold">know.</span></h2>
+      <p class="nl-copy">Twice a month: what's on at Slap'd, before it hits Instagram.</p>
+     </div>
+     <div class="nl-act">
+      <a class="btn solid" href="https://slap-d.eo.page/newsletter" target="_blank" rel="noopener">Get the newsletter</a>
+      <p class="nl-fine">Free. You confirm by email before anything arrives, and you can unsubscribe in one click. How we use your data: <a href="#datenschutz">Datenschutz</a>.</p>
+     </div>
+    </div>
+   </section>
+   <!-- ======================================================================
+     01 · THE SPACE
+     ====================================================================== -->
+   <section id="space" style="padding:96px 0;border-top:1px solid #2b2823;background:#0b0b0c">
+    <style>
+    .orml{max-width:1180px;margin:0 auto;padding:0 20px;color:#EFEAE0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+    .orml-k{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#C49A45;margin:0 0 18px}
+    .orml h2{font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(40px,8vw,92px);line-height:.95;margin:0}
+    .orml h2 span{color:#C49A45}
+    .orml-lead{font-size:clamp(18px,2.2vw,22px);line-height:1.5;max-width:760px;margin:26px 0 12px}
+    .orml-body{color:#A29C90;font-size:17px;line-height:1.6;max-width:760px;margin:0 0 40px}
+    .orml-img{position:relative;width:100%;aspect-ratio:2408/1500;overflow:hidden;border:1px solid #2b2823;background:#141312}
+    .orml-img img{display:block;width:100%;height:100%;object-fit:cover}
+    .orml-cap{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#A29C90;margin-top:12px}
+    .orml-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#2b2823;border:1px solid #2b2823;margin-top:40px}
+    .orml-facts div{background:#0b0b0c;padding:20px}
+    .orml-facts b{display:block;font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:32px;color:#C49A45;text-transform:uppercase;line-height:1.05}
+    .orml-facts small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#A29C90}
+    @media(min-width:760px){.orml{padding:0 36px}.orml-facts{grid-template-columns:repeat(4,1fr)}}
+  </style>
+    <div class="orml">
+     <p class="orml-k">01 / The Space</p>
+     <h2>One room. <span>Many lives.</span></h2>
+     <p class="orml-lead">By day, a bright, art-filled room on Revaler Straße. By night, a red-lit bar, a stage, a dance floor or a crime scene.</p>
+     <p class="orml-body">The programme changes every week, and the room changes with it. Light, layout and sound are set up around what is happening, not the other way round. The bar is very good. It is also the least interesting thing about us.</p>
+     <div class="orml-img">
+      <img id="space-photo" src="_assets/MAHanr8oeww/1" alt="Slap'd from the same angle by day and by night" loading="lazy" class="canva-image">
+     </div>
+     <div class="orml-cap">
+      <span>Day</span><span>Night</span>
+     </div>
+     <div class="orml-facts">
+      <div>
+       <b>200</b><small>Guests standing</small>
+      </div>
+      <div>
+       <b>70</b><small>Seated</small>
+      </div>
+      <div>
+       <b>2</b><small>Bookable areas</small>
+      </div>
+      <div>
+       <b>Wed to Sat</b><small>Open</small>
+      </div>
+     </div>
+    </div>
+   </section>
+   <!-- ======================================================================
+     02 · CULTURE (past events and concepts)
+     Each card = one <article>. Copy a whole article to add a card, delete one to remove it.
+     ====================================================================== -->
+   <section id="culture">
+    <div class="wrap">
+     <div class="head">
+      <p class="kicker">02 / What happens here</p>
+      <h2>Come for the drink. <span class="gold">Stay for the plot.</span></h2>
+     </div>
+     <div class="cards">
+      <article class="card">
+       <div class="frame r45">
+        <!-- PHOTO 03 · Murder mystery · portrait 4:5, 1200 x 1500 px -->
+        <img alt="Guests in character at a Slap'd murder mystery night" src="_assets/MAHanVF3hHI/1">
+       </div>
+       <div class="body">
+        <p class="tag">New concept</p>
+        <h3>The Whodunnit Cocktail Party</h3>
+        <p><canva-richtext style="display:contents"></canva-richtext></p>
+        <p style="color:#a29c90;text-align:start;direction:ltr;font-size:16px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'"><span style="font-kerning:normal">You do not watch the story. You are a suspect in it. Every guest gets a character, a secret to protect and goals to hit, then spends the night working the room to solve the case. Latest file: the Ross Green University Conspiracy.</span></p>
+        <p></p>
+       </div>
+      </article>
+      <article class="card">
+       <div class="frame r45">
+        <!-- PHOTO 04 · Poetry · portrait 4:5, 1200 x 1500 px -->
+        <img alt="A poet on stage at Sticks and Stones Poetry Night" src="_assets/MAHanfzF6RY/1">
+       </div>
+       <div class="body">
+        <p class="tag">Spoken word</p>
+        <h3>Sticks and Stones Poetry Night</h3>
+        <p><canva-richtext style="display:contents"></canva-richtext></p>
+        <p style="color:#a29c90;text-align:start;direction:ltr;font-size:16px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'"><span style="font-kerning:normal">One mic, a quiet room and words that land. Berlin poets and first-timers share the same stage, and the audience is close enough to feel every line.</span></p>
+        <p></p>
+       </div>
+      </article>
+      <article class="card">
+       <div class="frame r45">
+        <!-- PHOTO 05 · Live music · portrait 4:5, 1200 x 1500 px -->
+        <img alt="A band playing live at Slap'd" src="_assets/MAHamzFooGs/1">
+       </div>
+       <div class="body">
+        <p class="tag">On stage</p>
+        <h3>Live Music</h3>
+        <p><canva-richtext style="display:contents"></canva-richtext></p>
+        <p style="color:#a29c90;text-align:start;direction:ltr;font-size:16px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'"><span style="font-kerning:normal">Bands, singers and DJs at arm's length. No barrier, no bad seat. From local tal</span><span style="font-kerning:normal">ents like </span><span style="font-kerning:normal">So Far Sound and Ronis Goliath </span><span style="font-kerning:normal">to international stars Wiz The MC, bees and honey, and Scotts Maphusa, the Slap'd </span><span style="font-kerning:normal">stage is versatile and intimate.</span><span style="white-space:pre-wrap;font-kerning:normal"> </span></p>
+        <p></p>
+       </div>
+      </article>
+      <article class="card">
+       <div class="frame r45">
+        <!-- PHOTO 06 · Panda Nation · portrait 4:5, 1200 x 1500 px -->
+        <img alt="The dance floor at Panda Nation" src="_assets/MAHandTSL_8/1">
+       </div>
+       <div class="body">
+        <p class="tag">Every Wednesday</p>
+        <h3>Panda Nation</h3>
+        <p><canva-richtext style="display:contents"></canva-richtext></p>
+        <p style="color:#a29c90;text-align:start;direction:ltr;font-size:16px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'"><span style="font-kerning:normal">Afrobeat, Amapiano, Dancehall, Hip-Hop and Soca, midweek, from 7 </span><span style="font-kerning:normal">PM. The night that turns Wednesday into the weekend.</span></p>
+        <p></p>
+       </div>
+      </article>
+      <article class="card">
+       <div class="frame r45">
+        <!-- PHOTO 07 · Community run / fitness · portrait 4:5, 1200 x 1500 px -->
+        <img id="community-run-image" alt="The Slap'd Saturday community run" src="_assets/MAHanLzfl0A/1" style="object-fit:contain" loading="lazy" class="canva-image">
+       </div>
+       <div class="body">
+        <p class="tag">Every Saturday</p>
+        <h3>Community Run and Fitness</h3>
+        <p><canva-richtext style="display:contents"></canva-richtext></p>
+        <p style="color:#a29c90;text-align:start;direction:ltr;font-size:16px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'"><span style="font-kerning:normal">Culture is also what you do together in daylight. We meet at Slap'd, run as a group at a pace that leaves nobody behind, and train with our community coach.</span></p>
+        <p></p>
+       </div>
+      </article>
+      <article class="card">
+       <div class="frame r45">
+        <!-- PHOTO 08 · Art / Pitch a Friend / other formats · portrait 4:5, 1200 x 1500 px -->
+        <img alt="An art and social night at Slap'd" src="_assets/MAHamyBi48Y/1">
+       </div>
+       <div class="body">
+        <p class="tag">Art and social</p>
+        <h3>Pitch a Friend, MASQ HQ and more</h3>
+        <p><canva-richtext style="display:contents"></canva-richtext></p>
+        <p style="color:#a29c90;text-align:start;direction:ltr;font-size:16px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'"><span style="font-kerning:normal">Exhibitions, themed nights and formats you will not find on another calendar. At Pitch a Friend you take the mic and make the case for your single friend. Donation based.</span></p>
+        <p></p>
+       </div>
+      </article>
+     </div>
+    </div>
+   </section>
+   <!-- ======================================================================
+     03 · CALENDAR
+     MONTHLY UPDATE = 2 steps:
+       a) swap PHOTO 09 for the new month's calendar poster
+       b) edit the list below. Each event = one <li>. Copy, paste, change.
+     ====================================================================== -->
+   <!-- 03 / CALENDAR · built in code.
+  MONTHLY UPDATE: change the month name, then edit the day list.
+  Day 1 needs grid-column-start = its weekday (Mon=1 … Sun=7).
+  Event day: <b>date<i>weekday</i></b> + <div class="cal-ev"> time, name, description, optional badge </div>.
+  Private booking: give the <li> the extra class "cal-pv". -->
+   <section id="calendar" style="padding:96px 0;border-top:1px solid #2b2823;background:#0b0b0c">
+    <style>
+#calendar .cal{max-width:1180px;margin:0 auto;padding:0 20px;color:#EFEAE0}
+#calendar .cal-k{font:600 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif !important;letter-spacing:.24em !important;text-transform:uppercase;color:#C49A45 !important;margin:0 0 18px}
+#calendar .cal h2{font-family:"Anton","Bebas Neue",Impact,"DIN Condensed","Arial Narrow",sans-serif !important;font-weight:400 !important;text-transform:uppercase;font-size:clamp(40px,8vw,92px) !important;line-height:.95 !important;margin:0;color:#EFEAE0 !important}
+#calendar .cal h2 span{color:#C49A45 !important}
+#calendar .cal-tag{font:600 13px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#A29C90;margin:18px 0 30px}
+#calendar .cal-wk,#calendar .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0;list-style:none;margin:0;padding:0}
+#calendar .cal-wk{border:1px solid #2b2823;border-bottom:0}
+#calendar .cal-wk li{font:600 11px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#A29C90;padding:12px 10px;background:#141312}
+#calendar .cal-grid{border-top:1px solid #2b2823;border-left:1px solid #2b2823}
+#calendar .cal-d{border-right:1px solid #2b2823;border-bottom:1px solid #2b2823;background:#141312;min-height:150px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px}
+#calendar .cal-e{background:#0f0e0d}
+#calendar .cal-d > b{font-family:"Anton","Bebas Neue",Impact,"DIN Condensed","Arial Narrow",sans-serif !important;font-weight:400 !important;font-size:28px !important;line-height:1 !important;color:#EFEAE0 !important}
+#calendar .cal-e > b{color:#4d4943 !important}
+#calendar .cal-d > b i{display:none;font-style:normal}
+#calendar .cal-ev{border-left:2px solid #C49A45;padding:2px 0 2px 8px;display:flex;flex-direction:column;gap:3px}
+#calendar .cal-ev time{font:600 11px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif !important;letter-spacing:.08em;text-transform:uppercase;color:#C49A45 !important}
+#calendar .cal-ev strong{font-family:"Anton","Bebas Neue",Impact,"DIN Condensed","Arial Narrow",sans-serif !important;font-weight:400 !important;font-size:19px !important;line-height:1.05 !important;text-transform:uppercase;letter-spacing:.02em;color:#EFEAE0 !important}
+#calendar .cal-ev span{font:400 12px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif !important;color:#A29C90 !important}
+#calendar .cal-ev span a{color:#C49A45 !important;text-decoration:none;border-bottom:1px solid rgba(196,154,69,.5)}
+#calendar .cal-ev em{align-self:flex-start;font:700 10px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif !important;font-style:normal !important;letter-spacing:.14em;text-transform:uppercase;background:#C49A45;color:#0b0b0c !important;padding:5px 7px;margin-top:3px}
+#calendar .cal-pv{background:#0f0e0d}
+#calendar .cal-pv > b{color:#6d675d !important}
+#calendar .cal-pv .cal-ev{border-left:2px dashed #6d675d}
+#calendar .cal-pv .cal-ev time,#calendar .cal-pv .cal-ev strong{color:#8a8479 !important}
+#calendar .cal-sh{margin:2px 0 0;padding:6px 8px;border:1px solid rgba(196,154,69,.55);font:600 11px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif !important;color:#EFEAE0 !important;letter-spacing:.04em}
+#calendar .cal-sh span{color:#C49A45 !important;margin-right:4px}
+#calendar .cal-wkly{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#2b2823;border:1px solid #2b2823;margin:0 0 28px}
+#calendar .cal-wkly div{background:#141312;padding:18px 18px 20px}
+#calendar .cal-wkly small{display:block;font:600 11px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#C49A45;margin-bottom:8px}
+#calendar .cal-wkly strong{display:block;font-family:"Anton","Bebas Neue",Impact,"DIN Condensed","Arial Narrow",sans-serif !important;font-weight:400 !important;font-size:24px !important;line-height:1.05 !important;text-transform:uppercase;letter-spacing:.02em;color:#EFEAE0 !important;margin-bottom:6px}
+#calendar .cal-wkly span{display:block;font:400 13px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#A29C90}
+#calendar .cal-foot{margin:22px 0 0;font:400 15px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#A29C90}
+#calendar .cal-foot a{color:#C49A45;text-decoration:none;border-bottom:1px solid rgba(196,154,69,.5)}
+@media (min-width:760px){#calendar .cal{padding:0 36px}}
+@media (max-width:759px){
+  #calendar .cal-wk{display:none}
+  #calendar .cal-wkly{grid-template-columns:1fr}
+  #calendar .cal-d > .cal-sh{grid-column:2;justify-self:start}
+  #calendar .cal-sh{font-size:12px !important}
+  #calendar .cal-grid{display:block;border:0;border-top:1px solid #2b2823}
+  #calendar .cal-d{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 16px;min-height:0;padding:18px 4px;border-right:0;border-bottom:1px solid #2b2823;background:none}
+  #calendar .cal-d.cal-e{display:none}
+  #calendar .cal-d > b{grid-column:1;grid-row:1 / span 9;align-self:start;font-size:42px !important;line-height:.9 !important}
+  #calendar .cal-d > .cal-ev{grid-column:2}
+  #calendar .cal-d > .cal-ev + .cal-ev{margin-top:14px}
+  #calendar .cal-d > b i{display:block;font:600 11px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#A29C90;margin-top:6px}
+  #calendar .cal-ev strong{font-size:24px !important}
+  #calendar .cal-ev span{font-size:14px !important}
+  #calendar .cal-ev time{font-size:12px !important}
+}
+</style>
+    <div class="cal">
+     <p class="cal-k">03 / Calendar</p>
+     <h2>December <span>2026</span></h2>
+     <p class="cal-tag">Good nights. Different rhythms. One meeting place.</p>
+     <div class="cal-wkly">
+      <div>
+       <small>Wednesdays · from 19:00</small><strong>Panda Nation + Social Hour</strong><span>Free open DJ workshop with Deejay Highscore, 19:00–20:00, then the party until late. Social Hour, our happy hour, 19:00–21:00: long-drink specials and an alcohol-free option.</span>
+      </div>
+      <div>
+       <small>Thursdays · from 19:00</small><strong>Home Before Dark + Social Hour</strong><span>After-work drinks and music: R&amp;B, soul &amp; melodic hip-hop. Free entry. Social Hour, our happy hour, 19:00–21:00: wine specials and an alcohol-free option.</span>
+      </div>
+      <div>
+       <small>Saturdays · 11:00–13:00</small><strong>Run Club + Fit to the Beat</strong><span>A community run and a workout set to music.</span>
+      </div>
+     </div>
+     <ul class="cal-wk">
+      <li>Mon</li>
+      <li>Tue</li>
+      <li>Wed</li>
+      <li>Thu</li>
+      <li>Fri</li>
+      <li>Sat</li>
+      <li>Sun</li>
+     </ul>
+     <ol class="cal-grid">
+      <li class="cal-d cal-e" style="grid-column-start:2"><b>1</b></li>
+      <li class="cal-d"><b>2<i>Wed</i></b>
+       <div class="cal-ev">
+        <time>Workshop 19:00 · party until late</time><strong>Panda Nation</strong><span>Free open DJ workshop with Deejay Highscore, then Afrobeats, amapiano, dancehall, hip-hop &amp; soca.</span><em>Every Wednesday · workshop free</em>
+       </div>
+       <p class="cal-sh"><span>19:00–21:00</span> Social Hour · happy hour</p></li>
+      <li class="cal-d"><b>3<i>Thu</i></b>
+       <div class="cal-ev">
+        <time>19:00</time><strong>Home Before Dark</strong><span>After-work drinks and music: R&amp;B, soul &amp; melodic hip-hop. Not too late.</span><em>Free entry</em>
+       </div>
+       <p class="cal-sh"><span>19:00–21:00</span> Social Hour · happy hour</p></li>
+      <li class="cal-d"><b>4<i>Fri</i></b>
+       <div class="cal-ev">
+        <time>21:00</time><strong>Private celebration</strong><span>Want the room for your own night? <a href="#book">Contact us about your private booking</a>.</span>
+       </div></li>
+      <li class="cal-d"><b>5<i>Sat</i></b>
+       <div class="cal-ev">
+        <time>11:00 – 13:00</time><strong>Run Club + Fit to the Beat</strong><span>A community run and a workout set to music.</span><em>Every Saturday</em>
+       </div>
+       <div class="cal-ev">
+        <time>Class 19:00 · music from 21:00</time><strong>KizKonpa Night</strong><span>The final party of 2026. Konpa class with Nana &amp; Alicia, then DJ Bobby Mix.</span><em>Tickets from €10</em>
+       </div></li>
+      <li class="cal-d cal-e"><b>6</b></li>
+      <li class="cal-d cal-e"><b>7</b></li>
+      <li class="cal-d cal-e"><b>8</b></li>
+      <li class="cal-d"><b>9<i>Wed</i></b>
+       <div class="cal-ev">
+        <time>Workshop 19:00 · party until late</time><strong>Panda Nation</strong><span>Free open DJ workshop with Deejay Highscore, then Afrobeats, amapiano, dancehall, hip-hop &amp; soca.</span><em>Every Wednesday · workshop free</em>
+       </div>
+       <p class="cal-sh"><span>19:00–21:00</span> Social Hour · happy hour</p></li>
+      <li class="cal-d"><b>10<i>Thu</i></b>
+       <div class="cal-ev">
+        <time>19:00</time><strong>Home Before Dark</strong><span>After-work drinks and music: R&amp;B, soul &amp; melodic hip-hop. Not too late.</span><em>Free entry</em>
+       </div>
+       <p class="cal-sh"><span>19:00–21:00</span> Social Hour · happy hour</p></li>
+      <li class="cal-d"><b>11<i>Fri</i></b>
+       <div class="cal-ev">
+        <time>21:00</time><strong>We Dance Together Vol. 2</strong><span>Afro rhythms run through electronic music. The second edition.</span><em>Tickets from €7</em>
+       </div></li>
+      <li class="cal-d"><b>12<i>Sat</i></b>
+       <div class="cal-ev">
+        <time>11:00 – 13:00</time><strong>Run Club + Fit to the Beat</strong><span>A community run and a workout set to music.</span><em>Every Saturday</em>
+       </div>
+       <div class="cal-ev">
+        <time>18:00 – 20:00</time><strong>Rumba Abierta</strong><span>An open rumba: drums, voices and a circle anyone can step into.</span><em>€7</em>
+       </div>
+       <div class="cal-ev">
+        <time>21:00</time><strong>Jera Night</strong><span>Music, dance, Habesha food &amp; culture.</span><em>€3 with registration</em>
+       </div></li>
+      <li class="cal-d cal-e"><b>13</b></li>
+      <li class="cal-d cal-e"><b>14</b></li>
+      <li class="cal-d cal-e"><b>15</b></li>
+      <li class="cal-d"><b>16<i>Wed</i></b>
+       <div class="cal-ev">
+        <time>Workshop 19:00 · party until late</time><strong>Panda Nation</strong><span>Free open DJ workshop with Deejay Highscore, then Afrobeats, amapiano, dancehall, hip-hop &amp; soca.</span><em>Every Wednesday · workshop free</em>
+       </div>
+       <p class="cal-sh"><span>19:00–21:00</span> Social Hour · happy hour</p></li>
+      <li class="cal-d"><b>17<i>Thu</i></b>
+       <div class="cal-ev">
+        <time>Doors 18:30 · show 19:30</time><strong>Unpopular Opinion</strong><span>Part of Home Before Dark. Say the thing, then defend it: presenters bring their take to the mic.</span><em>Donation based</em>
+       </div>
+       <div class="cal-ev">
+        <time>After the show</time><strong>Home Before Dark</strong><span>The party starts once Unpopular Opinion wraps: R&amp;B, soul &amp; melodic hip-hop.</span><em>Free entry</em>
+       </div>
+       <p class="cal-sh"><span>19:00–21:00</span> Social Hour · happy hour</p></li>
+      <li class="cal-d"><b>18<i>Fri</i></b>
+       <div class="cal-ev">
+        <time>20:00</time><strong>Afro-Salsa: Champeta Africana</strong><span>With Tony Afro. Salsa meets the sounds of Congo.</span><em>Tickets at the door</em>
+       </div></li>
+      <li class="cal-d"><b>19<i>Sat</i></b>
+       <div class="cal-ev">
+        <time>11:00 – 13:00</time><strong>Run Club + Fit to the Beat</strong><span>A community run and a workout set to music.</span><em>Every Saturday</em>
+       </div>
+       <div class="cal-ev">
+        <time>22:00</time><strong>The Link Up</strong><span>Afrobeats, amapiano, bachata &amp; reggaeton with DJ Juliany LSP and Sound by Silas.</span><em>€8 presale · €20 door</em>
+       </div></li>
+      <li class="cal-d cal-e"><b>20</b></li>
+      <li class="cal-d cal-e"><b>21</b></li>
+      <li class="cal-d cal-e"><b>22</b></li>
+      <li class="cal-d cal-pv"><b>23<i>Wed</i></b>
+       <div class="cal-ev">
+        <strong>Closed for the holidays</strong>
+       </div></li>
+      <li class="cal-d cal-pv"><b>24<i>Thu</i></b>
+       <div class="cal-ev">
+        <strong>Closed for the holidays</strong>
+       </div></li>
+      <li class="cal-d cal-pv"><b>25<i>Fri</i></b>
+       <div class="cal-ev">
+        <strong>Closed for the holidays</strong>
+       </div></li>
+      <li class="cal-d cal-pv"><b>26<i>Sat</i></b>
+       <div class="cal-ev">
+        <strong>Closed for the holidays</strong>
+       </div></li>
+      <li class="cal-d cal-e"><b>27</b></li>
+      <li class="cal-d cal-e"><b>28</b></li>
+      <li class="cal-d cal-e"><b>29</b></li>
+      <li class="cal-d"><b>30<i>Wed</i></b>
+       <div class="cal-ev">
+        <time>Workshop 19:00 · party until late</time><strong>Panda Nation</strong><span>Free open DJ workshop with Deejay Highscore, then Afrobeats, amapiano, dancehall, hip-hop &amp; soca.</span><em>Every Wednesday · workshop free</em>
+       </div>
+       <p class="cal-sh"><span>19:00–21:00</span> Social Hour · happy hour</p></li>
+      <li class="cal-d"><b>31<i>Thu</i></b>
+       <div class="cal-ev">
+        <time>20:00 – late</time><strong>Afro-Salsa: New Year's Eve</strong><span>Close the year on the dancefloor with Raul Payares.</span><em>Tickets at the door</em>
+       </div></li>
+     </ol>
+     <p class="cal-foot">Tickets &amp; RSVP: <a href="https://linktr.ee/slapdberlin" target="_blank" rel="noopener">linktr.ee/slapdberlin</a></p>
+    </div>
+   </section>
+   <!-- ======================================================================
+     04 · FLOOR PLAN
+     ====================================================================== -->
+   <section id="floorplan">
+    <div class="wrap">
+     <div class="head">
+      <p class="kicker">04 / Floor plan</p>
+      <h2>Know the room <span class="gold">before you book it.</span></h2>
+      <p class="lead" style="margin-top:24px">The layout is flexible. Tell us what you are planning and we will show you how the room sets up for it.</p>
+     </div>
+     <div class="frame rPlan">
+      <!-- SLAP'D FLOOR PLAN · section 04 -->
+      <style>.frame.rPlan:has(#slapd-floorplan-svg){aspect-ratio:auto;overflow:visible}</style>
+      <div style="width:100%;max-width:560px;margin:0 auto;background:#0f0e0d;border:1px solid #2b2823">
+       <svg id="slapd-floorplan-svg" xmlns="http://www.w3.org/2000/svg" viewBox="150 225 1000 1800" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:auto;max-width:100%" role="img" aria-label="Floor plan of Slap'd: main room with stage, DJ booth, bar and a lounge of bookable tables, restrooms and back of house at the rear">
+        <defs>
+         <pattern id="fp-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="14" stroke="#EFEAE0" stroke-opacity=".13" stroke-width="2" />
+         </pattern>
+         <pattern id="fp-gold" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="12" stroke="#C49A45" stroke-opacity=".45" stroke-width="2" />
+         </pattern>
+         <style> .fp-t{font-family:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;fill:#EFEAE0;text-anchor:middle;letter-spacing:.22em;font-weight:600} .fp-s{font-family:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;fill:#A29C90;text-anchor:middle;letter-spacing:.14em} .fp-g{fill:#C49A45} .fp-d{font-family:Anton,"Bebas Neue",Impact,"DIN Condensed","Avenir Next Condensed","Roboto Condensed","DejaVu Sans Condensed","Arial Narrow",sans-serif;font-weight:700} </style>
+        </defs>
+        <rect x="150" y="225" width="1000" height="1800" fill="#0f0e0d" /> <polygon points="180.0,1865.0 1123.0,1865.0 1123.0,251.0 860.0,323.0 860.0,280.0 180.0,446.0" fill="#EFEAE0" /> <polygon points="205,1822 1083.0,1822 1083.0,292.0 835.0,360.0 835.0,317.0 205,470.0" fill="#191816" /> <polygon points="546.0,739.0 1083.0,739.0 1083.0,292.0 835.0,360.0 835.0,317.0 625.0,368.0 625.0,549.0 546.0,549.0" fill="#EFEAE0" fill-opacity=".06" /> <rect x="215.0" y="1472.0" width="371" height="338" fill="#C49A45" fill-opacity=".16" stroke="#C49A45" stroke-width="3" /> <text x="400.0" y="1644.0" class="fp-t" font-size="54"> STAGE </text> <text x="400.0" y="1692.0" class="fp-s" font-size="28"> FLEXIBLE FLOOR </text> <path d="M205,1152.0 H326.0 V1227.0 Q265.5,1279.0 205,1227.0 Z" fill="#C49A45" fill-opacity=".16" stroke="#C49A45" stroke-width="3" /> <circle cx="241.0" cy="1187.0" r="13" fill="none" stroke="#C49A45" stroke-width="3" /><circle cx="290.0" cy="1187.0" r="13" fill="none" stroke="#C49A45" stroke-width="3" /> <text x="265.0" y="1322.0" class="fp-t" font-size="38"> DJ </text> <path d="M326.0,1132.0 H611.0 V992.0 H704.0 V1218.0 H326.0 Z" fill="#EFEAE0" fill-opacity=".1" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="3" /> <rect x="363.0" y="918.0" width="173" height="52" fill="#EFEAE0" fill-opacity=".1" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="3" /> <text x="470.0" y="1077.0" class="fp-t" font-size="56"> BAR </text> <circle cx="504.0" cy="1362.0" r="17" fill="#EFEAE0" /> <circle cx="503.0" cy="894.0" r="17" fill="#EFEAE0" /> <rect x="1005.0" y="862.0" width="72" height="720" fill="#C49A45" /> <text transform="translate(1050.0,1222.0) rotate(-90)" class="fp-t" style="fill:#0f0e0d;letter-spacing:.3em" font-size="36"> LOUNGE </text> <rect x="920.0" y="1507.0" width="62" height="60" fill="#C49A45" fill-opacity=".18" stroke="#C49A45" stroke-width="3" /> <rect x="860.0" y="1519.0" width="36" height="36" fill="none" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="2.5" /> <rect x="920.0" y="1402.0" width="62" height="60" fill="#C49A45" fill-opacity=".18" stroke="#C49A45" stroke-width="3" /> <rect x="860.0" y="1414.0" width="36" height="36" fill="none" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="2.5" /> <rect x="920.0" y="1297.0" width="62" height="60" fill="#C49A45" fill-opacity=".18" stroke="#C49A45" stroke-width="3" /> <rect x="860.0" y="1309.0" width="36" height="36" fill="none" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="2.5" /> <rect x="920.0" y="1192.0" width="62" height="60" fill="#C49A45" fill-opacity=".18" stroke="#C49A45" stroke-width="3" /> <rect x="860.0" y="1204.0" width="36" height="36" fill="none" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="2.5" /> <rect x="920.0" y="1087.0" width="62" height="60" fill="#C49A45" fill-opacity=".18" stroke="#C49A45" stroke-width="3" /> <rect x="860.0" y="1099.0" width="36" height="36" fill="none" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="2.5" /> <rect x="920.0" y="982.0" width="62" height="60" fill="#C49A45" fill-opacity=".18" stroke="#C49A45" stroke-width="3" /> <rect x="860.0" y="994.0" width="36" height="36" fill="none" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="2.5" /> <rect x="920.0" y="877.0" width="62" height="60" fill="#C49A45" fill-opacity=".18" stroke="#C49A45" stroke-width="3" /> <rect x="860.0" y="889.0" width="36" height="36" fill="none" stroke="#EFEAE0" stroke-opacity=".75" stroke-width="2.5" /> <text x="735.0" y="1497.0" class="fp-s" style="fill:#C49A45" font-size="28"> BOOKABLE </text> <text x="735.0" y="1532.0" class="fp-s" style="fill:#C49A45" font-size="28"> TABLES </text> <path d="M837.0,1515.0 H855.0" stroke="#C49A45" stroke-width="2" /> <rect x="891.0" y="750.0" width="154.0" height="75.0" fill="none" stroke="#EFEAE0" stroke-opacity=".6" stroke-width="2.5" /> <line x1="908.1" y1="750.0" x2="908.1" y2="825.0" stroke="#EFEAE0" stroke-opacity=".45" stroke-width="2" /> <line x1="925.2" y1="750.0" x2="925.2" y2="825.0" stroke="#EFEAE0" stroke-opacity=".45" stroke-width="2" /> <line x1="942.3" y1="750.0" x2="942.3" y2="825.0" stroke="#EFEAE0" stroke-opacity=".45" stroke-width="2" /> <line x1="959.4" y1="750.0" x2="959.4" y2="825.0" stroke="#EFEAE0" stroke-opacity=".45" stroke-width="2" /> <line x1="976.6" y1="750.0" x2="976.6" y2="825.0" stroke="#EFEAE0" stroke-opacity=".45" stroke-width="2" /> <line x1="993.7" y1="750.0" x2="993.7" y2="825.0" stroke="#EFEAE0" stroke-opacity=".45" stroke-width="2" /> <line x1="1010.8" y1="750.0" x2="1010.8" y2="825.0" stroke="#EFEAE0" stroke-opacity=".45" stroke-width="2" /> <line x1="1027.9" y1="750.0" x2="1027.9" y2="825.0" stroke="#EFEAE0" stroke-opacity=".45" stroke-width="2" /> <polyline points="205,912.0 260.0,912.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="347.0,912.0 618.0,912.0 618.0,739.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="546.0,739.0 635.0,739.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="725.0,739.0 787.0,739.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="867.0,739.0 1083.0,739.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="546.0,739.0 546.0,549.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="546.0,549.0 795.0,549.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="865.0,549.0 875.0,549.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="765.0,739.0 765.0,549.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="875.0,739.0 875.0,647.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="875.0,567.0 875.0,350.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <polyline points="625.0,549.0 625.0,368.0" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="square" /> <rect x="283.0" y="1822" width="446" height="43" fill="#0f0e0d" /> <line x1="283.0" y1="1836.0" x2="729.0" y2="1836.0" stroke="#EFEAE0" stroke-width="3" /><line x1="283.0" y1="1851.0" x2="729.0" y2="1851.0" stroke="#EFEAE0" stroke-width="3" /> <rect x="850.0" y="1822" width="221" height="43" fill="#0f0e0d" /> <line x1="850.0" y1="1822" x2="850.0" y2="1712.0" stroke="#EFEAE0" stroke-opacity=".8" stroke-width="3" /> <path d="M850.0,1712.0 A110,110 0 0 1 960.0,1822" fill="none" stroke="#EFEAE0" stroke-opacity=".4" stroke-width="2" stroke-dasharray="6 6" /> <line x1="1071.0" y1="1822" x2="1071.0" y2="1712.0" stroke="#EFEAE0" stroke-opacity=".8" stroke-width="3" /> <path d="M1071.0,1712.0 A110,110 0 0 0 961.0,1822" fill="none" stroke="#EFEAE0" stroke-opacity=".4" stroke-width="2" stroke-dasharray="6 6" /> <line x1="260.0" y1="912.0" x2="260.0" y2="997.0" stroke="#EFEAE0" stroke-opacity=".8" stroke-width="3" /> <path d="M260.0,997.0 A85,85 0 0 1 345.0,912.0" fill="none" stroke="#EFEAE0" stroke-opacity=".4" stroke-width="2" stroke-dasharray="6 6" /> <line x1="635.0" y1="739.0" x2="635.0" y2="827.0" stroke="#EFEAE0" stroke-opacity=".8" stroke-width="3" /> <path d="M635.0,827.0 A88,88 0 0 1 723.0,739.0" fill="none" stroke="#EFEAE0" stroke-opacity=".4" stroke-width="2" stroke-dasharray="6 6" /> <line x1="867.0" y1="739.0" x2="867.0" y2="662.0" stroke="#EFEAE0" stroke-opacity=".8" stroke-width="3" /> <path d="M867.0,662.0 A77,77 0 0 1 790.0,739.0" fill="none" stroke="#EFEAE0" stroke-opacity=".4" stroke-width="2" stroke-dasharray="6 6" /> <polygon points="225.0,468.1 315.0,446.3 315.0,407.3 225.0,429.1" fill="#0f0e0d" /> <line x1="225.0" y1="448.1" x2="315.0" y2="426.3" stroke="#EFEAE0" stroke-width="3" /> <polygon points="15.0,906.0 612.0,906.0 612.0,745.0 540.0,745.0 540.0,543.0 619.5,543.0 619.5,162.0 15.0,162.0" fill="#0f0e0d" /> <text x="600.0" y="1297.0" class="fp-t" font-size="50"> MAIN ROOM </text> <text x="415.0" y="852.0" class="fp-s" font-size="28"> BACK OF HOUSE </text> <text x="655.0" y="632.0" class="fp-t" font-size="38"> WC </text><text x="655.0" y="677.0" class="fp-s" font-size="26"> UNISEX </text> <text x="735.0" y="462.0" class="fp-t" font-size="38"> WC </text><text x="735.0" y="507.0" class="fp-s" font-size="26"> MEN </text> <text x="980.0" y="542.0" class="fp-t" font-size="38"> WC </text><text x="980.0" y="587.0" class="fp-s" font-size="26"> WOMEN </text> <path d="M960.5,1957.0 V1899.0 M944.5,1917.0 L960.5,1895.0 L976.5,1917.0" fill="none" stroke="#C49A45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /> <text x="960.5" y="1997.0" class="fp-t fp-g" style="fill:#C49A45" font-size="40"> ENTRANCE </text> <text x="506.0" y="1927.0" class="fp-s" font-size="28"> WINDOW FRONT </text>
+       </svg>
+      </div>
+     </div>
+     <!-- AREAS · one <li> per area. Replace names, sizes and capacities with the real ones. -->
+     <style>
+  .areas li > b, .areas li > b *{font-family:"Anton","Bebas Neue",Impact,"DIN Condensed","Arial Narrow",sans-serif !important;font-weight:400 !important;font-size:22px !important;line-height:1.1 !important;letter-spacing:.02em !important;text-transform:uppercase !important;color:#C49A45 !important;margin:0 !important}
+  .areas li > span, .areas li > span *{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif !important;font-weight:400 !important;font-size:15px !important;line-height:1.5 !important;letter-spacing:0 !important;text-transform:none !important;color:#A29C90 !important;margin:0 !important}
+  .areas li > b{display:block;margin-bottom:6px !important}
+  .areas .edit{border-bottom:0 !important}
+</style>
+     <ul class="areas">
+      <li><b>Main room</b><span>PA system, DJ controller, mic.</span></li>
+      <li><b>Stage</b><span>Mic, PA system, lights.</span></li>
+      <li><b>Bar</b><span>Full-service bar with coolers, beer tap and cocktail station.</span></li>
+      <li><b>Gallery</b><span>Multiple exhibition walls for art.</span></li>
+     </ul>
+    </div>
+   </section>
+   <!-- ======================================================================
+     05 · HIGHLIGHT REELS
+     Each tile opens a reel on Instagram. For each tile:
+       a) put the reel's link in href="..."
+       b) swap the cover photo (a still frame from the reel works best)
+     ====================================================================== -->
+   <section id="reels">
+    <div class="wrap">
+     <div style="text-align:center;margin:0 0 32px">
+      <p style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#C49A45;margin:0 0 14px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">05 / Highlight reels</p>
+      <h2 style="font-family:'Anton','Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(40px,8vw,92px);line-height:.95;margin:0;color:#EFEAE0">Slap'd <span style="color:#C49A45">Vibe Check</span></h2>
+     </div>
+     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,326px),1fr));gap:18px;align-items:start">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/Dfo3Qdmo81L/" data-instgrm-version="14" style="background:#141312;border:1px solid #2b2823;border-radius:0;margin:0 auto;max-width:540px;width:100%;padding:0">
+       <a href="https://www.instagram.com/reel/Dfo3Qdmo81L/" target="_blank" rel="noopener" style="display:block;padding:56px 20px;text-align:center;color:#C49A45;font:600 13px/1.4 'Helvetica Neue',Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none">▶ Vibe Check 1 · Watch on Instagram</a>
+      </blockquote>
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DfxAPGlIrpI/" data-instgrm-version="14" style="background:#141312;border:1px solid #2b2823;border-radius:0;margin:0 auto;max-width:540px;width:100%;padding:0">
+       <a href="https://www.instagram.com/reel/DfxAPGlIrpI/" target="_blank" rel="noopener" style="display:block;padding:56px 20px;text-align:center;color:#C49A45;font:600 13px/1.4 'Helvetica Neue',Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none">▶ Vibe Check 2 · Watch on Instagram</a>
+      </blockquote>
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/share/GKHoRT_33" data-instgrm-version="14" style="background:#141312;border:1px solid #2b2823;border-radius:0;margin:0 auto;max-width:540px;width:100%;padding:0">
+       <a href="https://www.instagram.com/share/GKHoRT_33" target="_blank" rel="noopener" style="display:block;padding:56px 20px;text-align:center;color:#C49A45;font:600 13px/1.4 'Helvetica Neue',Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none">▶ Vibe Check 3 · Watch on Instagram</a>
+      </blockquote>
+     </div>
+     <p class="note">More on Instagram: <a class="gold" href="https://www.instagram.com/slapdberlin/" target="_blank" rel="noopener">@slapdberlin</a></p>
+    </div>
+   </section>
+   <!-- ======================================================================
+     06 · PRIVATE BOOKINGS + CONTACT FORM
+     The form sends to i-masked@example.de by opening the visitor's own email app
+     with everything pre-filled. No outside service involved.
+     To change the address, search this file for i-masked@example.de (it appears 4 times).
+     ====================================================================== -->
+   <section id="book">
+    <div class="wrap split">
+     <div>
+      <p class="kicker">06 / Private bookings</p>
+      <h2>Make it <span class="gold">yours.</span></h2>
+      <p class="lead" style="margin-top:28px">Hire Slap'd for a night, an afternoon or a full production. You bring the occasion. We bring the room, the bar, the sound and a team that runs events every week.</p>
+      <ul class="ticks">
+       <li>Birthdays, celebrations and private parties</li>
+       <li>Company events, team nights and launches</li>
+       <li>A private murder mystery, written and hosted for your group</li>
+       <li>Concerts, showcases, readings and exhibitions</li>
+       <li>Workshops, classes, film and photo shoots</li>
+      </ul>
+      <p class="note">Prefer email? Write to <a class="gold" href="mailto:i-masked@example.de">i-masked@example.de</a></p>
+     </div>
+     <form id="booking-form" action="mailto:i-masked@example.de" method="post" enctype="text/plain">
+      <div class="row two">
+       <div>
+        <label for="f-name">Name</label><input id="f-name" name="Name" type="text" autocomplete="name" required>
+       </div>
+       <div>
+        <label for="f-email">Email</label><input id="f-email" name="Email" type="email" autocomplete="email" required>
+       </div>
+      </div>
+      <div class="row two">
+       <div>
+        <label for="f-phone">Phone (optional)</label><input id="f-phone" name="Phone" type="tel" autocomplete="tel">
+       </div>
+       <div>
+        <label for="f-date">Preferred date</label><input id="f-date" name="Date" type="date">
+       </div>
+      </div>
+      <div class="row two ticket-fields">
+       <div>
+        <label for="f-guests">Number of guests</label><input id="f-guests" name="Guests" type="number" min="1" inputmode="numeric">
+       </div>
+       <div>
+        <label for="f-type">Type of event</label> <select id="f-type" name="Event type"> <option>Private party</option> <option>Company event</option> <option>Murder mystery</option> <option>Concert or showcase</option> <option>Workshop or class</option> <option>Shoot</option> <option>Something else</option> </select>
+       </div>
+       <div>
+        <label for="f-ticket">Ticketed event?</label><select id="f-ticket" name="Ticketed"><option>Not sure yet</option><option>Yes, we sell tickets</option><option>No, private / free entry</option></select>
+       </div>
+      </div>
+      <div class="row">
+       <div>
+        <label for="f-msg">Tell us about it</label><textarea id="f-msg" name="Message" required></textarea>
+       </div>
+      </div>
+      <button class="btn solid" type="submit">Send enquiry</button>
+      <p class="note">Sending opens your email app with your enquiry ready to go to i-masked@example.de. We reply within <span class="edit">two working days</span>.</p>
+     </form>
+    </div>
+   </section>
+  </main>
+  <!-- ======================================================================
+     FOOTER
+     German law requires an Impressum and a privacy notice on a business site.
+     Link the two items at the bottom to your existing pages or add the text.
+     ====================================================================== -->
+  <footer>
+   <div class="wrap">
+    <div class="foot">
+     <div>
+      <a class="logo" href="#top">SLAP'D</a>
+      <p style="margin-top:14px;max-width:360px">A multi-format cultural venue in Berlin. Music, art, poetry, mystery, sport and community.</p>
+     </div>
+     <div>
+      <h3>Find us</h3>
+      <p>Revaler Str. 17
+       <br>
+       10245 Berlin</p>
+      <p class="edit"><canva-richtext style="display:contents"></canva-richtext></p>
+      <div style="color:#a29c90;font-size:15px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'">
+       <span style="font-kerning:normal">Wednesday-Saturday 7PM to Late (subject to change)</span>
+      </div>
+      <div style="color:#a29c90;text-align:start;direction:ltr;font-size:15px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'">
+       <span style="white-space:pre-wrap;font-kerning:normal"> </span>
+      </div>
+      <p></p>
+     </div>
+     <div>
+      <h3>Contact</h3>
+      <p><a href="mailto:i-masked@example.de">i-masked@example.de</a></p>
+      <p><a href="https://www.instagram.com/slapdberlin/" target="_blank" rel="noopener">Instagram @slapdberlin</a></p>
+      <p><a href="https://linktr.ee/slapdberlin" target="_blank" rel="noopener">Tickets and links</a></p>
+     </div>
+    </div>
+    <div class="foot-nl">
+     <div>
+      <h3>The Slap'd Newsletter</h3>
+      <p>Twice a month: what's on at Slap'd, before it hits Instagram.</p>
+     </div>
+     <div class="nl-act" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+      <a class="btn solid" href="https://slap-d.eo.page/newsletter" target="_blank" rel="noopener">Get the newsletter</a>
+      <p class="nl-fine">Confirm by email, unsubscribe anytime. <a href="#datenschutz">Datenschutz</a></p>
+     </div>
+    </div>
+    <div class="legal">
+     <span>© 2026 Slap'd Drinks and Beyond UG</span> <span><a href="#impressum">Impressum</a> &nbsp;·&nbsp; <a href="#datenschutz">Datenschutz</a></span>
+    </div>
+    <div id="footer-logo-area" class="footer-logo-area canva-panel" aria-label="Slap'd logo area">
+     <a id="footer-logo" class="footer-logo canva-link" href="#top" aria-label="Slap'd — back to top"><img id="footer-logo-image" class="canva-image" src="_assets/MAGxEPzC1QU/1" alt="Slap'd" loading="lazy" width="1100" height="230"></a>
+     <p class="footer-logo-caption canva-text"><canva-richtext style="display:contents"></canva-richtext></p>
+     <p style="color:#a29c90;text-align:center;direction:ltr;text-transform:uppercase;letter-spacing:0.28em;font-size:11px;line-height:1.6;line-height:round(down, 1.6em, 1px);font-family:'YAFdJjTk5UU,1'"><span style="font-kerning:normal">Culture &amp; elegance</span></p>
+     <p></p>
+    </div>
+   </div>
+  </footer>
+  <section class="lp" id="impressum" lang="de" aria-label="Impressum">
+   <div class="wrap">
+    <a class="lp-close" href="#top">← Back to Slap'd</a>
+    <h1>Impressum</h1>
+    <p>Slap'd Drinks and Beyond UG (haftungsbeschränkt)
+     <br>
+     Revaler Str. 17
+     <br>
+     10245 Berlin</p>
+    <p>Vertreten durch den Geschäftsführer: E*** B***</p>
+    <p>Handelsregister: HRB 285040
+     <br>
+     Registergericht: Amtsgericht München</p>
+    <h2>Kontakt</h2>
+    <p>E-Mail: <a href="mailto:i-masked@example.de">i-masked@example.de</a></p>
+    <h2>Umsatzsteuer-ID</h2>
+    <p>Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:
+     <br>
+     DE361648553</p>
+    <h2>Verbraucherstreitbeilegung / Universalschlichtungsstelle</h2>
+    <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+    <p class="lp-src">Quelle: <a href="https://www.e-recht24.de/impressum-generator.html" target="_blank" rel="noopener">https://www.e-recht24.de/impressum-generator.html</a></p>
+   </div>
+  </section>
+  <section class="lp" id="datenschutz" lang="de" aria-label="Datenschutzerklärung">
+   <div class="wrap">
+    <a class="lp-close" href="#top">← Back to Slap'd</a>
+    <h1>Datenschutz­erklärung</h1>
+    <p>Stand: Dezember 2026</p>
+    <h2>1. Verantwortlicher</h2>
+    <p>Slap'd Drinks and Beyond UG (haftungsbeschränkt)
+     <br>
+     vertreten durch den Geschäftsführer E*** B***
+     <br>
+     Revaler Str. 17, 10245 Berlin
+     <br>
+     E-Mail: <a href="mailto:i-masked@example.de">i-masked@example.de</a></p>
+    <p>Ein Datenschutzbeauftragter ist nicht bestellt, da die gesetzlichen Voraussetzungen dafür nicht vorliegen. Bei Fragen zum Datenschutz schreiben Sie uns an die oben genannte Adresse.</p>
+    <h2>2. Überblick</h2>
+    <p>Diese Erklärung informiert Sie darüber, welche personenbezogenen Daten wir verarbeiten, wenn Sie diese Website besuchen, uns kontaktieren oder unseren Newsletter abonnieren. Personenbezogene Daten sind alle Daten, mit denen Sie persönlich identifiziert werden können, zum Beispiel Ihr Name, Ihre E-Mail-Adresse oder Ihre IP-Adresse.</p>
+    <p>Wir setzen auf dieser Website keine Analyse- oder Werbe-Tools ein (etwa Google Analytics oder Tracking-Pixel) und erstellen keine Nutzerprofile. Eine automatisierte Entscheidungsfindung findet nicht statt.</p>
+    <h2>3. Hosting und Server-Logfiles</h2>
+    <h3>Hosting dieser Website über Canva</h3>
+    <p>Diese Website wird über Canva bereitgestellt. Anbieter ist die Canva Pty Ltd, 110 Kippax Street, Surry Hills NSW 2010, Australien. Beim Aufruf der Website verarbeitet Canva technisch notwendige Daten, um die Seite auszuliefern und ihren sicheren Betrieb zu gewährleisten. Dazu gehören insbesondere:</p>
+    <ul>
+     <li>IP-Adresse des anfragenden Geräts</li>
+     <li>Datum und Uhrzeit des Zugriffs</li>
+     <li>aufgerufene Seite und übertragene Datenmenge</li>
+     <li>Browsertyp, Betriebssystem und Referrer-URL</li>
+    </ul>
+    <p>Diese Daten werden in Server-Logfiles gespeichert. Eine Zusammenführung mit anderen Datenquellen nehmen wir nicht vor. Rechtsgrundlage ist unser berechtigtes Interesse an einer technisch fehlerfreien, sicheren und stabilen Darstellung unserer Website (Art. 6 Abs. 1 lit. f DSGVO). Soweit dabei Informationen auf Ihrem Endgerät gespeichert oder ausgelesen werden, geschieht dies nur, soweit es für die Bereitstellung der Website unbedingt erforderlich ist (§ 25 Abs. 2 TDDDG).</p>
+    <p>Da Canva seinen Sitz in Australien hat, können Daten in ein Land außerhalb der EU übermittelt werden, für das kein Angemessenheitsbeschluss der EU-Kommission besteht. Für solche Übermittlungen sind geeignete Garantien wie die Standardvertragsklauseln der EU-Kommission vorgesehen. Einzelheiten finden Sie in der Datenschutzerklärung von Canva: <a href="https://www.canva.com/policies/privacy-policy/" target="_blank" rel="noopener">canva.com/policies/privacy-policy</a>.</p>
+    <h2>4. SSL- bzw. TLS-Verschlüsselung</h2>
+    <p>Diese Website nutzt aus Sicherheitsgründen eine SSL- bzw. TLS-Verschlüsselung. Eine verschlüsselte Verbindung erkennen Sie am Schloss-Symbol und an „https://“ in der Adresszeile Ihres Browsers. Daten, die Sie an uns übermitteln, können dann nicht von Dritten mitgelesen werden.</p>
+    <h2>5. Kontaktaufnahme und Buchungsanfragen</h2>
+    <p>Wenn Sie uns per E-Mail kontaktieren oder das Anfrageformular für private Buchungen nutzen, verarbeiten wir Ihre Angaben (zum Beispiel Name, E-Mail-Adresse, optional Telefonnummer, Wunschdatum, Gästezahl, Art der Veranstaltung und Ihre Nachricht), um Ihre Anfrage zu beantworten und ein Angebot zu erstellen. Das Anfrageformular öffnet dabei Ihr eigenes E-Mail-Programm; die Nachricht wird von Ihrem E-Mail-Anbieter an uns übermittelt.</p>
+    <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage mit einem Vertrag oder der Anbahnung eines Vertrags zusammenhängt (zum Beispiel einer Raummiete), und im Übrigen unser berechtigtes Interesse an der Beantwortung von Anfragen (Art. 6 Abs. 1 lit. f DSGVO). Wir löschen Ihre Daten, sobald Ihre Anfrage abschließend bearbeitet ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen (zum Beispiel handels- und steuerrechtliche Fristen von bis zu zehn Jahren für Geschäftsunterlagen, wenn es zu einer Buchung kommt).</p>
+    <h2>6. Newsletter</h2>
+    <h3>Newsletter-Versand mit EmailOctopus</h3>
+    <p>Für den Versand unseres Newsletters nutzen wir EmailOctopus. Anbieter ist die Three Hearts Digital Ltd (handelnd als EmailOctopus), 86–90 Paul Street, Shoreditch, London EC2A 4NE, Vereinigtes Königreich. Die Anmeldung erfolgt über eine von EmailOctopus bereitgestellte Seite. Dabei werden Ihre E-Mail-Adresse sowie Zeitpunkt und Bestätigung Ihrer Anmeldung verarbeitet.</p>
+    <p>Wir nutzen das Double-Opt-in-Verfahren: Nach der Anmeldung erhalten Sie eine E-Mail, in der Sie die Anmeldung bestätigen. Erst danach erhalten Sie den Newsletter. So können wir nachweisen, dass die Anmeldung von Ihnen stammt.</p>
+    <p>Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie können die Einwilligung jederzeit widerrufen, etwa über den Abmeldelink in jedem Newsletter oder per E-Mail an <a href="mailto:i-masked@example.de">i-masked@example.de</a>. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt unberührt. Nach der Abmeldung löschen wir Ihre Daten aus dem Verteiler; eine gesperrte Adresse kann gespeichert bleiben, um zu verhindern, dass Ihnen künftig Newsletter zugesendet werden.</p>
+    <p>Nach Angaben des Anbieters werden die Listendaten bei Amazon Web Services in der EU (überwiegend Irland) gespeichert. Soweit Daten in das Vereinigte Königreich übermittelt werden, stützt sich dies auf den Angemessenheitsbeschluss der EU-Kommission für das Vereinigte Königreich. EmailOctopus verarbeitet die Daten als Auftragsverarbeiter auf Grundlage seines Auftragsverarbeitungsvertrags. Details: <a href="https://emailoctopus.com/legal/privacy" target="_blank" rel="noopener">emailoctopus.com/legal/privacy</a>.</p>
+    <h2>7. Links zu Instagram und Linktree</h2>
+    <p>Auf dieser Website verlinken wir auf unser Instagram-Profil und unsere Instagram-Reels (Anbieter: Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland) sowie auf unsere Linktree-Seite für Tickets. Es handelt sich um einfache Links: Daten werden erst an den jeweiligen Anbieter übertragen, wenn Sie einen Link anklicken und dessen Seite aufrufen. Für die Verarbeitung dort gelten die Datenschutzhinweise des jeweiligen Anbieters.</p>
+    <h2>8. Speicherdauer</h2>
+    <p>Soweit in dieser Erklärung keine speziellere Speicherdauer genannt ist, speichern wir personenbezogene Daten nur so lange, wie es für den jeweiligen Zweck erforderlich ist, oder bis Sie Ihre Einwilligung widerrufen oder der Verarbeitung berechtigt widersprechen. Gesetzliche Aufbewahrungspflichten bleiben unberührt.</p>
+    <h2>9. Ihre Rechte</h2>
+    <p>Sie haben im Rahmen der gesetzlichen Bestimmungen jederzeit das Recht auf:</p>
+    <ul>
+     <li>Auskunft über Ihre bei uns gespeicherten Daten (Art. 15 DSGVO)</li>
+     <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO)</li>
+     <li>Löschung Ihrer Daten (Art. 17 DSGVO)</li>
+     <li>Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
+     <li>Datenübertragbarkeit (Art. 20 DSGVO)</li>
+     <li>Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</li>
+    </ul>
+    <p>Wenden Sie sich dafür einfach an <a href="mailto:i-masked@example.de">i-masked@example.de</a>.</p>
+    <h3>Widerspruchsrecht (Art. 21 DSGVO)</h3>
+    <p><strong>Soweit wir Daten auf Grundlage unseres berechtigten Interesses (Art. 6 Abs. 1 lit. f DSGVO) verarbeiten, können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung einlegen. Wir verarbeiten Ihre Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen. Werden Ihre Daten für Direktwerbung verarbeitet, können Sie dem jederzeit ohne Angabe von Gründen widersprechen.</strong></p>
+    <h3>Beschwerderecht bei einer Aufsichtsbehörde</h3>
+    <p>Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, insbesondere in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes. Für uns zuständig ist die Berliner Beauftragte für Datenschutz und Informationsfreiheit (<a href="https://www.datenschutz-berlin.de" target="_blank" rel="noopener">datenschutz-berlin.de</a>).</p>
+    <h2>10. Widerspruch gegen Werbe-E-Mails</h2>
+    <p>Der Nutzung der im Impressum veröffentlichten Kontaktdaten zur Übersendung von nicht ausdrücklich angeforderter Werbung und Informationsmaterialien wird hiermit widersprochen.</p>
+   </div>
+  </section>
+  <!-- Small helper: tidies the enquiry into a clean email. The form still works without it. -->
+  <script>
+(function(){
+  var f=document.getElementById('booking-form');
+  if(!f) return;
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d=new FormData(f), lines=[];
+    d.forEach(function(v,k){ if(v) lines.push(k+': '+v); });
+    var subject='Private booking enquiry from '+(d.get('Name')||'website');
+    window.location.href='mailto:i-masked@example.de?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\n'));
+  });
+})();
+</script>
+ </body>
+</html>

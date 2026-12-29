@@ -192,6 +192,7 @@ import de.norm.events.scraper.schokoladen.SCHOKOLADEN_LIMITATIONS
 import de.norm.events.scraper.showfenster.SHOWFENSTER_LIMITATIONS
 import de.norm.events.scraper.silentgreen.SILENT_GREEN_LIMITATIONS
 import de.norm.events.scraper.sisyphos.SISYPHOS_LIMITATIONS
+import de.norm.events.scraper.slapd.SLAPD_LIMITATIONS
 import de.norm.events.scraper.slaughterhouse.SLAUGHTERHOUSE_LIMITATIONS
 import de.norm.events.scraper.so36.SO36_LIMITATIONS
 import de.norm.events.scraper.soda.SODA_LIMITATIONS
@@ -446,6 +447,7 @@ object AcceptedLimitations {
             SHOWFENSTER_LIMITATIONS,
             SILENT_GREEN_LIMITATIONS,
             SISYPHOS_LIMITATIONS,
+            SLAPD_LIMITATIONS,
             SLAUGHTERHOUSE_LIMITATIONS,
             SO36_LIMITATIONS,
             SODA_LIMITATIONS,

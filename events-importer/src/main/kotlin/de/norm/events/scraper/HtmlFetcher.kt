@@ -119,6 +119,16 @@ class HtmlFetcher(
     }
 
     /**
+     * GETs [url] as a browser loads it into an `<iframe>` and parses the answer. A Canva Code embed on
+     * the venue's own host answers any other request with a 404 and serves its page only when
+     * `Sec-Fetch-Dest` says `iframe` (Slap'd).
+     */
+    suspend fun fetchFrame(url: String): Document {
+        val body = fetchRawBody(url) { webClient.get().uri(URI.create(url)).header("Sec-Fetch-Dest", "iframe") }
+        return parseHtml(body, url)
+    }
+
+    /**
      * POSTs [form] to [url] as `application/x-www-form-urlencoded` and returns the decoded answer, for
      * a listing whose "Load More" button asks a WordPress `admin-ajax.php` for the next page (migas).
      * The answer is usually a fragment, which the caller adds to the page it already holds.

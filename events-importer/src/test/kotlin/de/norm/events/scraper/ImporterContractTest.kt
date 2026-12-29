@@ -75,6 +75,7 @@ class ImporterContractTest {
                         coVerify(exactly = 0) { built.htmlFetcher.fetchDocument(any()) }
                         coVerify(exactly = 0) { built.htmlFetcher.fetchHtml(any()) }
                         coVerify(exactly = 0) { built.htmlFetcher.fetchTurboFrame(any(), any()) }
+                        coVerify(exactly = 0) { built.htmlFetcher.fetchFrame(any()) }
                         coVerify(exactly = 0) { built.htmlFetcher.postForm(any(), any()) }
                     }
                 }
@@ -95,6 +96,7 @@ class ImporterContractTest {
             coEvery { htmlFetcher.fetchDocument(any()) } answers { emptyPage(firstArg()) }
             coEvery { htmlFetcher.fetchHtml(any()) } returns EMPTY_HTML
             coEvery { htmlFetcher.fetchTurboFrame(any(), any()) } answers { emptyPage(firstArg()) }
+            coEvery { htmlFetcher.fetchFrame(any()) } answers { emptyPage(firstArg()) }
             coEvery { htmlFetcher.postForm(any(), any()) } returns EMPTY_HTML
         }
     }
@@ -425,6 +427,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.SCHLOSSPARK_THEATER,
         EventSource.SCHOKOLADEN,
         EventSource.SHOWFENSTER,
+        EventSource.SLAPD,
         EventSource.SO36,
         EventSource.SODA,
         EventSource.SONNENRAUM,
@@ -477,6 +480,7 @@ private val REFUSES_AN_EMPTY_PAGE: Set<EventSource> =
     setOf(
         EventSource.PASTICHE,
         EventSource.QUATSCH,
+        EventSource.SLAPD,
         EventSource.ZOSCH
     )
 
@@ -506,6 +510,7 @@ private val READS_EVERY_PAGE_UNCONDITIONALLY: Set<EventSource> =
         EventSource.SCHAUBUEHNE,
         EventSource.SCHLOSSPARK_THEATER,
         EventSource.SILENT_GREEN,
+        EventSource.SLAPD,
         EventSource.THE_PLAYCE,
         EventSource.URBAN_SPREE,
         EventSource.WABE
