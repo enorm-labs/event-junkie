@@ -82,7 +82,7 @@ python3 scripts/post-publish.py comments --days 1  # the new comments on our pos
    both clusters. #4175 has the commands. The alerts stop within a minute, with no restart (#6282). No alert tells you when a disabled source's site is back. When the cause in its
    `lastError` is gone, enable the source again and force an import.
    Check a disabled source by hand when its issue has a `Manual read: <url>` line. Open that page once in your browser.
-   Enter the missing events on the "Manual venues" page. #6173 names Peter Edel's Eventim Light page. A script does not read it, because a bot queue protects it.
+   Enter the missing events on the "Manual venues" page. Such a page is often a ticket shop behind a bot queue. A script does not read it, because the queue stops scripts.
 9. **The two places no command reads.** Look at the `alerts@` mailbox and the healthchecks.io dashboard ([HEALTHCHECKS.md](HEALTHCHECKS.md)).
 10. **A release.** If `main` has product commits since the last release, cut one. See [RELEASING.md](RELEASING.md).
 
