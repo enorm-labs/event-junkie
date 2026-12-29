@@ -24,13 +24,20 @@
         "source": "github",
         "repo": "fluxcd/agent-skills"
       }
+    },
+    "event-junkie": {
+      "source": {
+        "source": "directory",
+        "path": "./.claude/marketplace"
+      }
     }
   },
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
     "gitops-skills@fluxcd": true,
     "kotlin-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": false,
+    "typescript-lsp@event-junkie": true
   },
   "hooks": {
     "SessionStart": [

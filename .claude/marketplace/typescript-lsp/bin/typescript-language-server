@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The server reads a relative tsserver.path against its working directory, so it starts in the checkout.
+set -euo pipefail
+cd "${CLAUDE_PROJECT_DIR:?}"
+exec typescript-language-server "$@"

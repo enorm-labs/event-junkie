@@ -92,17 +92,22 @@ entry out of `.mcp.json`. The path is absolute, so the entry breaks when the che
 Dependabot bump of the directory, pull and run `npm ci` there again. Without the server, an agent uses its built-in web search, which finds fewer
 accounts. [THREAT_MODEL.md](security/THREAT_MODEL.md) B14 is the boundary this server opens.
 
-**Agents get four shared Claude Code plugins.** `enabledPlugins` in [`.claude/settings.json`](../.claude/settings.json) declares them:
+**Agents get these shared Claude Code plugins.** `enabledPlugins` in [`.claude/settings.json`](../.claude/settings.json) declares them:
 
-| Plugin                                   | What it gives an agent                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| `context7@claude-plugins-official`       | Library documentation for the pinned versions. AGENTS.md tells agents to ask it first |
-| `gitops-skills@fluxcd`                   | Flux schemas and skills for `deploy/clusters/`                                        |
-| `kotlin-lsp@claude-plugins-official`     | Kotlin code navigation. The `Brewfile` installs its language server                   |
-| `typescript-lsp@claude-plugins-official` | TypeScript code navigation. The `Brewfile` installs its language server               |
+| Plugin                               | What it gives an agent                                                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `context7@claude-plugins-official`   | Library documentation for the pinned versions. AGENTS.md tells agents to ask it first                                  |
+| `gitops-skills@fluxcd`               | Flux schemas and skills for `deploy/clusters/`                                                                         |
+| `kotlin-lsp@claude-plugins-official` | Kotlin code navigation. The `Brewfile` installs its language server                                                    |
+| `typescript-lsp@event-junkie`        | TypeScript code navigation, on the TypeScript that `events-frontend` pins. The `Brewfile` installs its language server |
 
-You do not install them by hand. Start `claude` in the repository and trust the folder. Claude Code then asks to add the `fluxcd` marketplace and to
-install each plugin. `extraKnownMarketplaces` in the same file declares `fluxcd`. The official marketplace needs no declaration.
+You do not install them by hand. Start `claude` in the repository and trust the folder. Claude Code then asks to add the `fluxcd` and `event-junkie`
+marketplaces and to install each plugin. `extraKnownMarketplaces` in the same file declares `fluxcd` and `event-junkie`. The official marketplace needs no declaration.
+
+`event-junkie` is the directory [`.claude/marketplace/`](../.claude/marketplace) in this repository. Its `typescript-lsp` plugin replaces the official
+one, which `enabledPlugins` sets to `false`. The official plugin starts the server on the TypeScript that Homebrew bundles with it. Homebrew's TypeScript 7
+has no `tsserver.js`, so that server does not start. Our plugin sets `tsserver.path` to `events-frontend/node_modules/typescript/lib/tsserver.js`. Run
+`npm ci` in `events-frontend/` before the first session in a checkout, or the server does not start.
 
 A plugin for yourself alone, such as a writing style, goes in at user scope: `claude plugin install <name>@<marketplace> --scope user`. Do not add it to
 `.claude/settings.json`. Every plugin there loads into every contributor's sessions.
