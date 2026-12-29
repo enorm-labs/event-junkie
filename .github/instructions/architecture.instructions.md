@@ -133,7 +133,8 @@ which helper lives where — is not repeated; `grep` answers that.
     - **Three modules.** `scraper` is the framework and the venue packages, and depends on `event`, `genretag`, `slug`, `licence` and `common` only.
       `importing` is the pipeline: the sources, the run, the upsert, the sweeps, `ImporterMetrics`. `enrichment` is the MusicBrainz, Discogs and Wikipedia
       lookups. `importing` depends on both, and neither depends on it (#2855). A new importer reads only `scraper`.
-    - `EventImportService` orchestrates (RUNNING → SUCCESS/FAILED/MISCONFIGURED, concurrent under `app.import.max-concurrency`, 4) and delegates to
+    - `EventImportService` orchestrates (concurrent under `app.import.max-concurrency`, 4). `EventSourceStatusService` moves the source RUNNING →
+      SUCCESS/FAILED/MISCONFIGURED under optimistic locking (ADR-009). The run delegates to
       `EventUpsertService` (dedupe, change detection, upsert, stale cleanup) and `AssociationSyncService` (one step class per kind —
       artists, promoters, genre tags — each resolving by slug, created by `INSERT … ON CONFLICT DO NOTHING` for concurrent safety, join tables diffed).
       Sources are rows created through `POST /api/admin/event-sources`, never Flyway.

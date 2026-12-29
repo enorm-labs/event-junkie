@@ -115,7 +115,7 @@ class EventImportServiceBatchTest : EventImportServiceTestBase() {
 
                 val boundedService =
                     EventImportService(
-                        eventSourceRepository = eventSourceRepository,
+                        statusService = statusService,
                         eventUpsertService = eventUpsertService,
                         eventEnrichmentService = eventEnrichmentService,
                         eventImporters = listOf(ConcurrencyTrackingImporter(active, maxObserved)),
@@ -125,7 +125,6 @@ class EventImportServiceBatchTest : EventImportServiceTestBase() {
                         fieldCoverageService = fieldCoverageService,
                         descriptionTranslationService = descriptionTranslationService,
                         artistLookupSweep = artistLookupSweep,
-                        robotsRulesCache = robotsRulesCache,
                         venueProgrammeStore = venueProgrammeStore,
                         festivalLinker = festivalLinker,
                         maxConcurrency = maxConcurrency
