@@ -625,7 +625,7 @@ class KesselhausCalendarScraperTest {
         val event = scrapeOne(title = "Orden Ogan", subtitle = "").copy(sourceUrl = "$url/-OglEjFLhykTpmEqlg5j", ticketUrl = null, pricePresale = null)
         val page = fixtureDocument("kesselhaus/kesselhaus-event-orden-ogan.html", event.sourceUrl)
 
-        val read = kesselhaus.readEventPage(event, page).shouldNotBeNull()
+        val read = kesselhaus.readKesselhausEventPage(event, page).shouldNotBeNull()
 
         read.closedToPublic shouldBe false
         read.event.pricePresale shouldBe BigDecimal("49.85")
@@ -637,7 +637,7 @@ class KesselhausCalendarScraperTest {
         val event = scrapeOne(title = "Most Wanted: Music", subtitle = "").copy(sourceUrl = "$url/-P43SLzoIZLz7dSwgTF8")
         val page = fixtureDocument("kesselhaus/kesselhaus-event-most-wanted.html", event.sourceUrl)
 
-        kesselhaus.readEventPage(event, page).shouldNotBeNull().closedToPublic shouldBe true
+        kesselhaus.readKesselhausEventPage(event, page).shouldNotBeNull().closedToPublic shouldBe true
     }
 
     @Test

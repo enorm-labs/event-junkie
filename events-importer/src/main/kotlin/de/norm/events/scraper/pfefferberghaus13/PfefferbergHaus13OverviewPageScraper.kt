@@ -55,7 +55,7 @@ class PfefferbergHaus13OverviewPageScraper(
             title = title,
             eventType = type,
             eventDate = start,
-            endDate = if (multiDay) endOf(monthDayOf(days.lastOrNull(), months.lastOrNull(), title), start) else null,
+            endDate = if (multiDay) pfefferbergEndOf(monthDayOf(days.lastOrNull(), months.lastOrNull(), title), start) else null,
             startTime = parseTime(row.textAt(".event-arc-time")),
             imageUrl = row.selectFirst(".event-arc-cover img")?.absUrl("src")?.let(::fullSizeImage),
             sourceUrl = url,
@@ -78,7 +78,7 @@ class PfefferbergHaus13OverviewPageScraper(
     }
 
     /** The last day in the year of [start], or the next one for a run over New Year; none when it is the start itself. */
-    private fun endOf(
+    private fun pfefferbergEndOf(
         last: MonthDay,
         start: LocalDate
     ): LocalDate? {

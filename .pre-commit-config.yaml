@@ -140,6 +140,14 @@ repos:
         files: ^(scripts/knowledge[-_]parity\.(sh|py)|docs/knowledge/.*\.md|\.agents/skills/[^/]+/SKILL\.md|events-core/src/main/kotlin/de/norm/events/(event/EventEnums|genretag/GenreFamily)\.kt|events-(frontend|admin)/src/api/schema\.d\.ts)$
         pass_filenames: false
 
+      # A venue declaration with a shared scraper name, which hides the shared helper in its file (#7626).
+      - id: shadowed-helpers
+        name: no venue declaration hides a shared scraper helper
+        entry: scripts/shadowed-helpers.py check
+        language: system
+        files: ^(scripts/shadowed-helpers\.py|events-importer/src/main/kotlin/de/norm/events/scraper/.*\.kt)$
+        pass_filenames: false
+
       # Every file under `scripts/` has a row in `scripts/README.md`, every path named there
       # exists, and every script answers `--help`. Scoped to the directory: the check's tree-wide
       # half — a `scripts/<name>` reference in a runbook that no longer resolves — is CI's job in

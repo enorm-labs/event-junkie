@@ -176,7 +176,7 @@ class FestsaalApiScraper {
         textElements(layouts).forEach { element ->
             val text = element.descriptionText()?.replace('\u00A0', ' ')?.takeUnless { PRESENTER_BLOCK.matches(it) } ?: return@forEach
             val tag = element.tagName()
-            if (out.isNotEmpty()) out.append(if (tag == LIST_ITEM && lastTag == LIST_ITEM) "\n" else "\n\n")
+            if (out.isNotEmpty()) out.append(if (tag == FESTSAAL_LIST_ITEM && lastTag == FESTSAAL_LIST_ITEM) "\n" else "\n\n")
             out.append(text)
             lastTag = tag
         }
@@ -488,4 +488,4 @@ private fun textElements(layouts: JsonNode?): List<Element> =
                 .select("p, h1, h2, h3, h4, h5, h6, li")
         }.orEmpty()
 
-private const val LIST_ITEM = "li"
+private const val FESTSAAL_LIST_ITEM = "li"

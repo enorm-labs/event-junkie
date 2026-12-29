@@ -4,6 +4,7 @@ import de.norm.events.common.withoutInvisibleFormatChars
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.HH_MM_LENGTH
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WixEventsWarmupData
@@ -173,7 +174,6 @@ class KlubhausLudwigsfeldeOverviewPageScraper {
     private companion object {
         const val COLLECTION = "Veranstaltungen"
         const val SITE_URL = "https://www.klubhaus-ludwigsfelde.de"
-        const val HH_MM_LENGTH = 5
 
         /** The town runs the house, so its name on a record credits no outside promoter. */
         const val HOUSE_OPERATOR = "Stadt Ludwigsfelde"

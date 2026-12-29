@@ -67,7 +67,7 @@ class ZirkusMondApiScraper {
                 eventType = EventType.SHOW.name,
                 eventDate = start.first,
                 startTime = start.second,
-                doorsTime = date.stringOrNull("admission_time")?.let(::parseClock),
+                doorsTime = date.stringOrNull("admission_time")?.let(::parseZirkusMondClock),
                 imageUrl = (show.stringOrNull("banner_image") ?: show.stringOrNull("card_image"))?.let { URI(SITE).resolve(it).toString() },
                 ticketUrl = show.stringOrNull("third_party_reservation_link") ?: page,
                 pricePresale = price(show, "min_ticket_price"),
@@ -85,7 +85,7 @@ class ZirkusMondApiScraper {
         return runCatching { LocalDate.parse(date, DATE) to LocalTime.parse(clock) }.getOrNull()
     }
 
-    private fun parseClock(text: String): LocalTime? = runCatching { LocalTime.parse(text.trim().take(CLOCK_LENGTH)) }.getOrNull()
+    private fun parseZirkusMondClock(text: String): LocalTime? = runCatching { LocalTime.parse(text.trim().take(CLOCK_LENGTH)) }.getOrNull()
 
     private fun price(
         show: JsonNode,

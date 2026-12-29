@@ -106,7 +106,7 @@ class KesselhausCalendarScraper(
      * The event's own page read onto [event]; null when it adds nothing. The page's tickets give the prices and the ticket
      * link, which the calendar no longer carries (#7375), and mark a gala for invited guests only (#4422).
      */
-    fun readEventPage(
+    fun readKesselhausEventPage(
         event: ScrapedEvent,
         document: Document
     ): KesselhausEventPage? {
@@ -448,7 +448,7 @@ class KesselhausCalendarScraper(
 
 private fun eventId(event: ScrapedEvent) = event.sourceUrl.substringAfterLast('/')
 
-/** An event page read by [KesselhausCalendarScraper.readEventPage]: the row it gives, and whether the night is closed to the public. */
+/** An event page read by [KesselhausCalendarScraper.readKesselhausEventPage]: the row it gives, and whether the night is closed to the public. */
 class KesselhausEventPage(
     val event: ScrapedEvent,
     val closedToPublic: Boolean

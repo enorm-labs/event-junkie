@@ -2,6 +2,7 @@ package de.norm.events.scraper.volksbuehne
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ISO_DATE_LENGTH
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
@@ -116,7 +117,6 @@ class VolksbuehneSpielplanScraper(
     }
 
     companion object {
-        private const val ISO_DATE_LENGTH = 10
         private const val MAX_NAME_WORDS = 6
 
         /** The bare domain, which answers every page with a 301 to `www`; the scheme stays, and the path and query after it. */

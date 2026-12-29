@@ -99,7 +99,7 @@ class FriedrichstadtPalastGastspielePageScraper {
         val label = button.text()
         val match = TICKET_DATE.find(label)
         val date = match?.let { parseDate(it.destructured.component1(), it.destructured.component2(), it.destructured.component3()) }
-        val time = match?.let { parseClock(it.groupValues[HOUR_GROUP], it.groupValues[MINUTE_GROUP]) }
+        val time = match?.let { parseFriedrichstadtPalastClock(it.groupValues[HOUR_GROUP], it.groupValues[MINUTE_GROUP]) }
         if (date == null || time == null) {
             logger.warn { "Friedrichstadt-Palast ticket button '$label' for '$title' holds no readable date and time, skipping" }
             return null
@@ -187,7 +187,7 @@ class FriedrichstadtPalastGastspielePageScraper {
                 null
             }
 
-        fun parseClock(
+        fun parseFriedrichstadtPalastClock(
             hour: String,
             minute: String
         ): LocalTime? =

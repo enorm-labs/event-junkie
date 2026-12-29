@@ -2,6 +2,7 @@ package de.norm.events.scraper.neukoellneroper
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.hasFreeEntryPhrase
@@ -13,7 +14,6 @@ import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure HTML parser for one month of the Neuköllner Oper's programme (`/spielplan/?month=<n>`, WordPress).
@@ -63,7 +63,6 @@ class NeukoellnerOperMonthPageScraper {
     }
 
     private companion object {
-        val FOUR_DIGIT_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
         val FREE_NOTE = Regex("""\bist\s+kostenfrei\b""", RegexOption.IGNORE_CASE)
     }
 }

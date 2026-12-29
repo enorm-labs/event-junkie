@@ -63,7 +63,7 @@ class SchlossparkTheaterMonthPageScraper {
             eventType = eventType ?: EventType.SHOW.name,
             typeIsFallback = eventType == null,
             eventDate = eventDate,
-            startTime = parseTime(row),
+            startTime = parseSchlossparkTheaterTime(row),
             imageUrl = row.selectFirst(".imageBox img[src]")?.absUrl("src")?.blankToNull(),
             sourceUrl = link.substringBefore('?'),
             sourceId = "${EventSource.SCHLOSSPARK_THEATER.sourceIdPrefix}$performance",
@@ -94,7 +94,7 @@ class SchlossparkTheaterMonthPageScraper {
     }
 
     /** `20<sup>00</sup>`: the hour as own text, the minutes in the `sup`. */
-    private fun parseTime(row: Element): LocalTime? {
+    private fun parseSchlossparkTheaterTime(row: Element): LocalTime? {
         val box = row.selectFirst(".timeBox") ?: return null
         val hour = box.ownText().trim().toIntOrNull() ?: return null
         val minute =

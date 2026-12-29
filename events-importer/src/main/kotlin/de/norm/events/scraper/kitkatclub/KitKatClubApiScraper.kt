@@ -197,7 +197,7 @@ class KitKatClubApiScraper {
      * long to be a room (`Ebenfalls bereits ab 20 Uhr separate Veranstaltung im Basement`) drops its sentence.
      */
     private fun parseLineup(text: String): List<ScrapedArtist> {
-        val sentences = text.split(SENTENCE_BREAK).map { it.trim() }.filter { it.isNotBlank() }
+        val sentences = text.split(KITKAT_SENTENCE_BREAK).map { it.trim() }.filter { it.isNotBlank() }
         val labelled = sentences.mapNotNull { sentence -> ROOM_LABEL.find(sentence)?.let { it.groupValues[1] to it.groupValues[2] } }
         val segments =
             if (labelled.isEmpty()) {
@@ -279,7 +279,7 @@ class KitKatClubApiScraper {
          * `feat.` or `ca. 1 Uhr`: it needs two letters, a bracket or a closing quote before it.
          * An open list ends its sentence too, `Marvel Gold u.a.. Disco Bizarre …`, though a dot precedes the break.
          */
-        val SENTENCE_BREAK = Regex("""(?<![Ff]eat|ca|Mr|Dr|St)(?<=\p{L}{2}|[)“"])\.\s+|(?<=\bu\.\s?a|\bu\.\s?a\.|\busw|\busw\.)\.\s+""")
+        val KITKAT_SENTENCE_BREAK = Regex("""(?<![Ff]eat|ca|Mr|Dr|St)(?<=\p{L}{2}|[)“"])\.\s+|(?<=\bu\.\s?a|\bu\.\s?a\.|\busw|\busw\.)\.\s+""")
 
         /** The open-list mark after a room's last act: `Marvel Gold u.a.`, `usw.`. */
         val OPEN_LIST_END = Regex("""\s+(?:u\.\s?a|usw)\.*$""")

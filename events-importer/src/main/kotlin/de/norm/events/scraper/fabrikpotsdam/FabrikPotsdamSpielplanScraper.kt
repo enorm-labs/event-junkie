@@ -49,7 +49,7 @@ class FabrikPotsdamSpielplanScraper {
                 ?.groups
                 ?.get("end")
                 ?.value
-                ?.let(::parseClock)
+                ?.let(::parseFabrikPotsdamClock)
         val genre = row.textAt(".subline .genre")
         val highlights = row.select(".subline .highlight").map { it.text() }
         return ScrapedEvent(
@@ -90,7 +90,7 @@ class FabrikPotsdamSpielplanScraper {
 
         val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
 
-        fun parseClock(text: String): LocalTime? = runCatching { LocalTime.parse(text, CLOCK) }.getOrNull()
+        fun parseFabrikPotsdamClock(text: String): LocalTime? = runCatching { LocalTime.parse(text, CLOCK) }.getOrNull()
     }
 }
 
