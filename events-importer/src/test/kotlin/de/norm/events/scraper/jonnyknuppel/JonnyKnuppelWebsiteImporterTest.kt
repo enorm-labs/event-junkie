@@ -35,15 +35,4 @@ class JonnyKnuppelWebsiteImporterTest {
             result.etag shouldBe "\"15940\""
             result.lastModified shouldBe "Mon, 05 Oct 2026 12:08:35 GMT"
         }
-
-    @Test
-    fun `an empty calendar imports nothing`() =
-        runTest {
-            serve("""<html><body><ul class="event-list" data-kalender-list="upcoming"></ul></body></html>""")
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
 }

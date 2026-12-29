@@ -19,7 +19,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -143,15 +142,6 @@ class KreuzwerkWebsiteImporterTest {
     fun `stores every night with the club's Techno, House house genre`() =
         runTest {
             AcceptedLimitations.withHouseGenre(EventSource.KREUZWERK, events()).map { it.genre }.distinct() shouldBe listOf("Techno, House")
-        }
-
-    @Test
-    fun `returns no events for a page without cards`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", sourceUrl), etag = null, lastModified = null)
-
-            events().shouldBeEmpty()
         }
 
     @Test

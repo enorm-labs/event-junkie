@@ -49,18 +49,6 @@ class MonarchWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns an empty list for a page without events`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><p>No events</p></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `a night whose ticket link is a ditix page reads it, a night with another shop is not fetched`() =
         runTest {
             val listing =

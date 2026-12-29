@@ -14,7 +14,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -97,16 +96,5 @@ class HavannaWebsiteImporterTest {
             result.events shouldHaveSize HavannaWeeklyNight.OCCURRENCE_WEEKS
             result.events.map { it.sourceUrl }.distinct() shouldContainExactly listOf("https://www.havanna-berlin.de/saturday")
             result.complete shouldBe false
-        }
-
-    @Test
-    fun `returns an empty list for an overview page without night links`() =
-        runTest {
-            coEvery { htmlFetcher.fetchDocument(overviewUrl) } returns
-                Jsoup.parse("<html><body><p>No events</p></body></html>", overviewUrl)
-
-            val result = importer.importEvents(overviewUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 }

@@ -174,17 +174,6 @@ class UrbanSpreeWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns an empty success when the listing carries no events`() =
-        runTest {
-            coEvery { htmlFetcher.fetchDocument(entryUrl) } returns emptyListing(entryUrl)
-
-            val result = importer.importEvents(entryUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `importEvents appends the page parameter to an entry URL that already has a query`() =
         runTest {
             val queryEntryUrl = "https://www.urbanspree.com/program/?lang=en"

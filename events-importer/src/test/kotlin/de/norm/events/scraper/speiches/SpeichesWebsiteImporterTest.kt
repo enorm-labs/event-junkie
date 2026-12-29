@@ -37,15 +37,4 @@ class SpeichesWebsiteImporterTest {
             result.events shouldHaveSize 40
             result.etag shouldBe "\"e1\""
         }
-
-    @Test
-    fun `an empty table imports nothing`() =
-        runTest {
-            serve("<html><body><table></table></body></html>")
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
 }

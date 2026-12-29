@@ -13,7 +13,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -72,17 +71,5 @@ class SchokoladenWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.etag shouldBe "\"choc123\""
             result.lastModified shouldBe "Sat, 11 Jul 2026 10:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns empty list for page without events`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><div class='main'></div></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 }

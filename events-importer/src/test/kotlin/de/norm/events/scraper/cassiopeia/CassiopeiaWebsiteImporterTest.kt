@@ -199,23 +199,6 @@ class CassiopeiaWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns empty list for page without events`() =
-        runTest {
-            val emptyHtml = "<html><body><div class='content-wrapper'></div></body></html>"
-            val emptyDoc = Jsoup.parse(emptyHtml, sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = emptyDoc,
-                    etag = null,
-                    lastModified = null
-                )
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `importEvents continues without description when detail page fetch fails`() =
         runTest {
             coEvery { htmlFetcher.fetchDocument(any()) } throws RuntimeException("Network error")

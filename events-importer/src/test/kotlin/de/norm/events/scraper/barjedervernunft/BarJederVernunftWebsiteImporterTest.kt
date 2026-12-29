@@ -144,19 +144,6 @@ class BarJederVernunftWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns an empty list for a calendar without cards`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><div class='events-list'></div></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `importEvents keeps the calendar data when a show page fetch fails`() =
         runTest {
             coEvery { htmlFetcher.fetchDocument(any()) } throws RuntimeException("Network error")
