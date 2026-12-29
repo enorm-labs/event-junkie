@@ -1111,187 +1111,187 @@
         },
         {
           "name": "software.amazon.awssdk:annotations",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:apache5-client",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:arns",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:auth",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:aws-core",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:aws-query-protocol",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:aws-xml-protocol",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:checksums",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:checksums-spi",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:crt-core",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:endpoints-spi",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:eventstream",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-auth",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-auth-aws",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-auth-aws-eventstream",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-auth-spi",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:http-client-spi",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:identity-spi",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:json-utils",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:metrics-spi",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:netty-nio-client",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:profiles",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:protocol-core",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:regions",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:retries",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:retries-spi",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:s3",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:sdk-core",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:third-party-jackson-core",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:utils",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": null,
           "ecosystem": "backend"
         },
         {
           "name": "software.amazon.awssdk:utils-lite",
-          "version": "2.61.7",
+          "version": "2.61.8",
           "url": "https://aws.amazon.com/sdkforjava",
           "ecosystem": "backend"
         },
@@ -1411,25 +1411,25 @@
         },
         {
           "name": "@intlify/core-base",
-          "version": "11.7.1",
+          "version": "11.7.3",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
         {
           "name": "@intlify/devtools-types",
-          "version": "11.7.1",
+          "version": "11.7.3",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
         {
           "name": "@intlify/message-compiler",
-          "version": "11.7.1",
+          "version": "11.7.3",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
         {
           "name": "@intlify/shared",
-          "version": "11.7.1",
+          "version": "11.7.3",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
@@ -1873,7 +1873,7 @@
         },
         {
           "name": "vue-i18n",
-          "version": "11.7.1",
+          "version": "11.7.3",
           "url": "https://github.com/intlify/vue-i18n",
           "ecosystem": "frontend"
         },
