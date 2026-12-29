@@ -29,7 +29,7 @@ abstract class AbstractKesselhausRoomImporter(
     override val listsWholeProgramme: Boolean = true
     override val maxListingPages: Int = MAX_WINDOWS
     override val eventPageReader: EventPageReader<KesselhausEventPage> =
-        EventPageReader(scraper::readEventPage) { _, page -> page.event.takeUnless { page.closedToPublic } }
+        EventPageReader(scraper::readKesselhausEventPage) { _, page -> page.event.takeUnless { page.closedToPublic } }
     override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE, ScrapedField.PRICES)
 
     override fun nextListingPage(

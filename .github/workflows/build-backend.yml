@@ -116,6 +116,11 @@ jobs:
       - name: dev-seed.http matches the venue files
         run: scripts/dev-seed-parity.sh check
 
+      # Seconds, before any Gradle. A venue declaration with a shared scraper name hides the shared
+      # helper inside its file, and a rewrite that trusts the name changes the parse (#7626).
+      - name: No venue declaration hides a shared scraper helper
+        run: scripts/shadowed-helpers.py check
+
       - name: Set up Java 25 (Temurin)
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:

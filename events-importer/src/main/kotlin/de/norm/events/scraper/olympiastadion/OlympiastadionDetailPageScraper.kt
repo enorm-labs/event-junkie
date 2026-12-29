@@ -44,7 +44,7 @@ class OlympiastadionDetailPageScraper {
         return OlympiastadionDetail(
             sport = KICK_OFF in box || SPORT_KIND.containsMatchIn(kind) || COMPETITION.containsMatchIn(underTitle),
             description = description(document),
-            startTime = START_LABELS.firstNotNullOfOrNull { box[it] }?.let(::parseClockPrefix),
+            startTime = OLYMPIASTADION_START_LABELS.firstNotNullOfOrNull { box[it] }?.let(::parseClockPrefix),
             doorsTime = box[DOORS_LABEL]?.let(::parseClockPrefix),
             ticketUrl =
                 document
@@ -72,7 +72,7 @@ class OlympiastadionDetailPageScraper {
         const val OWN_HOST = "olympiastadion.berlin"
         const val KICK_OFF = "anstoß"
         const val DOORS_LABEL = "stadionöffnung"
-        val START_LABELS = listOf("beginn", "uhrzeit", "showbeginn")
+        val OLYMPIASTADION_START_LABELS = listOf("beginn", "uhrzeit", "showbeginn")
 
         /** The kind headings of a match or a run; a concert's heading never names one. */
         val SPORT_KIND =

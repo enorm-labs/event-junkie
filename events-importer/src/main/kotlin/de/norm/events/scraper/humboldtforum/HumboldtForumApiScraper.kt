@@ -3,6 +3,7 @@ package de.norm.events.scraper.humboldtforum
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.NIGHT_ENDS
 import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.childrensShowPhrase
@@ -256,9 +257,6 @@ private val FREE_MENTION = Regex("""kostenfrei|freier\s+ein(?:t)?ritt|ein(?:t)?r
 
 /** How to book, with whom: an e-mail address, a phone number, `buchen`, `Anmeldung unter`. */
 private val BOOKING_PROSE = Regex("""@|\bbuchen\b|\banmeldung\s+unter\b|\btelefonisch\b|\d[\d /-]{6,}\d""", RegexOption.IGNORE_CASE)
-
-/** An end before the start crosses midnight only before this hour. */
-private val NIGHT_ENDS: LocalTime = LocalTime.of(6, 0)
 
 private val OCCURRENCE_START: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HH:mm")
 private val OCCURRENCE_ID: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMddHHmm")

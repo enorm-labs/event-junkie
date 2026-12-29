@@ -3,6 +3,7 @@ package de.norm.events.scraper.giri
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.HH_MM_LENGTH
 import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -159,7 +160,6 @@ class GiriProgrammePageScraper {
         const val CALENDAR_LINK_SELECTOR = "a.calendar-event[data-event][data-event-date]"
         const val MUSIC_CATEGORY = "music"
         const val PROGRAMME_URL = "https://giri.berlin/programme/"
-        const val HH_MM_LENGTH = 5
 
         /** A trailing `(live)`, `(Live Performance)` or `(hybrid live+dj set)`; any other bracket stays in the name. */
         val ROLE_NOTE = Regex("""^(.+?)\s*\(([^()]*\b(?:live|dj|set|performance)\b[^()]*)\)$""", RegexOption.IGNORE_CASE)

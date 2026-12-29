@@ -90,7 +90,7 @@ private fun typeFromText(
     when {
         cardType != EventType.CONCERT.name || text == null -> cardType
         LITERARY_MUSICAL.containsMatchIn(text) -> EventType.SHOW.name
-        KABARETTIST.containsMatchIn(text.trim().split(SENTENCE_BREAK).first()) -> EventType.COMEDY.name
+        KABARETTIST.containsMatchIn(text.trim().split(ZIMMER16_SENTENCE_BREAK).first()) -> EventType.COMEDY.name
         else -> cardType
     }
 
@@ -108,10 +108,10 @@ private val THEATRE_FORMAT = Regex("""\p{L}+theater""", RegexOption.IGNORE_CASE)
 
 private val TEXT_BILLED_TYPES = setOf(EventType.SHOW.name, EventType.COMEDY.name, EventType.READING.name)
 
-private val SENTENCE_BREAK = Regex("""\n|(?<=[.!?])\s+""")
+private val ZIMMER16_SENTENCE_BREAK = Regex("""\n|(?<=[.!?])\s+""")
 
 /** The sentence of [text] that asks to pay what you want, or the bare match when it spans a break. */
 private fun payWhatYouWantSentence(text: String): String? {
     val match = PAY_WHAT_YOU_WANT.find(text) ?: return null
-    return text.split(SENTENCE_BREAK).map(String::trim).firstOrNull(PAY_WHAT_YOU_WANT::containsMatchIn) ?: match.value
+    return text.split(ZIMMER16_SENTENCE_BREAK).map(String::trim).firstOrNull(PAY_WHAT_YOU_WANT::containsMatchIn) ?: match.value
 }

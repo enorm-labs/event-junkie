@@ -76,7 +76,7 @@ class RenaissanceTheaterSpielplanPageScraper(
         val heading = link.selectFirst("h4") ?: return null
         val title = heading.ownText().collapseWhitespace().blankToNull() ?: return null
         val eventDate = dateOf(row) ?: return null
-        val startTime = row.textAt(".rt-sp-time")?.let(::parseClock)
+        val startTime = row.textAt(".rt-sp-time")?.let(::parseRenaissanceTheaterClock)
         val note =
             heading
                 .selectFirst("span")
@@ -111,7 +111,7 @@ class RenaissanceTheaterSpielplanPageScraper(
         return year?.let { monthDay.atYear(it) } ?: inferYearForWeekday(monthDay, parseGermanWeekdayAbbreviation(day.textAt(".rt-sp-wday")), clock)
     }
 
-    private fun parseClock(text: String): LocalTime? =
+    private fun parseRenaissanceTheaterClock(text: String): LocalTime? =
         CLOCK.matchEntire(text)?.destructured?.let { (hour, minute) -> runCatching { LocalTime.of(hour.toInt(), minute.toInt()) }.getOrNull() }
 
     /** A guided tour of the house (EVENT_SCOPE.md §3.2). */

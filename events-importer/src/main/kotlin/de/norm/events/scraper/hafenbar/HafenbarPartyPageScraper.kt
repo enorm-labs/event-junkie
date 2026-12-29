@@ -11,6 +11,7 @@ import de.norm.events.scraper.knownGenresInStyleTail
 import de.norm.events.scraper.parseGermanDate
 import de.norm.events.scraper.parseGermanShortDate
 import de.norm.events.scraper.splitSegmentOnConjunctions
+import de.norm.events.scraper.textAt
 import de.norm.events.scraper.writeMarkup
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -130,8 +131,6 @@ class HafenbarPartyPageScraper(
         val minute = match.groupValues[2].ifEmpty { "0" }.toInt()
         return if (hour < HOURS_PER_DAY && minute < MINUTES_PER_HOUR) LocalTime.of(hour, minute) else null
     }
-
-    private fun Element.textAt(selector: String): String? = selectFirst(selector)?.text().blankToNull()
 
     /** The element's text with its bold and italic. */
     private fun Element.markedText(): String = clone().also { it.writeMarkup() }.text()

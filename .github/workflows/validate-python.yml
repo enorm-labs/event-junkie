@@ -140,6 +140,9 @@ jobs:
       - name: knowledge-parity refuses a stale query, an undated section and names what is due
         run: python3 scripts/test_knowledge_parity.py
 
+      - name: shadowed-helpers reports a venue name that hides a shared one, and no overload
+        run: python3 scripts/test_shadowed_helpers.py
+
       - name: post-picks lists the operator's picks first and varies the rest
         run: python3 scripts/test_post_picks.py
 

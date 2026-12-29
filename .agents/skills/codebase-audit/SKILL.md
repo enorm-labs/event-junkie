@@ -61,7 +61,8 @@ For the frontend and the admin app, `npm run lint` and `npm run type-check` in `
 oversized file.
 
 **Duplication** — the highest-value thing to hunt for in this codebase. Start from `scripts/duplication.sh report --top 30`, and `--tests` for the test half.
-It lists exact copies by file pair, so it misses a copy with renamed variables. In the test half, sort the clones by what they repeat, not by file pair: a
+It lists exact copies by file pair, so it misses a copy with renamed variables. A venue declaration can also hide a shared name with another body,
+so compare the pattern, not the name (#7614). `scripts/shadowed-helpers.py check` lists each one. In the test half, sort the clones by what they repeat, not by file pair: a
 rule restated once per implementation (a venue's listing flags, an empty page, a 304) is one finding, and its fix is one contract test over every
 implementation (`ImporterContractTest`, #6461). The scraper package is where duplication tends to accumulate: many venue importers
 implement the overview→detail pattern. Check whether shared logic actually lives in the shared extension files (`ScrapingExtensions.kt`,

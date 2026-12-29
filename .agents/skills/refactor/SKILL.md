@@ -57,7 +57,8 @@ cohesive responsibility is finished, and splitting it produces churn and a worse
 | **Narrow a public surface** | `internal` or `private` where nothing outside the module calls it                 |
 
 `scripts/duplication.sh` finds exact copies only: a copy with renamed variables is not on its list. Before a deduplication, grep for the constant or string the
-copies share. A scan reports pairs, and the map panel it reported twice had a third copy (#4275).
+copies share. A scan reports pairs, and the map panel it reported twice had a third copy (#4275). Before a copy goes for a shared helper, compare
+its pattern, not its name: a venue declaration can hide the shared name with another body (#7614). `scripts/shadowed-helpers.py check` lists each one.
 
 **"Unreferenced" counts what the compiler cannot see.** A script can match a declaration's text: `csp-parity.sh` read `export const CSP_DIRECTIVES` with a
 regex. A `.md` view can import an export (`KOFI_URL`). Before you delete or narrow a name, `git grep` it across the whole tree, scripts and Markdown included.

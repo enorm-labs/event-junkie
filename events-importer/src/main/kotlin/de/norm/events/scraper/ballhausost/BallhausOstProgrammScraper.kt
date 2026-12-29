@@ -2,6 +2,7 @@ package de.norm.events.scraper.ballhausost
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
@@ -15,7 +16,6 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.Clock
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure HTML parser for the programme on the Ballhaus Ost's home page (`.programm-desktop`; the
@@ -84,6 +84,5 @@ class BallhausOstProgrammScraper(
         const val PRODUCTION_PATH = "/produktion/"
         val DAY_MONTH = Regex("""(\d{1,2})\.(\d{1,2})\.""")
         val CONCERT = Regex("""(?i)\bkonzert""")
-        val FOUR_DIGIT_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
     }
 }
