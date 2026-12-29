@@ -267,7 +267,20 @@ A query holds what the agent searches for, such as an act's name.
 
 ---
 
-## 13. Where the detail lives, in this repository
+## 13. Jamendo — music for a reel
+
+`scripts/music-search.py` finds a CC0 or CC BY track for a reel through Jamendo's API, and fetches it. Nothing of the product calls it.
+A query holds a genre or a few words.
+
+| Link                                             | What it is                                                                                                                     | Status                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| <https://devportal.jamendo.com/>                 | **The developer portal.** The app `Event Junkie` and its `client_id`                                                           | In use since 2026-12-29 |
+| <https://developer.jamendo.com/v3.0/tracks>      | The `tracks` method that `music-search.py` calls                                                                               | In use since 2026-12-29 |
+| <https://devportal.jamendo.com/api_terms_of_use> | **The API terms.** Free for non-commercial use only (§3.3). Each track needs the artist, Jamendo and a link to its page (§4.1) | In use since 2026-12-29 |
+
+---
+
+## 14. Where the detail lives, in this repository
 
 | Document                                                    | Answers                                                                                       |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |

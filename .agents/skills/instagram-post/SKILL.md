@@ -183,7 +183,17 @@ A reel is not on the schedule: the operator asks for one. It is posted by hand i
 5. **Rights.** The sounds that `post-reel-sound.py` makes need no licence. A track, a voice or a clip from someone else needs one. A credit in the
    caption is no licence, and Instagram can mute a reel or take it down when it matches the music. Say so once. Posting without a licence is the
    operator's decision.
-6. **The caption** follows the rules above. It credits the club, the music and a voice: `Track: @<artist> - <title>`, `Voice: @<account>`.
+    - **A track comes from `python3 scripts/music-search.py search <genre>`**, or from a link the operator hands over from a site we may not script.
+      The music picker in the app offers only the Meta Sound Collection on a business account.
+    - **Only CC0 or CC BY**, the rule for a cover photo: no NC, ND or SA. The script lists nothing else, and a link the operator hands over is held to
+      the same rule.
+    - **The operator listens and picks.** Show the list, then `music-search.py fetch <id> <post folder>` writes the track and its
+      `track-<id>.credit.txt` for `--music`.
+    - **An artist can also register a CC track with a Content ID service**, so Instagram can still flag a correctly licensed track. The credit and
+      the licence URL in the credit file are then the proof for a dispute. Keep the file.
+6. **The caption** follows the rules above. It credits the club, the music and a voice. A Jamendo track takes the line from its credit file as
+   written, `Track: <artist> - <title> (CC BY 3.0) via Jamendo: jamendo.com/track/<id>`: the API terms ask for the artist, Jamendo and the link to
+   the track. Any other track: `Track: @<artist> - <title>`. A voice: `Voice: @<account>`.
 
 ## Steps
 
