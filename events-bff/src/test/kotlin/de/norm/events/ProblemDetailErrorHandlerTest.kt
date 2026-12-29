@@ -17,10 +17,10 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * Every error that reaches Boot's handler is a problem, whatever the client accepts (#1446). The
  * route below is the one the API scan hit: a browser-style `Accept` on a route that does not
- * exist used to answer with the Whitelabel page. A parameter that does not bind is answered by
+ * exist, which Boot would otherwise answer with its Whitelabel page. A parameter that does not bind is answered by
  * [GlobalExceptionHandler], and `InvalidQueryParameterTest` pins it.
  *
- * The 5xx branch is asserted on the pure builder: since #1448 nothing from outside provokes a 500,
+ * The 5xx branch is asserted on the pure builder: nothing from outside provokes a 500 (#1448),
  * and a test that could would be a defect to fix rather than a fixture to keep.
  */
 class ProblemDetailErrorHandlerTest : BaseControllerTest() {

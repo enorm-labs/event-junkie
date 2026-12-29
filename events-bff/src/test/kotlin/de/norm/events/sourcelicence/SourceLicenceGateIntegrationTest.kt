@@ -67,7 +67,7 @@ class SourceLicenceGateIntegrationTest : BaseControllerTest() {
                 .isEqualTo(false)
         }
 
-    // #2130: since #807 the importer stores no prohibited field, so the only trace is the flag it records.
+    // #2130: the importer stores no prohibited field (#807), so the only trace is the flag it records.
     @Test
     @DisplayName("a field the importer left out for its licence is reported as withheld")
     fun `reports what the importer left out`(): Unit =

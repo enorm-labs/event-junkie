@@ -13,7 +13,7 @@ import org.jsoup.nodes.Document
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/** Pins [AbstractMonthPagesWebsiteImporter]'s orchestration on synthetic pages, before #4643 moves it. */
+/** Pins [AbstractMonthPagesWebsiteImporter]'s orchestration on synthetic pages (#4643). */
 class AbstractMonthPagesWebsiteImporterTest {
     private val htmlFetcher: HtmlFetcher = mockk()
     private val entryUrl = "https://venue.example/programm/"

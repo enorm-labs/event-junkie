@@ -222,8 +222,8 @@ class PromoterNormalizerTest {
             isNonPromoterName("Peter Edel & www.stummfilmkonzerte.de") shouldBe true
             isNonPromoterName("Das forgotten female* composers") shouldBe true
             isNonPromoterName("Das forgotten female* composers präsentieren:") shouldBe true
-            // Insel's capture keeps the legal form. The guard before #1361 read the whole credit, missed
-            // this one, and the next import minted the row V026 had deleted (#2331).
+            // Insel's capture keeps the legal form. A guard that reads the whole credit misses it, and the
+            // next import mints the row V026 deleted (#1361, #2331).
             isNonPromoterName("Das forgotten female* composers e.V.") shouldBe true
             // Short real names stay.
             isNonPromoterName("Echo") shouldBe false
