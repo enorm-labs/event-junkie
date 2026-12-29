@@ -1,6 +1,7 @@
 package de.norm.events.scraper.monsterronsons
 
 import de.norm.events.event.ArtistRole
+import de.norm.events.event.EventFeature
 import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
@@ -107,6 +108,32 @@ class MonsterRonsonsOverviewPageScraperTest {
         val night = scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
         night.title shouldBe "SING WITH FAUXPAS & MC UNCUT GEM!"
         night.artists.map { it.name } shouldBe listOf("FAUXPAS", "MC UNCUT GEM")
+    }
+
+    @Test
+    fun `marks a family afternoon for children (event 21793)`() {
+        val html =
+            """
+            <div class="grid-container">
+              <div class="grid-item">
+                <a href="/posts/all-ages-karaoke-2" class="w-inline-block"><img class="grid-img" src="https://example.test/p.jpg"/></a>
+                <h3 class="event-overview-hp-head">ALL AGES KARAOKE</h3>
+                <div class="when-time-parent">
+                  <div class="when-child"><div class="text-block-9 link">Sun</div></div>
+                  <div class="when-child"><div class="date-text link">9 Aug</div></div>
+                  <div class="when-child last"><div class="text-block-8 link">14:00</div></div>
+                </div>
+                <div class="short-descr">Sing with the whole family!</div>
+              </div>
+            </div>
+            """.trimIndent()
+
+        scraper
+            .scrape(Jsoup.parse(html, baseUrl), baseUrl)
+            .single()
+            .features
+            .map { it.feature } shouldBe listOf(EventFeature.FOR_CHILDREN)
+        events.flatMap { it.features }.shouldBeEmpty()
     }
 
     @Test

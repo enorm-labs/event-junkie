@@ -8,6 +8,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.dropPastEvents
+import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.parseEnglishMonthAbbreviation
@@ -37,6 +38,8 @@ import java.time.MonthDay
  * follow. Month names are English here, unlike those three.
  * 2. **Closure cards.** Dark days are cards titled `CLOSED`, with an empty time and "Sorry, we
  * are closed" as the teaser. Dropped here, before the detail fetch, so no request is spent.
+ * 3. **Family afternoons.** A card whose title or teaser says `All Ages` or `the whole family` is a sing-along for
+ * children with their parents, marked for children (EVENT_SCOPE.md §3.5, event 21793).
  *
  * The CMS recycles entries: a card's slug (`/posts/sing-with-fauxpas-2`) often no longer matches
  * the host it advertises, and the same slug reappears on later dates as the rotation comes
@@ -100,12 +103,13 @@ class MonsterRonsonsOverviewPageScraper(
 
         val eventUrl = resolveUrl(sourceUrl, href)
         val slug = href.substringAfterLast('/')
+        val teaser = card.textAt(TEASER_SELECTOR)
 
         return ScrapedEvent(
             title = title,
             // The teaser ("Sing on stage!") is a standing call to action, not a description: it reads as
             // a subtitle and the detail page supplies the prose.
-            subtitle = card.textAt(TEASER_SELECTOR),
+            subtitle = teaser,
             // Every night is a hosted karaoke night — the venue programmes nothing else — so the type is
             // asserted, not inferred from a title that never says "karaoke".
             eventType = EventType.PARTY.name,
@@ -115,7 +119,7 @@ class MonsterRonsonsOverviewPageScraper(
             sourceUrl = eventUrl,
             sourceId = "${EventSource.MONSTER_RONSONS.sourceIdPrefix}$eventDate-$slug",
             artists = hostsFromTitle(title)
-        )
+        ).forChildrenIf(FAMILY_NIGHT.find("$title ${teaser.orEmpty()}")?.value)
     }
 
     /**
@@ -194,6 +198,9 @@ class MonsterRonsonsOverviewPageScraper(
 
         /** The host part of a `SING WITH <HOST>` title, including the `SING ON STAGE WITH` variant. */
         private val HOST_TITLE_PATTERN = Regex("""^SING\s+(?:ON\s+STAGE\s+)?WITH\s+(.+)$""", RegexOption.IGNORE_CASE)
+
+        /** A family afternoon's billing: `ALL AGES KARAOKE`, `Sing with the whole family!`. */
+        private val FAMILY_NIGHT = Regex("""\ball[\s-]ages\b|\bthe whole family\b""", RegexOption.IGNORE_CASE)
 
         /** Splits a co-hosted night's `A & B` host list. */
         private val HOST_SEPARATOR_PATTERN = Regex("""\s*(?:&|\+|,)\s*""")

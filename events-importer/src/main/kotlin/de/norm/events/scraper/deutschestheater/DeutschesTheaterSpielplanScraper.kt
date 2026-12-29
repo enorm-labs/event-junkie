@@ -107,7 +107,7 @@ class DeutschesTheaterSpielplanScraper {
 
         /** A credit label, printed in capitals inside the line: `von Noah Haidle REGIE Anna Bergmann`. */
         val CREDIT_LABEL = Regex("""\s*\b(REGIE|MODERATION)\s+""")
-        val TALK = Regex("""\b(?:lesung|vortrag|debatte|buchpremiere)\b|\bim gespräch\b|\bmoderation\b""", RegexOption.IGNORE_CASE)
+        val TALK = Regex("""\b(?:lesung|vortrag|debatte|buchpremiere|buchpräsentation|liest)\b|\bim gespräch\b|\bmoderation\b""", RegexOption.IGNORE_CASE)
         val TALK_TAGS = setOf("Vortrag", "Gespräch", "Lesung", "Diskussion", "Buchpremiere")
 
         /** `Weihnachtskonzert: Nichtseattle`: the act follows the label. */

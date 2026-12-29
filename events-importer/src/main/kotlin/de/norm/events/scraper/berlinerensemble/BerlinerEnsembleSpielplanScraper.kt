@@ -27,8 +27,8 @@ import java.time.LocalDate
  * only a seat category (`Preis B`). A reading or a concert bills the people its subtitle, byline or
  * title names ([billedInListing]); its production page's `Besetzung` replaces them.
  *
- * A repertoire theatre, so every performance is a row. A guided tour and the `Einblicke:` sessions
- * for the public are out of scope (EVENT_SCOPE.md).
+ * A repertoire theatre, so every performance is a row. A guided tour, the `Einblicke:` sessions
+ * for the public and an event `Exklusiv für den BE-Freundeskreis`, for the members only, are out of scope (EVENT_SCOPE.md).
  */
 class BerlinerEnsembleSpielplanScraper {
     private val logger = KotlinLogging.logger {}
@@ -54,18 +54,18 @@ class BerlinerEnsembleSpielplanScraper {
             logger.warn { "Berliner Ensemble performance without a title, a page or a date ($title, $page, $date), skipping it" }
             return null
         }
-        if (isOutOfScope(title)) {
+        val byline = row.textAt(".s-performance__body p.s-color--primary")
+        val subtitle = row.textAt(".s-performance__body p.s-h4:not(.s-color--primary)")
+        if (isOutOfScope(title, listOfNotNull(subtitle, byline))) {
             logger.info { "Skipping Berliner Ensemble performance $title on $date: out of scope" }
             return null
         }
         val times = row.select(".s-performance__time-location-wrapper time[datetime]").map { it.attr("datetime") }
         val start = times.getOrNull(0)?.let(::parseTime)
         val end = times.getOrNull(1)?.let(::parseTime)
-        val byline = row.textAt(".s-performance__body p.s-color--primary")
         val marks = row.select(".s-performance__characteristic-list__item").map { it.text() }
         val price = row.textAt(".s-performance__price-category")?.removePrefix("Preis")?.trim()
         val footer = row.textAt(".s-performance__footer").orEmpty()
-        val subtitle = row.textAt(".s-performance__body p.s-h4:not(.s-color--primary)")
         val type = eventType(title, byline, marks)
         return ScrapedEvent(
             title = title,
@@ -97,13 +97,20 @@ class BerlinerEnsembleSpielplanScraper {
         private val EURO = Regex("""\bEURO\b""", RegexOption.IGNORE_CASE)
         private val FIRST_AMOUNT = Regex("""^(\d+)""")
         private val TOUR = Regex("""\bFührung\b""", RegexOption.IGNORE_CASE)
+        private val MEMBERS_ONLY = Regex("""\bexklusiv\s+f(?:ü|ue)r\b[^.]*\b(?:Freundeskreis|Mitglieder)""", RegexOption.IGNORE_CASE)
         private val WITH = Regex("""^(?:(?:Lesung|Konzert)\s+)?[Mm]it\s+(.+)$""")
         private val IN_TALK = Regex("""^(.+?) im Gespräch(?: mit (.+))?$""")
         private val READS = Regex("""^(.+?) liest:""")
         private val TALK = Regex("""\bliest\b|\bLesung\b|Buchpremiere|im Gespräch""", RegexOption.IGNORE_CASE)
 
-        /** A guided tour, and the `Einblicke:` open-space and workshop sessions, are not performances. */
-        fun isOutOfScope(title: String): Boolean = TOUR.containsMatchIn(title) || title.startsWith("Einblicke:")
+        /**
+         * A guided tour, and the `Einblicke:` open-space and workshop sessions, are not performances. A listing line
+         * `Exklusiv für den BE-Freundeskreis` closes the event to the public: the friends' circle's rehearsal visits and talks (events 21736 to 21739).
+         */
+        fun isOutOfScope(
+            title: String,
+            lines: List<String> = emptyList()
+        ): Boolean = TOUR.containsMatchIn(title) || title.startsWith("Einblicke:") || lines.any(MEMBERS_ONLY::containsMatchIn)
 
         fun eventType(
             title: String,

@@ -222,8 +222,11 @@ private val START_TIME_PATTERN = Regex("""ab\s+(\d{1,2}:\d{2})""", RegexOption.I
  */
 private const val LINEUP_ROW_SELECTOR = "div[style*=padding-left]"
 
-/** A floor's credit, which heads the DJs it brings: `Huettenbar Takeover`, `SECOND FLOOR BY DISCOFORBREAKFAST` (event 17607). */
-private val FLOOR_CREDIT = Regex("""\stakeover$|^(?:\S+\s+)?floor\s+by\s""", RegexOption.IGNORE_CASE)
+/**
+ * A floor's credit, which heads the DJs it brings: `Huettenbar Takeover`, `SECOND FLOOR BY DISCOFORBREAKFAST` (event 17607),
+ * or any heading that ends in a colon, `BZZBZZ TECHNO FLOOR:` (event 21797).
+ */
+private val FLOOR_CREDIT = Regex("""\stakeover$|^(?:\S+\s+)?floor\s+by\s|:\s*$""", RegexOption.IGNORE_CASE)
 
 /** The label introducing the DJ roster. */
 private val LINEUP_LABEL = Regex("""^\s*$LINE_UP_WORD\s*:""", RegexOption.IGNORE_CASE)
