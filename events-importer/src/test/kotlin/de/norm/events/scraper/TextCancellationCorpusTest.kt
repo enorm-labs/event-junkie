@@ -40,6 +40,7 @@ class TextCancellationCorpusTest {
                 "gretchen/gretchen-overview.html" to 3,
                 "quasimodo/quasimodo-detail-otis-kane-cancelled.html" to 1,
                 "showfenster/showfenster-overview.html" to 1,
+                "tempodrom/tempodrom-detail-culcha-candela-moved.html" to 1,
                 "urbanspree/urbanspree-detail-cancelled.html" to 1,
                 "wuehlmaeuse/wuehlmaeuse-shop-last.json" to 1
             )

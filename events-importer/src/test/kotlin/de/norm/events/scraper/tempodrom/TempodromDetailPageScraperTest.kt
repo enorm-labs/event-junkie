@@ -34,6 +34,16 @@ class TempodromDetailPageScraperTest {
             status = "CANCELLED"
         )
 
+    private val culchaRow =
+        listingRow.copy(
+            title = "CULCHA CANDELA",
+            subtitle = "VERSCHOBEN!",
+            eventDate = LocalDate.of(2027, 3, 23),
+            sourceUrl = "https://www.tempodrom.de/event/culcha_candela_2027-03-23_19/",
+            sourceId = "tempodrom:culcha_candela_2027-03-23_19",
+            status = "CANCELLED"
+        )
+
     private fun fallbackRow(
         title: String,
         subtitle: String?
@@ -48,6 +58,7 @@ class TempodromDetailPageScraperTest {
     private val shadenHtml = "tempodrom/tempodrom-detail-shaden-comedy.html"
     private val comedyPromoterHtml = "tempodrom/tempodrom-detail-comedy-promoter-no-cue.html"
     private val carrackHtml = "tempodrom/tempodrom-detail-paul-carrack-relocated.html"
+    private val culchaHtml = "tempodrom/tempodrom-detail-culcha-candela-moved.html"
     private val tributeHtml = "tempodrom/tempodrom-detail-tribute-band-in-blurb.html"
     private val roncalliHtml = "tempodrom/tempodrom-detail-roncalli-schedule-table.html"
     private val holidayOnIceHtml = "tempodrom/tempodrom-detail-holiday-on-ice-schedule.html"
@@ -265,6 +276,28 @@ class TempodromDetailPageScraperTest {
 
         entity.status shouldBe "RELOCATED"
         entity.relocatedTo shouldBe "Huxley's neue Welt"
+    }
+
+    @Test
+    fun `reads the Termin verschoben badge as POSTPONED to the date the Beschreibung names`() {
+        // culcha_candela_2027-03-23_19: JSON-LD `EventCancelled`, the page `big-btn moved`.
+        val entity =
+            scraper
+                .enrich(culchaRow, fixtureDocument(culchaHtml, culchaRow.sourceUrl))
+                .toEventEntity(venueId = 1L, venueSlug = "tempodrom", eventSourceId = 1L)
+
+        entity.status shouldBe "POSTPONED"
+        entity.relocatedOn shouldBe LocalDate.of(2027, 4, 18)
+        entity.relocatedTo shouldBe null
+    }
+
+    @Test
+    fun `keeps the listing's note when the Beschreibung names no new date`() {
+        val page = descriptionPage("Die Show muss verschoben werden.").apply { body().append("<a class=\"btn big-btn moved\">Termin verschoben</a>") }
+        val event = scraper.enrich(culchaRow.copy(statusNote = "listing note"), page)
+
+        event.status shouldBe "POSTPONED"
+        event.statusNote shouldBe "listing note"
     }
 
     @Test

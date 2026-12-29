@@ -129,11 +129,34 @@ class TempodromDetailPageScraper {
         return event.copy(artists = listOf(ScrapedArtist(act, ArtistRole.HEADLINER)))
     }
 
-    /** [event] marked `RELOCATED` when the page shows the "verlegt" badge; unchanged otherwise. */
+    /** [event] marked `RELOCATED` on the "verlegt" badge, `POSTPONED` on the "Termin verschoben" badge; unchanged otherwise. */
     private fun addRelocation(
         event: ScrapedEvent,
         document: Document
-    ): ScrapedEvent = if (document.selectFirst(RELOCATED_BADGE) != null) event.copy(status = EventStatus.RELOCATED.name) else event
+    ): ScrapedEvent =
+        when {
+            document.selectFirst(RELOCATED_BADGE) != null -> {
+                event.copy(status = EventStatus.RELOCATED.name)
+            }
+
+            document.selectFirst(MOVED_BADGE) != null -> {
+                event.copy(
+                    status = EventStatus.POSTPONED.name,
+                    statusNote = newDateSentence(document) ?: event.statusNote
+                )
+            }
+
+            else -> {
+                event
+            }
+        }
+
+    /**
+     * The Beschreibung's "Neuer Termin" sentence, the status note of a show moved to another date. Only that sentence, because Culcha
+     * Candela's text also names the house the show was first booked in, which is no destination.
+     */
+    private fun newDateSentence(document: Document): String? =
+        description(document)?.let { text -> SENTENCE_END.split(text).firstOrNull(NEW_DATE_SENTENCE::containsMatchIn) }
 
     /**
      * [event] with the promoter the page credits, and its website when the credit links one.
@@ -200,6 +223,14 @@ class TempodromDetailPageScraper {
 
         /** The badge that replaces the ticket button on a show moved to another house. */
         const val RELOCATED_BADGE = "a.big-btn.relocated"
+
+        /** The badge that replaces the ticket button on a show moved to another date. */
+        const val MOVED_BADGE = "a.big-btn.moved"
+
+        private val SENTENCE_END = Regex("""(?<=[.!?])\s+(?=\p{Lu})""")
+
+        /** The sentence that names the new date: "Neuer Termin ist der 18.04.2027." */
+        private val NEW_DATE_SENTENCE = Regex("""\bneuer?\s+Termin\b""", RegexOption.IGNORE_CASE)
 
         /** An accordion button: "Beschreibung", "Hinweis zur Einlasskontrolle". */
         const val ACCORDION_BUTTON = "button.acc-button[aria-controls]"
