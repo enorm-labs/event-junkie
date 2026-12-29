@@ -149,6 +149,30 @@ class ClaerchensBallhausCalendarScraperTest {
         reading.eventType shouldBe EventType.READING.name
     }
 
+    // The Filmvorführung of 2027-01-25 was dropped as a guided tour (#7595).
+    @Test
+    fun `drops a title that starts a word with an out-of-scope keyword, and keeps one that ends a word with it`() {
+        fun entry(
+            index: Int,
+            title: String
+        ) = """{"title":"$title","start":"2027-01-25T20:00:00","details":"","permalink":"https://claerchensball.haus/entry-$index/"}"""
+        val page =
+            """<script>var c = { eventSources: [[""" +
+                listOf(
+                    "Filmvorführung – Berlin: Die Sinfonie der Großstadt (1927)",
+                    "Aufführung im Spiegelsaal",
+                    "Weißführung",
+                    "Führung durch das Haus",
+                    "Führungen im Ballhaus",
+                    "Tango Workshops"
+                ).mapIndexed(::entry).joinToString(",") +
+                """]] };</script>"""
+
+        val titles = ClaerchensBallhausCalendarScraper().scrape(Jsoup.parse(page, BASE_URL), BASE_URL).map { it.title }
+
+        titles shouldContainExactly listOf("Filmvorführung – Berlin: Die Sinfonie der Großstadt (1927)", "Aufführung im Spiegelsaal", "Weißführung")
+    }
+
     @Test
     fun `keeps a concert the audience sings along to`() {
         val page =
