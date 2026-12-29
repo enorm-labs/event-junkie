@@ -78,15 +78,19 @@ home directory and it applies to your home directory. `--scope project` is what 
 
 **Brave's search server is one an operator adds for their own use.** The agents search instagram.com for an act's account through it (`/admin-review`'s
 "An act's Instagram"). It needs a Brave Search API key ([LINKS.md § 12](LINKS.md), CREDENTIALS.md #31). Save the key to `~/.config/brave-search/api-key`
-with mode `0600`, then run this once, from any directory:
+with mode `0600`. Then run these two commands once, from the root of the main checkout:
 
 ```sh
+npm ci --prefix tools/brave-search-mcp
 claude mcp add --scope user brave-search -e BRAVE_API_KEY_FILE="$HOME/.config/brave-search/api-key" \
-  -- npx -y @brave/brave-search-mcp-server@2.2.0 --transport stdio
+  -- "$PWD/tools/brave-search-mcp/node_modules/.bin/brave-search-mcp-server" --transport stdio
 ```
 
-The version is pinned, as for any package from outside the repository. `--scope user` keeps it out of `.mcp.json`. Restart Claude Code after the
-change. Without the server, an agent uses its built-in web search, which finds fewer accounts.
+[`tools/brave-search-mcp/`](../tools/brave-search-mcp/package.json) pins the server and its lockfile pins every dependency under it. So a
+session starts the same code each time. A bare `npx -y` pins only the server and resolves the rest again on each start. `--scope user` keeps the
+entry out of `.mcp.json`. The path is absolute, so the entry breaks when the checkout moves. Restart Claude Code after the change. After a merged
+Dependabot bump of the directory, pull and run `npm ci` there again. Without the server, an agent uses its built-in web search, which finds fewer
+accounts. [THREAT_MODEL.md](security/THREAT_MODEL.md) B14 is the boundary this server opens.
 
 **Agents get four shared Claude Code plugins.** `enabledPlugins` in [`.claude/settings.json`](../.claude/settings.json) declares them:
 

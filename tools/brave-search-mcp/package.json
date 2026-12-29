@@ -1,0 +1,12 @@
+{
+  "name": "event-junkie-brave-search-mcp",
+  "private": true,
+  "description": "The pinned Brave Search MCP server that an operator's agent sessions run (docs/DEVELOPMENT.md). A lockfile, so its dependencies do not resolve fresh on each start.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "dependencies": {
+    "@brave/brave-search-mcp-server": "2.2.0"
+  }
+}

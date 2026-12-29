@@ -421,6 +421,14 @@ the captions under Anthropic in §5.
 **The comments on our own Instagram posts are counted, not stored.** `scripts/post-publish.py comments` runs on the operator's computer. It reads the
 comments of the last posts through the Graph API, and prints a number and the link of the post. It prints and stores no name and no text.
 
+**Brave Search is a recipient of the act names that operator tooling searches for** ([#7590](https://github.com/enorm-labs/event-junkie/issues/7590)).
+To find an act's Instagram account, an agent session on the operator's computer searches the web through the Brave Search API
+(`/admin-review`'s "An act's Instagram"). The search term is the act's public stage name with `instagram.com`, `dj` or `berlin`. The request
+goes to Brave Software, Inc. (USA) with our API key. It carries no visitor data. Brave decides for itself what it keeps of a query, under its own
+API terms. A web search for a published name is not processing on our behalf, for the reason given above for MusicBrainz. So there is no Art. 28
+contract to conclude, the categories in the table below do not change, and the Hetzner AVV is untouched. **The privacy notice does not
+name Brave.** The search is operator tooling, not part of the running application, and it is the same as the operator searching a name by hand.
+
 **The Deutscher Wetterdienst is a source of the same kind** (ADR-057, [#2726](https://github.com/enorm-labs/event-junkie/issues/2726)).
 Every six hours the BFF reads the MOSMIX forecast file of station 10384 from `opendata.dwd.de`. The request is a GET
 for a fixed URL. It carries no visitor data and no personal data, and the visitor's browser never contacts the DWD. What

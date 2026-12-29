@@ -188,6 +188,14 @@ updates:
       interval: "weekly"
     versioning-strategy: "increase"
 
+  # The pinned Brave Search MCP server that an operator's agent sessions run (docs/DEVELOPMENT.md). Nothing in CI
+  # runs it. A bump reaches a session only after the operator runs `npm ci` in the directory again.
+  - package-ecosystem: "npm"
+    directory: "/tools/brave-search-mcp"
+    schedule:
+      interval: "weekly"
+    versioning-strategy: "increase"
+
   # The Python packages `scripts/outline-text.sh` and `scripts/build-stickers.sh` run with, locked with their hashes
   # in `tools/branding/uv.lock`. Every other Python script is standard library only. **A bump redraws artwork**: merge
   # one only after `scripts/build-stickers.sh --out <dir>` matches `docs/branding/stickers/`, or after re-rendering it.

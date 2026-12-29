@@ -17,7 +17,7 @@ what ZAP already covers, so the report carries the gap, not a second alert list.
 - **Evidence is a path, a command and its output.** `admin API unroutable` with nothing behind it is an assertion; show the `grep`, the `helm template … | yq`,
   the `gh api` call, and what came back.
 - **Never write** — tracker, tree or cluster; nothing here holds a kubeconfig. `THREAT_MODEL.md` rows are read, never edited; a wrong row is a finding.
-- **A finding names its threat-model row** (`B1`–`B13`, `Cluster-wide`) or says there is none — a finding with no row is a boundary the model missed (A06).
+- **A finding names its threat-model row** (`B1`–`B14`, `Cluster-wide`) or says there is none — a finding with no row is a boundary the model missed (A06).
 - **What ZAP covers is out of scope by name.** Check that `.zap/` still says `FAIL` for what the chart guarantees; do not re-derive the headers.
 - `git --no-pager`, `gh` non-interactive.
 
@@ -112,7 +112,7 @@ when the window moved it; read the last commit's diff when it did not, and say `
 
 - **Evidence:** `docs/security/THREAT_MODEL.md` — its `Last reviewed` date, its `### Open, ranked` list, its `### Accepted` list — against the window's
   commits that touched a boundary: `templates/ingress.yaml`, `templates/networkpolicy.yaml`, `deploy/clusters/*`, a new top-level package under
-  `de.norm.events` in any module, a new `agent-*.yml`, a new outbound host in the importer.
+  `de.norm.events` in any module, a new `agent-*.yml`, a new outbound host in the importer, a new MCP server or `admin-write.py` verb (B14).
 - **Question:** did a boundary change without the model? Each open row: is its issue still open, and did anything in the window close or widen it? Each
   accepted row: does its reason still hold?
 - **ZAP covers:** nothing.
