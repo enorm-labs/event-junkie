@@ -71,7 +71,12 @@ async function mountAt(path: string) {
     attachTo: document.body,
     global: {
       plugins: [router],
-      stubs: { EventCard: Card, EventRow: Card, EventCalendar: Calendar },
+      stubs: {
+        EventCard: Card,
+        EventRow: Card,
+        EventCalendar: Calendar,
+        RsvpMap: defineComponent({ render: () => h('div', { 'data-testid': 'rsvp-map' }) }),
+      },
     },
   })
   await flushPromises()
@@ -127,6 +132,25 @@ describe('MyCalendarView', () => {
     expect(view.find('[data-testid="calendar"]').exists()).toBe(true)
     expect(account.fetchRsvpCalendar).toHaveBeenCalledWith('2026-10-26', '2026-12-07')
     expect(router.currentRoute.value.query.view).toBe('calendar')
+  })
+
+  it('shows the map from the URL, without the scope links, and goes back to the list', async () => {
+    setSession(me as never)
+    const view = await mountAt('/en/my-calendar?view=map')
+
+    expect(view.find('[data-testid="rsvp-map"]').exists()).toBe(true)
+    expect(view.find('nav').exists()).toBe(false)
+    expect(view.findAll('button[aria-pressed="true"]').map((b) => b.text())).toEqual(['Map'])
+
+    await view
+      .findAll('button')
+      .find((b) => b.text() === 'List')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query.view).toBeUndefined()
+    expect(view.find('[data-testid="rsvp-map"]').exists()).toBe(false)
+    expect(view.text()).toContain('Coming up')
   })
 
   it('back from an event, repaints the grown list before the refetch answers', async () => {

@@ -1,3 +1,4 @@
+import type { RsvpStatus } from '@/api/account'
 import type { EventSummary, VenueSummary } from '@/api/types'
 import { distanceKm, type Position } from '@/lib/geo'
 
@@ -25,6 +26,16 @@ export interface MapPin {
   weight?: number
   /** A second line under the name in a group's list, such as an event count or a district. */
   note?: string
+  /** The visitor's plan for an event there: the marker carries its icon, and the label must say so too. */
+  rsvp?: RsvpStatus
+}
+
+/** The plan a marker shows for several events or pins: Going over Interested. */
+export function strongestRsvp(
+  statuses: readonly (RsvpStatus | undefined)[],
+): RsvpStatus | undefined {
+  if (statuses.includes('going')) return 'going'
+  return statuses.includes('interested') ? 'interested' : undefined
 }
 
 /**
@@ -141,7 +152,7 @@ export function venuePin(
   venue: Place,
   label: string,
   badge?: string,
-  extra: Pick<MapPin, 'live' | 'dimmed' | 'quiet' | 'weight' | 'note'> = {},
+  extra: Pick<MapPin, 'live' | 'dimmed' | 'quiet' | 'weight' | 'note' | 'rsvp'> = {},
 ): MapPin | null {
   const position = venuePosition(venue)
   if (!venue.slug || !position) return null

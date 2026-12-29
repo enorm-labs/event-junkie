@@ -13,13 +13,13 @@ afterEach(() => {
   wrapper = undefined
 })
 
-async function mountAt(path: string, current: 'all' | 'mine') {
+async function mountAt(path: string, current: 'all' | 'mine', kind?: 'calendar' | 'map') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:locale(en|de)/:rest(.*)', component: Page }],
   })
   await router.push(path)
-  wrapper = mount(CalendarScope, { props: { current }, global: { plugins: [router] } })
+  wrapper = mount(CalendarScope, { props: { current, kind }, global: { plugins: [router] } })
   return wrapper
 }
 
@@ -41,6 +41,20 @@ describe('CalendarScope', () => {
     ).toEqual([
       ['All events', '/en/calendar', 'page'],
       ['My calendar', '/en/my-calendar?view=calendar', null],
+    ])
+  })
+
+  it('as the map kind, links the public map and the map of My calendar', async () => {
+    setSession({ email: 'ada@example.com' } as never)
+    const view = await mountAt('/en/my-calendar', 'mine', 'map')
+
+    expect(
+      view
+        .findAll('a')
+        .map((a) => [a.text(), a.attributes('href'), a.attributes('aria-current') ?? null]),
+    ).toEqual([
+      ['All events', '/en/map', null],
+      ['My map', '/en/my-calendar?view=map', 'page'],
     ])
   })
 })

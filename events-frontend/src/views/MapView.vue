@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { VenueSummary } from '@/api/types'
 import { api, unwrap } from '@/api/client'
 import BaseSelect from '@/components/BaseSelect.vue'
+import CalendarScope from '@/components/CalendarScope.vue'
 import { Button } from '@/components/ui/button'
 import ClearAllFilters from '@/components/ClearAllFilters.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
@@ -23,6 +24,7 @@ import { useEventFilters } from '@/composables/useEventFilters'
 import { useLocalePath } from '@/composables/useLocalePath'
 import { useLocation } from '@/composables/useLocation'
 import { useOriginPicker } from '@/composables/useOriginPicker'
+import { useRsvps } from '@/composables/useRsvps'
 import { fetchAllVenues } from '@/composables/useVenues'
 import { today } from '@/lib/dateRanges'
 import { addDays, isOnNow, isPastEvent, todayIso, venueLocationLine } from '@/lib/format'
@@ -35,6 +37,7 @@ import {
   nearby,
   radiusFromQuery,
   radiusQuery,
+  strongestRsvp,
   venuePin,
   venuePosition,
 } from '@/lib/mapPins'
@@ -50,6 +53,7 @@ const onNowOnly = computed(() => queryString('now') === '1')
 const localePath = useLocalePath()
 const { t, locale } = useI18n()
 const { origin, state: locateState } = useLocation()
+const { statuses } = useRsvps()
 const venueMap = useTemplateRef<{ center(): Position | null; focusPin(slug: string): void }>(
   'venueMap',
 )
@@ -113,14 +117,22 @@ const eventPins = computed<MapPin[]>(() =>
     .map(({ venue, events: atVenue }) => {
       const live = atVenue.filter(isOnNow).length
       const onNow = live ? `, ${t('map.pinOnNow', { count: live })}` : ''
+      const rsvp = strongestRsvp(atVenue.map((event) => statuses.value[event.slug]))
+      const plan = rsvp ? `, ${t(`map.pinPlan.${rsvp}`)}` : ''
       const label = t('map.pinLabel', { venue: venue.name ?? '', count: atVenue.length })
       // A lone "1" on most of 72 pins said nothing; one event keeps the pin's size, not the digit.
-      return venuePin(venue, label + onNow, atVenue.length > 1 ? String(atVenue.length) : '', {
-        live: live > 0,
-        dimmed: !!near.value && !nearSlugs.value.has(venue.slug),
-        weight: atVenue.length,
-        note: t('map.eventCount', { count: atVenue.length }) + onNow,
-      })
+      return venuePin(
+        venue,
+        label + onNow + plan,
+        atVenue.length > 1 ? String(atVenue.length) : '',
+        {
+          live: live > 0,
+          rsvp,
+          dimmed: !!near.value && !nearSlugs.value.has(venue.slug),
+          weight: atVenue.length,
+          note: t('map.eventCount', { count: atVenue.length }) + onNow,
+        },
+      )
     })
     .filter((pin): pin is MapPin => pin !== null),
 )
@@ -278,6 +290,9 @@ function distance(km: number): string {
 
 <template>
   <ListPage :subtitle="t('map.subtitle')" :title="t('map.title')">
+    <template #header>
+      <CalendarScope class="pt-2" current="all" kind="map" />
+    </template>
     <!-- With no dates in the URL the map shows today, so Today reads as pressed. -->
     <EventFilterBar :default-range="today()" show-on-now />
 

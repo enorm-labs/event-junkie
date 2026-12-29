@@ -162,7 +162,8 @@
       "calendar": "Calendar",
       "upcoming": "Coming up",
       "past": "Been there",
-      "none": "Nothing planned yet. Press Interested or Going on an event's page."
+      "none": "Nothing planned yet. Press Interested or Going on an event's page.",
+      "map": "Map"
     },
     "feed": {
       "heading": "In your calendar app",
@@ -177,6 +178,10 @@
       "address": "Your calendar address",
       "copy": "Copy",
       "copyFailed": "Could not copy the address. Select it above and copy it by hand."
+    },
+    "map": {
+      "empty": "None of your plans in these days has a place on the map.",
+      "browse": "Find something on the map"
     }
   },
   "featuredPick": {

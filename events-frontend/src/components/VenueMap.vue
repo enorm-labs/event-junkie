@@ -8,7 +8,7 @@
  * would receive every visitor's address, and the privacy notice says no third party does.
  */
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Minus, Plus } from '@lucide/vue'
+import { CalendarCheck, Minus, Plus, Star } from '@lucide/vue'
 import {
   addProtocol,
   AttributionControl,
@@ -23,11 +23,13 @@ import { allowMapStrings } from '@/lib/trustedTypes'
 import { Protocol } from 'pmtiles'
 import {
   computed,
+  h,
   markRaw,
   nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
+  render,
   shallowRef,
   watch,
 } from 'vue'
@@ -36,7 +38,7 @@ import MapPanel from '@/components/MapPanel.vue'
 import { Button } from '@/components/ui/button'
 import { type Position } from '@/lib/geo'
 import { revealOnFocus } from '@/lib/mapFocus'
-import { coreBounds, type MapPin, overlapGroups } from '@/lib/mapPins'
+import { coreBounds, type MapPin, overlapGroups, strongestRsvp } from '@/lib/mapPins'
 import { ATTRIBUTION, radiusData, radiusRing, style, tokenColor } from '@/lib/mapStyle'
 import { CARD_LIST_CLASS } from '@/lib/utils'
 
@@ -73,6 +75,8 @@ interface Placed {
   /** What carries the size and the colour: the button, or the dot inside a dot pin's button. */
   visual: HTMLElement
   pins: MapPin[]
+  /** The plan icon's mount point, unmounted with the marker. */
+  plan: HTMLElement | null
 }
 /** By the slugs a marker holds, so a regroup on zoom keeps the markers that did not change. */
 const placed = new Map<string, Placed>()
@@ -105,7 +109,8 @@ function mapStyle() {
 // `outline-solid` is needed because `outline-none` leaves `outline-2` reading a `none` style.
 const TARGET_CLASS =
   'flex cursor-pointer items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
-const DRAWN_CLASS = 'flex items-center justify-center border-2 border-background font-semibold'
+const DRAWN_CLASS =
+  'flex items-center justify-center gap-0.5 border-2 border-background font-semibold'
 /** A dot is 16 px to look at; its button is 24 px to tap (WCAG 2.5.8, #6136). */
 const DOT_TARGET_CLASS = 'size-6 rounded-full'
 /**
@@ -128,6 +133,11 @@ const NAME_CLASS =
   'pointer-events-none rounded-sm bg-background/90 px-1.5 text-meta font-semibold whitespace-nowrap text-foreground'
 
 const DIMMED_CLASS = 'opacity-40'
+/** The plan icon inside a marker, before its count: it takes the marker's text colour, selected or not. */
+const PLAN_CLASS = 'pointer-events-none flex shrink-0'
+/** A marked venue sits above its neighbours, and under the selected pin. */
+const PLANNED_CLASS = 'z-5'
+const PLAN_ICONS = { going: CalendarCheck, interested: Star }
 /** The pin itself pulses: a corner dot in the pin's own colour was easy to miss. */
 const LIVE_CLASS = 'is-live'
 const ORIGIN_CLASS =
@@ -143,6 +153,11 @@ function keyOf(pins: readonly MapPin[]): string {
   return pins.map((pin) => pin.slug).join('|')
 }
 
+/** A marked venue is never a bare dot: the plan icon needs a disc to sit on. */
+function badgeOf(pin: MapPin | undefined): string | undefined {
+  return pin?.badge ?? (pin?.rsvp ? '' : undefined)
+}
+
 function isActive({ pins }: Placed): boolean {
   if (pins.length > 1 && keyOf(pins) === groupKey.value) return true
   return pins.some((pin) => pin.slug === selected.value)
@@ -152,7 +167,7 @@ function isActive({ pins }: Placed): boolean {
 function styleMarker(entry: Placed) {
   const { element, visual, pins } = entry
   const isSelected = isActive(entry)
-  const badge = pins[0]?.badge
+  const badge = badgeOf(pins[0])
   const size =
     SIZE_CLASSES[pins.length > 1 || badge ? 'count' : badge === undefined ? 'dot' : 'disc']
   const colour = pins.every((pin) => pin.quiet)
@@ -166,6 +181,7 @@ function styleMarker(entry: Placed) {
     ...(isSelected ? colour.selected : colour.rest),
     ...(isSelected ? size.selected : size.rest),
   )
+  element.classList.toggle(PLANNED_CLASS, !!entry.plan && !isSelected)
   element.setAttribute('aria-pressed', String(isSelected))
 }
 
@@ -197,7 +213,7 @@ function place(instance: MapLibreMap, pins: MapPin[]): Placed {
   const element = document.createElement('button')
   element.type = 'button'
   element.className = TARGET_CLASS
-  const isDot = !isGroup && first?.badge === undefined
+  const isDot = !isGroup && badgeOf(first) === undefined
   const visual = isDot ? document.createElement('span') : element
   if (isDot) {
     element.classList.add(...DOT_TARGET_CLASS.split(' '))
@@ -221,10 +237,12 @@ function place(instance: MapLibreMap, pins: MapPin[]): Placed {
   element.title = label
   element.setAttribute('aria-label', label)
   if (!isDot) element.textContent = isGroup ? String(total) : (first?.badge ?? '')
+  const plan = planIcon(strongestRsvp(pins.map((pin) => pin.rsvp)))
+  if (plan) element.prepend(plan)
   const longitude = pins.reduce((sum, pin) => sum + pin.longitude, 0) / pins.length
   const latitude = pins.reduce((sum, pin) => sum + pin.latitude, 0) / pins.length
   const marker = new Marker({ element }).setLngLat([longitude, latitude]).addTo(instance)
-  const entry = { marker, element, visual, pins }
+  const entry = { marker, element, visual, pins, plan }
   element.addEventListener('focus', () => revealOnFocus(instance, marker.getLngLat()))
   element.addEventListener('click', (event) => {
     event.stopPropagation()
@@ -240,8 +258,21 @@ function place(instance: MapLibreMap, pins: MapPin[]): Placed {
   return entry
 }
 
+function planIcon(status: MapPin['rsvp']): HTMLElement | null {
+  if (!status) return null
+  const holder = document.createElement('span')
+  holder.className = PLAN_CLASS
+  holder.setAttribute('aria-hidden', 'true')
+  holder.dataset.plan = status
+  render(h(PLAN_ICONS[status], { class: 'size-3.5', strokeWidth: 2.5 }), holder)
+  return holder
+}
+
 function clearMarkers() {
-  for (const { marker } of placed.values()) marker.remove()
+  for (const { marker, plan } of placed.values()) {
+    marker.remove()
+    if (plan) render(null, plan)
+  }
   placed.clear()
   placedBySlug.clear()
 }
@@ -474,9 +505,8 @@ watch(locale, () => map.value?.setStyle(mapStyle(), { diff: false }))
 
 onBeforeUnmount(() => {
   themeObserver.disconnect()
+  clearMarkers()
   map.value?.remove()
-  placed.clear()
-  placedBySlug.clear()
   originMarker = null
   nameMarker = null
 })
