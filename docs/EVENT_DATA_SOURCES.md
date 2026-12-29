@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   264 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   157 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   158 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -904,6 +904,7 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Sisyfass                          | —                                                                | Bar          | No website; Instagram and RA only                                                                                                                          | Site change                |
 | Strandbad Grünau                  | https://strandbadgruenau.de/                                     | Open Air     | `/events/` is rental marketing, not a programme                                                                                                            | Promoter feed              |
 | Straßenbräu Ausschank 2           | https://strassenbraeu.de/collections/upcoming-events             | Bar          | Shopify shop answers the importer 429 (curl 200); Elfsight calendar stale since 2026-08-31; Instagram pass reads it                                        |
+| Straßenbräu Taproom               | https://strassenbraeu.de/collections/upcoming-events             | Bar          | Same shop as Ausschank 2 (429); its nights arrive through Ausschank 2's Instagram pass                                                                     |
 | Zuckerzauber                      | https://zuckerzauber.info/                                       | Bar          | Domain redirects to Facebook                                                                                                                               | Site change                |
 | Sameheads                         | http://www.sameheads.com                                         | Bar          | Headless WordPress; label and art pages, no programme                                                                                                      | Site change / manual entry |
 | 90mil                             | —                                                                | Open Air     | Farewell festival in May 2026; site demolished                                                                                                             | Not importable (closed)    |

@@ -1,0 +1,21 @@
+{
+    "venue": {
+        "name": "Straßenbräu Taproom",
+        "address": "Neue Bahnhofstraße 30",
+        "city": "Berlin",
+        "postalCode": "10245",
+        "district": "friedrichshain",
+        "latitude": 52.505536,
+        "longitude": 13.469424,
+        "websiteUrl": "https://strassenbraeu.de/pages/taproom",
+        "instagramUrl": "https://www.instagram.com/strassenbraeu/",
+        "description": "The first bar of the Straßenbräu craft brewery, at Ostkreuz since 2015 and brewing on site for its first five years, with 14 taps of its own beer, beer tastings and brewing courses.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die erste Bar der Craft-Brauerei Straßenbräu, seit 2015 am Ostkreuz und in den ersten fünf Jahren auch ihre Braustätte, mit 14 Zapfhähnen für das eigene Bier, Biertastings und Braukursen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"],
+        "programmeUrl": "https://strassenbraeu.de/collections/upcoming-events",
+        "reviewedAt": "2026-12-29T15:13:14Z"
+    },
+    "sources": []
+}
