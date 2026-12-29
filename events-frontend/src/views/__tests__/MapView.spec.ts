@@ -7,6 +7,7 @@ import type { EventSummary, VenueSummary } from '@/api/types'
 import { i18n } from '@/i18n'
 import { todayIso } from '@/lib/format'
 import type { MapPin } from '@/lib/mapPins'
+import { setSession } from '@/composables/useSession'
 import { eventSummary, venueSummary } from '@/test/fixtures'
 
 const { getMock } = vi.hoisted(() => ({ getMock: vi.fn<(path: string) => Promise<unknown>>() }))
@@ -53,11 +54,14 @@ const berghain = venueSummary({
 })
 
 let wrapper: VueWrapper | undefined
+let plans: Record<string, string> = {}
 
 afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
   getMock.mockReset()
+  setSession(null)
+  plans = {}
 })
 
 async function mountMap(
@@ -68,6 +72,7 @@ async function mountMap(
   getMock.mockImplementation((path: string) => {
     if (path === '/api/venues') return Promise.resolve({ content: venues, totalPages: 1 })
     if (path === '/api/venues/{slug}') return Promise.resolve(kater)
+    if (path === '/api/me/rsvps') return Promise.resolve(plans)
     return typeof events === 'function' ? events() : Promise.resolve(events)
   })
   const router = createRouter({
@@ -88,6 +93,19 @@ function night(slug: string, venue: VenueSummary): EventSummary {
 }
 
 describe('MapView', () => {
+  it('marks a venue with an event the visitor is going to, in the icon and the name', async () => {
+    plans = { 'kater-night': 'going' }
+    setSession({ email: 'ada@example.com' } as never)
+    const map = await mountMap('/en/map', [night('kater-night', kater), night('bh', berghain)])
+    const pins = map.props('pins') as MapPin[]
+
+    expect(pins.find((pin) => pin.slug === 'kater')).toMatchObject({
+      rsvp: 'going',
+      label: 'Kater Blau: 1 event, you are going',
+    })
+    expect(pins.find((pin) => pin.slug === 'berghain')?.rsvp).toBeUndefined()
+  })
+
   it('centres on the focused venue and opens its pin', async () => {
     const map = await mountMap('/en/map?focus=kater', [
       night('a', berghain),

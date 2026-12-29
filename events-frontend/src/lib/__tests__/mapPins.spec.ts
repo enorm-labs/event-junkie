@@ -9,6 +9,7 @@ import {
   overlapGroups,
   radiusFromQuery,
   radiusQuery,
+  strongestRsvp,
   venuePin,
 } from '@/lib/mapPins'
 import { eventSummary, venueSummary } from '@/test/fixtures'
@@ -206,5 +207,19 @@ describe('coreBounds', () => {
 
   it('has no frame without pins', () => {
     expect(coreBounds([])).toBeNull()
+  })
+})
+
+describe('strongestRsvp', () => {
+  it('prefers Going over Interested, and has none without a plan', () => {
+    expect(strongestRsvp(['interested', undefined, 'going'])).toBe('going')
+    expect(strongestRsvp([undefined, 'interested'])).toBe('interested')
+    expect(strongestRsvp([undefined])).toBeUndefined()
+    expect(strongestRsvp([])).toBeUndefined()
+  })
+
+  it('reaches the pin through venuePin', () => {
+    const venue = { slug: 'kater', name: 'Kater Blau', latitude: 52.5, longitude: 13.4 }
+    expect(venuePin(venue, 'Kater Blau', '', { rsvp: 'going' })?.rsvp).toBe('going')
   })
 })

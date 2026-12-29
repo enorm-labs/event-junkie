@@ -44,5 +44,12 @@
     "heading": "Within {radius}",
     "resultCount": "{events} at {venues}, nearest first",
     "empty": "Nothing on within this radius. Try a larger one or another day."
+  },
+  "pinPlan": {
+    "going": "you are going",
+    "interested": "you are interested"
+  },
+  "scope": {
+    "mine": "My map"
   }
 }

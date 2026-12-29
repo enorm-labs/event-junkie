@@ -155,6 +155,7 @@ test('signed in, the calendar links to My calendar and back', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1, name: 'My calendar' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Mock Night/ }).first()).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Whose events' }).getByRole('link', { name: 'All events' }).click()
+  await expect(page.getByRole('navigation', { name: 'Whose events' })).toHaveCount(0)
+  await page.goBack()
   await expect(page).toHaveURL(/\/en\/calendar$/)
 })

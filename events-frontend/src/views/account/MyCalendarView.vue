@@ -6,12 +6,11 @@
  * app subscribes to (#4023) in a sheet, so a long list does not push it out of reach. Back from an
  * event, the list repaints from memory before it refetches, so the scroll lands where it was.
  */
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { CalendarPlus, X } from '@lucide/vue'
 import type { EventInput } from '@fullcalendar/vue3'
-import CalendarScope from '@/components/CalendarScope.vue'
 import CalendarLinkSettings from '@/components/CalendarLinkSettings.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
 import EventCalendar from '@/components/EventCalendar.vue'
@@ -19,6 +18,7 @@ import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import ListPage from '@/components/ListPage.vue'
 import PageSection from '@/components/PageSection.vue'
+import RsvpMap from '@/components/RsvpMap.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -32,7 +32,7 @@ import { useLocalePath } from '@/composables/useLocalePath'
 import { useSession } from '@/composables/useSession'
 import { toCalendarInput } from '@/lib/calendarEvent'
 import { clampToCalendarWindow } from '@/lib/dateRanges'
-import { CARD_GRID_CLASS, CARD_LIST_CLASS, SECTION_STACK_CLASS } from '@/lib/utils'
+import { CARD_GRID_CLASS, CARD_LIST_CLASS, SECTION_STACK_CLASS, TEXT_LINK_CLASS } from '@/lib/utils'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -41,8 +41,12 @@ const localePath = useLocalePath()
 const { account, ready } = useSession()
 const { compact } = useCompactView()
 
-/** The view lives in the URL, as the venues page's does, so a reload keeps it. */
-const showCalendar = ref(route.query.view === 'calendar')
+type View = 'list' | 'calendar' | 'map'
+const VIEWS: readonly View[] = ['list', 'calendar', 'map']
+
+/** The view lives in the URL, as the venues page's does, so a reload and a link to the list both work. */
+const view = computed<View>(() => VIEWS.find((name) => name === route.query.view) ?? 'list')
+const showCalendar = computed(() => view.value === 'calendar')
 const linkOpen = ref(false)
 
 interface ListSnapshot {
@@ -139,9 +143,8 @@ async function loadRange(next: { from: string; to: string; view: string; date: s
   }
 }
 
-function setView(calendar: boolean) {
-  showCalendar.value = calendar
-  void router.replace({ query: { ...route.query, view: calendar ? 'calendar' : undefined } })
+function setView(next: View) {
+  void router.replace({ query: { ...route.query, view: next === 'list' ? undefined : next } })
 }
 
 function openEvent(slug: string) {
@@ -166,34 +169,39 @@ onMounted(async () => {
   <ListPage :title="t('pageTitle.myCalendar')">
     <template #header>
       <p class="text-body text-muted-foreground">{{ t('account.rsvp.page.intro') }}</p>
-      <CalendarScope v-if="showCalendar" class="pt-2" current="mine" />
-      <div class="flex flex-wrap items-center gap-2 pt-2">
+      <!-- An action, not a view: a link under the intro, so it does not read as a fourth view. -->
+      <button
+        v-if="account"
+        :class="['inline-flex items-center gap-1.5 text-body', TEXT_LINK_CLASS]"
+        data-testid="calendar-link-open"
+        type="button"
+        @click="linkOpen = true"
+      >
+        <CalendarPlus aria-hidden="true" class="size-4" />
+        {{ t('account.rsvp.feed.heading') }}
+      </button>
+      <div class="pt-2">
         <div :aria-label="t('pageTitle.myCalendar')" class="flex gap-2" role="group">
-          <ToggleButton :pressed="!showCalendar" size="sm" @click="setView(false)">
-            {{ t('account.rsvp.page.list') }}
-          </ToggleButton>
-          <ToggleButton :pressed="showCalendar" size="sm" @click="setView(true)">
-            {{ t('account.rsvp.page.calendar') }}
+          <ToggleButton
+            v-for="name in VIEWS"
+            :key="name"
+            :pressed="view === name"
+            size="sm"
+            @click="setView(name)"
+          >
+            {{ t(`account.rsvp.page.${name}`) }}
           </ToggleButton>
         </div>
-        <Button
-          v-if="account"
-          data-testid="calendar-link-open"
-          size="sm"
-          variant="outline"
-          @click="linkOpen = true"
-        >
-          <CalendarPlus aria-hidden="true" />
-          {{ t('account.rsvp.feed.heading') }}
-        </Button>
       </div>
     </template>
 
     <div :class="SECTION_STACK_CLASS">
       <ErrorLine v-if="problem">{{ problem }}</ErrorLine>
 
+      <RsvpMap v-if="view === 'map'" />
+
       <EventCalendar
-        v-if="showCalendar"
+        v-else-if="showCalendar"
         :events="calendarEvents"
         :initial-date="memory.restored?.date"
         :initial-view="memory.restored?.view"

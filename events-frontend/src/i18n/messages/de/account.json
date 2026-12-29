@@ -162,7 +162,8 @@
       "calendar": "Kalender",
       "upcoming": "Demnächst",
       "past": "Schon gewesen",
-      "none": "Noch nichts geplant. Drück auf einer Eventseite auf Interessiert oder Dabei."
+      "none": "Noch nichts geplant. Drück auf einer Eventseite auf Interessiert oder Dabei.",
+      "map": "Karte"
     },
     "feed": {
       "heading": "In deiner Kalender-App",
@@ -177,6 +178,10 @@
       "address": "Deine Kalenderadresse",
       "copy": "Kopieren",
       "copyFailed": "Die Adresse ließ sich nicht kopieren. Markiere sie oben und kopiere sie selbst."
+    },
+    "map": {
+      "empty": "Keiner deiner Pläne an diesen Tagen hat einen Ort auf der Karte.",
+      "browse": "Etwas auf der Karte finden"
     }
   },
   "featuredPick": {

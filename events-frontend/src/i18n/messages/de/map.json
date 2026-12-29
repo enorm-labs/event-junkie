@@ -44,5 +44,12 @@
     "heading": "Im Umkreis von {radius}",
     "resultCount": "{events} in {venues}, die nächsten zuerst",
     "empty": "In diesem Umkreis ist nichts los. Versuch einen größeren oder einen anderen Tag."
+  },
+  "pinPlan": {
+    "going": "du bist dabei",
+    "interested": "du bist interessiert"
+  },
+  "scope": {
+    "mine": "Meine Karte"
   }
 }
