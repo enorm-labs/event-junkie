@@ -6,7 +6,7 @@ import PosterCardShell from '@/components/PosterCardShell.vue'
 import BaseBadge from '@/components/BaseBadge.vue'
 import LiveDot from '@/components/LiveDot.vue'
 import PickBadge from '@/components/PickBadge.vue'
-import { eventLabel, formatPrice } from '@/lib/format'
+import { eventLabel } from '@/lib/format'
 import { useEventState } from '@/composables/useEventState'
 import { useRsvps } from '@/composables/useRsvps'
 import { useFormat } from '@/composables/useFormat'
@@ -44,7 +44,7 @@ const posterDate = computed(() => formatShortDate(props.event.eventDate))
 const time = computed(() => formatEventTime(props.event))
 const genreFamilies = useGenreFamilies()
 
-const { eventTypes, isLive, language, liveLabel, state, timeHint } = useEventState(
+const { eventTypes, isFree, isLive, language, liveLabel, price, state, timeHint } = useEventState(
   () => props.event,
 )
 
@@ -61,6 +61,9 @@ const { statuses } = useRsvps()
 const rsvp = computed(() => (props.event.slug ? statuses.value[props.event.slug] : undefined))
 
 const { t } = useI18n()
+
+// A running free event spends the state word on the run, so the price slot says "Free" (#7663).
+const showsFree = computed(() => isFree.value && state.value?.label !== t('events.card.free'))
 </script>
 
 <template>
@@ -140,17 +143,17 @@ const { t } = useI18n()
         <template v-if="event.venue?.name"> · {{ event.venue.name }}</template>
       </p>
       <p
-        v-if="state || taxonomy.length || formatPrice(event.pricePresale, event.priceCurrency)"
+        v-if="state || taxonomy.length || price || showsFree"
         class="flex flex-wrap items-baseline gap-x-2 text-body text-muted-foreground"
       >
         <span v-if="state" :class="['font-medium', state.class]">{{ state.label }}</span>
         <span v-if="state && taxonomy.length" aria-hidden="true">·</span>
         <span v-if="taxonomy.length">{{ taxonomy.join(' · ') }}</span>
-        <span
-          v-if="formatPrice(event.pricePresale, event.priceCurrency)"
-          class="ml-auto text-body font-medium text-foreground"
-        >
-          {{ formatPrice(event.pricePresale, event.priceCurrency) }}
+        <span v-if="price" class="ml-auto text-body font-medium text-foreground">
+          {{ price }}
+        </span>
+        <span v-else-if="showsFree" class="ml-auto text-body font-medium text-success">
+          {{ t('events.card.free') }}
         </span>
       </p>
     </div>

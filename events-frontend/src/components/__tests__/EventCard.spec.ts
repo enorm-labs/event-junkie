@@ -127,22 +127,6 @@ describe('EventCard', () => {
     expect(wrapper.text()).toContain('Sold out')
   })
 
-  it('shows a Free badge for a free event, not when sold out', () => {
-    const free = mount(EventCard, {
-      props: { event: { ...event, soldOut: false, free: true } },
-      global: { stubs },
-    })
-    expect(free.text()).toContain('Free')
-
-    // Sold out takes precedence — a sold-out event never shows the Free badge.
-    const both = mount(EventCard, {
-      props: { event: { ...event, soldOut: true, free: true } },
-      global: { stubs },
-    })
-    expect(both.text()).toContain('Sold out')
-    expect(both.text()).not.toContain('Free')
-  })
-
   it('spells the clipped title and subtitle out as tooltips', () => {
     const wrapper = mount(EventCard, { props: { event }, global: { stubs } })
     expect(wrapper.get('h3').attributes('title')).toBe('Tonight Show @ Lido')
@@ -538,5 +522,66 @@ describe('EventCard', () => {
     expect(badge.text()).toBe('Fête de la Musique 2027')
     expect(badge.attributes('title')).toBe('Part of Fête de la Musique 2027')
     expect(linked.text()).toContain('Our pick')
+  })
+
+  // A free event says "Free" once, in the state word or in the price slot, and never "0,00 €" (#7663).
+  describe('the price slot of a free event', () => {
+    const free = { ...event, soldOut: false, free: true, pricePresale: 0 }
+    const count = (text: string) => text.split('Free').length - 1
+    const card = (props: Partial<typeof event>) =>
+      mount(EventCard, { props: { event: { ...free, ...props } }, global: { stubs } })
+
+    it('spends the state word on "Free" and leaves the price slot empty', () => {
+      const wrapper = card({})
+      expect(wrapper.text()).not.toContain('0,00')
+      expect(count(wrapper.text())).toBe(1)
+      expect(wrapper.find('.ml-auto').exists()).toBe(false)
+    })
+
+    it('says "Free" in the price slot when a run takes the state word', () => {
+      const wrapper = card({ startTime: null, eventDate: '2026-06-01', endDate: '2026-07-01' })
+      expect(wrapper.text()).toContain('Until Wed 1 Jul')
+      expect(wrapper.text()).not.toContain('0,00')
+      expect(count(wrapper.text())).toBe(1)
+      expect(wrapper.get('.ml-auto').text()).toBe('Free')
+      expect(wrapper.get('.ml-auto').classes()).toContain('text-success')
+    })
+
+    it('treats a presale price of 0 as free when the flag is not set', () => {
+      const wrapper = card({ free: false, soldOut: true })
+      expect(wrapper.text()).toContain('Sold out')
+      expect(wrapper.text()).not.toContain('0,00')
+      expect(wrapper.get('.ml-auto').text()).toBe('Free')
+    })
+
+    it('prints no number for a free event that names a price', () => {
+      const wrapper = card({ pricePresale: 12 })
+      expect(wrapper.text()).not.toContain('12,00')
+      expect(count(wrapper.text())).toBe(1)
+    })
+
+    const cases: Partial<typeof event>[] = [
+      { soldOut: true },
+      { status: 'CANCELLED' },
+      { status: 'POSTPONED' },
+      { status: 'RELOCATED', relocatedTo: 'Hole 44' },
+      { eventDate: '2026-06-14' },
+      { eventDate: '2026-06-15', startTime: '10:00' },
+      { eventDate: '2026-06-12', endDate: '2026-06-16' },
+      { endDate: '2026-07-01', endTime: '06:00:00' },
+      { title: 'A very long title '.repeat(12) },
+    ]
+
+    it.each(cases)('says "Free" once and no number: %o', (props) => {
+      const wrapper = card(props)
+      expect(wrapper.text()).not.toContain('0,00')
+      expect(count(wrapper.text())).toBe(1)
+    })
+
+    it('prints the price of a paid event and no "Free"', () => {
+      const wrapper = card({ free: false, pricePresale: 25 })
+      expect(wrapper.get('.ml-auto').text()).toMatch(/^25,00\s€$/)
+      expect(wrapper.text()).not.toContain('Free')
+    })
   })
 })
