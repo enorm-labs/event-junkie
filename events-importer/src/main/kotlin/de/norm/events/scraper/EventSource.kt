@@ -91,6 +91,9 @@ enum class EventSource {
     /** Haus der Berliner Festspiele – Fritz Bornemann's 1963 theatre in Wilmersdorf, home of MaerzMusik, Jazzfest Berlin and the Theatertreffen. */
     BERLINER_FESTSPIELE,
 
+    /** Berliner Kriminal Theater – a house for crime plays and thrillers only, in the Umspannwerk Ost, a former transformer station in Friedrichshain. */
+    BERLINER_KRIMINAL_THEATER,
+
     /** Bi Nuu Berlin – a live-music club under the U-Bahn viaduct at Schlesisches Tor. */
     BINUU,
 
