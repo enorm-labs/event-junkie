@@ -285,6 +285,8 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.STADTHALLE_AM_STEINTOR,
         EventSource.STADTHALLE_FALKENSEE,
         EventSource.STADTKLUBHAUS_HENNIGSDORF,
+        EventSource.STRASSENBRAEU_AUSSCHANK_2,
+        EventSource.STRASSENBRAEU_TAPROOM,
         EventSource.STUDIO_IIII,
         EventSource.S_ARENA_BERNAU,
         EventSource.TAUSEND,

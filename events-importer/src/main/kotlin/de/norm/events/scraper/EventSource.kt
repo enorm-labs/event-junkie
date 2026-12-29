@@ -642,6 +642,12 @@ enum class EventSource {
     /** Stadtklubhaus Hennigsdorf – the town's clubhouse on Edisonstraße, for comedy, tribute concerts, theatre and a monthly dance tea. */
     STADTKLUBHAUS_HENNIGSDORF,
 
+    /** Straßenbräu Ausschank 2 – the Kreuzberg bar of the Straßenbräu craft brewery by the Görlitzer Park, with 14 taps and a jazz jam session. */
+    STRASSENBRAEU_AUSSCHANK_2,
+
+    /** Straßenbräu Taproom – the craft brewery's first bar at Ostkreuz, where it brewed from 2015, with 14 taps, tastings and brewing courses. */
+    STRASSENBRAEU_TAPROOM,
+
     /** Studio IIII – an art and social club on Potsdamer Straße with a residency for moving-image artists, installations and DJ nights. */
     STUDIO_IIII,
 

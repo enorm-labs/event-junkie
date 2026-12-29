@@ -15835,6 +15835,130 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Straßenbräu Ausschank 2
+# ————————————————————————————————————————————————————————————
+
+### --- Create Straßenbräu Ausschank 2 venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Straßenbräu Ausschank 2",
+    "address": "Görlitzer Straße 52",
+    "city": "Berlin",
+    "postalCode": "10997",
+    "district": "kreuzberg",
+    "latitude": 52.4971588,
+    "longitude": 13.4391399,
+    "websiteUrl": "https://strassenbraeu.de/pages/ausschank-2",
+    "instagramUrl": "https://www.instagram.com/strassenbraeu/",
+    "description": "The Straßenbräu craft brewery's second bar, a high-ceilinged old-building room by the Görlitzer Park with 14 taps of its own and guest beers, and a jazz jam session.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die zweite Bar der Craft-Brauerei Straßenbräu, ein hoher Altbau-Raum am Görlitzer Park mit 14 Zapfhähnen für eigene und Gastbiere und einer Jazz-Jam-Session.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"]
+}
+
+> {%
+    client.global.set("venue_id_strassenbrau_ausschank_2", response.body.id);
+    client.test("Straßenbräu Ausschank 2 venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Straßenbräu Ausschank 2 event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_strassenbrau_ausschank_2}},
+    "name": "Straßenbräu Ausschank 2",
+    "url": "https://strassenbraeu.de/collections/upcoming-events/products.json",
+    "sourceType": "STRASSENBRAEU_AUSSCHANK_2",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Straßenbräu Ausschank 2 event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Straßenbräu Ausschank 2 import ---
+POST {{importer-host}}/api/admin/event-sources/strassenbrau-ausschank-2/import
+Accept: application/json
+
+> {%
+    client.test("Straßenbräu Ausschank 2 import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
+# Straßenbräu Taproom
+# ————————————————————————————————————————————————————————————
+
+### --- Create Straßenbräu Taproom venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Straßenbräu Taproom",
+    "address": "Neue Bahnhofstraße 30",
+    "city": "Berlin",
+    "postalCode": "10245",
+    "district": "friedrichshain",
+    "latitude": 52.5054593,
+    "longitude": 13.4693533,
+    "websiteUrl": "https://strassenbraeu.de/pages/taproom",
+    "instagramUrl": "https://www.instagram.com/strassenbraeu/",
+    "description": "The first bar of the Straßenbräu craft brewery, at Ostkreuz since 2015 and brewing on site for its first five years, with 14 taps of its own beer, beer tastings and brewing courses.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Die erste Bar der Craft-Brauerei Straßenbräu, seit 2015 am Ostkreuz und in den ersten fünf Jahren auch ihre Braustätte, mit 14 Zapfhähnen für das eigene Bier, Biertastings und Braukursen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"]
+}
+
+> {%
+    client.global.set("venue_id_strassenbrau_taproom", response.body.id);
+    client.test("Straßenbräu Taproom venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Straßenbräu Taproom event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_strassenbrau_taproom}},
+    "name": "Straßenbräu Taproom",
+    "url": "https://strassenbraeu.de/collections/upcoming-events/products.json",
+    "sourceType": "STRASSENBRAEU_TAPROOM",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Straßenbräu Taproom event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Straßenbräu Taproom import ---
+POST {{importer-host}}/api/admin/event-sources/strassenbrau-taproom/import
+Accept: application/json
+
+> {%
+    client.test("Straßenbräu Taproom import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Studio dB — not imported
 # ————————————————————————————————————————————————————————————
 

@@ -1,0 +1,267 @@
+{
+  "products": [
+    {
+      "id": 6644219838634,
+      "title": "Braukurs",
+      "handle": "strassenbrau-braukurs",
+      "body_html": "<p style=\"text-align: center;\">Lust auf einen Braukurs bei deinen Freunden vom Straßenbräu!?</p>\n<p style=\"text-align: center;\">Bier brauen ist eine Kunst und macht Spaß. Kommt als individuelle Gruppe zu uns oder buche dich einfach individuell zu einem Kurs dazu. Bei uns lernst du alles übers Bierbrauen. Braust du dir das zu?</p>\n<h2><br></h2>\n<h2>\n<meta charset=\"utf-8\">Das beinhaltet euer Braukurs:</h2>\n<ul data-mce-fragment=\"1\">\n<li>\n<p>interaktiver Braukurs (5h) in kleiner Runde mit einem unserer Brauexperten<br></p>\n</li>\n</ul>\n<ul data-mce-fragment=\"1\">\n<li data-mce-fragment=\"1\">\n<p>Bierverkostung aller Straßenbräu-Biere vom Fass (10 Sorten)</p>\n</li>\n<li data-mce-fragment=\"1\">\n<p>wärmendes Begrüßungsgetränk</p>\n</li>\n<li data-mce-fragment=\"1\">\n<p>leckeres Mittagessen</p>\n</li>\n<li data-mce-fragment=\"1\">\n<p>1 Liter Bier abgefüllt direkt zum Mitnehmen<br></p>\n</li>\n<li data-mce-fragment=\"1\">\n<p>Braukurs-Broschüre zum Heimbrauen</p>\n</li>\n</ul>",
+      "published_at": "2021-12-02T13:31:22+01:00",
+      "created_at": "2021-04-21T20:45:15+02:00",
+      "updated_at": "2026-12-29T14:28:41+01:00",
+      "vendor": "Straßenbräu",
+      "product_type": "Braukurs",
+      "tags": [
+        "Braukurs",
+        "Event",
+        "Kurs"
+      ],
+      "variants": [
+        {
+          "id": 39703759093930,
+          "title": "Default Title",
+          "option1": "Default Title",
+          "option2": null,
+          "option3": null,
+          "sku": "",
+          "requires_shipping": false,
+          "taxable": true,
+          "featured_image": null,
+          "available": true,
+          "price": "99.00",
+          "grams": 0,
+          "compare_at_price": null,
+          "position": 1,
+          "product_id": 6644219838634,
+          "created_at": "2021-04-21T20:45:15+02:00",
+          "updated_at": "2026-12-29T14:28:41+01:00"
+        }
+      ],
+      "images": [
+        {
+          "id": 32129936097450,
+          "created_at": "2021-11-25T11:12:42+01:00",
+          "position": 1,
+          "updated_at": "2021-11-25T11:12:50+01:00",
+          "product_id": 6644219838634,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/products/Braukurs-3.png?v=1637835170",
+          "width": 1081,
+          "height": 1081
+        },
+        {
+          "id": 32129936588970,
+          "created_at": "2021-11-25T11:12:42+01:00",
+          "position": 2,
+          "updated_at": "2021-11-25T11:12:50+01:00",
+          "product_id": 6644219838634,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/products/Braukurs-2.png?v=1637835170",
+          "width": 1081,
+          "height": 1081
+        },
+        {
+          "id": 32129936130218,
+          "created_at": "2021-11-25T11:12:42+01:00",
+          "position": 3,
+          "updated_at": "2021-11-25T11:12:50+01:00",
+          "product_id": 6644219838634,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/products/Braukurs-1.png?v=1637835170",
+          "width": 1081,
+          "height": 1081
+        }
+      ],
+      "options": [
+        {
+          "name": "Title",
+          "position": 1,
+          "values": [
+            "Default Title"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6631737524394,
+      "title": "Bier Tasting",
+      "handle": "biertasting",
+      "body_html": "<p><span style=\"color: #ffffff;\">Tasting in der Straßenbräu Bar (ab 5 Teilnehmern/Tastersets)</span></p>\n<p><span style=\"color: #ffffff;\">Bucht euer individuelles Biertasting!</span></p>\n<p><span style=\"color: #ffffff;\">Dauer: 2h</span></p>\n<p><span style=\"color: #ffffff;\">Mal endlich Bier wie ein Profi trinken. Lernt bei unserem Biertasting, warum es Bier gibt, wie es gebraut wird und woher die verschiedenen Farben kommen. Ihr erfahrt wie Malz und Hopfen aussehen und schmecken, was Craft Bier eigentlich ist und noch vieles mehr.</span></p>\n<p><span style=\"color: #ffffff;\">Bei unserem Tasting vor Ort dürft Ihr sieben verschiedene Biere á 100ml vom Hahn professionell verkosten.</span></p>\n<p><span style=\"color: #ffffff;\">Der Preis beträgt 34,90€ pro Teilnehmer.</span></p>\n<p><span style=\"color: #ffffff;\">Zur Anfrage schreibt uns einfach eine E-Mail an <a style=\"color: #ffffff;\" href=\"mailto:b-masked@example.de\">b-masked@example.de</a>.</span></p>\n<p><span style=\"color: #ffffff;\"> </span></p>",
+      "published_at": "2021-12-02T13:31:07+01:00",
+      "created_at": "2021-04-19T12:39:01+02:00",
+      "updated_at": "2026-12-29T14:28:41+01:00",
+      "vendor": "Straßenbräu",
+      "product_type": "Biertasting",
+      "tags": [
+        "Biertasting",
+        "Event",
+        "Tasting"
+      ],
+      "variants": [
+        {
+          "id": 39952742416554,
+          "title": "Default Title",
+          "option1": "Default Title",
+          "option2": null,
+          "option3": null,
+          "sku": "",
+          "requires_shipping": false,
+          "taxable": true,
+          "featured_image": null,
+          "available": true,
+          "price": "34.90",
+          "grams": 0,
+          "compare_at_price": null,
+          "position": 1,
+          "product_id": 6631737524394,
+          "created_at": "2021-04-30T15:56:18+02:00",
+          "updated_at": "2026-12-29T14:28:41+01:00"
+        }
+      ],
+      "images": [
+        {
+          "id": 28566133997738,
+          "created_at": "2021-04-30T10:54:35+02:00",
+          "position": 1,
+          "updated_at": "2021-04-30T10:54:36+02:00",
+          "product_id": 6631737524394,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/products/Bier4.jpg?v=1619772876",
+          "width": 1081,
+          "height": 1081
+        },
+        {
+          "id": 32130009465002,
+          "created_at": "2021-11-25T11:20:17+01:00",
+          "position": 2,
+          "updated_at": "2021-11-25T11:20:29+01:00",
+          "product_id": 6631737524394,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/products/Biertasting-1_1.png?v=1637835629",
+          "width": 1400,
+          "height": 1400
+        },
+        {
+          "id": 32130009530538,
+          "created_at": "2021-11-25T11:20:17+01:00",
+          "position": 3,
+          "updated_at": "2021-11-25T11:20:29+01:00",
+          "product_id": 6631737524394,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/products/Biertasting-2_1.png?v=1637835629",
+          "width": 1400,
+          "height": 1400
+        },
+        {
+          "id": 28566112075946,
+          "created_at": "2021-04-30T10:51:41+02:00",
+          "position": 4,
+          "updated_at": "2021-11-25T11:20:29+01:00",
+          "product_id": 6631737524394,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/products/Bier3.jpg?v=1637835629",
+          "width": 1081,
+          "height": 1081
+        },
+        {
+          "id": 32130009563306,
+          "created_at": "2021-11-25T11:20:17+01:00",
+          "position": 5,
+          "updated_at": "2021-11-25T11:20:29+01:00",
+          "product_id": 6631737524394,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/products/Biertasting-3_1.png?v=1637835629",
+          "width": 1400,
+          "height": 1400
+        }
+      ],
+      "options": [
+        {
+          "name": "Title",
+          "position": 1,
+          "values": [
+            "Default Title"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8391137657098,
+      "title": "Brauereiführung und Craft-Bier-Tasting",
+      "handle": "craft-beer-tasting-berlin",
+      "body_html": "<p>Begebt euch mit Straßenbräu auf eine 2-stündige Reise durch die Geschichte des Bieres und lernt unser Handwerk in unserer Brauerei kennen. Während der Brauereiführung könnt ihr Bier frisch aus dem Lagertank genießen und spannende Details über die reiche Geschichte des Bierbrauens erfahren.</p>\n<p>Nach der Führung geht es weiter in unsere Eventhalle und unser Taproom direkt neben der Brauerei, wo ihr gemeinsam mit einem unserer Bier-Experten vier weitere Biere frisch vom Hahn verkostet.</p>\n<p>Inspiriert von der pulsierenden Stadt Berlin vereint Straßenbräu traditionelle Braukunst mit modernen Trends, damit jeder Gast ein einzigartiges Bier nach seinem Geschmack entdecken kann. </p>",
+      "published_at": "2026-05-18T12:52:06+02:00",
+      "created_at": "2024-01-09T10:12:09+01:00",
+      "updated_at": "2026-12-29T14:28:41+01:00",
+      "vendor": "Straßenbräu",
+      "product_type": "Erlebnis",
+      "tags": [
+        "Event"
+      ],
+      "variants": [
+        {
+          "id": 45066497294602,
+          "title": "Default Title",
+          "option1": "Default Title",
+          "option2": null,
+          "option3": null,
+          "sku": "",
+          "requires_shipping": false,
+          "taxable": true,
+          "featured_image": null,
+          "available": true,
+          "price": "45.00",
+          "grams": 0,
+          "compare_at_price": "0.00",
+          "position": 1,
+          "product_id": 8391137657098,
+          "created_at": "2024-01-09T10:12:09+01:00",
+          "updated_at": "2026-12-29T14:28:41+01:00"
+        }
+      ],
+      "images": [
+        {
+          "id": 61663492014346,
+          "created_at": "2026-05-18T12:46:59+02:00",
+          "position": 1,
+          "updated_at": "2026-05-18T12:54:15+02:00",
+          "product_id": 8391137657098,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/files/02_-_Brewery_Tour.jpg?v=1779101655",
+          "width": 3960,
+          "height": 3960
+        },
+        {
+          "id": 61663495291146,
+          "created_at": "2026-05-18T12:48:07+02:00",
+          "position": 2,
+          "updated_at": "2026-05-18T12:48:11+02:00",
+          "product_id": 8391137657098,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/files/WhatsApp_Image_2026-01-07_at_10.51.05_f69eafe4-c1f6-4294-a540-b92dad45d254.jpg?v=1779101291",
+          "width": 1748,
+          "height": 1311
+        },
+        {
+          "id": 61663495979274,
+          "created_at": "2026-05-18T12:48:14+02:00",
+          "position": 3,
+          "updated_at": "2026-05-18T12:48:17+02:00",
+          "product_id": 8391137657098,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/files/WhatsApp_Image_2026-01-08_at_11.20.05.jpg?v=1779101297",
+          "width": 651,
+          "height": 869
+        }
+      ],
+      "options": [
+        {
+          "name": "Title",
+          "position": 1,
+          "values": [
+            "Default Title"
+          ]
+        }
+      ]
+    }
+  ]
+}

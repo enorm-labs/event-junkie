@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Straßenbräu Ausschank 2",
+        "address": "Görlitzer Straße 52",
+        "city": "Berlin",
+        "postalCode": "10997",
+        "district": "kreuzberg",
+        "latitude": 52.4971588,
+        "longitude": 13.4391399,
+        "websiteUrl": "https://strassenbraeu.de/pages/ausschank-2",
+        "instagramUrl": "https://www.instagram.com/strassenbraeu/",
+        "description": "The Straßenbräu craft brewery's second bar, a high-ceilinged old-building room by the Görlitzer Park with 14 taps of its own and guest beers, and a jazz jam session.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die zweite Bar der Craft-Brauerei Straßenbräu, ein hoher Altbau-Raum am Görlitzer Park mit 14 Zapfhähnen für eigene und Gastbiere und einer Jazz-Jam-Session.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"]
+    },
+    "sources": [
+        {
+            "name": "Straßenbräu Ausschank 2",
+            "url": "https://strassenbraeu.de/collections/upcoming-events/products.json",
+            "sourceType": "STRASSENBRAEU_AUSSCHANK_2",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

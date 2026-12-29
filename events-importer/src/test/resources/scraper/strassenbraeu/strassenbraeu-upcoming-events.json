@@ -1,0 +1,59 @@
+{
+  "products": [
+    {
+      "id": 10668729434378,
+      "title": "Jazz Jam am Görli – 14. Januar",
+      "handle": "jazz-jam-am-gorli-22-oktober",
+      "body_html": "<p data-pm-slice=\"1 1 []\"><span>Am Donnerstag, den 14. Januar, erwartet euch ein Abend voller Live-Jazz im Straßenbräu Ausschank 2. <br><br><strong>Eintritt frei.</strong><br><br></span>Hosted by:</p>\n<p>Rudi Jazzikowski</p>\n<p>Enrico Bischoff (drums)<br>David Gräber (trompet)<br>Philipp Schwyter (guitar)<br>Sebastian Degueldre (double bass)<br><br></p>\n<p data-pm-slice=\"1 1 []\"><span><br></span>19:30 Uhr: Opener<br>20:00–22:00 Uhr:<span> Open Jam Session<br><br></span></p>\n<p data-pm-slice=\"1 1 []\"><span>Adresse: Görlitzer Str. 52, Berlin-Kreuzberg</span></p>\n<p data-pm-slice=\"1 1 []\"><span><br></span></p>\n<p data-pm-slice=\"1 1 []\"><span><br></span></p>",
+      "published_at": "2026-11-23T14:43:25+01:00",
+      "created_at": "2026-10-14T13:58:13+02:00",
+      "updated_at": "2026-12-29T14:28:41+01:00",
+      "vendor": "Straßenbräu ",
+      "product_type": "",
+      "tags": [],
+      "variants": [
+        {
+          "id": 53909587591434,
+          "title": "Default Title",
+          "option1": "Default Title",
+          "option2": null,
+          "option3": null,
+          "sku": null,
+          "requires_shipping": false,
+          "taxable": true,
+          "featured_image": null,
+          "available": true,
+          "price": "0.00",
+          "grams": 0,
+          "compare_at_price": null,
+          "position": 1,
+          "product_id": 10668729434378,
+          "created_at": "2026-10-14T13:58:13+02:00",
+          "updated_at": "2026-12-29T14:28:41+01:00"
+        }
+      ],
+      "images": [
+        {
+          "id": 63775322505482,
+          "created_at": "2026-12-14T10:53:59+01:00",
+          "position": 1,
+          "updated_at": "2026-12-14T10:54:01+01:00",
+          "product_id": 10668729434378,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0555/9405/7898/files/WhatsApp_Image_2026-12-13_at_14.07.17.jpg?v=1797242041",
+          "width": 1200,
+          "height": 1600
+        }
+      ],
+      "options": [
+        {
+          "name": "Title",
+          "position": 1,
+          "values": [
+            "Default Title"
+          ]
+        }
+      ]
+    }
+  ]
+}
