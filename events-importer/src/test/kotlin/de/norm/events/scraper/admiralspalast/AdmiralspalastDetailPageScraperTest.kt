@@ -225,10 +225,20 @@ class AdmiralspalastDetailPageScraperTest {
         event.artists.none { it.role == ArtistRole.GUEST } shouldBe true
     }
 
-    /** One performance row with [title] as its `<h2>`, in the markup the production page uses. */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("promoterCredits")
+    fun `keeps the company name of a promoter credit (#7592)`(
+        credit: String,
+        expected: String
+    ) {
+        scrapeTitle("Dirk Michaelis - Weihnachtstournee 2026", "Konzert", promoter = credit).promoters shouldBe listOf(expected)
+    }
+
+    /** One performance row with [title] as its `<h2>`, in the markup the production page uses, and [promoter] as its credit. */
     private fun scrapeTitle(
         title: String,
-        category: String
+        category: String,
+        promoter: String? = null
     ): ScrapedEvent {
         val url = "https://www.admiralspalast.theater/veranstaltung/fixture.html"
         val html =
@@ -238,6 +248,7 @@ class AdmiralspalastDetailPageScraperTest {
             <span class="value eventdate evMJ">Okt 2026</span><span class="value eventdate evWdT">Di, 20:00</span></div>
             <div class="field city-venue"><span class="value eventname"><h2>$title</h2></span></div>
             </div></div>
+            ${promoter?.let { """<div class="field promap"><div class="value"><div class="text">Veranstalter: $it</div></div></div>""" }.orEmpty()}
             """.trimIndent()
         return scraper.scrape(Jsoup.parse(html, url), url, category).single()
     }
@@ -264,6 +275,15 @@ class AdmiralspalastDetailPageScraperTest {
             listOf(
                 Arguments.of("admiralspalast-detail-matinee.html", "Die Magie von MAMMA MIA! Live!"),
                 Arguments.of("admiralspalast-detail-sold-out.html", "Der preisgekrönte Künstler")
+            )
+
+        /** A credit as the venue prints it, and the promoter stored. */
+        @JvmStatic
+        fun promoterCredits(): List<Arguments> =
+            listOf(
+                Arguments.of("Culture Nation Nordic, Musterstraße 12, 39232 Kalmar, Schweden", "Culture Nation Nordic"),
+                Arguments.of("d2m berlin GmbH", "d2m berlin GmbH"),
+                Arguments.of("Konzertbüro Muster GmbH, Berlin", "Konzertbüro Muster GmbH, Berlin")
             )
 
         /** Each production of #3150 as the venue titles it, and the acts it bills; the last rows must not change. */
@@ -321,7 +341,10 @@ class AdmiralspalastDetailPageScraperTest {
                 Arguments.of("Nussknacker - International Festival Ballet & Orchestra", "Tanz/Ballett", listOf("International Festival Ballet")),
                 Arguments.of("Der Nussknacker - Ballett mit Orchester", "Tanz/Ballett", emptyList<String>()),
                 Arguments.of("Die Vier Jahreszeiten - Ballett", "Tanz/Ballett", emptyList<String>()),
-                Arguments.of("Crown Ballet - Schwanensee mit Orchester", "Tanz/Ballett", listOf("Crown Ballet"))
+                Arguments.of("Crown Ballet - Schwanensee mit Orchester", "Tanz/Ballett", listOf("Crown Ballet")),
+                // #7592: the title opens with the work, and the act follows `Performed by`.
+                Arguments.of("The Wall and The Dark Side of the Moon – Performed by Friends of Floyd", "Konzert", listOf("Friends of Floyd")),
+                Arguments.of("The Wall and The Dark Side of the Moon – Performed by Friends of Floyd", "Show", listOf("Friends of Floyd"))
             )
     }
 
