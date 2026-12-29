@@ -24,7 +24,7 @@ flux --context event-junkie-staging get helmreleases -A       # a missing creden
 
 | Secret                       | Namespace                                         | Holds                                                      | Created at                                                     |
 | ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
-| `events-db`                  | `event-junkie`                                    | the `events` role's password                               | [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md) §8                |
+| `events-db`                  | `event-junkie`                                    | the `events` role's password, the operator's ids (#7615)   | [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md) §8                |
 | `hetzner`                    | `cert-manager`                                    | an hcloud API token, **read+write** — staging only         | §8                                                             |
 | `openobserve-credentials`    | `flux-system` **and** `observability` — see below | the root login and an `-o2` S3 keypair                     | [SECRETS.md](SECRETS.md) §openobserve-credentials              |
 | `openobserve-collector-auth` | `observability` **and** `observability-agent`     | an ingestion token as a `Basic` header, for the collectors | §openobserve-collector-auth, below — after OpenObserve runs    |

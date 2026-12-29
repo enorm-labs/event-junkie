@@ -8,7 +8,7 @@
     "venue": "Badehaus",
     "sourceSlug": "badehaus",
     "reports": [
-      { "problems": ["ARTISTS", "OTHER"], "note": "The support act is missing", "updatedAt": "2026-11-02T08:10:00Z" }
+      { "problems": ["ARTISTS", "OTHER"], "note": "The support act is missing", "updatedAt": "2026-11-02T08:10:00Z", "byOperator": false }
     ]
   },
   {
@@ -20,8 +20,8 @@
     "venue": "Sisyphos",
     "sourceSlug": "sisyphos",
     "reports": [
-      { "problems": ["DATE_TIME"], "note": null, "updatedAt": "2026-11-02T08:12:00Z" },
-      { "problems": ["DATE_TIME", "PRICE_TICKETS"], "note": "Opens at 23:00", "updatedAt": "2026-11-02T09:00:00Z" }
+      { "problems": ["DATE_TIME"], "note": null, "updatedAt": "2026-11-02T08:12:00Z", "byOperator": false },
+      { "problems": ["DATE_TIME", "PRICE_TICKETS"], "note": "Opens at 23:00", "updatedAt": "2026-11-02T09:00:00Z", "byOperator": false }
     ]
   },
   {
@@ -33,7 +33,7 @@
     "venue": null,
     "sourceSlug": null,
     "reports": [
-      { "problems": ["WRONG_ACT"], "note": "Two acts share this name", "updatedAt": "2026-11-03T10:00:00Z" }
+      { "problems": ["WRONG_ACT"], "note": "Two acts share this name", "updatedAt": "2026-11-03T10:00:00Z", "byOperator": false }
     ]
   },
   {
@@ -45,7 +45,7 @@
     "venue": null,
     "sourceSlug": null,
     "reports": [
-      { "problems": ["ADDRESS"], "note": "The entrance is round the back", "updatedAt": "2026-11-03T11:00:00Z" }
+      { "problems": ["ADDRESS"], "note": "The entrance is round the back", "updatedAt": "2026-11-03T11:00:00Z", "byOperator": false }
     ]
   }
 ]

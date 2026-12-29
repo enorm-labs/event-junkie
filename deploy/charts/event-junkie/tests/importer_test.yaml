@@ -60,6 +60,29 @@ tests:
           path: spec.strategy.type
           value: Recreate
 
+  # --- The operator's account ids (#7615) -----------------------------------------------------
+  # From the database Secret, optional, and never a literal: a Secret without the key still starts the importer.
+  - it: passes the operator's account ids from the database Secret, optionally
+    set:
+      database.host: "10.0.1.2"
+      networkPolicy.databaseCidr: "10.0.1.2/32"
+      database.existingSecret: "events-db"
+    documentSelector:
+      path: kind
+      value: Deployment
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_REPORTS_OPERATOR_ACCOUNT_IDS
+            valueFrom:
+              secretKeyRef:
+                name: "events-db"
+                key: APP_REPORTS_OPERATOR_ACCOUNT_IDS
+                optional: true
+      - notExists:
+          path: 'spec.template.spec.containers[0].env[?(@.name=="APP_REPORTS_OPERATOR_ACCOUNT_IDS")].value'
+
   # --- Flyway's JDBC connection ---------------------------------------------------------------
   # The apps are R2DBC and Flyway is JDBC, so the importer needs two connection configurations for one
   # database; forgetting the JDBC half means migrations never run, silently. Each path filters `env` by

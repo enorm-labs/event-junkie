@@ -3554,13 +3554,15 @@ export interface components {
              */
             newestEventCreatedAt?: string | null;
         };
-        /** @description One account's report on the subject. The reporter is not named. */
+        /** @description One account's report on the subject. The reporter is not named; `byOperator` says only whether it is the operator. */
         ReportEntryResponse: {
             /** @description The ticked problems. An event: ARTISTS, PROMOTER, GENRE, EVENT_TYPE, FEATURES, DATE_TIME, TEXT, STATUS, PRICE_TICKETS, NOT_AN_EVENT and the hint ON_IMAGE; older reports can hold TITLE, DESCRIPTION, TYPE_GENRE, DUPLICATE and QUESTION. An act: NAME, WRONG_ACT, GENRE, LINKS, TEXT, IMAGE. A promoter: NAME, LINKS, TEXT, NOT_A_PROMOTER. A venue: NAME, ADDRESS, LINKS, TEXT, CLOSED. OTHER is a report with a note and no box. */
             problems: string[];
             note?: string | null;
             /** Format: date-time */
             updatedAt: string;
+            /** @description True when one of the operator's own accounts filed it (`app.reports.operator-account-ids`); false for a visitor's. */
+            byOperator: boolean;
         };
         /** @description One event, act, promoter or venue with its open problem reports */
         ReportedSubjectResponse: {

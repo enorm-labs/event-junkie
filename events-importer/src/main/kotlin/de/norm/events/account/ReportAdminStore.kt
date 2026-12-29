@@ -59,7 +59,7 @@ internal val REPORT_SUBJECT_EXISTS =
         "WHEN '${it.tag}' THEN EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.${it.table} x WHERE x.id = r.subject_id)"
     }
 
-/** One report as the operator reads it, with the subject it is about. Never the reporter's address. */
+/** One report as the operator reads it, with the subject it is about. Never the reporter's address or id. */
 data class ReportRow(
     val kind: ReportSubject,
     val id: Long,
@@ -71,7 +71,9 @@ data class ReportRow(
     val sourceSlug: String?,
     val problems: List<String>,
     val note: String?,
-    val updatedAt: Instant
+    val updatedAt: Instant,
+    /** Whether one of `app.reports.operator-account-ids` filed it (#7615). */
+    val byOperator: Boolean
 )
 
 /**
@@ -80,7 +82,8 @@ data class ReportRow(
  */
 @Repository
 class ReportAdminStore(
-    private val databaseClient: DatabaseClient
+    private val databaseClient: DatabaseClient,
+    private val properties: ReportProperties
 ) {
     /** Every report whose subject still exists: events by date, then acts, promoters and venues by name. */
     suspend fun list(): List<ReportRow> =
@@ -88,7 +91,7 @@ class ReportAdminStore(
             .sql(
                 """
                 SELECT r.kind, r.subject_id, $SUBJECT_SLUG AS slug, $SUBJECT_NAME AS name, event.event_date,
-                       v.name AS venue, s.slug AS source_slug, r.problems, r.note, r.updated_at
+                       v.name AS venue, s.slug AS source_slug, r.problems, r.note, r.updated_at, r.account_id
                 FROM accounts.report r
                 $SUBJECT_JOINS
                 LEFT JOIN $EVENTS_SCHEMA.venue v ON v.id = event.venue_id
@@ -175,7 +178,8 @@ class ReportAdminStore(
             sourceSlug = row.get("source_slug", String::class.java),
             problems = row.required("problems", Array<String>::class.java).toList(),
             note = row.get("note", String::class.java),
-            updatedAt = row.required("updated_at", Instant::class.java)
+            updatedAt = row.required("updated_at", Instant::class.java),
+            byOperator = row.required("account_id", UUID::class.java) in properties.operatorAccountIds
         )
 
     private companion object {

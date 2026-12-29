@@ -39,7 +39,7 @@ data class ReportedSubjectResponse(
     val reports: List<ReportEntryResponse>
 )
 
-@Schema(description = "One account's report on the subject. The reporter is not named.")
+@Schema(description = "One account's report on the subject. The reporter is not named; `byOperator` says only whether it is the operator.")
 data class ReportEntryResponse(
     @Schema(
         description =
@@ -51,7 +51,9 @@ data class ReportEntryResponse(
     )
     val problems: List<String>,
     val note: String?,
-    val updatedAt: Instant
+    val updatedAt: Instant,
+    @Schema(description = "True when one of the operator's own accounts filed it (`app.reports.operator-account-ids`); false for a visitor's.")
+    val byOperator: Boolean
 )
 
 @Schema(description = "How many reports a resolve deleted, and how many notes it left under the reporters' bells")
@@ -114,7 +116,7 @@ class ReportAdminController(
                 eventDate = subject.eventDate,
                 venue = subject.venue,
                 sourceSlug = subject.sourceSlug,
-                reports = rows.map { ReportEntryResponse(it.problems, it.note, it.updatedAt) }
+                reports = rows.map { ReportEntryResponse(it.problems, it.note, it.updatedAt, it.byOperator) }
             )
         }
 
