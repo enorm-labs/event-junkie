@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Instagram posts about events we list, each with a fact the caption lacks; the operator comments by hand (#7279).
+"""Instagram posts about events we list, each with a friendly draft comment; the operator comments by hand (#7279).
 
     python3 scripts/instagram-comments.py refresh               # over `scripts/ej.sh up production`
     python3 scripts/instagram-comments.py refresh --limit 20    # read 20 accounts at most
@@ -13,6 +13,12 @@ longest unread and those with an event in the next 3 days first. And the recent 
 post matches an event of ours when its caption names the event's date and the post is the venue's or the promoter's
 own, or, under a hashtag, names its act or its venue. `next` leaves out a post nobody has commented on yet, because a
 stranger's first comment looks out of place.
+
+A post is kept only when its caption lacks a fact our page has (`missing_fact`). The comment does not state that fact:
+its aim is to be seen, friendly and laid back, never to advertise. `draft` writes `<act> at <venue>` with one emoji for
+the night, such as `Richie at Tresor 🔥`, and names no site. The row's `fact` is there for a helpful line instead: the
+start time or a line-up name in the same voice, never a sales line. The operator posts either, or writes a longer one,
+after reading the comments already there: ours fits their tone and language, and repeats none of them.
 
 The nightly Instagram pass shares the rate limit, so a run stops when Meta reports 60 % of it used. Business
 Discovery counts against the app's own limit (`x-app-usage`), a window that rolls over one hour: Graph test calls in
@@ -239,11 +245,22 @@ def missing_fact(event, caption):
     return None
 
 
-def draft(fact, caption):
-    """A comment to rewrite before posting. A link in a comment is not clickable, so it names the site."""
-    if len(GERMAN.findall(caption.casefold())) >= 3:
-        return f"{fact[1]}. Alle Termine des Abends auch auf event-junkie.de"
-    return f"{fact[0]}. All of the night's details on event-junkie.de, too"
+# One emoji for the kind of night. Any other, such as 🖤, is the operator's choice for one post.
+NIGHT_EMOJI = {"PARTY": "🔥", "CONCERT": "🎶", "COMEDY": "😄", "SHOW": "✨", "READING": "📖", "FESTIVAL": "🎉"}
+
+
+def draft(event, caption):
+    """A friendly line for the operator to post or rewrite: who plays where, and one emoji.
+
+    The comment is there to be seen, not to sell, so it names no site and no price. New Year's Eve gets 🥂. A German
+    caption gets `im` for `at`. A longer, playful line is the operator's to write; this one only starts it.
+    """
+    acts = event.get("artistNames") or []
+    who = acts[0] if acts else event.get("title", "")
+    venue = event["venue"]["name"]
+    emoji = "🥂" if event["eventDate"][5:] == "12-31" else NIGHT_EMOJI.get(event.get("eventType") or "", "✨")
+    at = "im" if len(GERMAN.findall(caption.casefold())) >= 3 else "at"
+    return f"{who} {at} {venue} {emoji}"
 
 
 def bare(link):
@@ -276,7 +293,7 @@ def row(kind, account, media, event):
         "date": event["eventDate"],
         "starts": f"{event['eventDate']}T{clock(event) or '23:59'}",
         "fact": fact[0],
-        "draft": draft(fact, caption),
+        "draft": draft(event, caption),
         "comments": "" if media.get("comments_count") is None else str(media["comments_count"]),
     }
 
