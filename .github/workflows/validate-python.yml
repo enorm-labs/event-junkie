@@ -23,6 +23,8 @@ on:
       - 'events-frontend/Dockerfile'
       # test_hetzner_changelog.py reads the saved changelog feed.
       - 'scripts/hetzner-changelog-fixture.rss'
+      # test_music_search.py reads the saved Jamendo answer.
+      - 'scripts/music-search-fixture.json'
       # test_post_slides.py reads the district names and the calendar.
       - 'events-frontend/src/lib/districts.ts'
       - 'docs/instagram/calendar.tsv'
@@ -54,6 +56,8 @@ on:
       - 'events-frontend/Dockerfile'
       # test_hetzner_changelog.py reads the saved changelog feed.
       - 'scripts/hetzner-changelog-fixture.rss'
+      # test_music_search.py reads the saved Jamendo answer.
+      - 'scripts/music-search-fixture.json'
       # test_post_slides.py reads the district names and the calendar.
       - 'events-frontend/src/lib/districts.ts'
       - 'docs/instagram/calendar.tsv'
@@ -160,6 +164,9 @@ jobs:
 
       - name: post-reel-sound puts each sound on its cue and the kicks on the glow
         run: python3 scripts/test_post_reel_sound.py
+
+      - name: music-search lets only a CC0 or CC BY track through and credits artist, Jamendo and the track page
+        run: python3 scripts/test_music_search.py
 
       - name: instagram-follow queues each account once and never one already followed
         run: python3 scripts/test_instagram_follow.py

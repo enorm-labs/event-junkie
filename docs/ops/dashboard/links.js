@@ -989,6 +989,41 @@ window.EJ_LINKS = {
     },
     {
       "number": 13,
+      "title": "Jamendo — music for a reel",
+      "columns": [
+        "Link",
+        "What it is",
+        "Status"
+      ],
+      "rows": [
+        {
+          "url": "https://devportal.jamendo.com/",
+          "label": "devportal.jamendo.com/",
+          "what": "<strong>The developer portal.</strong> The app <code>Event Junkie</code> and its <code>client_id</code>",
+          "whatText": "The developer portal. The app Event Junkie and its client_id",
+          "status": "In use since 2026-12-29",
+          "statusText": "In use since 2026-12-29"
+        },
+        {
+          "url": "https://developer.jamendo.com/v3.0/tracks",
+          "label": "developer.jamendo.com/v3.0/tracks",
+          "what": "The <code>tracks</code> method that <code>music-search.py</code> calls",
+          "whatText": "The tracks method that music-search.py calls",
+          "status": "In use since 2026-12-29",
+          "statusText": "In use since 2026-12-29"
+        },
+        {
+          "url": "https://devportal.jamendo.com/api_terms_of_use",
+          "label": "devportal.jamendo.com/api_terms_of_use",
+          "what": "<strong>The API terms.</strong> Free for non-commercial use only (§3.3). Each track needs the artist, Jamendo and a link to its page (§4.1)",
+          "whatText": "The API terms. Free for non-commercial use only (§3.3). Each track needs the artist, Jamendo and a link to its page (§4.1)",
+          "status": "In use since 2026-12-29",
+          "statusText": "In use since 2026-12-29"
+        }
+      ]
+    },
+    {
+      "number": 14,
       "title": "Where the detail lives, in this repository",
       "columns": [
         "Document",
