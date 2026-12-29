@@ -6,9 +6,9 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateCheckedAgainstWeekday
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.derweissehase.DerWeisseHaseOverviewPageScraper.Companion.LINEUP_SEPARATOR
@@ -189,7 +189,7 @@ class DerWeisseHaseOverviewPageScraper {
             .map { ScrapedArtist(name = it, role = ArtistRole.DJ) }
 
     /** True when [name] is an unbooked billing slot rather than a performer — see [UNANNOUNCED_SLOT_PATTERN]. */
-    private fun isUnannouncedSlot(name: String): Boolean = UNANNOUNCED_SLOT_PATTERN.matches(name.trim().replace(WHITESPACE, " "))
+    private fun isUnannouncedSlot(name: String): Boolean = UNANNOUNCED_SLOT_PATTERN.matches(name.collapseWhitespace())
 
     private companion object {
         /**

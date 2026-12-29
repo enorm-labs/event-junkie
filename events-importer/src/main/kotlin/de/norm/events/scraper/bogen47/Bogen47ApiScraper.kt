@@ -19,6 +19,7 @@ import de.norm.events.scraper.backToBackParts
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.collapseBlankLines
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.crewPairFromTitle
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.decodeHtmlEntities
@@ -287,8 +288,7 @@ internal class Bogen47ApiScraper(
                 .replace(SUPPORT_TAIL, " ")
                 .replace(SUPPORT_ACT_MARKER, " ")
                 .replace(QUOTED_EPITHET, " ")
-                .replace(WHITESPACE, " ")
-                .trim()
+                .collapseWhitespace()
         val named =
             bulletedLineup(description) ?: unbulletedLineup(description)
                 ?: VERSUS_NIGHT.matchEntire(billing)?.let { listOf(it.groupValues[1], it.groupValues[2]) }
@@ -340,8 +340,7 @@ internal class Bogen47ApiScraper(
     private fun stripStatusMarkers(title: String): String =
         title
             .replace(TITLE_STATUS_MARKER, " ")
-            .replace(WHITESPACE, " ")
-            .trim()
+            .collapseWhitespace()
             .ifBlank { title.trim() }
 
     /** Parses WordPress's `yyyy-MM-dd'T'HH:mm:ss` local post date, null instead of throwing. */

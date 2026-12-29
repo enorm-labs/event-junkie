@@ -4,8 +4,8 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.forChildren
 import de.norm.events.scraper.parseClock
 import de.norm.events.scraper.parseGermanShortDate
@@ -47,7 +47,7 @@ class TheaterDerKleinenFormHomePageScraper {
                 ?.clone()
                 ?.apply { select("span").remove() }
                 ?.text()
-                ?.replace(WHITESPACE, " ")
+                ?.collapseWhitespace()
                 .blankToNull()
         if (play == null || title == null || date == null) {
             logger.warn { "Theater der kleinen Form row without a play or a readable date ('${row.text()}'), skipping it" }
@@ -64,7 +64,7 @@ class TheaterDerKleinenFormHomePageScraper {
             row
                 .selectFirst("h5 span")
                 ?.text()
-                ?.replace(WHITESPACE, " ")
+                ?.collapseWhitespace()
                 .blankToNull()
         return ScrapedEvent(
             title = title,

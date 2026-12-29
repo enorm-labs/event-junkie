@@ -5,8 +5,8 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.GERMAN_MONTH_NAMES
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.endOn
@@ -258,8 +258,7 @@ private fun clean(text: String): String =
     text
         .replace('\u00A0', ' ')
         .replace("\u200B", "")
-        .replace(WHITESPACE, " ")
-        .trim()
+        .collapseWhitespace()
 
 private val MONTHS = GERMAN_MONTH_NAMES.toSet()
 private val WEEKDAYS =

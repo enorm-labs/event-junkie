@@ -4,8 +4,8 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.forChildren
 import de.norm.events.scraper.lastPathSegment
@@ -48,7 +48,7 @@ class TheaterJaroSpielplanScraper {
             row
                 .selectFirst("span.repertoire span.small")
                 ?.text()
-                ?.replace(WHITESPACE, " ")
+                ?.collapseWhitespace()
                 .blankToNull()
         return ScrapedEvent(
             title = title,

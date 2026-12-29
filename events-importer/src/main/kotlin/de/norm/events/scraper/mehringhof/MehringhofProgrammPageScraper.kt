@@ -4,9 +4,9 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseNumericDate
 import de.norm.events.scraper.performersBilledWith
@@ -62,7 +62,7 @@ class MehringhofProgrammPageScraper {
         val title =
             cells[1]
                 .text()
-                .replace(WHITESPACE, " ")
+                .collapseWhitespace()
                 .blankToNull() ?: return null
         val ticketUrl = cells[1].selectFirst("a[href*=/produkte/]")?.absUrl("href")
         val product = ticketUrl?.let { PRODUCT.find(it) }

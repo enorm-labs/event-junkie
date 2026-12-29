@@ -10,6 +10,7 @@ import de.norm.events.scraper.START_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.htmlParagraphText
@@ -119,7 +120,7 @@ class ATraneProgrammePageScraper {
     private fun nameLines(name: String): List<String> =
         name
             .split(LINE_BREAK_TAG)
-            .map { it.replace(WHITESPACE, " ").trim() }
+            .map { it.replace('\u00a0', ' ').collapseWhitespace() }
             .filter { it.isNotEmpty() }
 
     /** The title, the lines under it, the guests a weekly session or a special-guest line names, and the act. */
@@ -246,7 +247,6 @@ class ATraneProgrammePageScraper {
     private companion object {
         const val EVENT_PATH = "/Events-Directory/"
 
-        val WHITESPACE = Regex("""[\s\u00A0]+""")
         const val QUOTES = "«»\" "
         val WORK_TITLE = Regex("""\s*[«"][^»"]*[»"]\s*$""")
         val VENUE_TAIL = Regex("""\s+(?:(?:back|live)\s+)?(?:at|im)\s+(?:the\s+)?a-?trane\s*$""", RegexOption.IGNORE_CASE)

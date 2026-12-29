@@ -7,9 +7,9 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_BREAK_TAG
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.childrensShowPhrase
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.decodeHtmlEntities
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.hrefAt
@@ -122,6 +122,6 @@ class ParkaueMonthPageScraper {
 }
 
 /** Text without the soft hyphens the site sets inside long words (`Tisch­tennis­platten­politik`). */
-private fun cleanText(text: String?): String? = text?.replace(SOFT_HYPHEN, "")?.replace(WHITESPACE, " ")?.blankToNull()
+private fun cleanText(text: String?): String? = text?.replace(SOFT_HYPHEN, "")?.collapseWhitespace()?.blankToNull()
 
 private const val SOFT_HYPHEN = "­"

@@ -4,8 +4,8 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.buildArtistsForEventType
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateCheckedAgainstWeekday
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.dateTitleId
@@ -212,8 +212,7 @@ class MonarchOverviewPageScraper {
             rawTitle
                 .replace(SMALL_UMLAUT_IN_CAPITALS) { it.value.uppercase() }
                 .replace(KONZERT_PATTERN, " ")
-                .replace(WHITESPACE, " ")
-                .trim()
+                .collapseWhitespace()
         )
 
     companion object {

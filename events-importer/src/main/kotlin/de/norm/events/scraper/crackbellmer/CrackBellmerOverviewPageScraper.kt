@@ -8,9 +8,9 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_UP_WORD
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.dropPastEvents
 import de.norm.events.scraper.imgSrcAt
@@ -197,7 +197,7 @@ class CrackBellmerOverviewPageScraper(
         }
 
     /** True when an act name is really one of the venue's lineup fillers — see [PROGRAMME_FILLER]. */
-    private fun isProgrammeFiller(name: String): Boolean = PROGRAMME_FILLER.matches(name.trim().replace(WHITESPACE, " "))
+    private fun isProgrammeFiller(name: String): Boolean = PROGRAMME_FILLER.matches(name.collapseWhitespace())
 
     private companion object {
         /** The item attribute holding the full date; the rendered calendar column omits the year. */

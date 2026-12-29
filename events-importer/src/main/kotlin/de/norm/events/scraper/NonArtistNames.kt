@@ -118,7 +118,7 @@ private val EVENT_SEGMENT_PATTERN =
     )
 
 fun isEventSegmentLabel(name: String): Boolean {
-    val normalized = name.trim().replace(WHITESPACE, " ")
+    val normalized = name.collapseWhitespace()
     return normalized.isNotEmpty() && EVENT_SEGMENT_PATTERN.matches(normalized)
 }
 
@@ -147,7 +147,7 @@ private val NON_ARTIST_EVENT_PATTERN =
     )
 
 fun isNonArtistEvent(name: String): Boolean {
-    val normalized = name.trim().replace(WHITESPACE, " ")
+    val normalized = name.collapseWhitespace()
     return normalized.isNotEmpty() && NON_ARTIST_EVENT_PATTERN.matches(normalized)
 }
 
@@ -158,7 +158,7 @@ fun isNonArtistEvent(name: String): Boolean {
  */
 private val NIGHT_NAME_SUFFIX = Regex("""\S.*\s(?:20\d{2}|edition|special)|.*\blabel\s+night\b.*""", RegexOption.IGNORE_CASE)
 
-fun isNightNameSuffix(name: String): Boolean = NIGHT_NAME_SUFFIX.matches(name.trim().replace(WHITESPACE, " "))
+fun isNightNameSuffix(name: String): Boolean = NIGHT_NAME_SUFFIX.matches(name.collapseWhitespace())
 
 /** A tribute production's format word, shared by [NON_ARTIST_EVENT_PATTERN] and [isTributeShowTitle]. */
 private const val TRIBUTE_SHOW = """\btribute[\s-]?show\b"""
@@ -327,7 +327,7 @@ private val TITLE_LEAD_SEPARATOR = Regex("""\s*[-–—:|]\s*""")
  * separator, so no part of it is a performer.
  */
 internal fun isLedByNonArtistLabel(title: String): Boolean {
-    val normalized = title.trim().replace(WHITESPACE, " ").lowercase()
+    val normalized = title.collapseWhitespace().lowercase()
     return NON_ARTIST_TITLE_LEADS.any { lead ->
         normalized == lead || (normalized.startsWith(lead) && TITLE_LEAD_SEPARATOR.matchesAt(normalized, lead.length))
     }
@@ -383,7 +383,7 @@ internal fun isPresenterOwnEventTitle(
     subtitle: String?
 ): Boolean {
     if (subtitle.isNullOrBlank() || PRESENTER_MARKER_IN_TITLE.containsMatchIn(title)) return false
-    val normalizedTitle = title.trim().replace(WHITESPACE, " ")
+    val normalizedTitle = title.collapseWhitespace()
     return subtitle
         .split(SUBTITLE_LINE_SEPARATOR)
         .mapNotNull { line -> PRESENTER_CREDIT_PATTERN.find(line.trim())?.groupValues?.get(1) }
@@ -398,7 +398,7 @@ internal fun isPresenterOwnEventTitle(
 private fun String.startsWithPresenter(presenter: String): Boolean {
     val candidates =
         listOf(presenter, presenter.replace(PRESENTER_DESCRIPTOR_TAIL, ""))
-            .map { it.trim().replace(WHITESPACE, " ") }
+            .map { it.collapseWhitespace() }
             .filter { it.isNotBlank() }
     return candidates.any { name ->
         length > name.length &&
@@ -412,8 +412,7 @@ internal fun isDenylistedNonArtist(name: String): Boolean = denylistKey(name) in
 /** [name] as the denylists spell their entries, with a trailing edition number or `Berlin` dropped. */
 private fun denylistKey(name: String): String =
     name
-        .trim()
-        .replace(WHITESPACE, " ")
+        .collapseWhitespace()
         .lowercase()
         .withoutMarks()
         .replace(TRAILING_EDITION, "")
@@ -441,7 +440,7 @@ internal fun isCoBrandedSeriesTitle(title: String): Boolean {
  */
 private val DJ_SET_LABEL_PATTERN = Regex("""dj[\s-]?set(?:\s*/.*)?|$ALL_NIGHT_LONG|open\s+to\s+close""", RegexOption.IGNORE_CASE)
 
-fun isDjSetFormatLabel(name: String): Boolean = DJ_SET_LABEL_PATTERN.matches(name.trim().replace(WHITESPACE, " "))
+fun isDjSetFormatLabel(name: String): Boolean = DJ_SET_LABEL_PATTERN.matches(name.collapseWhitespace())
 
 /**
  * An unannounced-guest slot, the placeholder twin of the [CONJUNCTION_TAIL_COLLECTIVES] that keep "X & Guests" one act:
@@ -456,7 +455,7 @@ private val GUEST_SLOT_PATTERN =
         RegexOption.IGNORE_CASE
     )
 
-fun isGuestSlotLabel(name: String): Boolean = GUEST_SLOT_PATTERN.matches(name.trim().replace(WHITESPACE, " "))
+fun isGuestSlotLabel(name: String): Boolean = GUEST_SLOT_PATTERN.matches(name.collapseWhitespace())
 
 /**
  * A `+` slot that adds a programme item to the night, not an act: Klunkerkranich bills `+ DJ
@@ -465,7 +464,7 @@ fun isGuestSlotLabel(name: String): Boolean = GUEST_SLOT_PATTERN.matches(name.tr
  */
 private val PROGRAMME_ITEM_SLOT = Regex("""\+\s*(?:\p{L}+\s+)?(?:workshops?|darkroom)(?:\s*\(.*\))?""", RegexOption.IGNORE_CASE)
 
-private fun isUnbilledSlot(name: String): Boolean = isGuestSlotLabel(name) || PROGRAMME_ITEM_SLOT.matches(name.trim().replace(WHITESPACE, " "))
+private fun isUnbilledSlot(name: String): Boolean = isGuestSlotLabel(name) || PROGRAMME_ITEM_SLOT.matches(name.collapseWhitespace())
 
 /**
  * True when [name] must never be stored as an artist: a placeholder ("TBA"), a bare role label

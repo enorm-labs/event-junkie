@@ -12,7 +12,6 @@ import de.norm.events.scraper.SUPPORT_LABELS
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.SlotPart
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateCheckedAgainstWeekday
@@ -450,8 +449,7 @@ class GretchenOverviewPageScraper {
             .replace(LONE_TRAILING_STAR, "")
             .replace(TRAILING_PARENS, "")
             .replace(TRAILING_PLUS_TAG, "")
-            .replace(WHITESPACE, " ")
-            .trim()
+            .collapseWhitespace()
 
     /**
      * True when a line is a credit or note rather than an act: "Hosted by …" / "Live Visuals by …",

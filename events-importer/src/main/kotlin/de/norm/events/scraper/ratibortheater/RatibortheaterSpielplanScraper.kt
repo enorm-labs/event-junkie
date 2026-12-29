@@ -5,6 +5,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.lastPathSegment
 import de.norm.events.scraper.parseClockPrefix
@@ -85,7 +86,7 @@ class RatibortheaterSpielplanScraper {
                     node is TextNode -> lines.last().append(node.text())
                 }
             }
-            return lines.map { it.toString().trim().replace(Regex("""\s+"""), " ") }.filter { it.isNotEmpty() }
+            return lines.map { it.toString().collapseWhitespace() }.filter { it.isNotEmpty() }
         }
 
         fun titleAndSubtitle(lines: List<String>): Pair<String, String?> {

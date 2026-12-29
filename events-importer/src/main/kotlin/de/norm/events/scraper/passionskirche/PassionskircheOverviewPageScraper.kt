@@ -3,8 +3,8 @@ package de.norm.events.scraper.passionskirche
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.GERMAN_MONTH_NAMES
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateCheckedAgainstWeekday
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.inferYearForWeekday
@@ -76,7 +76,7 @@ class PassionskircheOverviewPageScraper(
             logger.warn { "Passionskirche: caption '$caption' has no readable date, skipping" }
             return null
         }
-        val title = caption.substring(0, schedule.range.first).replace(WHITESPACE, " ").blankToNull() ?: return null
+        val title = caption.substring(0, schedule.range.first).collapseWhitespace().blankToNull() ?: return null
         val url =
             item
                 .selectFirst(".glightbox-desc a.custom-link[href]")

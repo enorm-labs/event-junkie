@@ -381,4 +381,4 @@ data class ScrapedArtist(
         )
 }
 
-private fun comparable(text: String): String = text.trim().replace(WHITESPACE, " ").lowercase()
+private fun comparable(text: String): String = text.collapseWhitespace().lowercase()

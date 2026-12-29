@@ -12,6 +12,7 @@ import de.norm.events.scraper.SlotPart
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.b2bParts
 import de.norm.events.scraper.cleanEventTitle
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.crewNames
 import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.hostingCrewsFromTitle
@@ -219,8 +220,7 @@ class KitKatClubApiScraper {
             label
                 .substringBefore(" feat.")
                 .replace(TIME_PHRASE, " ")
-                .replace(WHITESPACE, " ")
-                .trim()
+                .collapseWhitespace()
         return when {
             room.split(' ').count { it !in DASHES } > MAX_ROOM_WORDS || isProgrammeHeading(room) -> null
             room.isEmpty() || GENERIC_ROOM.matches(room) -> ""

@@ -4,8 +4,8 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.EventType
 import de.norm.events.scraper.DJ_SET_PARTY_KEYWORDS
 import de.norm.events.scraper.SCRAPER_JS_LITERAL
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.inferConcertVenueType
 import de.norm.events.scraper.readTreeOrNull
@@ -242,8 +242,7 @@ private val BINUU_TRAILING_EDITION = Regex("""\s+(?:n[°º]\s*)?\d+$""", RegexOp
 
 private fun isBinuuPartySeries(title: String): Boolean =
     title
-        .trim()
-        .replace(WHITESPACE, " ")
+        .collapseWhitespace()
         .lowercase()
         .replace(BINUU_TRAILING_EDITION, "") in BINUU_PARTY_SERIES
 

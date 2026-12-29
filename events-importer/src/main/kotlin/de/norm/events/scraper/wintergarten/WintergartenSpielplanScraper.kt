@@ -5,6 +5,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.collapseShowRuns
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.lastPathSegment
 import de.norm.events.scraper.parseClockPrefix
 import de.norm.events.scraper.parseGermanDate
@@ -79,7 +80,6 @@ class WintergartenSpielplanScraper {
             name
                 .lowercase()
                 .replace(Regex("""\s*[–-]\s*"""), " - ")
-                .replace(Regex("""\s+"""), " ")
-                .trim()
+                .collapseWhitespace()
     }
 }

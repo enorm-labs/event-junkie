@@ -7,8 +7,8 @@ import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.LINE_BREAK_TAG
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
-import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.forChildren
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
@@ -65,14 +65,13 @@ class ZebranoTheaterKinderprogrammPageScraper(
         val startTime = parseTime(cells[TIME_CELL].text().removeSuffix(TIME_SUFFIX).trim())
         val billing = cells[BILLING_CELL]
         val link = billing.selectFirst("a[href]")
-        val title = link?.text()?.replace(WHITESPACE, " ")?.blankToNull() ?: return null
+        val title = link?.text()?.collapseWhitespace()?.blankToNull() ?: return null
         val lines =
             billing.html().split(LINE_BREAK_TAG).map {
                 Jsoup
                     .parse(it)
                     .text()
-                    .replace(WHITESPACE, " ")
-                    .trim()
+                    .collapseWhitespace()
             }
         val company =
             lines

@@ -9,6 +9,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.forChildren
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
@@ -59,8 +60,7 @@ class FezSpielplanPageScraper(
         val timeText =
             timeLine
                 ?.ownText()
-                ?.replace(WHITESPACE, " ")
-                ?.trim()
+                ?.collapseWhitespace()
                 .orEmpty()
         val time = CLOCK_TIME.find(timeText)
         val startTime = time?.let { parseTime(it.value) }
