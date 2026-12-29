@@ -256,6 +256,9 @@ enum class EventSource {
     /** Haus der Statistik – the former GDR statistics office at Alexanderplatz, now a model quarter with concerts and talks in its OTTO pavilion. */
     HAUS_DER_STATISTIK,
 
+    /** Haus der Sinne – a culture stage in Prenzlauer Berg, run by an association: tango milongas with DJs and live orchestras, concerts and Lesebühnen. */
+    HAUS_DER_SINNE,
+
     /** Hafenbar – a maritime dance hall at Alexanderplatz, home of the Friday Schlagerparty since 1996 and a pop and dance night on Saturdays. */
     HAFENBAR,
 

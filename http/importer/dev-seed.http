@@ -6300,6 +6300,68 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Haus der Sinne
+# ————————————————————————————————————————————————————————————
+
+### --- Create Haus der Sinne venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Haus der Sinne",
+    "address": "Ystader Str. 10",
+    "city": "Berlin",
+    "postalCode": "10437",
+    "district": "prenzlauer-berg",
+    "latitude": 52.549091,
+    "longitude": 13.404012,
+    "websiteUrl": "https://hausdersinne-berlin.de",
+    "instagramUrl": "https://www.instagram.com/haus_der_sinne/",
+    "description": "A culture stage in the Gleimviertel, run by a non-profit association, whose dance floor belongs to Argentine tango: milongas with DJs and live orchestras, swing nights, concerts and Lesebühnen.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Kulturbühne im Gleimviertel, betrieben von einem gemeinnützigen Kulturförderverein, deren Tanzfläche dem Tango Argentino gehört: Milongas mit DJs und Live-Orchestern, Swing-Abende, Konzerte und Lesebühnen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["live-venue", "cultural-centre"]
+}
+
+> {%
+    client.global.set("venue_id_haus_der_sinne", response.body.id);
+    client.test("Haus der Sinne venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Haus der Sinne event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_haus_der_sinne}},
+    "name": "Haus der Sinne",
+    "url": "https://hausdersinne-berlin.de/wp-json/tribe/events/v1/events",
+    "sourceType": "HAUS_DER_SINNE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Haus der Sinne event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Haus der Sinne import ---
+POST {{importer-host}}/api/admin/event-sources/haus-der-sinne/import
+Accept: application/json
+
+> {%
+    client.test("Haus der Sinne import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Haus der Statistik
 # ————————————————————————————————————————————————————————————
 

@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   260 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   262 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   156 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -121,6 +121,7 @@ schema change.
 | HAU2 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/                              | Theater      | HAU1 parser; stage filter, WAU as a room                                            |
 | HAU3 Hebbel am Ufer              | https://www.hebbel-am-ufer.de/en/programme/schedule-tickets/                              | Theater      | HAU1 parser; stage filter, Houseclub as a room                                      |
 | Haus der Berliner Festspiele     | https://www.berlinerfestspiele.de/                                                        | Theater      | Sitemap per festival; event pages read for this year and the next; Haus only        |
+| Haus der Sinne                   | https://hausdersinne-berlin.de/events/                                                    | Other        | The Events Calendar API; classes and prácticas dropped                              |
 | Haus der Statistik               | https://hausderstatistik.org/programm/                                                    | Other        | WordPress month pages; format tags drop workshops                                   |
 | Havanna                          | https://www.havanna-berlin.de/                                                            | Club         | Undated weekly nights; occurrences derived                                          |
 | Heideglühen                      | https://heidegluehen.berlin/monatsvorschau/                                               | Techno Club  | One month at a time; DJ lineup on /aktuell/                                         |
@@ -302,7 +303,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-260 importer classes cover 260 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+262 importer classes cover 262 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -339,7 +340,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-96 sources have a second language, 161 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
+96 sources have a second language, 163 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
 Thirteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -450,6 +451,7 @@ the upsert stores none.
 | HAU2 Hebbel am Ufer              | Yes             | `hreflang`, German page at `/programm/`              | Translated         | https://www.hebbel-am-ufer.de/programm/spielplan-tickets/                                                                          |
 | HAU3 Hebbel am Ufer              | Yes             | `hreflang`, German page at `/programm/`              | Translated         | https://www.hebbel-am-ufer.de/programm/spielplan-tickets/                                                                          |
 | Haus der Berliner Festspiele     | Yes             | `/en/` path, no `hreflang`                           | Translated         | https://www.berlinerfestspiele.de/en/jazzfest-berlin/programm/2026/kalender/otomo-yoshihide-new-jazz-quintet                       |
+| Haus der Sinne                   | No              | —                                                    | —                  |                                                                                                                                    |
 | Haus der Statistik               | No              | —                                                    | —                  |                                                                                                                                    |
 | Havanna                          | No              | —                                                    | —                  |                                                                                                                                    |
 | Heideglühen                      | No              | —                                                    | —                  |                                                                                                                                    |

@@ -198,6 +198,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.GRETCHEN,
         EventSource.GUTENBERG100,
         EventSource.HAFENBAR,
+        EventSource.HAUS_DER_SINNE,
         EventSource.HELLEUM_II,
         EventSource.HOLE44,
         EventSource.HOUSE_OF_MUSIC,
