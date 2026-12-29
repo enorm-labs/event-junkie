@@ -24,7 +24,7 @@
 # reads the BFF's account metrics: counts, never an address.
 #
 # The field names are not the ones the code writes: the message is `body`, fields are lower-case,
-# and a line that is not JSON (nginx, Flux, a helm test pod) has `severity = '0'`. `_timestamp` is stored in
+# and a line that is not JSON (nginx, Flux, a helm test pod) has `severity = '0'`, or none when cut (#7594). `_timestamp` is stored in
 # microseconds, so a `WHERE _timestamp >= '<date>'` fails: narrow with --hours and cut the exact window from
 # the JSON. The output shows ISO 8601 only because the script converts it. OPENOBSERVE.md has
 # the streams. `traffic` fetches its rows in 48-hour chunks and joins them. Exit code: 0 on an answer,
@@ -209,7 +209,7 @@ case "$VERB" in
             --argjson totals "$(search "SELECT k8s_app_component AS component, severity, COUNT(*) AS n FROM default GROUP BY component, severity ORDER BY n DESC")" \
             --argjson errors "$(search "SELECT $LOG_COLUMNS FROM default WHERE severity = 'ERROR' $LOG_GROUP")" \
             --argjson warnings "$(search "SELECT $LOG_COLUMNS FROM default WHERE severity = 'WARN' $LOG_GROUP")" \
-            --argjson unstructured "$(search "SELECT $LOG_COLUMNS FROM default WHERE severity = '0' AND NOT str_match(body, '\"level\":\"info\"') AND re_match(body, '(?i)error|fail|panic|fatal|exception|refused|denied|timeout') AND NOT $ACCESS_BELOW_5XX $LOG_GROUP")" \
+            --argjson unstructured "$(search "SELECT $LOG_COLUMNS FROM default WHERE (severity = '0' OR severity IS NULL) AND NOT str_match(body, '\"level\":\"info\"') AND re_match(body, '(?i)error|fail|panic|fatal|exception|refused|denied|timeout') AND NOT $ACCESS_BELOW_5XX $LOG_GROUP")" \
             --argjson http5xx "$(search "SELECT k8s_app_component AS component, logger, httpstatus, COUNT(*) AS n, min(_timestamp) AS first, max(_timestamp) AS last FROM default WHERE httpstatus >= 500 GROUP BY component, logger, httpstatus ORDER BY n DESC")" \
             --argjson k8s_warnings "$(search "SELECT body_object_reason AS reason, $K8S_MESSAGE AS message, min(substr(body_object_note, 1, 300)) AS sample, COUNT(DISTINCT concat(event_name, '/', body_object_deprecatedcount)) AS n, min(_timestamp) AS first, max(_timestamp) AS last FROM k8s_events WHERE body_object_type = 'Warning' GROUP BY reason, message ORDER BY n DESC LIMIT 40")" \
             --argjson alerts "$(search "SELECT _timestamp, alert, value FROM alert_history ORDER BY _timestamp DESC LIMIT 200")" \

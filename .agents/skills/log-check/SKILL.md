@@ -51,15 +51,15 @@ scripts/o2-query.sh <env> sweep --hours "$HOURS" > temp/log-check-<env>.json
 
 One JSON object per environment, with these keys:
 
-| Key            | What it holds                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `totals`       | Lines per component and severity. A component far above its usual volume is a signal of its own              |
-| `errors`       | `ERROR` lines grouped by component, logger, error type and message; digits in the message read `N`           |
-| `warnings`     | The same for `WARN`                                                                                          |
-| `unstructured` | Non-JSON lines (`severity = '0'`: nginx, Flux, helm tests, k6) that name a failure. Access lines only at 5xx |
-| `http5xx`      | Answers with `httpstatus >= 500`                                                                             |
-| `k8s_warnings` | Kubernetes `Warning` events by reason and note; `n` counts occurrences, not re-sends                         |
-| `alerts`       | Every row in `alert_history`: each firing, with its rule and value. Each one is a mail to `alerts@` (#877)   |
+| Key            | What it holds                                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `totals`       | Lines per component and severity. A component far above its usual volume is a signal of its own                                          |
+| `errors`       | `ERROR` lines grouped by component, logger, error type and message; digits in the message read `N`                                       |
+| `warnings`     | The same for `WARN`                                                                                                                      |
+| `unstructured` | Non-JSON lines (`severity = '0'`: nginx, Flux, helm tests, k6) and cut lines (no severity) that name a failure. Access lines only at 5xx |
+| `http5xx`      | Answers with `httpstatus >= 500`                                                                                                         |
+| `k8s_warnings` | Kubernetes `Warning` events by reason and note; `n` counts occurrences, not re-sends                                                     |
+| `alerts`       | Every row in `alert_history`: each firing, with its rule and value. Each one is a mail to `alerts@` (#877)                               |
 
 Each log group carries `n`, `first`, `last`, the newest `version` it reached, and one `sample` line as written. For a group that needs more, read the whole
 record:

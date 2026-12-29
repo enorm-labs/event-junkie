@@ -528,6 +528,65 @@ spec:
             - /var/log/pods/*/openobserve-ingester/*.log
             # This deployment's own, the one the chart's list does not reach.
             - /var/log/pods/*/openobserve-standalone/*.log
+          # The kubelet splits a line over 16 KiB into `P` parts and a closing `F` part. Unjoined, each part is a
+          # cut JSON line that parses to no severity (#7594). The chart's list, restated, plus `join-partial-lines`.
+          operators:
+            - type: router
+              id: get-format
+              routes:
+                - output: parser-docker
+                  expr: 'body matches "^\\{"'
+                - output: parser-crio
+                  expr: 'body matches "^[^ Z]+ "'
+                - output: parser-containerd
+                  expr: 'body matches "^[^ Z]+Z"'
+            - type: regex_parser
+              id: parser-crio
+              regex: "^(?P<time>[^ Z]+) (?P<stream>stdout|stderr) (?P<logtag>[^ ]*) ?(?P<log>.*)$"
+              output: join-partial-lines
+              timestamp:
+                parse_from: attributes.time
+                layout_type: gotime
+                layout: "2006-01-02T15:04:05.999999999Z07:00"
+            - type: regex_parser
+              id: parser-containerd
+              regex: "^(?P<time>[^ ^Z]+Z) (?P<stream>stdout|stderr) (?P<logtag>[^ ]*) ?(?P<log>.*)$"
+              output: join-partial-lines
+              timestamp:
+                parse_from: attributes.time
+                layout: "%Y-%m-%dT%H:%M:%S.%LZ"
+            - type: json_parser
+              id: parser-docker
+              output: extract_metadata_from_filepath
+              timestamp:
+                parse_from: attributes.time
+                layout: "%Y-%m-%dT%H:%M:%S.%LZ"
+            # Keyed on the file, so a container's stdout and stderr parts could join each other; rare.
+            - type: recombine
+              id: join-partial-lines
+              combine_field: attributes.log
+              combine_with: ""
+              source_identifier: attributes["log.file.path"]
+              is_last_entry: attributes.logtag == "F"
+              max_log_size: 1048576
+              output: extract_metadata_from_filepath
+            - type: regex_parser
+              id: extract_metadata_from_filepath
+              regex: '^.*\/[^_]+_[^_]+_(?P<uid>[a-f0-9\-]{36})\/'
+              parse_from: attributes["log.file.path"]
+              cache:
+                size: 128
+            - type: move
+              from: attributes.log
+              to: body
+            - type: move
+              from: attributes.stream
+              to: attributes["log.iostream"]
+            # Static pods (etcd, kube-apiserver) carry no UID in the path, so a failed move still sends.
+            - type: move
+              from: attributes.uid
+              to: resource["k8s.pod.uid"]
+              on_error: send
 
       # comment-lint: allow the allowlist argument and the two silent-failure traps are the whole reason this processor is not three lines.
       # **Lifting the application's JSON into fields.** The apps emit ECS JSON, and that alone changes
