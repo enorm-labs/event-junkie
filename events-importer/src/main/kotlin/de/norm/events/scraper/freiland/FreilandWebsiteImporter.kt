@@ -53,5 +53,10 @@ val FREILAND_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.PRICE, "the site prints no price; tickets are sold at the door or in a shop", verified = "2026-12-13"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the organiser line names a series and its collective in one phrase", verified = "2026-12-13"),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the site carries no sold-out badge", verified = "2026-12-13"),
-        AcceptedLimitation(LimitedAspect.CANCELLATION, "the site drops a cancelled date instead of marking it", verified = "2026-12-13")
+        AcceptedLimitation(LimitedAspect.CANCELLATION, "the site drops a cancelled date instead of marking it", verified = "2026-12-13"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "most nights name no shop or are free, and the presale nights point at the house's general tickets page in plain text",
+            verified = "2026-12-29"
+        )
     )

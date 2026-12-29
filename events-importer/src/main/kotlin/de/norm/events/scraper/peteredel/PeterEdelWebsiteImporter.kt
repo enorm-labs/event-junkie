@@ -49,5 +49,10 @@ val PETER_EDEL_LIMITATIONS =
             LimitedAspect.GENRE,
             "the venue names styles only for its dance café (`Indie & Wave Tanzcafé`); every other event has no genre",
             verified = "2026-12-29"
+        ),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the house is the `Veranstalter` of most nights; a guest collective is named only in the title (`Sip&Smash X Deck 2 Deck Kollektiv`)",
+            verified = "2026-12-29"
         )
     )

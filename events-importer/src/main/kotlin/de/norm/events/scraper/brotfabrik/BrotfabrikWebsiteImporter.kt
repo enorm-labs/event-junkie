@@ -47,5 +47,6 @@ val BROTFABRIK_LIMITATIONS =
             "the stage bills productions, and the readings name their authors only in the title and the prose",
             verified = "2026-10-19"
         ),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "a visiting company is named as presenter only in the prose", verified = "2026-10-19")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "a visiting company is named as presenter only in the prose", verified = "2026-10-19"),
+        AcceptedLimitation(LimitedAspect.IMAGE, "some events carry no featured image in the feed (`image: false`)", verified = "2026-12-29")
     )

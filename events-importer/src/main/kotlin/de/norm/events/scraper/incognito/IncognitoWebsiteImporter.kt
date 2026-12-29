@@ -39,5 +39,10 @@ val INCOGNITO_LIMITATIONS =
             "the programme data names the performers in its prose, and its artist field is mostly empty",
             verified = "2026-12-26"
         ),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the programme data names no promoter", verified = "2026-12-26")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the programme data names no promoter", verified = "2026-12-26"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "the karaoke nights are free and link no shop, and a few specials and shows link none either",
+            verified = "2026-12-29"
+        )
     )

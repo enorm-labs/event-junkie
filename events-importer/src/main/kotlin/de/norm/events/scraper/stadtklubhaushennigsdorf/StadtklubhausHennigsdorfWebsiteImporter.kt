@@ -40,5 +40,10 @@ val STADTKLUBHAUS_HENNIGSDORF_LIMITATIONS =
             verified = "2026-12-18"
         ),
         AcceptedLimitation(LimitedAspect.SOLD_OUT, "the ticket status sits in the outside ticket shop", verified = "2026-12-17"),
-        AcceptedLimitation(LimitedAspect.CANCELLATION, "the calendar has no status field, so a cancelled event can only disappear", verified = "2026-12-17")
+        AcceptedLimitation(LimitedAspect.CANCELLATION, "the calendar has no status field, so a cancelled event can only disappear", verified = "2026-12-17"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "the monthly Tanztee sells only at the box office, and the New Year's party only in direct sale",
+            verified = "2026-12-29"
+        )
     )

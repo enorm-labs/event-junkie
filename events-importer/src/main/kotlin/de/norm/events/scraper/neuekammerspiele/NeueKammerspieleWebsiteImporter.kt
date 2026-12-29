@@ -47,5 +47,10 @@ val NEUE_KAMMERSPIELE_LIMITATIONS =
             "the stage bills productions, and a reading names its author only in the prose; a foyer concert or a solo show names its act in the title",
             verified = "2026-12-14"
         ),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the house presents its own programme and names no organiser", verified = "2026-12-14")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the house presents its own programme and names no organiser", verified = "2026-12-14"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "the foyer nights link no shop: the free concerts and the jam session, the karaoke, the games evenings and the talks",
+            verified = "2026-12-29"
+        )
     )
