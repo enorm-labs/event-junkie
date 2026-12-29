@@ -1,0 +1,14 @@
+{
+  "name": "event-junkie",
+  "description": "This repository's own Claude Code plugins",
+  "owner": {
+    "name": "enorm-labs"
+  },
+  "plugins": [
+    {
+      "name": "typescript-lsp",
+      "source": "./typescript-lsp",
+      "description": "The TypeScript language server, on the TypeScript that events-frontend pins"
+    }
+  ]
+}
