@@ -13,7 +13,8 @@ import org.springframework.data.domain.Pageable
  * A deliberate copy of `events-bff`'s type rather than a shared one, for the same reason
  * [de.norm.events.StableSortPageableArgumentResolver] is duplicated: `events-core` is free of web
  * dependencies, and this carries springdoc annotations. The two must stay the same shape, because
- * one API answering in a different envelope from the other is the asymmetry #810 was about.
+ * one API answering in a different envelope from the other is the asymmetry #810 was about. Each app's
+ * `PageResponseShapeTest` holds its copy to the field list in `events-core`'s test fixtures.
  */
 @Schema(description = "A page of results with pagination metadata")
 data class PageResponse<T>(

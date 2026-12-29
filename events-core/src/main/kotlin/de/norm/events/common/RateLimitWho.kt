@@ -1,4 +1,4 @@
-package de.norm.events.musicbrainz
+package de.norm.events.common
 
 /** The header MusicBrainz sets on a 503 from one of its rate limits: `global` or `search-shed`. */
 const val RATE_LIMIT_WHO = "X-RateLimit-Who"
