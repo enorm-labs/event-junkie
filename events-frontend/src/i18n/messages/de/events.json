@@ -174,6 +174,7 @@
     "freeEntry": "Eintritt frei",
     "priceUnknown": "Preis nicht bekannt",
     "hasTakenPlace": "Dieses Event hat bereits stattgefunden.",
+    "wasCancelled": "Dieses Event wurde abgesagt.",
     "upcomingAtVenue": "Schau, was bei {venue} als Nächstes läuft.",
     "browseUpcoming": "Schau, was gerade läuft.",
     "setTimesAsk": "Kennst du die Spielzeiten? Schick sie per E-Mail, als Text oder Screenshot:",

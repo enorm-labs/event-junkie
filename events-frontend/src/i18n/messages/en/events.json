@@ -174,6 +174,7 @@
     "freeEntry": "Free entry",
     "priceUnknown": "Price not announced",
     "hasTakenPlace": "This event has already taken place.",
+    "wasCancelled": "This event was cancelled.",
     "upcomingAtVenue": "See what is coming up at {venue}.",
     "browseUpcoming": "See what is on now.",
     "setTimesAsk": "Know the set times? Send them by email, as text or a screenshot:",
