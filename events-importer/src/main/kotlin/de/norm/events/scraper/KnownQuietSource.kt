@@ -31,6 +31,11 @@ val KNOWN_QUIET_SOURCES: Map<String, KnownQuietSource> =
                 LocalDate.of(2026, 12, 10),
                 "radar has listed nothing since 8 November; the site announces no break or closure and points only to Facebook (#6213)"
             ),
+        "frachtkante" to
+            KnownQuietSource(
+                LocalDate.of(2026, 12, 29),
+                "the last event was the Wintermarkt on 28 and 29 November; the open-air site lists nothing after it"
+            ),
         "gart-n" to
             KnownQuietSource(
                 LocalDate.of(2026, 9, 30),
@@ -60,6 +65,11 @@ val KNOWN_QUIET_SOURCES: Map<String, KnownQuietSource> =
             KnownQuietSource(
                 LocalDate.of(2026, 12, 17),
                 "closed since 9 July 2023 while it is rebuilt as an education centre; the feed lists no date for its dome"
+            ),
+        "wiener-blut" to
+            KnownQuietSource(
+                LocalDate.of(2026, 12, 29),
+                "the event list shows no upcoming gig after late November; the site announces no break"
             ),
         "wilhelm-foerster-sternwarte" to
             KnownQuietSource(
