@@ -3,6 +3,7 @@ package de.norm.events.scraper.twerk
 import de.norm.events.common.BERLIN
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.forChildrenIf
 import de.norm.events.scraper.lastPathSegment
@@ -60,7 +61,7 @@ class TWerkProgrammScraper(
                 ?.groupValues
                 ?.get(1)
                 ?.blankToNull() ?: return null
-        val title = row.textAt(".title")?.replace(SPACES, " ") ?: return null
+        val title = row.textAt(".title")?.replace(WHITESPACE, " ") ?: return null
         val time = TIME.find(row.textAt(".time").orEmpty())
         val start = time?.groupValues?.get(1)?.let { LocalTime.parse(it, CLOCK) }
         val note = time?.groupValues?.get(2)?.blankToNull()
@@ -88,7 +89,6 @@ class TWerkProgrammScraper(
         val PRODUCTION = Regex("""updateHref\('([^']+)'\)""")
         val DATE = Regex("""^(\p{L}{2})\.?\s+(\d{1,2})\.\s*(\p{L}+)\.?""")
         val TIME = Regex("""(\d{1,2}:\d{2})\s*Uhr\s*(.*)""")
-        val SPACES = Regex("""\s+""")
         val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
         val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd")
         val HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
