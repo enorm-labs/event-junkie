@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { EventSummary } from '@/api/types'
 import { useFormat } from '@/composables/useFormat'
 import { shownEventTypes } from '@/lib/eventTypes'
-import { isOnNow, isPastEvent, isRunningEvent } from '@/lib/format'
+import { formatPrice, isOnNow, isPastEvent, isRunningEvent } from '@/lib/format'
 import { isLiveNow } from '@/lib/longRuns'
 import { useI18n } from 'vue-i18n'
 
@@ -72,11 +72,28 @@ export function useEventState(event: () => EventSummary) {
     return null
   })
 
+  // A presale price of 0 is free too, and "0,00 €" is no way to say it (#7663).
+  const isFree = computed(() => event().free === true || event().pricePresale === 0)
+  const price = computed(() =>
+    isFree.value ? null : formatPrice(event().pricePresale, event().priceCurrency),
+  )
+
   // What the dot reads out: nothing when the state line already says "on now", or a screen reader
   // hears it twice (#4744). "Running since Fri" still needs it.
   const liveLabel = computed(() =>
     state.value?.label === t('events.card.onNow') ? undefined : t('events.card.onNow'),
   )
 
-  return { eventTypes, isLive, isPast, language, liveLabel, state, status, timeHint }
+  return {
+    eventTypes,
+    isFree,
+    isLive,
+    isPast,
+    language,
+    liveLabel,
+    price,
+    state,
+    status,
+    timeHint,
+  }
 }

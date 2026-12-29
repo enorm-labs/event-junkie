@@ -280,4 +280,65 @@ describe('EventRow', () => {
     expect(past.text()).toContain('Past')
     expect(past.text()).not.toContain('Last day')
   })
+
+  // A free event says "Free" once, in the state word or in the price slot, and never "0,00 €" (#7663).
+  describe('the price slot of a free event', () => {
+    const free = { ...event, soldOut: false, free: true, pricePresale: 0 }
+    const count = (text: string) => text.split('Free').length - 1
+    const slot = '.shrink-0.text-meta.font-medium'
+    const row = (props: Partial<typeof event>, marker?: string) =>
+      mount(EventRow, { props: { event: { ...free, ...props }, marker }, global: { stubs } })
+
+    it('spends the state word on "Free" and leaves the price slot empty', () => {
+      const wrapper = row({})
+      expect(wrapper.text()).not.toContain('0,00')
+      expect(count(wrapper.text())).toBe(1)
+      expect(wrapper.find(slot).exists()).toBe(false)
+    })
+
+    it('says "Free" in the price slot when a run takes the state word', () => {
+      const wrapper = row({ startTime: null, eventDate: '2026-06-01', endDate: '2026-07-01' })
+      expect(wrapper.text()).toContain('Until Wed 1 Jul')
+      expect(count(wrapper.text())).toBe(1)
+      expect(wrapper.get(slot).text()).toBe('Free')
+      expect(wrapper.get(slot).classes()).toContain('text-success')
+    })
+
+    it('says "Free" in the price slot when a marker takes the state word', () => {
+      const wrapper = row({}, 'Last day')
+      expect(wrapper.text()).toContain('Last day')
+      expect(count(wrapper.text())).toBe(1)
+      expect(wrapper.get(slot).text()).toBe('Free')
+    })
+
+    it('treats a presale price of 0 as free when the flag is not set', () => {
+      const wrapper = row({ free: false })
+      expect(wrapper.text()).not.toContain('0,00')
+      expect(wrapper.get(slot).text()).toBe('Free')
+    })
+
+    const cases: Partial<typeof event>[] = [
+      { soldOut: true },
+      { status: 'CANCELLED' },
+      { status: 'POSTPONED' },
+      { status: 'RELOCATED', relocatedTo: 'Hole 44' },
+      { eventDate: '2026-06-14' },
+      { eventDate: '2026-06-15', startTime: '10:00' },
+      { eventDate: '2026-06-12', endDate: '2026-06-16' },
+      { endDate: '2026-07-01', endTime: '06:00:00' },
+      { title: 'A very long title '.repeat(12) },
+    ]
+
+    it.each(cases)('says "Free" once and no number: %o', (props) => {
+      const wrapper = row(props)
+      expect(wrapper.text()).not.toContain('0,00')
+      expect(count(wrapper.text())).toBe(1)
+    })
+
+    it('prints the price of a paid event and no "Free"', () => {
+      const wrapper = row({ free: false, pricePresale: 25 })
+      expect(wrapper.get(slot).text()).toMatch(/^25,00\s€$/)
+      expect(wrapper.text()).not.toContain('Free')
+    })
+  })
 })

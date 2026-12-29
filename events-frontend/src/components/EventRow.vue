@@ -6,7 +6,7 @@ import BaseBadge from '@/components/BaseBadge.vue'
 import EventRowWhen from '@/components/EventRowWhen.vue'
 import LiveDot from '@/components/LiveDot.vue'
 import PickBadge from '@/components/PickBadge.vue'
-import { eventLabel, formatPrice } from '@/lib/format'
+import { eventLabel } from '@/lib/format'
 import { useEventState } from '@/composables/useEventState'
 import { useRsvps } from '@/composables/useRsvps'
 import { useLocalePath } from '@/composables/useLocalePath'
@@ -43,9 +43,8 @@ const props = withDefaults(
 const { t } = useI18n()
 const localePath = useLocalePath()
 
-const { eventTypes, isLive, isPast, language, liveLabel, state, status, timeHint } = useEventState(
-  () => props.event,
-)
+const { eventTypes, isFree, isLive, isPast, language, liveLabel, price, state, status, timeHint } =
+  useEventState(() => props.event)
 
 const showsMarker = computed(() => !!props.marker && !isPast.value && !status.value)
 const shownState = computed(() =>
@@ -64,7 +63,8 @@ const meta = computed(() =>
   ].filter(Boolean),
 )
 
-const price = computed(() => formatPrice(props.event.pricePresale, props.event.priceCurrency))
+// A running free event, or a market's marker, takes the state word, so the price slot says "Free" (#7663).
+const showsFree = computed(() => isFree.value && shownState.value?.label !== t('events.card.free'))
 
 const showsPick = computed(() => props.marksPick && props.event.featured === true)
 
@@ -100,6 +100,9 @@ const rsvp = computed(() => (props.event.slug ? statuses.value[props.event.slug]
           {{ event.title }}
         </component>
         <span v-if="price" class="shrink-0 text-meta font-medium text-foreground">{{ price }}</span>
+        <span v-else-if="showsFree" class="shrink-0 text-meta font-medium text-success">
+          {{ t('events.card.free') }}
+        </span>
         <span v-if="distance" class="shrink-0 text-meta text-muted-foreground tabular-nums">
           {{ distance }}
         </span>
