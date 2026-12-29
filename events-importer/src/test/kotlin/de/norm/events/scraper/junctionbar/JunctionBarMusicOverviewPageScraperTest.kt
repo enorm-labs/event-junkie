@@ -193,6 +193,45 @@ class JunctionBarMusicOverviewPageScraperTest {
     }
 
     @Test
+    fun `reads the date bar genre from a span as well as a strong`() {
+        val decemberUrl = "https://www.junction-bar.de/program/12_2026/12_26.html"
+        val nights = scraper.scrape(fixtureDocument("junctionbar/junctionbar-music-12_2026.html", decemberUrl), decemberUrl).associateBy { it.eventDate }
+
+        // `<span class="musikstil">` on 19.12 and 29.12 (#7587); `<strong class="musikstil">` on 11.12.
+        nights.getValue(LocalDate.of(2026, 12, 29)).genre shouldBe "Country, Folk & Rock'n'Roll"
+        nights.getValue(LocalDate.of(2026, 12, 19)).genre shouldBe "Soul, Funk, pop"
+        nights.getValue(LocalDate.of(2026, 12, 11)).genre shouldBe "funk"
+        // A "tWO acts tonight" marker is still no genre: the first band's style tag is.
+        nights.getValue(LocalDate.of(2026, 12, 17)).genre shouldBe "Jazz, Fusion, freie Improvisation, Pop"
+    }
+
+    @Test
+    fun `skips an acts-tonight marker beside a date bar genre and keeps a long genre whole`() {
+        val longGenre = "Psychedelic Rock, Krautrock, Space Rock, Stoner Rock, Desert Rock, Doom, Shoegaze, Post-Rock & Garage"
+        val nights =
+            scraper.scrape(
+                Jsoup.parse(
+                    """
+                    <div class="gridContainer">
+                      <div><table><tr><td><strong class="datum">1.12. TUESDAY <strong class="musikstil">tWO acts tonight</strong><span class="musikstil">Blues</span></strong></td></tr></table></div>
+                      <div><p class="Stil1222">Band A</p></div>
+                      <div><table><tr><td><strong class="datum">2.12. WEDNESDAY <span class="musikstil">$longGenre</span></strong></td></tr></table></div>
+                      <div><p class="Stil1222">Band B</p></div>
+                      <div><table><tr><td><strong class="datum">3.12. THURSDAY <span class="musikstil">three acts tonight</span></strong></td></tr></table></div>
+                      <div><p class="Stil1222">Band C<span class="two_bands_musikstil">Ska</span></p></div>
+                      <div><table><tr><td><strong class="datum">6.12. SUNDAY <span class="two_bands_musikstil1">&nbsp;</span></strong></td></tr></table></div>
+                      <div><p class="Stil1222">Band D</p></div>
+                    </div>
+                    """.trimIndent(),
+                    "https://www.junction-bar.de/program/12_2026/12_26.html"
+                ),
+                "https://www.junction-bar.de/program/12_2026/12_26.html"
+            )
+
+        nights.map { it.genre } shouldContainExactly listOf("Blues", longGenre, "Ska", null)
+    }
+
+    @Test
     fun `gives the SHOWTIMES doors to a weekday default night only`() {
         val nights = scraper.scrape(novemberWithWeekendBandsAndOwnClock(), novemberUrl).associateBy { it.eventDate }
 

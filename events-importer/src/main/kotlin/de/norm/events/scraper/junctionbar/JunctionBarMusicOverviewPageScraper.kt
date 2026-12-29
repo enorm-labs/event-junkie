@@ -29,7 +29,7 @@ import java.time.LocalTime
  *
  * Retro hand-coded HTML with a **flat** layout: inside `div.gridContainer`, an event starts at
  * a *date bar* — a `<div>` holding a `<table>` whose `<td>` carries a `strong.datum` with a
- * German `DD.MM.` date (plus the weekday and, in a `strong.musikstil`, either the genre or a
+ * German `DD.MM.` date (plus the weekday and, in a `.musikstil` `strong` or `span`, either the genre or a
  * "two/three acts tonight" marker). Everything between one date bar and the next belongs to
  * that night: one or more band blocks, each a `.Stil1222` name, a `p.text` bio, artist links, a
  * band photo, and a shared `junction-bar-shop.de` ticket link. A night with no real band (only
@@ -236,8 +236,8 @@ class JunctionBarMusicOverviewPageScraper {
             ?.let { resolveUrl(baseUrl, it) }
 
     /**
-     * The event genre: the date bar's `strong.musikstil` when it names a style (not a "two/three
-     * acts tonight" marker), otherwise the first band's `.two_bands_musikstil` tag.
+     * The event genre: the date bar's `.musikstil`, a `strong` or a `span` (#7587), when it names a style (not a
+     * "two/three acts tonight" marker), otherwise the first band's `.two_bands_musikstil` tag.
      */
     private fun parseGenre(
         dateBar: Element,
@@ -245,7 +245,7 @@ class JunctionBarMusicOverviewPageScraper {
     ): String? {
         val fromDateBar =
             dateBar
-                .select("strong.musikstil")
+                .select(".musikstil")
                 .map { it.text().trim() }
                 .firstOrNull { it.isNotBlank() && !ACTS_TONIGHT.containsMatchIn(it) }
         if (fromDateBar != null) return fromDateBar
