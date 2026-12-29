@@ -357,10 +357,17 @@ useStructuredData(() => (event.value ? eventPageJsonLd(event.value, locale.value
         <!--
           A past event is where a search engine sends people; saying only that it is over left the
           venue's own site as the nearest onward link (#1268), so the sentence carries one that stays
-          here: the venue if we know it, the list otherwise.
+          here: the venue if we know it, the list otherwise. A cancelled one says so: it never took
+          place (#7662).
         -->
         <p v-if="isPast" class="text-body text-muted-foreground">
-          {{ t('events.detail.hasTakenPlace') }}
+          {{
+            t(
+              event.status === 'CANCELLED'
+                ? 'events.detail.wasCancelled'
+                : 'events.detail.hasTakenPlace',
+            )
+          }}
           <RouterLink
             v-if="event.venue?.slug"
             :to="localePath(`/venues/${event.venue.slug}`)"

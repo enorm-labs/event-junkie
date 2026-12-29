@@ -998,3 +998,88 @@ describe('EventDetailView set-times call (#4631)', () => {
     expect(call(view).exists()).toBe(false)
   })
 })
+
+describe('EventDetailView past notice (#7662)', () => {
+  const TAKEN_PLACE = 'This event has already taken place.'
+  const CANCELLED = 'This event was cancelled.'
+  const past = eventDetail({ ...night, eventDate: '2020-06-12', ticketUrl: undefined })
+
+  it.each([
+    ['en', CANCELLED, 'See what is coming up at'],
+    ['de', 'Dieses Event wurde abgesagt.', 'Schau, was bei'],
+  ] as const)(
+    'says a past cancelled event was cancelled in %s, with the same onward link',
+    async (locale, sentence, onward) => {
+      const view = await mountEvent({ ...past, status: 'CANCELLED' }, locale)
+
+      expect(view.text()).toContain(sentence)
+      expect(view.text()).not.toContain(TAKEN_PLACE)
+      expect(view.text()).not.toContain('Dieses Event hat bereits stattgefunden.')
+      expect(view.text()).toContain(onward)
+    },
+  )
+
+  it.each(['SCHEDULED', 'POSTPONED', 'RELOCATED'] as const)(
+    'keeps the taken-place sentence for a past %s event',
+    async (status) => {
+      const view = await mountEvent({ ...past, status })
+
+      expect(view.text()).toContain(TAKEN_PLACE)
+      expect(view.text()).not.toContain(CANCELLED)
+    },
+  )
+
+  it.each(['SCHEDULED', 'POSTPONED', 'RELOCATED', 'CANCELLED'] as const)(
+    'shows neither sentence for an upcoming %s event',
+    async (status) => {
+      const view = await mountEvent({ ...night, status })
+
+      expect(view.text()).not.toContain(TAKEN_PLACE)
+      expect(view.text()).not.toContain(CANCELLED)
+    },
+  )
+
+  it('keeps the sentence whole under a long title', async () => {
+    const view = await mountEvent({
+      ...past,
+      status: 'CANCELLED',
+      title: 'A Very Long Night '.repeat(12).trim(),
+    })
+
+    expect(view.text()).toContain(CANCELLED)
+  })
+
+  describe('at the edge of the date', () => {
+    it('waits for a cancelled night over midnight to be over the next morning', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-10-10T02:00:00+02:00'))
+      const lateNight = { ...past, status: 'CANCELLED' as const, eventDate: '2026-10-09' }
+
+      const during = await mountEvent({ ...lateNight, startTime: '23:00' })
+      expect(during.text()).not.toContain(CANCELLED)
+      during.unmount()
+
+      vi.setSystemTime(new Date('2026-10-10T12:00:00+02:00'))
+      const after = await mountEvent({ ...lateNight, startTime: '23:00' })
+      expect(after.text()).toContain(CANCELLED)
+    })
+
+    it('waits for the last day of a cancelled event over several days', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-10-10T12:00:00+02:00'))
+      const weekender = {
+        ...past,
+        status: 'CANCELLED' as const,
+        eventDate: '2026-10-08',
+        endDate: '2026-10-11',
+      }
+
+      const running = await mountEvent(weekender)
+      expect(running.text()).not.toContain(CANCELLED)
+      running.unmount()
+
+      const over = await mountEvent({ ...weekender, endDate: '2026-10-09' })
+      expect(over.text()).toContain(CANCELLED)
+    })
+  })
+})
