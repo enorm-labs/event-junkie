@@ -52,7 +52,7 @@ spring:
     pool:
       initial-size: 5
       max-size: 12
-      validation-query: SELECT 1
+      validation-query: SELECT 1 / (transaction_timestamp() = statement_timestamp())::int
       validation-depth: remote
       acquire-retry: 12
 
