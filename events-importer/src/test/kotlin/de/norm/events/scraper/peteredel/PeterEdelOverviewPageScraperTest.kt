@@ -224,6 +224,22 @@ class PeterEdelOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the guest a host meets as the headliner and the host as support (#7644)`() {
+        event("buchgespraeche-00014").artists shouldContainExactly
+            listOf(
+                ScrapedArtist("Arne Semsrott", ArtistRole.HEADLINER, titleDerived = true),
+                ScrapedArtist("Sören Benn", ArtistRole.SUPPORT, titleDerived = true)
+            )
+        event("neu-zeit-104127").artists shouldContainExactly listOf(ScrapedArtist("Gabriele Gysi", ArtistRole.HEADLINER, titleDerived = true))
+    }
+
+    @Test
+    fun `strips an academic title from a meeting's sides and drops a side left with one word`() {
+        card("Gesprächsreihe", "Dr. Muster trifft Prof. Anna Beispiel", types = "gespräch").artists shouldContainExactly
+            listOf(ScrapedArtist("Anna Beispiel", ArtistRole.HEADLINER, titleDerived = true))
+    }
+
+    @Test
     fun `bills a host alone as the headliner`() {
         card("Klubgespräch", "Moderiert von Anna Muster", types = "gespräch").artists shouldContainExactly
             listOf(ScrapedArtist("Anna Muster", ArtistRole.HEADLINER, titleDerived = true))

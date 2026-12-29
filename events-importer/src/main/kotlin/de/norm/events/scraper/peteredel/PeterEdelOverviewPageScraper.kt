@@ -33,6 +33,7 @@ import de.norm.events.scraper.peteredel.PeterEdelOverviewPageScraper.Companion.V
 import de.norm.events.scraper.peteredel.PeterEdelOverviewPageScraper.Companion.bookingNoteAndSubtitle
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.splitSupportActs
+import de.norm.events.scraper.stripAcademicTitle
 import de.norm.events.scraper.stripArtistSuffix
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -60,7 +61,7 @@ import java.time.LocalDate
  * - **Artists**: the card names no performer, so [buildArtistList] takes an act only where a support billing confirms
  * one. A quoted show after a dash confirms one too ([dashedQuotedShowActs]), and a concert has three more
  * confirmations ([concertActNames]): a `- mit <name>` tail, a tour, and a quoted work in the subtitle. A talk or a
- * screening names its guest and host in words ([talkActs]).
+ * screening names its guest and host in words, `<host> trifft <guest>` among them ([talkActs]).
  * - A booking note in the subtitle (`ZUSATZSHOW!`, `Terminverschiebung …`, a leading `+++ … +++`) goes to
  * [ScrapedEvent.statusNote] ([bookingNoteAndSubtitle]). An `[Abgesagt!]` or `[Achtung: Terminverschiebung!]` title
  * marker sets the status and is stripped from the stored title.
@@ -285,6 +286,9 @@ class PeterEdelOverviewPageScraper {
         /** A format and its guest in the title: `Secret Screening mit Beau Miles` (event 22229). */
         private val FORMAT_WITH_GUEST = Regex("""\smit\s+(\p{Lu}[\p{L}'.-]*(?:\s+\p{Lu}[\p{L}'.-]*){1,3})$""")
 
+        /** A host meeting a guest in the subtitle: `Sören Benn trifft Arne Semsrott` (event 22238). */
+        private val MEETS = Regex("""^(\S.*?)\s+trifft\s+(\S.*)$""")
+
         /** The host in the subtitle: `Moderiert von Kai Suttner` (event 22217). */
         private val HOSTED_BY = Regex("""^Moderiert von\s+(\S.*)$""", RegexOption.IGNORE_CASE)
 
@@ -376,26 +380,32 @@ class PeterEdelOverviewPageScraper {
 
         /**
          * The guest of a talk, a reading or a screening ([EVENING_WITH], [IN_PERSON], [FORMAT_WITH_GUEST]), then its host
-         * ([HOSTED_BY]) as support, as Quatsch bills a host. A host with no guest is the headliner.
+         * ([HOSTED_BY]) as support, as Quatsch bills a host. A host with no guest is the headliner. Without those, a
+         * [MEETS] subtitle gives both, each without its academic title; a side left with one word, `Dr. Neu`, bills nobody (#7644).
          */
         fun talkActs(
             title: String,
             subtitle: String?
         ): List<ScrapedArtist> {
-            val guests =
+            fun talkNames(list: String) = splitSupportActs(list).filterNot(::isNonArtistName)
+
+            fun meetingSide(side: String) = listOf(stripAcademicTitle(side)).filter { it.contains(WHITESPACE) && !isNonArtistName(it) }
+
+            val billedGuest =
                 (
                     subtitle?.let { EVENING_WITH.find(it) }
                         ?: IN_PERSON.find(title)
                         ?: FORMAT_WITH_GUEST.find(title)
-                )?.groupValues?.get(1)?.let(::splitSupportActs).orEmpty().filterNot(::isNonArtistName)
+                )?.groupValues?.get(1)
+            val meeting = subtitle?.let { MEETS.find(it) }?.takeIf { billedGuest == null }
+            val guests = billedGuest?.let(::talkNames) ?: meeting?.let { meetingSide(it.groupValues[2]) }.orEmpty()
             val hosts =
                 subtitle
                     ?.let { HOSTED_BY.find(it) }
                     ?.groupValues
                     ?.get(1)
-                    ?.let(::splitSupportActs)
-                    .orEmpty()
-                    .filterNot(::isNonArtistName)
+                    ?.let(::talkNames)
+                    ?: meeting?.let { meetingSide(it.groupValues[1]) }.orEmpty()
             val hostRole = if (guests.isEmpty()) ArtistRole.HEADLINER else ArtistRole.SUPPORT
             return guests.map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER, titleDerived = true) } +
                 hosts.map { ScrapedArtist(name = it, role = hostRole, titleDerived = true) }
