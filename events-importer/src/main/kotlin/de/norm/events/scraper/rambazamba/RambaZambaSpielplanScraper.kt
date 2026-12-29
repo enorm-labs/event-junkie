@@ -2,6 +2,7 @@ package de.norm.events.scraper.rambazamba
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.blankToNull
@@ -13,7 +14,6 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.Clock
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure HTML parser for the RambaZamba Spielplan (`/de/spielplan`), one Kirby page under month
@@ -61,7 +61,7 @@ class RambaZambaSpielplanScraper(
             eventDate = date,
             startTime = startTime,
             sourceUrl = page,
-            sourceId = "${EventSource.RAMBAZAMBA.sourceIdPrefix}$production-$date${startTime?.format(HOUR_MINUTE)?.let { "-$it" }.orEmpty()}",
+            sourceId = "${EventSource.RAMBAZAMBA.sourceIdPrefix}$production-$date${startTime?.format(FOUR_DIGIT_CLOCK)?.let { "-$it" }.orEmpty()}",
             ticketUrl = row.attrAt("a[href*=reservix]", "href"),
             subtitle = label,
             imageUrl =
@@ -83,7 +83,6 @@ class RambaZambaSpielplanScraper(
         private val DAY_MONTH = Regex("""^(\d{1,2})\.(\d{1,2})\.$""")
         private val IMAGE_URL = Regex(""""url"\s*:\s*"([^"]+)"""")
         private val TRAILING_DATE = Regex("""-\d{1,2}-\d{1,2}-\d{4}$""")
-        private val HOUR_MINUTE = DateTimeFormatter.ofPattern("HHmm")
 
         private fun plainText(element: Element): String? =
             element

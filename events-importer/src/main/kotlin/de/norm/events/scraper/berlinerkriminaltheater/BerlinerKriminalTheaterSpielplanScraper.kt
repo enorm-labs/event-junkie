@@ -2,6 +2,7 @@ package de.norm.events.scraper.berlinerkriminaltheater
 
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cssUrlValue
@@ -16,7 +17,6 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Pure parser for `/spielplan/`, one `.stueck-liste` row per performance: `Di ///`, `29.12.2026`, `16:00 Uhr`, the
@@ -75,7 +75,7 @@ class BerlinerKriminalTheaterSpielplanScraper {
     private fun sourceIdOf(
         date: LocalDate,
         start: LocalTime?
-    ): String = "${EventSource.BERLINER_KRIMINAL_THEATER.sourceIdPrefix}$date${start?.let { "-" + it.format(SHOWING) }.orEmpty()}"
+    ): String = "${EventSource.BERLINER_KRIMINAL_THEATER.sourceIdPrefix}$date${start?.let { "-" + it.format(FOUR_DIGIT_CLOCK) }.orEmpty()}"
 
     private companion object {
         const val ROW = ".stueck-wrapper.stueck-liste"
@@ -87,7 +87,6 @@ class BerlinerKriminalTheaterSpielplanScraper {
         const val TICKETS = "a.stueck-link[href]"
         const val IMAGE = ".stueck-img[style]"
 
-        val SHOWING: DateTimeFormatter = DateTimeFormatter.ofPattern("HHmm")
         val CLOCK = Regex("""\d{1,2}:\d{2}""")
         val ELSEWHERE = Regex("""\b(?:auf|an Bord|im|in)\b.*(?:schiff|restaurant)""", RegexOption.IGNORE_CASE)
 
