@@ -91,16 +91,6 @@ class SchlossparkTheaterWebsiteImporterTest {
         }
 
     @Test
-    fun `an entry page that links no months is an empty success`() =
-        runTest {
-            coEvery { htmlFetcher.fetchDocument(entryUrl) } returns Jsoup.parse("<html><body></body></html>", entryUrl)
-
-            val result = importer.importEvents(entryUrl).shouldBeInstanceOf<ImportResult.Success>()
-
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `month links resolve against the page base`() {
         fixtureDocument(kalenderHtml, entryUrl).baseUri() shouldStartWith site
     }

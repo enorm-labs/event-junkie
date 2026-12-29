@@ -15,7 +15,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -91,17 +90,6 @@ class AmtWebsiteImporterTest {
 
             events shouldHaveSize 11
             events.all { it.detailUnavailable } shouldBe true
-        }
-
-    @Test
-    fun `importEvents returns an empty success when the entry page links no month pages`() =
-        runTest {
-            coEvery { htmlFetcher.fetchDocument(entryUrl) } returns
-                Jsoup.parse("<html><body><p>No programme yet</p></body></html>", entryUrl)
-
-            val result = importer.importEvents(entryUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 
     @Test

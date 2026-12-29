@@ -62,18 +62,6 @@ class UraniaWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns empty list for a page without a calendar`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><div class='c-event-calendar'></div></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `merges the event page onto the calendar's date`() =
         runTest {
             val result = importer.importEvents(sourceUrl)

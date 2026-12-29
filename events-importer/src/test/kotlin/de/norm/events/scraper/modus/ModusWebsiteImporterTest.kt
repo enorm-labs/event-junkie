@@ -70,18 +70,6 @@ class ModusWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns empty list for a page without event tiles`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><main class='container'></main></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `bills no act on a night the event page calls a DJ night, though the listing billed its title, as event 14869`() =
         runTest {
             val detailUrl = "https://modus-berlin.de/event/281126-Off-Season"

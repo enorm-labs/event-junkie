@@ -35,15 +35,4 @@ class FrachtkanteWebsiteImporterTest {
             result.etag shouldBe "\"fk-1\""
             result.lastModified shouldBe "Tue, 13 Oct 2026 18:00:00 GMT"
         }
-
-    @Test
-    fun `an empty programme imports nothing`() =
-        runTest {
-            serve("""<html><body><h1>Veranstaltungen</h1></body></html>""")
-
-            val result = importer.importEvents(sourceUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
 }

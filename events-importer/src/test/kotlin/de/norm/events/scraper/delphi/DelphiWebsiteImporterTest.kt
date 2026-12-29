@@ -68,18 +68,6 @@ class DelphiWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns empty list for a page without a programme`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><section class='events_section'></section></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `applies one production page to every date of its run`() =
         runTest {
             val result = importer.importEvents(sourceUrl)

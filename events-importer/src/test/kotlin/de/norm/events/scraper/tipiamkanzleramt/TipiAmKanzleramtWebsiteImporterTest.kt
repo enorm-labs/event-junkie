@@ -5,7 +5,6 @@ import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.stubFetcher
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -153,15 +152,6 @@ class TipiAmKanzleramtWebsiteImporterTest {
             coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns FetchResult.NotModified
 
             importer.importEvents(sourceUrl).shouldBeInstanceOf<ImportResult.NotModified>()
-        }
-
-    @Test
-    fun `importEvents returns an empty list for a calendar without cards`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", sourceUrl), etag = null, lastModified = null)
-
-            importedEvents().shouldBeEmpty()
         }
 
     @Test

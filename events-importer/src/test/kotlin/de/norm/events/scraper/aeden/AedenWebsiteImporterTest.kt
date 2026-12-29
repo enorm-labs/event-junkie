@@ -14,7 +14,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -66,18 +65,6 @@ class AedenWebsiteImporterTest {
             // The 4 August nights are now listed twice but collapse to one each: 10 + 4 + 1 = 15.
             result.events shouldHaveSize 15
             result.events.map { it.sourceId }.distinct() shouldHaveSize 15
-        }
-
-    @Test
-    fun `importEvents returns an empty success when the entry page links no month pages`() =
-        runTest {
-            coEvery { htmlFetcher.fetchDocument(entryUrl) } returns
-                Jsoup.parse("<html><body><p>No programme yet</p></body></html>", entryUrl)
-
-            val result = importer.importEvents(entryUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 
     @Test

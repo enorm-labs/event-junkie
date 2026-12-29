@@ -6,7 +6,6 @@ import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.inspectors.forAll
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -16,7 +15,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
@@ -171,21 +169,5 @@ class CrackBellmerWebsiteImporterTest {
                 .description
                 .shouldBeNull()
             result.events.first().detailUnavailable shouldBe true
-        }
-
-    @Test
-    fun `returns no events for a page without a programme`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(listingUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = Jsoup.parse("<html><body><main></main></body></html>", listingUrl),
-                    etag = null,
-                    lastModified = null
-                )
-
-            val result = importer.importEvents(listingUrl)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 }

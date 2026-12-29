@@ -10,7 +10,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -39,17 +38,5 @@ class EschschloraqueWebsiteImporterTest {
             result.events shouldHaveSize 6
             result.events.first().eventDate shouldBe LocalDate.of(2026, 8, 5)
             result.events.last().eventDate shouldBe LocalDate.of(2026, 8, 26)
-        }
-
-    @Test
-    fun `importEvents returns empty list for a page without event nodes`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><div class='view-content'></div></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 }

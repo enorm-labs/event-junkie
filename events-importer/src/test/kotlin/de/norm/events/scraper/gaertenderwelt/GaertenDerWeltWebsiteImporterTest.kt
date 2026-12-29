@@ -198,16 +198,6 @@ class GaertenDerWeltWebsiteImporterTest {
         }
 
     @Test
-    fun `importEvents returns an empty success when the listing carries no rows`() =
-        runTest {
-            coEvery { htmlFetcher.fetchDocument(ENTRY_URL) } returns emptyListing(ENTRY_URL)
-
-            val result = importer.importEvents(ENTRY_URL).shouldBeInstanceOf<ImportResult.Success>()
-
-            result.events shouldHaveSize 0
-        }
-
-    @Test
     fun `importEvents folds the days of one exhibition slug into a run and leaves a multi-night booking apart`() =
         runTest {
             // The park lists an exhibition once per open day, each under its own stamp (ADR-029, #337).

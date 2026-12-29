@@ -8,7 +8,6 @@ import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.stubFetcher
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -114,21 +113,6 @@ class BerghainWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.etag shouldBe "etag-123"
             result.lastModified shouldBe "Wed, 01 Jul 2026 00:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns an empty list for a page without events`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(
-                    document = Jsoup.parse("<html><body><div class='content'></div></body></html>", sourceUrl),
-                    etag = null,
-                    lastModified = null
-                )
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 
     @Test

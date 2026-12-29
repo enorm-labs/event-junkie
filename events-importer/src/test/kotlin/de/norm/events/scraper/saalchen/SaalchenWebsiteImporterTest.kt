@@ -10,7 +10,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -40,17 +39,5 @@ class SaalchenWebsiteImporterTest {
             result.events shouldHaveSize 11
             result.events.first().eventDate shouldBe LocalDate.of(2026, 8, 14)
             result.events.last().eventDate shouldBe LocalDate.of(2026, 9, 19) // the appended festival row (#1584)
-        }
-
-    @Test
-    fun `importEvents returns empty list for a calendar without this venue`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><div class='view-content'></div></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 }

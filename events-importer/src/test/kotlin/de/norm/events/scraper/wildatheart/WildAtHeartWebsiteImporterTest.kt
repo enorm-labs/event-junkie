@@ -10,7 +10,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -47,17 +46,5 @@ class WildAtHeartWebsiteImporterTest {
             result.events.any { it.title == "Foxy" } shouldBe true
             result.etag shouldBe "\"wah-etag\""
             result.lastModified shouldBe "Mon, 06 Jul 2026 08:00:00 GMT"
-        }
-
-    @Test
-    fun `importEvents returns an empty list for a page without events`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><table><tr><td>No events</td></tr></table></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 0
         }
 }

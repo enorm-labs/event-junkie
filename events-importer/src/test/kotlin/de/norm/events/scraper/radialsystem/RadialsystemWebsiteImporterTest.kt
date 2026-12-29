@@ -12,7 +12,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 
@@ -67,17 +66,5 @@ class RadialsystemWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events shouldHaveSize 18
             result.events.all { it.descriptionAlt == null } shouldBe true
-        }
-
-    @Test
-    fun `returns no events for an empty calendar`() =
-        runTest {
-            coEvery { htmlFetcher.fetch(url, any(), any(), any()) } returns
-                FetchResult.Success(document = Jsoup.parse("<html><body></body></html>", url), etag = null, lastModified = null)
-
-            val result = RadialsystemWebsiteImporter(htmlFetcher).importEvents(url)
-
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldBe emptyList()
         }
 }

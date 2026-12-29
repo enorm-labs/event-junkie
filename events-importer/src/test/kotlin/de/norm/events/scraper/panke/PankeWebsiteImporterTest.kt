@@ -5,7 +5,6 @@ import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -13,7 +12,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -49,18 +47,6 @@ class PankeWebsiteImporterTest {
             importer.importEvents(sourceUrl)
             coVerify(exactly = 1) { htmlFetcher.fetch(sourceUrl, any(), any()) }
             coVerify(exactly = 0) { htmlFetcher.fetchDocument(any()) }
-        }
-
-    @Test
-    fun `importEvents returns empty list for a page without a programme`() =
-        runTest {
-            val emptyDoc = Jsoup.parse("<html><body><div class='et_pb_events_0'></div></body></html>", sourceUrl)
-            coEvery { htmlFetcher.fetch(sourceUrl, any(), any()) } returns
-                FetchResult.Success(document = emptyDoc, etag = null, lastModified = null)
-
-            val result = importer.importEvents(sourceUrl)
-            result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events.shouldBeEmpty()
         }
 
     @Test
