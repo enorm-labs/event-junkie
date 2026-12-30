@@ -1,0 +1,21 @@
+{
+    "venue": {
+        "name": "Zur Fetten Ecke",
+        "address": "Schlesische Straße 16",
+        "city": "Berlin",
+        "postalCode": "10997",
+        "district": "kreuzberg",
+        "latitude": 52.499049,
+        "longitude": 13.445477,
+        "websiteUrl": "https://www.pyonen.de/zur-fetten-ecke/",
+        "instagramUrl": "https://www.instagram.com/zurfettenecke/",
+        "facebookUrl": "https://www.facebook.com/zurfettenecke/",
+        "description": "A dive bar on Schlesische Straße in Kreuzberg since 2005, with tank-fresh Pilsner and the occasional karaoke or punk DJ night.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Kreuzberger Spelunke an der Schlesischen Straße, seit 2005, mit Pilsner aus dem Tank und ab und zu Karaoke oder einem Punk-DJ-Abend.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"],
+        "reviewedAt": "2026-12-30T23:18:00Z"
+    },
+    "sources": []
+}

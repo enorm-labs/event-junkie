@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   270 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   166 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   168 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -981,6 +981,8 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Kitty Cheng Bar                   | http://kittycheng.de/                                            | Bar          | WordPress site frozen since about 2021, no programme; nights on Instagram, read by ADR-048                                                                 |
 | Dorf                              | —                                                                | Bar          | No own site; formerly Zum Böhmischen Dorf; nights on Instagram, read by ADR-048                                                                            | Site change / manual entry |
 | Pik As                            | —                                                                | Bar          | No own site (`pikas.dzlm.de` in directories is a maths teaching site); few dated nights, on Instagram, read by ADR-048                                     | Site change / manual entry |
+| Tante Lisbeth                     | https://www.pyonen.de/tantelisbeth/                              | Bar          | No programme page; a few DJ nights a year, on Instagram, read by ADR-048                                                                                   | Site change / manual entry |
+| Zur Fetten Ecke                   | https://www.pyonen.de/zur-fetten-ecke/                           | Bar          | No programme page, its site points to Facebook; rare nights on Instagram, read by ADR-048                                                                  | Site change / manual entry |
 | Archiv Potsdam                    | https://archiv-potsdam.de/event-kalendar/                        | Club         | 3 events; robots blocks `/wp-json/`                                                                                                                        | More events                |
 | Rechenzentrum Potsdam             | https://rz-potsdam.de/termine/                                   | Other        | 82 dates, nearly all courses and exhibitions                                                                                                               | More events                |
 | KuZe Potsdam                      | https://www.kuze-potsdam.de/                                     | Other        | Jimdo; no programme page                                                                                                                                   | Site change                |
