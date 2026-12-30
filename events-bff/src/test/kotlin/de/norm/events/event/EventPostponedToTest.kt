@@ -53,7 +53,7 @@ class EventPostponedToTest : BaseControllerTest() {
             insertEvent(festsaal, "Holly Humberstone", "elsewhere", day.plusDays(30))
             insertEvent(lido, "Holly Humberstone", "earlier", day.minusDays(30))
             insertEvent(lido, "Holly Humberstone", "too-late", day.plusMonths(25))
-            setStatus(insertEvent(lido, "Holly Humberstone", "cancelled", day.plusDays(60)), "CANCELLED")
+            setStatus(insertEvent(lido, "Holly Humberstone", "cancelled", day.plusDays(60)), EventStatus.CANCELLED)
 
             expectNoPostponedTo("old")
         }
@@ -116,18 +116,7 @@ class EventPostponedToTest : BaseControllerTest() {
         venueId: Long,
         title: String,
         slug: String
-    ): Long = insertEvent(venueId, title, slug, day).also { setStatus(it, "POSTPONED") }
-
-    private suspend fun setStatus(
-        eventId: Long,
-        status: String
-    ) {
-        databaseClient
-            .sql("UPDATE events.event SET status = :status WHERE id = :id")
-            .bind("status", status)
-            .bind("id", eventId)
-            .await()
-    }
+    ): Long = insertEvent(venueId, title, slug, day).also { setStatus(it, EventStatus.POSTPONED) }
 
     private suspend fun setRelocatedOn(
         eventId: Long,

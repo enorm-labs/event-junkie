@@ -4,6 +4,7 @@ import de.norm.events.account.AccountStore
 import de.norm.events.account.SecretTokens
 import de.norm.events.account.SessionStore
 import de.norm.events.common.ResponseCache
+import de.norm.events.event.EventStatus
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.runBlocking
@@ -223,6 +224,17 @@ abstract class BaseControllerTest {
             .bind("slug", slug)
             .bindOrNull("family", family)
             .mapId()
+
+    protected suspend fun setStatus(
+        eventId: Long,
+        status: EventStatus
+    ) {
+        databaseClient
+            .sql("UPDATE events.event SET status = :status WHERE id = :id")
+            .bind("status", status.name)
+            .bind("id", eventId)
+            .await()
+    }
 
     protected suspend fun insertEvent(
         venueId: Long,

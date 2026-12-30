@@ -5,7 +5,6 @@ import de.norm.events.common.BERLIN
 import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.springframework.r2dbc.core.await
 import java.time.LocalDate
 
 /** `GET /events/{slug}`: the other upcoming dates of the same night at the same venue, and whether it recurs (#6931). */
@@ -33,8 +32,8 @@ class EventMoreDatesTest : BaseControllerTest() {
             insertEvent(lido, "Jamsession", "elsewhere", today.plusDays(8))
             insertEvent(orwo, "Jamsession Spezial", "other-title", today.plusDays(8))
             insertEvent(orwo, "Jamsession", "past", today.minusDays(6))
-            setStatus(insertEvent(orwo, "Jamsession", "cancelled", today.plusDays(15)), "CANCELLED")
-            setStatus(insertEvent(orwo, "Jamsession", "postponed", today.plusDays(22)), "POSTPONED")
+            setStatus(insertEvent(orwo, "Jamsession", "cancelled", today.plusDays(15)), EventStatus.CANCELLED)
+            setStatus(insertEvent(orwo, "Jamsession", "postponed", today.plusDays(22)), EventStatus.POSTPONED)
             insertEvent(orwo, "Jamsession", "kept", today.plusDays(29))
 
             expectMoreDates("this", "kept")
@@ -102,16 +101,5 @@ class EventMoreDatesTest : BaseControllerTest() {
             .expectBody()
             .jsonPath("$.seriesFollowable")
             .isEqualTo(followable)
-    }
-
-    private suspend fun setStatus(
-        eventId: Long,
-        status: String
-    ) {
-        databaseClient
-            .sql("UPDATE events.event SET status = :status WHERE id = :id")
-            .bind("status", status)
-            .bind("id", eventId)
-            .await()
     }
 }
