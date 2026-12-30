@@ -1,15 +1,45 @@
 decision	reason	previous	item	label	reach	acts	sample_acts
-NO_TAG	an art form, not a music style		Q203209	conceptual art	1	1	Tommy Dollar
-Experimental	ambient microsound		Q310871	lowercase	1	1	Axel Dörner
-Experimental	free improvisation		Q592060	free improvisation	1	1	Axel Dörner
-Experimental	reductionist improvisation		Q7306376	reductionism	1	1	Axel Dörner
-Folk	medieval-revival folk		Q446241	neo-medieval music	0	1	Sava
-Italo	as Italo dance		Q744417	Italo disco	0	1	Den Harrow
-Euro Dance	as Eurodance		Q848852	Eurobeat	0	1	Samantha Fox
-Metal	a metal subgenre folds onto Metal		Q2064873	math metal	0	1	Textures
-Jazz	jazz first, as free jazz		Q5464464	folk jazz	0	1	Leléka
-Experimental	sample collage		Q7205507	plunderphonics	0	1	The Avalanches
-Experimental	sample collage		Q7410145	sampledelia	0	1	The Avalanches
-Rock	as soft rock		Q28401124	yacht rock	0	1	Christopher Cross
-NO_TAG	a medium (wind band), not a style		Q28856774	wind music	0	1	MEUTE
-Folk	dark folk, as neofolk		Q106621114	dark folk	0	1	Mütterlein
+Blues	boogie-woogie is a blues piano style		Q212952	boogie-woogie	1	1	Axel Zwingenberger
+Latin	bossa nova, Brazilian		Q486263	bossa nova	1	1	Dota
+Balkan	Balkan brass		Q805044	Balkan brass	1	1	Fanfare Ciocarlia
+Cumbia	cumbia villera, a cumbia		Q1143752	cumbia villera	1	1	Pibes Chorros
+World Music	Romani music		Q1268283	Romani music	1	1	Fanfare Ciocarlia
+NO_TAG	a region		Q1465419	music of Greece	1	1	Alkinoos Ioannidis
+World Music	éntekhno, Greek orchestral song		Q53806314	éntekhno	1	1	Alkinoos Ioannidis
+Folk	contemporary folk		Q106298881	contemporary folk music	1	1	Tommy Emmanuel
+Pop	J-pop folds onto its family		Q131578	J-pop	0	2	Anna Tsuchiya, Wednesday Campanella
+NO_TAG	a medium, not a style		Q639197	instrumental music	0	2	Alexandr Misko, Kaki King
+NO_TAG	literature		Q676	prose	0	1	Juli Zeh
+Punk	proto-punk		Q27190	proto-punk	0	1	Iggy Pop
+NO_TAG	a film genre		Q157443	comedy film	0	1	Patrick Bach
+NO_TAG	a film genre		Q188473	action film	0	1	Patrick Bach
+NO_TAG	a fiction genre		Q358998	utopian and dystopian fiction	0	1	Juli Zeh
+Latin	mestizo, the Latin crossover of Manu Chao		Q768134	mestizo	0	1	Che Sudaka
+Funk	funk rock		Q835891	funk rock	0	1	Mother's Cake
+Jazz	Latin jazz		Q837389	Latin jazz	0	1	Gigi d'Agostino
+Experimental	as free improvisation		Q1049625	musical improvisation	0	1	Okkyung Lee
+World Music	throat singing		Q1067089	throat singing	0	1	Sainkho Namtchylak
+Latin	Latin alternative		Q1089050	Latin alternative	0	1	Che Sudaka
+Downtempo	lounge		Q1141081	lounge music	0	1	Wolfgang Haffner
+Drum & Bass	techstep		Q1335569	techstep	0	1	Pendulum
+Darkwave	Neue Deutsche Todeskunst		Q1362878	Neue Deutsche Todeskunst	0	1	Goethes Erben
+NO_TAG	a fiction genre		Q1436734	adventure	0	1	Patrick Bach
+World Music	laïko, Greek popular song		Q2087267	laïko	0	1	Konstantinos Argiros
+Rock	boogie rock		Q2266376	boogie rock	0	1	ZZ Top
+NO_TAG	a format		Q2319401	solo performance	0	1	Kaki King
+Pop	estrada, Soviet pop		Q2472420	estrada	0	1	Valery Meladze
+Rock	Russian rock		Q2624785	Russian rock	0	1	Diana Arbenina
+Chanson	chanson à texte		Q2956176	chanson à texte	0	1	Suzane
+Indie	post-Britpop, as Britpop		Q3231749	post-Britpop	0	1	Travis
+Pop	middle of the road, easy pop		Q3328660	middle of the road	0	1	Linh
+World Music	world fusion		Q4020968	world fusion	0	1	Che Sudaka
+Folk	bard song, the Russian guitar song		Q4056436	bard song	0	1	Diana Arbenina
+NO_TAG	a format		Q7915876	variety	0	1	Linh
+NO_TAG	a class of genres, not one		Q21006644	fusion music genre	0	1	Che Sudaka
+NO_TAG	a fiction genre		Q21010853	drama fiction	0	1	Patrick Bach
+Jazz	big band		Q105756581	big band music	0	1	Yasuaki Shimizu
+Drum & Bass	dancefloor drum and bass		Q107332291	dancefloor drum and bass	0	1	Pendulum
+R&B	French contemporary R&B		Q113509746	French contemporary R&B	0	1	Eva
+Hip-Hop	sigilkore, a rap microgenre		Q115485183	sigilkore	0	1	Odetari
+World Music	Korean traditional music		Q116256909	Korean traditional music	0	1	Okkyung Lee
+Drum & Bass	drum and bass with rock		Q124791567	Drum and bass electronic rock	0	1	Pendulum
