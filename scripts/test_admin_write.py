@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Asserts that admin-write.py PATCHes an event, a venue or an artist with only the one field changed, writes nothing
 on a dry run, skips a row that changed, fails on a pin or a lost field it did not mean, prints the undo, finds an
-artist before it creates one, enables or disables a source and reads it back, and resolves a report with the body
-ResolveRequest takes.
+artist before it creates one, enables or disables a source and reads it back, creates an event only after its checks
+and the duplicate check, and resolves a report with the body ResolveRequest takes.
 
 Usage:
     python3 scripts/test_admin_write.py
@@ -20,6 +20,7 @@ import json
 import pathlib
 import re
 import sys
+import tempfile
 import urllib.error
 from unittest import mock
 
@@ -60,9 +61,11 @@ class Fake:
     a dry run. A PATCH that is no dry run and has no [answer] stores the row. A field in [refused] is a 400. It records
     all calls."""
 
-    def __init__(self, rows=None, artists=(), answer=None, pins=None, dry_pins=None, refused=()):
+    def __init__(
+        self, rows=None, artists=(), answer=None, pins=None, dry_pins=None, refused=(), night=(), create_error=None
+    ):
         self.rows, self.artists, self.answer, self.calls = copy.deepcopy(rows or {}), list(artists), answer, []
-        self.refused = set(refused)
+        self.refused, self.night, self.create_error = set(refused), list(night), create_error
         self.pins, self.dry_pins = pins, dry_pins if dry_pins is not None else pins
 
     def request(self, url, method="GET", body=None, **_):
@@ -70,7 +73,13 @@ class Fake:
         dry_run = url.endswith("?dryRun=true")
         url = url.removesuffix("?dryRun=true")
         if method == "GET":
+            if url not in self.rows:
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO(b"{}"))
             return copy.deepcopy(self.rows[url])
+        if method == "POST" and url.endswith("/events"):
+            if self.create_error:
+                raise urllib.error.HTTPError(url, 400, "Bad Request", {}, io.BytesIO(self.create_error.encode()))
+            return {"id": 501, "slug": "new-night", **body}
         if method == "POST" and url.endswith("/reports/resolve"):
             return {"resolved": 2, "notified": 1}
         if method == "POST":
@@ -99,7 +108,9 @@ class Fake:
         """`exactName` keeps the exact name, `name` the names that contain it in any letter case."""
         self.calls.append(("GET", url, None))
         query = admin_write.urllib.parse.parse_qs(admin_write.urllib.parse.urlsplit(url).query)
-        if "exactName" in query:
+        if "/events?" in url:
+            rows = self.night
+        elif "exactName" in query:
             rows = [a for a in self.artists if a["name"] == query["exactName"][0]]
         else:
             rows = [a for a in self.artists if query["name"][0].lower() in a["name"].lower()]
@@ -359,6 +370,74 @@ def main() -> int:
         check(False, "a source needs --enable or --disable")
     except SystemExit as exit_:
         check(exit_.code == 2, "a source needs --enable or --disable")
+
+    scratch = pathlib.Path(tempfile.mkdtemp())
+
+    def body_file(**fields):
+        body = {
+            "venueId": 3, "title": "Sameheads presents: Dub Session", "eventDate": "2027-01-09", "startTime": "22:00",
+            "sourceId": "manual:sameheads:2027-01-09-dub-session", "eventType": "PARTY",
+            "artists": [{"artistId": 11, "role": "DJ", "billingOrder": 0}],
+        } | fields  # fmt: skip
+        path = scratch / f"body-{len(list(scratch.iterdir()))}.json"
+        path.write_text(json.dumps(body))
+        return str(path)
+
+    known = {f"{API}/venues/3": {"id": 3}, f"{API}/artists/11": {"id": 11}}
+    other_night = {"id": 40, "title": "Techno Tuesday", "startTime": "23:30", "eventDate": "2027-01-09"}
+    same_word = {"id": 41, "title": "DUB SESSION w/ Guests", "startTime": "20:00", "eventDate": "2027-01-09"}
+    same_start = {"id": 42, "title": "Jazz Jam", "startTime": "22:00:00", "eventDate": "2027-01-09"}
+
+    fake = Fake(known, night=[other_night])
+    code, out, _ = run(fake, "event-create", body_file())
+    check(code == 0 and not fake.writes() and "no likely duplicate" in out, "a create dry run writes nothing")
+    check("40  23:30  Techno Tuesday" in out, "the dry run lists the venue's events that date")
+    check(
+        any(c[1].startswith(f"{API}/events?venueId=3&date=2027-01-09&page=0") for c in fake.calls),
+        "the night is read by venue and date, paged",
+    )
+    fake = Fake(known, night=[other_night])
+    code, out, _ = run(fake, "event-create", body_file(), "--apply")
+    check(
+        code == 0 and [(c[0], c[1]) for c in fake.writes()] == [("POST", f"{API}/events")],
+        "a clean create POSTs the body once",
+    )
+    check(fake.writes()[0][2]["sourceId"] == "manual:sameheads:2027-01-09-dub-session", "the body goes as written")
+    check("created 501 new-night" in out and f"undo: curl -X DELETE {API}/events/501" in out, "id, slug and the undo")
+
+    fake = Fake(known, night=[other_night, same_word])
+    code, out, err = run(fake, "event-create", body_file(), "--apply")
+    check(code == 3 and not fake.writes() and "41" in err, "a same-date, same-word duplicate is refused")
+    check("41  20:00  DUB SESSION w/ Guests  LIKELY DUPLICATE" in out, "the dry run marks the duplicate")
+    fake = Fake(known, night=[same_word])
+    code, _, _ = run(fake, "event-create", body_file(), "--apply", "--allow-duplicate")
+    check(code == 0 and len(fake.writes()) == 1, "--allow-duplicate creates it")
+    fake = Fake(known, night=[same_start])
+    code, out, _ = run(fake, "event-create", body_file())
+    check("42  22:00  Jazz Jam  LIKELY DUPLICATE" in out, "the same start time is a likely duplicate")
+    fake = Fake(known, night=[{"id": 43, "title": "Berlin Party Night", "startTime": "18:00"}])
+    code, out, _ = run(fake, "event-create", body_file(title="Berlin Live Party"))
+    check("no likely duplicate" in out, "common words alone match nothing")
+
+    fake = Fake({f"{API}/artists/11": {"id": 11}})
+    code, _, err = run(fake, "event-create", body_file(), "--apply")
+    check(code == 2 and "venue 3 does not exist" in err and not fake.writes(), "an unknown venue is refused")
+    fake = Fake(known)
+    code, _, err = run(fake, "event-create", body_file(artists=[{"artistId": 12}]), "--apply")
+    check(code == 2 and "artist 12 does not exist" in err and not fake.writes(), "an unknown artist id is refused")
+    fake = Fake(known)
+    code, _, err = run(fake, "event-create", body_file(eventDate="9.1.2027", startTime="22 Uhr", sourceId=""))
+    check(
+        code == 2 and "eventDate" in err and "startTime" in err and "sourceId" in err,
+        "every problem in the body is listed",
+    )
+    detail = '{"detail":"Field \'priceCurrency\' must not be null."}'
+    fake = Fake(known, create_error=detail)
+    code, _, err = run(fake, "event-create", body_file(priceCurrency=None), "--apply")
+    check(code == 1 and "400" in err and "priceCurrency" in err, "the importer's 400 is printed as it comes")
+    (scratch / "broken.json").write_text("{")
+    code, _, err = run(Fake(), "event-create", str(scratch / "broken.json"))
+    check(code == 2 and "broken.json" in err, "a file that is not JSON is a usage error")
 
     controller = kotlin / "account/ReportAdminController.kt"
     check(

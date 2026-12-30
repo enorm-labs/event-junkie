@@ -163,9 +163,13 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   so the tag is not part of the act's name. With no row under the bare name, create the bare name: `Two Dots (FR)` becomes `Two Dots`. With a row under
   the bare name, compare the billing: genre, venues, co-billed acts, and the RA page when the operator opens it. The same act bills that row. Another
   act keeps the tag, because the tag keeps the two apart: `Amo (IT)` stays beside `Amo`. Step 4 shows the choice before the operator names the number.
-  Read the night's events again, paged. Then `POST $API/events` with `sourceId` `manual:<venue-slug>:<date>-<title-slug>`, the `permalink` as
-  `sourceUrl`, and the acts as `artists` (`DJ` at a party, `HEADLINER` at a concert or a comedy night, `LIVE` for a live set at a party). Send `"priceCurrency": "EUR"`
-  or leave the key out: `null` is a 400 "Field 'priceCurrency' must not be null." Approve the draft with the new event's `id`.
+  Then write the `POST $API/events` body to `temp/create-<venue-slug>-<date>.json`: `venueId`, `sourceId`
+  `manual:<venue-slug>:<date>-<title-slug>`, the `permalink` as `sourceUrl`, and the acts as `artists` (`DJ` at a party, `HEADLINER` at a concert
+  or a comedy night, `LIVE` for a live set at a party). Send `"priceCurrency": "EUR"` or leave the key out: `null` is a 400 "Field
+  'priceCurrency' must not be null." Run `scripts/admin-write.py event-create <file> --env <env>`. It checks the venue and every artist id, and
+  lists the venue's events that date, every page. A `LIKELY DUPLICATE` line is a row the post may already be: compare it, and skip the `CREATE`
+  when it is the same night. Otherwise `--apply`, with `--allow-duplicate` when the marked row is another night. Approve the draft with the
+  `id` it prints.
 - **An act's Instagram**: for each act the `CREATE` made new, or whose row holds no `instagramUrl`, after the event exists:
     1. Take the handles the venue's flyer, caption or RA line-up tags for the act.
     2. Search instagram.com for the name as billed, without an RA tag such as `(DE)` or `(1)`: first `<name> dj site:instagram.com`, then
