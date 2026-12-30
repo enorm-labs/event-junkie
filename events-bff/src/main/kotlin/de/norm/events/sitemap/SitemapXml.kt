@@ -44,21 +44,23 @@ object SitemapXml {
     /** The W3C Datetime profile the sitemap protocol names, in UTC: `2026-10-06T20:31:40Z`. */
     private val W3C_DATETIME: DateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME.withZone(ZoneOffset.UTC)
 
-    fun render(
+    /**
+     * The sitemap as UTF-8 chunks, written as they are read. One `String` of the events sitemap needed 37.7 MB of
+     * direct memory to send, more than the BFF's 64 MiB cap leaves free (#7693).
+     */
+    fun chunks(
         kind: SitemapKind,
         entries: List<SitemapEntry>
-    ): String =
-        XmlWriter.document("urlset", defaultNamespace = SITEMAP_NAMESPACE, namespaces = mapOf("xhtml" to XHTML_NAMESPACE)) {
-            for (entry in entries) {
-                val path = "/${kind.path}/${entry.slug}"
-                val lastmod = entry.lastmod?.let { W3C_DATETIME.format(it.truncatedTo(ChronoUnit.SECONDS)) }
-                for (locale in Site.LOCALES) {
-                    element("url") {
-                        element("loc", url(locale, path))
-                        if (lastmod != null) element("lastmod", lastmod)
-                        for (alternate in Site.LOCALES) alternate(alternate, url(alternate, path))
-                        alternate("x-default", url(Site.DEFAULT_LOCALE, path))
-                    }
+    ): Sequence<ByteArray> =
+        XmlWriter.chunks("urlset", entries, defaultNamespace = SITEMAP_NAMESPACE, namespaces = mapOf("xhtml" to XHTML_NAMESPACE)) { entry ->
+            val path = "/${kind.path}/${entry.slug}"
+            val lastmod = entry.lastmod?.let { W3C_DATETIME.format(it.truncatedTo(ChronoUnit.SECONDS)) }
+            for (locale in Site.LOCALES) {
+                element("url") {
+                    element("loc", url(locale, path))
+                    if (lastmod != null) element("lastmod", lastmod)
+                    for (alternate in Site.LOCALES) alternate(alternate, url(alternate, path))
+                    alternate("x-default", url(Site.DEFAULT_LOCALE, path))
                 }
             }
         }
