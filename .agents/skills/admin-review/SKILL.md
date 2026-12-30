@@ -175,7 +175,13 @@ One at a time, on the environment's importer. Re-read each item first: an item s
     3. Run `scripts/artist-instagram.py <artist id> <handle> [<handle>…] --env <env>` on the candidates. Write a `CONFIRMED` handle:
        `PATCH $API/artists/<id>` with `{"instagramUrl": "https://www.instagram.com/<handle>/", "expect": {"instagramUrl": null}}`. List a `LIKELY`
        handle for the operator, who compares the photos. Write nothing for `NO MATCH` or `UNREADABLE`.
-    4. Never open `instagram.com` in a browser (it stops at the splash screen), and never fetch it.
+    4. Under a `CONFIRMED` handle the script prints one line on the profile's website (#7716). Write a `LINK` line with the handle: run the script
+       again with `--apply`, which sends that field with `expect: null`. `KEPT` and `IGNORED` need nothing. Put a `MANUAL` line on the report's action
+       list. A `MANUAL` link-in-bio page (`linktr.ee` and the like) is never fetched, because its robots.txt disallows every agent. On the
+       operator's word, read it once in the operator's Chrome. Take its social icons (`socialLinks`) and the list entries whose type ends in
+       `_ARTIST`, such as `SOUNDCLOUD_ARTIST`. Every other list entry is a track, a mix or a label's page. A `MANUAL` site whose host does not name
+       the act may be a label's or a collective's: the operator decides whether it is the act's `websiteUrl`.
+    5. Never open `instagram.com` in a browser (it stops at the splash screen), and never fetch it.
 - **`I…` `REJECT`**: `POST $API/instagram-drafts/<draft id>/reject`.
 - **`A…`**: `scripts/musicbrainz-review.py apply <env> <file>`, the dry run first, then `--apply`, with only the named rows left as `PROPOSE`.
 - **`V…`**: `scripts/admin-write.py venue <id> --env <env> --set <field>=<json> --apply`, one field: `reviewedAt` (now, `'"2026-12-27T12:00:00Z"'`),

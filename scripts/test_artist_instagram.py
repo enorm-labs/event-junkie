@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Asserts the verdicts artist-instagram.py gives a handle: the folding, a venue handle in a caption, an UNREADABLE.
+"""Asserts the verdicts artist-instagram.py gives a handle, and what becomes of a CONFIRMED profile's website.
 
 Usage:
     python3 scripts/test_artist_instagram.py
@@ -66,6 +66,8 @@ def main():
     expect("a venue handle in a caption confirms", confirmed["verdict"], m.CONFIRMED)
     expect("the matching caption's date", [x[0] for x in confirmed["matches"]], ["2026-12-11"])
     expect("the handle and the name both hold it", confirmed["named"], ["name", "handle"])
+    with_site = m.judge("UniKhätu", terms, "unikhatu", {**profile("UniKhatu"), "website": "https://x.de"})
+    expect("the verdict carries the website", with_site["website"], "https://x.de")
 
     other_handle = m.judge("UniKhätu", terms, "kkkkkkkhatu_____", profile("UNIKHÄTU", "b2b with gio tonight"))
     expect("the name in the profile name alone", other_handle["named"], ["name"])
@@ -102,6 +104,81 @@ def main():
     expect("the rate-limit stop exits 2, even after a CONFIRMED", (len(results), m.exit_code(results, stopped)), (1, 2))
     results, stopped = m.check("UniKhätu", terms, ["unikhatu"], asker({"unikhatu": (good[0], 80)}))
     expect("a high usage after the last handle is no stop", stopped, None)
+
+    def link(website, name="Max NRG Supply"):
+        return m.link_for(name, website)
+
+    sc = "https://soundcloud.com/wutu_dj"
+    expect("a SoundCloud profile", link(sc), (m.LINK, "soundcloudUrl", sc))
+    expect("a share tracker is dropped", link(f"{sc}?si=abc&utm_source=ig")[2], sc)
+    expect("no scheme gets https", link("soundcloud.com/wutu_dj/")[2], sc)
+    expect("a SoundCloud track", link(f"{sc}/set-at-muenze")[0], m.IGNORED)
+    expect("a SoundCloud short link", link("https://on.soundcloud.com/xyz")[0], m.IGNORED)
+    bc = "https://maxnrg.bandcamp.com"
+    expect("a Bandcamp profile", link(f"{bc}/music"), (m.LINK, "bandcampUrl", bc))
+    expect("a Bandcamp release", link(f"{bc}/album/one")[0], m.IGNORED)
+    spotify = "https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb"
+    expect("a Spotify artist", link(spotify), (m.LINK, "spotifyUrl", spotify))
+    expect("a Spotify track", link("https://open.spotify.com/track/1")[0], m.IGNORED)
+    yt = "https://www.youtube.com/@maxnrgsupply"
+    expect("a YouTube channel", link(yt), (m.LINK, "youtubeUrl", yt))
+    expect("a YouTube video", link("https://www.youtube.com/watch?v=abc")[0], m.IGNORED)
+    expect("a youtu.be link is a video", link("https://youtu.be/abc")[0], m.IGNORED)
+    ra = "https://ra.co/dj/maxnrgsupply"
+    expect("an RA DJ page", link(ra), (m.LINK, "residentAdvisorUrl", ra))
+    expect("an RA event", link("https://ra.co/events/123")[0], m.IGNORED)
+    fb = "https://m.facebook.com/maxnrgsupply"
+    expect("a Facebook page", link(fb), (m.LINK, "facebookUrl", fb))
+    expect("a Facebook event", link("https://www.facebook.com/events/1")[0], m.IGNORED)
+    own = "https://www.maxnrgsupply.de/about?lang=en"
+    expect("an own site keeps its query", link(own), (m.LINK, "websiteUrl", own))
+    expect("an unknown host is the website", link("https://wutu.de", "Wutu"), (m.LINK, "websiteUrl", "https://wutu.de"))
+    expect("a site that does not name the act", link("https://somelabel.com/artists")[0], m.MANUAL)
+    tree = "https://linktr.ee/maxnrgsupply"
+    expect("a Linktree is the operator's", link(tree), (m.MANUAL, None, tree))
+    expect("a ticket shop", link("https://www.eventbrite.de/e/123")[0], m.IGNORED)
+    mail = link("mailto:booking@example.de")
+    expect("a mailto is ignored", mail[0], m.IGNORED)
+    expect("a mailto is not printed", "example.de" in mail[2], False)
+    expect("a phone link is ignored", link("tel:+4930123456")[0], m.IGNORED)
+    expect("no website", link(None)[0], m.IGNORED)
+    expect("an empty website", link("  ")[0], m.IGNORED)
+
+    artist = {"id": 17785, "name": "Wutu", "soundcloudUrl": None}
+    line, body = m.outcome(artist, sc)
+    expect("the write expects an empty field", body, {"soundcloudUrl": sc, "expect": {"soundcloudUrl": None}})
+    expect("the LINK line", line, f"LINK  17785 soundcloudUrl {sc}")
+    line, body = m.outcome({**artist, "soundcloudUrl": sc}, sc)
+    expect("a stored field gets no write", (line, body), (f"KEPT  17785 soundcloudUrl {sc}", None))
+    line, _ = m.outcome({**artist, "soundcloudUrl": "https://soundcloud.com/other"}, sc)
+    expect("a different stored value names the profile's", line.endswith(f"(the profile names {sc})"), True)
+    expect("a Linktree line", m.outcome(artist, tree), (f"MANUAL  17785 {tree}", None))
+    expect("no website, no write", m.outcome(artist, None)[1], None)
+
+    sent = []
+    one = [("wutu_dj", {"soundcloudUrl": sc, "expect": {"soundcloudUrl": None}})]
+    expect(
+        "one CONFIRMED handle writes",
+        (m.write_links(artist, one, lambda i, b: sent.append((i, b))), sent),
+        (0, [(17785, one[0][1])]),
+    )
+    sent.clear()
+    expect(
+        "two CONFIRMED handles write nothing",
+        (m.write_links(artist, one * 2, lambda i, b: sent.append(b)), sent),
+        (0, []),
+    )
+    expect(
+        "a KEPT line writes nothing", (m.write_links(artist, [("a", None)], lambda i, b: sent.append(b)), sent), (0, [])
+    )
+
+    def refuse(_id, _body):
+        raise m.urllib.error.HTTPError("u", 409, "Conflict", {}, None)
+
+    expect("a refused write exits 2", m.write_links(artist, one, refuse), 2)
+
+    expect("the request asks for the website", "website" in m.PROFILE_FIELDS, True)
+    expect("the request never asks for the biography", "biography" in m.PROFILE_FIELDS, False)
 
     for failure in failures:
         print(f"FAIL {failure}")

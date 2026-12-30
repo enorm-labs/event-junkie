@@ -16,9 +16,24 @@ One block per handle, with one verdict:
     NO MATCH    neither
     UNREADABLE  Business Discovery cannot read it: a personal account or a dead handle, the API does not tell which
 
-It writes nothing. A CONFIRMED handle is written with `PATCH /api/admin/artists/<id>`, `instagramUrl` and `expect`.
+A CONFIRMED handle is written with `PATCH /api/admin/artists/<id>`, `instagramUrl` and `expect`, by the caller.
 
-Exit code: 0 when a handle is CONFIRMED, 1 when none is, 2 on an error or at the rate-limit stop.
+The same request reads the profile's `website`, never its `biography`, which often holds a booking address (#7716).
+For a CONFIRMED handle the website maps by host to one artist link field, and one line says what becomes of it:
+
+    LINK     <artist id> <field> <url>   the field is empty: the write `--apply` sends
+    KEPT     <artist id> <field> <url>   the field already holds a value, which stays
+    MANUAL   <artist id> <url>           a link-in-bio page, or a site whose host does not name the act
+    IGNORED  <reason>                    a track, a video, a ticket shop, a mail or phone link, or no website
+
+A MANUAL link is the operator's to read. A mail or phone link is never printed.
+
+A link-in-bio page (`linktr.ee` first) is never fetched: its robots.txt disallows every agent.
+
+Read-only unless given `--apply`. With it, and exactly one CONFIRMED handle, a LINK line is sent as
+`PATCH /api/admin/artists/<id>` with `expect: {<field>: null}`. A value stored since the read is a 409.
+
+Exit code: 0 when a handle is CONFIRMED, 1 when none is, 2 on an error, a refused write or at the rate-limit stop.
 """
 
 import argparse
@@ -33,7 +48,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from admin_api import add_env_argument, http_get, importer_for, pages  # noqa: E402
+from admin_api import add_env_argument, http_get, http_request, importer_for, pages  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BFF_PORTS = {"local": 8080, "staging": 18080, "production": 28080}
@@ -51,6 +66,17 @@ TITLE_SPLIT = re.compile(
 )
 FILLER = {"many more", "more", "and more", "friends", "special guest", "special guests", "tba", "tbc", "guests"}
 CONFIRMED, LIKELY, NO_MATCH, UNREADABLE = "CONFIRMED", "LIKELY", "NO MATCH", "UNREADABLE"
+LINK, KEPT, MANUAL, IGNORED = "LINK", "KEPT", "MANUAL", "IGNORED"
+# Never `biography`: it often holds a booking address or a phone number.
+PROFILE_FIELDS = "username,name,website"
+LINK_IN_BIO = {"linktr.ee", "lnk.bio", "beacons.ai", "bio.link", "solo.to", "hoo.be", "linkin.bio", "campsite.bio"}
+# Not the act's own site: a ticket shop, a release's smart link, a messenger.
+NOT_OWN = {
+    "eventbrite.com", "eventbrite.de", "eventim.de", "ticketmaster.de", "dice.fm", "shotgun.live", "tixforgigs.com",
+    "pretix.eu", "lnk.to", "ffm.to", "fanlink.tv", "wa.me", "t.me", "instagram.com", "tiktok.com",
+}  # fmt: skip
+# On YouTube only a channel is the act's page: a `watch` or a `youtu.be` link is one video.
+YOUTUBE_PROFILE = re.compile(r"^/(@[^/]+|channel/[^/]+|c/[^/]+|user/[^/]+)/?$")
 
 
 def load_links():
@@ -133,7 +159,79 @@ def judge(artist, terms, handle, answer):
         verdict = LIKELY
     else:
         verdict = NO_MATCH
-    return {"handle": handle, "verdict": verdict, "name": name, "named": named, "matches": matches}
+    return {
+        "handle": handle,
+        "verdict": verdict,
+        "name": name,
+        "named": named,
+        "matches": matches,
+        "website": answer.get("website"),
+    }
+
+
+def site(host):
+    """[host] without `www.` or `m.`: `www.soundcloud.com` is `soundcloud.com`."""
+    return re.sub(r"^(?:www|m)\.", "", host.lower())
+
+
+def within(host, domains):
+    return any(host == d or host.endswith(f".{d}") for d in domains)
+
+
+def link_for(artist_name, website):
+    """What becomes of a profile's [website]: (`LINK`, field, url), (`MANUAL`, None, url) or (`IGNORED`, None, reason).
+
+    A social host keeps only scheme, host and path, as its query is a share tracker. `LINK` here only names the field;
+    `outcome` turns it into `KEPT` when the artist already holds one.
+    """
+    website = (website or "").strip()
+    if not website:
+        return IGNORED, None, "the profile has no website"
+    if re.match(r"(?i)^(mailto|tel|sms):", website):
+        return IGNORED, None, "a mail or phone link, not printed"
+    if not re.match(r"(?i)^https?://", website):
+        website = f"https://{website}"
+    url = urllib.parse.urlsplit(website)
+    host, path = site(url.hostname or ""), url.path.rstrip("/")
+    bare = f"https://{url.hostname.lower()}{path}" if url.hostname else website
+    if not host:
+        return IGNORED, None, f"not a link: {website}"
+    if within(host, LINK_IN_BIO):
+        return MANUAL, None, website
+    if within(host, NOT_OWN):
+        return IGNORED, None, f"not the act's own page: {bare}"
+    segments = [s for s in path.split("/") if s]
+    if within(host, {"soundcloud.com"}):
+        profile = host == "soundcloud.com" and len(segments) == 1
+        return (LINK, "soundcloudUrl", bare) if profile else (IGNORED, None, f"not a profile: {bare}")
+    if host.endswith(".bandcamp.com"):
+        if segments in ([], ["music"]):
+            return LINK, "bandcampUrl", f"https://{host}"
+        return IGNORED, None, f"one release, not the profile: {bare}"
+    if within(host, {"spotify.com"}):
+        return (LINK, "spotifyUrl", bare) if segments[:1] == ["artist"] else (IGNORED, None, f"not an artist: {bare}")
+    if within(host, {"youtube.com", "youtu.be"}):
+        return (LINK, "youtubeUrl", bare) if YOUTUBE_PROFILE.match(path) else (IGNORED, None, f"a video: {bare}")
+    if host == "ra.co":
+        return (LINK, "residentAdvisorUrl", bare) if segments[:1] == ["dj"] else (IGNORED, None, f"not a DJ: {bare}")
+    if within(host, {"facebook.com", "fb.com"}):
+        return (LINK, "facebookUrl", bare) if segments[:1] != ["events"] else (IGNORED, None, f"an event: {bare}")
+    if not holds(host.replace(".", " "), artist_name):
+        return MANUAL, None, f"{website} (the host does not name the act)"
+    return LINK, "websiteUrl", website
+
+
+def outcome(artist, website):
+    """The line for a CONFIRMED handle's [website], and the PATCH body to send, or None."""
+    kind, field, value = link_for(artist["name"], website)
+    if kind == IGNORED:
+        return f"{IGNORED}  {value}", None
+    if kind == MANUAL:
+        return f"{MANUAL}  {artist['id']} {value}", None
+    if artist.get(field):
+        other = "" if artist[field] == value else f" (the profile names {value})"
+        return f"{KEPT}  {artist['id']} {field} {artist[field]}{other}", None
+    return f"{LINK}  {artist['id']} {field} {value}", {field: value, "expect": {field: None}}
 
 
 def ask(handle, token, posts=POSTS):
@@ -142,7 +240,7 @@ def ask(handle, token, posts=POSTS):
     Any other answer raises `Stopped`, as in instagram-links.py: an expired token must not read as a dead handle.
     """
     media = f"media.limit({posts}){{caption,timestamp,permalink}}"
-    fields = f"business_discovery.username({handle}){{username,name,{media}}}"
+    fields = f"business_discovery.username({handle}){{{PROFILE_FIELDS},{media}}}"
     query = urllib.parse.urlencode({"fields": fields})
     request = urllib.request.Request(f"{links.GRAPH}?{query}", headers={"Authorization": f"Bearer {token}"})
     try:
@@ -175,8 +273,8 @@ def check(artist, terms, handles, ask_for):
     return results, None
 
 
-def block(result):
-    """The lines printed for one handle."""
+def block(result, link_line=None):
+    """The lines printed for one handle, and for a CONFIRMED one the line on its website."""
     lines = [f"@{result['handle']}  {result['verdict']}"]
     if result["verdict"] == UNREADABLE:
         return [*lines, "  Business Discovery cannot read it: a personal account or a dead handle."]
@@ -186,7 +284,27 @@ def block(result):
         lines.append(f"  {date}  {'; '.join(f'{kind} {term}' for kind, term in hits)}  {permalink}")
     if not result["matches"]:
         lines.append("  no caption names a venue, title or co-billed act")
+    if link_line:
+        lines.append(f"  {link_line}")
     return lines
+
+
+def write_links(artist, confirmed, patch):
+    """Sends the one CONFIRMED handle's link write with [patch]: the exit code, 2 on a refused write."""
+    if len(confirmed) != 1:
+        if confirmed:
+            print(f"{len(confirmed)} handles are CONFIRMED: no link written. Choose one and write it by hand.")
+        return 0
+    body = confirmed[0][1]
+    if body is None:
+        return 0
+    try:
+        patch(artist["id"], body)
+    except urllib.error.HTTPError as e:
+        print(f"The write of {', '.join(k for k in body if k != 'expect')} was refused: HTTP {e.code}", file=sys.stderr)
+        return 2
+    print(f"Written: {', '.join(k for k in body if k != 'expect')} on artist {artist['id']}")
+    return 0
 
 
 def exit_code(results, stopped):
@@ -195,9 +313,9 @@ def exit_code(results, stopped):
     return 0 if any(r["verdict"] == CONFIRMED for r in results) else 1
 
 
-def read_billing(env, artist_id):
+def read_billing(env, importer, artist_id):
     """The artist, its events (every page, past ones included) and the Instagram handle of each of their venues."""
-    importer, bff = importer_for(env), f"http://localhost:{BFF_PORTS[env]}"
+    bff = f"http://localhost:{BFF_PORTS[env]}"
     artist = http_get(f"{importer}/api/admin/artists/{artist_id}")
     slug = urllib.parse.quote(artist["slug"])
     events = pages(http_get, f"{bff}/api/events?artist={slug}&from={EVER}")
@@ -214,12 +332,14 @@ def main(argv=None):
     parser.add_argument("artist_id", type=int, help="the artist's id in the admin API")
     parser.add_argument("handles", nargs="+", metavar="handle", help="a candidate handle, with or without the @")
     parser.add_argument("--posts", type=int, default=POSTS, help=f"how many recent captions to read (default {POSTS})")
+    parser.add_argument("--apply", action="store_true", help="send the LINK write of the one CONFIRMED handle")
     add_env_argument(parser)
     args = parser.parse_args(argv)
 
     handles = [links.follow.bare(h) for h in args.handles]
+    importer = importer_for(args.env)
     try:
-        artist, events, venue_handles = read_billing(args.env, args.artist_id)
+        artist, events, venue_handles = read_billing(args.env, importer, args.artist_id)
     except (urllib.error.URLError, TimeoutError) as e:
         print(f"Cannot read artist {args.artist_id}: {e}", file=sys.stderr)
         return 2
@@ -228,11 +348,20 @@ def main(argv=None):
     print(f"{artist['name']} (artist {artist['id']}), {len(events)} events, {len(terms)} terms. Stored: {stored}")
     token = links.read_token()
     results, stopped = check(artist["name"], terms, handles, lambda h: ask(h, token, args.posts))
+    confirmed = []
     for result in results:
-        print("\n".join(block(result)))
+        line = None
+        if result["verdict"] == CONFIRMED:
+            line, body = outcome(artist, result["website"])
+            confirmed.append((result["handle"], body))
+        print("\n".join(block(result, line)))
     if stopped:
         print(f"Stopped early: {stopped}. Run it again later.", file=sys.stderr)
-    return exit_code(results, stopped)
+    written = 0
+    if args.apply and not stopped:
+        url = f"{importer}/api/admin/artists"
+        written = write_links(artist, confirmed, lambda i, body: http_request(f"{url}/{i}", "PATCH", body))
+    return written or exit_code(results, stopped)
 
 
 if __name__ == "__main__":
