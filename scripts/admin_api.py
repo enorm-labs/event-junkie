@@ -22,7 +22,8 @@ LOCAL_PORT = 8081
 ENVS = ("local", *PORTS)
 EXIT_FOREIGN_FORWARD = 2
 PAGE_SIZE = 100
-MAX_PAGES = 200
+# Sized well above the events table, the longest list a script pages in full (#7715).
+MAX_PAGES = 1000
 
 
 def base_url(env: str) -> str:
