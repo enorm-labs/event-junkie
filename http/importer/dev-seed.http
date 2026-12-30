@@ -7434,6 +7434,39 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Jatz Bar — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Jatz Bar venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Jatz Bar",
+    "address": "Gottschedstraße 2",
+    "city": "Berlin",
+    "postalCode": "13357",
+    "district": "wedding",
+    "latitude": 52.550246,
+    "longitude": 13.369058,
+    "websiteUrl": "https://www.jatz-bar.de/",
+    "instagramUrl": "https://www.instagram.com/jatzbar/",
+    "description": "A living-room-style cocktail bar in Wedding since 2002, with two table-football tables and its own table-football club, hosting jazz and pop concerts, pub quizzes, karaoke nights and monthly table-football tournaments.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Seit 2002 eine Cocktailbar im Wedding mit Wohnzimmerflair, zwei Tischkickern und eigenem Kickerverein, mit Jazz- und Pop-Konzerten, Kneipenquiz, Karaoke-Abenden und monatlichen Kickerturnieren.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"],
+    "programmeUrl": "https://www.jatz-bar.de/events",
+    "reviewedAt": "2026-12-30T13:24:48Z"
+}
+
+> {%
+    client.test("Jatz Bar venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Jonny Knüppel
 # ————————————————————————————————————————————————————————————
 
