@@ -22,8 +22,8 @@ Extend what is already here rather than repeating its boilerplate.
   gets its `-test` companion. `events-core` publishes fixtures via `java-test-fixtures` (`testImplementation(testFixtures(project(":events-core")))`); each
   importer feature has a `*RequestFixtures` object with defaults.
 - **Every distinct test-context configuration costs a cached Spring context, a container and an R2DBC pool for the whole task.** Count them with
-  `./gradlew :<module>:test --rerun-tasks 2>&1 | grep -c 'Commencing graceful shutdown'`. The importer has 3: `BaseControllerTest`,
-  `EventImportServiceIntegrationTest` and `ConnectionResetTest`. It runs two test JVMs (`maxParallelForks = 2`), each with its own cache, so its count is 3 to 6. The BFF runs one JVM and counts 9. Four of them come from a `@DynamicPropertySource`: `PushFlowBase` and `MusicBrainzFlowBase` each give their
+  `./gradlew :<module>:test --rerun-tasks 2>&1 | grep -c 'Commencing graceful shutdown'`. On 2026-11-28 the importer had 3: `BaseControllerTest`,
+  `EventImportServiceIntegrationTest` and `ConnectionResetTest`. It runs two test JVMs by default (`maxParallelForks = importerTestForks`, 1 with `-PimporterTestForks=1`), each with its own cache, so its count was 3 to 6. The BFF runs one JVM and counted 9. Four of them come from a `@DynamicPropertySource`: `PushFlowBase` and `MusicBrainzFlowBase` each give their
   subclasses one shared context, and `SignInFlowTest` (GreenMail) and `CachedImageServingTest` (MinIO) need their own. A `@TestPropertySource`,
   `@DynamicPropertySource`, `@Import`, `@AutoConfigureMetrics` or different `webEnvironment` on a class forks one: put it on `BaseControllerTest` or on a shared
   base, or say in the KDoc why the class needs its own (`EventImportServiceIntegrationTest` does).
