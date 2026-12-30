@@ -43,8 +43,6 @@ class NonArtistNamesTest {
         isNonArtistName("The Rock Legends Band") shouldBe false
     }
 
-    // --- isPlaceholderName ---
-
     @Test
     fun `isPlaceholderName returns true for TBA variants`() {
         isPlaceholderName("TBA") shouldBe true
@@ -127,8 +125,6 @@ class NonArtistNamesTest {
         isNonArtistName("Name (tba)") shouldBe false
     }
 
-    // --- isNonArtistLabel ---
-
     @Test
     fun `isNonArtistLabel returns true for bare role labels`() {
         isNonArtistLabel("Special Guest") shouldBe true
@@ -157,8 +153,6 @@ class NonArtistNamesTest {
         }
     }
 
-    // --- isEventSegmentLabel ---
-
     @Test
     fun `isEventSegmentLabel returns true for aftershow and warm-up segments`() {
         isEventSegmentLabel("ACID AFTERSHOW") shouldBe true
@@ -182,8 +176,6 @@ class NonArtistNamesTest {
         isEventSegmentLabel("The Muppet Show") shouldBe false
         isEventSegmentLabel("Green Lung") shouldBe false
     }
-
-    // --- isNonArtistEvent ---
 
     @Test
     fun `isNonArtistEvent returns true for festival and festival-ticket labels`() {
@@ -280,7 +272,7 @@ class NonArtistNamesTest {
         took shouldBeLessThan 1.seconds
     }
 
-    // --- isScoreConcertTitle (#1829) ---
+    // isScoreConcertTitle (#1829)
 
     @Test
     fun `isScoreConcertTitle recognises a film or game score concert`() {
@@ -314,7 +306,7 @@ class NonArtistNamesTest {
         ).forEach { isScoreConcertTitle(it) shouldBe false }
     }
 
-    // --- isNonArtistName slugless (#1553) ---
+    // isNonArtistName slugless (#1553)
 
     @Test
     fun `isNonArtistName drops a name that slugs to nothing`() {
@@ -336,7 +328,7 @@ class NonArtistNamesTest {
         stripArtistSuffix("@ (US, 4AD)") shouldBe "@"
     }
 
-    // --- isNonArtistName bare number (#1556) ---
+    // isNonArtistName bare number (#1556)
 
     @Test
     fun `isNonArtistName drops a digits-only name`() {
@@ -349,7 +341,7 @@ class NonArtistNamesTest {
         isNonArtistName("234") shouldBe false
     }
 
-    // --- isNonArtistName title fragment (#1494) ---
+    // isNonArtistName title fragment (#1494)
 
     @Test
     fun `isNonArtistName drops a slice of a title that still carries its pipe separator`() {
@@ -358,7 +350,7 @@ class NonArtistNamesTest {
         isNonArtistName("...And You Will Know Us by the Trail of Dead") shouldBe false
     }
 
-    // --- isNonArtistName curated denylist ---
+    // isNonArtistName curated denylist
 
     @Test
     fun `isNonArtistName drops curated one-off non-artist titles`() {
@@ -435,8 +427,6 @@ class NonArtistNamesTest {
         isNonArtistName("Isolation Berlin") shouldBe false
     }
 
-    // --- isDjSetFormatLabel ---
-
     @Test
     fun `isDjSetFormatLabel drops a bare DJ-set format label, with or without a slash-origin tail`() {
         isDjSetFormatLabel("DJ-Set") shouldBe true
@@ -454,7 +444,7 @@ class NonArtistNamesTest {
         isNonArtistName("DJ Koze") shouldBe false
     }
 
-    // --- programme item slot ---
+    // programme item slot
 
     @Test
     fun `isNonArtistName drops a plus-led programme item`() {
@@ -471,8 +461,6 @@ class NonArtistNamesTest {
         isNonArtistName("Workshop") shouldBe false
         isNonArtistName("DJ Koze + Darkroom Dubs") shouldBe false
     }
-
-    // --- isGuestSlotLabel ---
 
     @Test
     fun `isGuestSlotLabel drops an unannounced guest slot, with or without a leading plus`() {

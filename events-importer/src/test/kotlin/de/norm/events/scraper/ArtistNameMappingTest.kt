@@ -168,7 +168,7 @@ class ArtistNameMappingTest {
             )
     }
 
-    // --- a description corroborating a single comma (#1832) ---
+    // a description corroborating a single comma (#1832)
 
     @Test
     fun `headlinersFromTitle splits a one-comma bill the description names act by act`() {
@@ -335,8 +335,6 @@ class ArtistNameMappingTest {
         }
     }
 
-    // --- buildArtistList ---
-
     @Test
     fun `buildArtistList returns empty when supportNames is empty`() {
         buildArtistList("Headliner", emptyList()).shouldBeEmpty()
@@ -391,8 +389,6 @@ class ArtistNameMappingTest {
                 ScrapedArtist(name = "The Dollheads", role = ArtistRole.SUPPORT)
             )
     }
-
-    // --- buildArtistsForEventType ---
 
     @Test
     fun `buildArtistsForEventType treats a concert title as the headliner without a support line`() {
@@ -505,7 +501,7 @@ class ArtistNameMappingTest {
         ) shouldContainExactly listOf(ScrapedArtist(name = "Kaos", role = ArtistRole.SUPPORT))
     }
 
-    // --- the "<night> w/ <acts>" frame ---
+    // the "<night> w/ <acts>" frame
 
     @Test
     fun `headlinersFromTitle leaves a w-slash title alone unless the venue asks`() {
@@ -641,8 +637,6 @@ class ArtistNameMappingTest {
         splitHeadlinerTitle("Where the River Meets the Sea + Gomez") shouldContainExactly
             listOf("Where the River Meets the Sea", "Gomez")
     }
-
-    // --- headlinersFromTitle ---
 
     @Test
     fun `headlinersFromTitle extracts no act from a title led by a label's own name`() {
@@ -783,8 +777,6 @@ class ArtistNameMappingTest {
         headlinersFromTitle("Bleech 9:3") shouldContainExactly
             listOf(ScrapedArtist(name = "Bleech 9:3", role = ArtistRole.HEADLINER, titleDerived = true))
     }
-
-    // --- stripSeriesPrefix ---
 
     @Test
     fun `stripSeriesPrefix keeps the acts billed after the series label`() {

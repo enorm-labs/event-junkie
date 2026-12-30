@@ -364,7 +364,7 @@ class RoadrunnerOverviewPageScraper(
             .joinToString("\n\n")
             .takeIf { it.isNotBlank() }
 
-    // -- Date parsing & year inference ------------------------------------
+    // Date parsing & year inference
 
     /**
      * Parses a German date line like "Freitag, 29. Mai:" into a [LocalDate]: day and month from
@@ -377,7 +377,7 @@ class RoadrunnerOverviewPageScraper(
         return parseGermanDayMonth(day, month)?.let { inferYearForWeekday(it, weekday, clock) }
     }
 
-    // -- Line classification ----------------------------------------------
+    // Line classification
 
     /**
      * The `Stil11` title styling: on the `<p>` itself ("BLUT & EISEN 30 JAHRE"), or on a `<span>`

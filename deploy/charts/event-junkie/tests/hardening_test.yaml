@@ -18,7 +18,7 @@ tests:
       value: Deployment
       matchMany: true
     asserts: &hardening
-      # --- Pod level ---------------------------------------------------------------------------
+      # Pod level
       - equal:
           path: spec.template.spec.securityContext.runAsNonRoot
           value: true
@@ -30,7 +30,7 @@ tests:
           path: spec.template.spec.automountServiceAccountToken
           value: false
 
-      # --- Container level ---------------------------------------------------------------------
+      # Container level
       # Requests and limits are a security control on a single node: one workload without a memory limit
       # can evict the other two.
       - exists:
@@ -47,7 +47,7 @@ tests:
           path: spec.template.spec.containers[*].securityContext.capabilities.drop[0]
           value: ALL
 
-      # --- Volume types --------------------------------------------------------------------------
+      # Volume types
       # `restricted` permits configMap, csi, downwardAPI, emptyDir, ephemeral, persistentVolumeClaim,
       # projected and secret — and nothing else. helm-unittest cannot ask for a map's keys, so this is the
       # complement written out, exhaustive as of Kubernetes 1.34; a volume type added later escapes it, so

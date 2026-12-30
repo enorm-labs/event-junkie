@@ -93,9 +93,7 @@ locals {
   }
 }
 
-# ---------------------------------------------------------------------------
 # k3s node - and, when there is no dedicated database node, PostgreSQL alongside it
-# ---------------------------------------------------------------------------
 
 locals {
   # The running node, and the one built beside it (#4128). The next node boots with the real
@@ -195,9 +193,7 @@ locals {
   k3s_user_data = local.k3s_user_data_by_node.current
 }
 
-# ---------------------------------------------------------------------------
 # Dedicated PostgreSQL node
-# ---------------------------------------------------------------------------
 
 locals {
   # As for k3s above: the next node boots without PostgreSQL, which the database cutover starts.

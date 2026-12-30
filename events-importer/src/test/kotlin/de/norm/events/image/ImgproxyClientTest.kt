@@ -59,7 +59,7 @@ class ImgproxyClientTest {
         client(ImgproxyProperties(key = KEY)).sign(PATH) shouldStartWith "/insecure/"
     }
 
-    // --- render, against a stand-in for the sidecar ----------------------------------------------
+    // render, against a stand-in for the sidecar
 
     private lateinit var server: MockWebServer
 

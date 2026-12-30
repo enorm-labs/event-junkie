@@ -8,8 +8,6 @@ import org.junit.jupiter.api.Test
 
 // Focused tests for SupportLines — one test per behaviour.
 class SupportLinesTest {
-    // --- extractSupportFromSubtitle ---
-
     @Test
     fun `extractSupportFromSubtitle reads every line, and the Act spelling of both markers`() {
         // Velomax stacks the two markers on their own lines under the tour name (#1680).
@@ -66,8 +64,6 @@ class SupportLinesTest {
         extractSupportFromSubtitle("Opener: Warwolf + Special Guest: Motorjesus") shouldContainExactly
             listOf("Warwolf", "Motorjesus")
     }
-
-    // --- supportSubtitleLines ---
 
     @Test
     fun `supportSubtitleLines picks the line carrying a support marker`() {

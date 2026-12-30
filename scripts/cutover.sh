@@ -110,7 +110,7 @@ k() { kubectl --context "$CTX" "$@"; }
 kn() { kubectl --context "$NEXT_CTX" "$@"; }
 tf() { direnv exec "$REPO/infra" tofu -chdir="$REPO/infra/environments/$ENV" "$@"; }
 
-# --- The Hetzner API ------------------------------------------------------------------------------
+# The Hetzner API
 
 # The token goes to curl in a header file, never as an argument.
 token="${HCLOUD_TOKEN:-$(direnv exec "$REPO/infra" printenv HCLOUD_TOKEN 2>/dev/null || true)}"
@@ -187,7 +187,7 @@ NEW_K3S_IP="$(server "$NEW_K3S" '.private_net[0].ip')"
 SOURCE_IP="$(server "$SOURCE" '.private_net[0].ip')"
 TARGET_IP="$(server "$TARGET" '.private_net[0].ip')"
 
-# --- Nodes and tunnels ----------------------------------------------------------------------------
+# Nodes and tunnels
 
 base_ssh=(ssh -i "$SSH_KEY" -o BatchMode=yes -o ConnectTimeout=5)
 # on <server id> <private ip> <command…>: the k3s node is the tunnel address, a database node is behind it.
@@ -294,7 +294,7 @@ access() {
     die "the tunnel to $TUNNEL_IP does not come up with server key $1"
 }
 
-# --- prepare --------------------------------------------------------------------------------------
+# prepare
 
 step_freeze() {
     tunnel_to "$ENV"
@@ -355,7 +355,7 @@ step_logs() {
     log "next: git pull, then scripts/cutover.sh $ENV cutover"
 }
 
-# --- cutover --------------------------------------------------------------------------------------
+# cutover
 
 # Expands on the node, whose bootstrap.env names the wal-g version.
 # shellcheck disable=SC2016
@@ -542,7 +542,7 @@ step_rename() {
     log "the old servers and their own Primary IPs are named -old and unprotected. Next: the switch PR's infra part, then 'scripts/cutover.sh $ENV finish'"
 }
 
-# --- rollback -------------------------------------------------------------------------------------
+# rollback
 
 step_move_back() {
     if [ "$(assignee "$REAL_V4")" = "$OLD_K3S" ] && [ "$(volume_server)" = "$SOURCE" ]; then
@@ -573,7 +573,7 @@ step_deploy_key() {
     log "the deploy key of $CTX is back on $REPO_SLUG"
 }
 
-# --- finish ---------------------------------------------------------------------------------------
+# finish
 
 step_backup() {
     local file

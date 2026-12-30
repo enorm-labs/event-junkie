@@ -207,7 +207,7 @@ NOT_A_VISITOR = (
 VISITOR_PAGE_LOAD = "(%s AND NOT regexp_like(coalesce(%s, ''), '%s'))" % (PAGE_LOAD, USER_AGENT, NOT_A_VISITOR)
 
 panels = [
-    # --- Row 1: the four numbers that answer the question -----------------
+    # Row 1: the four numbers that answer the question
     # Quarter width each, on the 192 grid of fact B.
     panel(
         "p_stale_worst",
@@ -268,7 +268,7 @@ panels = [
         h=10,
         decimals=0,
     ),
-    # --- Row 2: the importer, which is what the project is for ------------
+    # Row 2: the importer, which is what the project is for
     panel(
         "p_stale_by_source",
         "Twenty stalest sources (hours)",
@@ -394,7 +394,7 @@ panels = [
         h=12,
         decimals=0,
     ),
-    # --- Row 3: the platform underneath -----------------------------------
+    # Row 3: the platform underneath
     panel(
         "p_pg",
         "PostgreSQL — database size",
@@ -458,7 +458,7 @@ panels = [
         decimals=1,
         y_axis_min=0,
     ),
-    # --- Row 4: whether any of the above can be believed -------------------
+    # Row 4: whether any of the above can be believed
     # A gap in every panel above looks identical to a quiet period. These two say which it was.
     panel(
         "p_shedding",
@@ -498,7 +498,7 @@ panels = [
         h=16,
         unit="bytes",
     ),
-    # --- Row 5: did anyone come (#1126) -----------------------------------
+    # Row 5: did anyone come (#1126)
     # Page loads, not people. No address reaches a log (LEGAL.md §7.5), no cookie, no identifier,
     # so a unique-visitor count cannot exist here by design. What the nginx line holds is enough to
     # answer "did anyone come, and from where" — and it expires after 14 days, which is why the

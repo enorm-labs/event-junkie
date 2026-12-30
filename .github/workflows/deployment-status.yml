@@ -94,7 +94,7 @@ jobs:
               return;
             }
 
-            // --- The revision is a chart version, not a commit ------------------------------------
+            // The revision is a chart version, not a commit
             // The chart carries no `org.opencontainers.image.revision`, so Flux reports the chart version, and
             // the Deployments API wants a ref. Both shapes `scripts/version.sh` produces encode the commit —
             // `0.1.1-snapshot.20260814122042.g1a2b3c4` (the short sha) and `0.1.1` (the tag `v0.1.1`) — and
@@ -137,7 +137,7 @@ jobs:
               return;
             }
 
-            // --- What the reconcile actually did --------------------------------------------------
+            // What the reconcile actually did
             // `severity: error` is authoritative for failure. Success is matched on the reason suffix, because
             // helm-controller has several (`InstallSucceeded`, `UpgradeSucceeded`, `RollbackSucceeded`, …) and a
             // list would silently degrade the day it gains another. Anything else is `in_progress`.
@@ -146,7 +146,7 @@ jobs:
               : /Succeeded$/.test(reason) ? 'success'
                 : 'in_progress';
 
-            // --- One deployment per (environment, commit) -----------------------------------------
+            // One deployment per (environment, commit)
             // Reused rather than re-created, so Progressing then UpgradeSucceeded is one entry with two statuses.
             // The timeline is the product; duplicates ruin it.
             const existing = await github.rest.repos.listDeployments({
@@ -180,7 +180,7 @@ jobs:
               core.info(`Created deployment ${deploymentId} for ${environment} at ${sha.slice(0, 7)}.`);
             }
 
-            // --- Is this the FIRST success on this deployment? -----------------------------------
+            // Is this the FIRST success on this deployment?
             // One reconcile produces several statuses, and helm-controller sends more than one whose reason
             // ends in `Succeeded`: `UpgradeSucceeded` when the release is up, then `TestSucceeded` when the
             // `helm test` hooks pass. Both are a real success and both belong on the timeline. But a post-deploy
@@ -200,7 +200,7 @@ jobs:
               .filter((status) => status.state === 'success' || status.state === 'failure')
               .sort((a, b) => b.id - a.id)[0]?.state;
 
-            // --- Is this a downgrade? (#5996) -------------------------------------------------------
+            // Is this a downgrade? (#5996)
             // A version below one this environment already ran. Red once per downgrade: its statuses carry
             // DOWNGRADE, and a newer status on the higher deployment means the cluster went back up, so a
             // later downgrade is a new one.

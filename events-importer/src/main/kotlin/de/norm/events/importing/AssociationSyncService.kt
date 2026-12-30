@@ -135,7 +135,7 @@ class AssociationSyncService(
         return AssociationFill(filled, artistCache.values.mapNotNullTo(mutableSetOf()) { it.id })
     }
 
-    // -- Pinned join tables (ADR-042) --
+    // Pinned join tables (ADR-042)
 
     /**
      * How many pinned join tables the source would have changed, by the slugs of their rows. Each one
@@ -226,7 +226,7 @@ class AssociationSyncService(
         if (kept.isNotEmpty()) logger.info { "Kept the stored lineup of ${kept.size} event(s): their detail page yielded nothing" }
         return scraped.map { if (it.sourceId in kept) it.copy(artists = emptyList()) else it }
     }
-    // -- The gate's flags --
+    // The gate's flags
 
     /**
      * Replaces the flags of every saved event with what the gate kept out of it in this run. A value

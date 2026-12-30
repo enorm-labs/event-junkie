@@ -13,8 +13,6 @@ import java.time.LocalTime
 
 /** Unit tests for the title/category mapping shared by the two Urban Spree scrapers. */
 class UrbanSpreeFieldMappingTest {
-    // --- splitUrbanSpreeBilling ---
-
     @Test
     fun `isUrbanSpreeWorkshop drops the Workshops category and a title that opens with Workshop`() {
         isUrbanSpreeWorkshop("Workshops", "Risograph Basics") shouldBe true
@@ -54,8 +52,6 @@ class UrbanSpreeFieldMappingTest {
         headline shouldBe "Special Guest: The Fright"
         note.shouldBeNull()
     }
-
-    // --- cleanUrbanSpreeTitle ---
 
     @Test
     fun `cleanUrbanSpreeTitle strips chained venue and city tails`() {
@@ -104,7 +100,7 @@ class UrbanSpreeFieldMappingTest {
             "THIS ETERNAL DECAY ( Dark Wave IT) + NIGHT NAIL (Dark Wave US/DE)"
     }
 
-    // --- urbanSpreeActName (#3704) ---
+    // urbanSpreeActName (#3704)
 
     @Test
     fun `urbanSpreeActName cuts a show name after a dash`() {
@@ -155,8 +151,6 @@ class UrbanSpreeFieldMappingTest {
         urbanSpreeActName("Album Release Celebration") shouldBe "Album Release Celebration"
     }
 
-    // --- urbanSpreeStatus ---
-
     @Test
     fun `a SOLD OUT lead marks the show sold out and leaves the act`() {
         // Production stored `Sold Out - Otha` as the act, on sale (#1841).
@@ -179,8 +173,6 @@ class UrbanSpreeFieldMappingTest {
         urbanSpreeStatus("The Cancelled Plans") shouldBe EventStatus.SCHEDULED.name
     }
 
-    // --- normalizeAssetUrl ---
-
     @Test
     fun `normalizeAssetUrl percent-encodes spaces in a media filename`() {
         normalizeAssetUrl("https://www.urbanspree.com/assets/FLUXO invites EBONY.jpeg") shouldBe
@@ -190,7 +182,7 @@ class UrbanSpreeFieldMappingTest {
         normalizeAssetUrl("  ").shouldBeNull()
     }
 
-    // --- urbanSpreeHeaderStart and urbanSpreeDjSets (#1904) ---
+    // urbanSpreeHeaderStart and urbanSpreeDjSets (#1904)
 
     private val klubnacht =
         "URBAN SPREE KLUBNACHT 25.09.26 21:00 — LATE One night, two spaces. The night starts outside in the Urban Spree " +
@@ -214,7 +206,7 @@ class UrbanSpreeFieldMappingTest {
         urbanSpreeHeaderStart(null, LocalDate.of(2026, 10, 24)).shouldBeNull()
     }
 
-    // --- urbanSpreeDoorsAndStart (#2787) ---
+    // urbanSpreeDoorsAndStart (#2787)
 
     private val seven = LocalTime.of(19, 0)
     private val eight = LocalTime.of(20, 0)
@@ -299,7 +291,7 @@ class UrbanSpreeFieldMappingTest {
         urbanSpreeDjSets("The night closes with a DJ set by the band's drummer.").shouldBeEmpty()
     }
 
-    // --- isUrbanSpreeKlubnacht and urbanSpreeBracketDjs (#3382) ---
+    // isUrbanSpreeKlubnacht and urbanSpreeBracketDjs (#3382)
 
     @Test
     fun `isUrbanSpreeKlubnacht matches the word in any case`() {
@@ -328,7 +320,7 @@ class UrbanSpreeFieldMappingTest {
         urbanSpreeBracketDjs("Urban Spree KLUBNACHT (Kim, TBA)") shouldContainExactly listOf("Kim")
     }
 
-    // --- urbanSpreeFeaturedActs (#2350) ---
+    // urbanSpreeFeaturedActs (#2350)
 
     @Test
     fun `urbanSpreeFeaturedActs reads a Featuring sentence's list up to the clause after it`() {

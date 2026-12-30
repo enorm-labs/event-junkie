@@ -170,7 +170,7 @@ priority_option() {
     esac
 }
 
-# --- batch -------------------------------------------------------------------------------------
+# batch
 #
 # An issue not on the board is added, and the new id is folded back into BATCH_ITEMS so a second
 # line for the same issue is a lookup.

@@ -69,9 +69,7 @@ variable "image" {
   nullable    = false
 }
 
-# ---------------------------------------------------------------------------
 # Nodes
-# ---------------------------------------------------------------------------
 
 variable "k3s_server_type" {
   description = "Server type for the k3s node. CX33 (4 x86 vCPU / 8 GB) in both environments — see PLATFORM_SETUP.md for the memory arithmetic and for why it is not ARM."
@@ -219,9 +217,7 @@ variable "k3s_extra_tls_sans" {
   nullable    = false
 }
 
-# ---------------------------------------------------------------------------
 # Access
-# ---------------------------------------------------------------------------
 
 variable "ssh_key_ids" {
   description = "Hetzner SSH key IDs to inject at build time. Produced by the bootstrap stack."
@@ -322,9 +318,7 @@ variable "wireguard_port" {
   nullable    = false
 }
 
-# ---------------------------------------------------------------------------
 # Exposure and lifecycle
-# ---------------------------------------------------------------------------
 
 variable "public_web" {
   description = <<-EOT
@@ -383,9 +377,7 @@ variable "postgres_volume_delete_protection" {
   nullable    = false
 }
 
-# ---------------------------------------------------------------------------
 # Off-server backups — wal-g to Hetzner Object Storage (#270)
-# ---------------------------------------------------------------------------
 #
 # The S3 access key and secret are deliberately absent from every file: they would reach the node
 # through `user_data`, which is state. The operator writes /etc/wal-g/credentials.env by hand
@@ -501,7 +493,7 @@ variable "walg_checksums" {
   }
 }
 
-# --- the off-provider copy (#6298) ----------------------------------------------------------------
+# the off-provider copy (#6298)
 
 variable "offsite_copy" {
   description = <<-EOT

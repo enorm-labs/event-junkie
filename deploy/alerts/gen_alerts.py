@@ -109,7 +109,7 @@ def rule(
     )
 
 
-# --- The site, from inside the cluster ---------------------------------------
+# The site, from inside the cluster
 #
 # The in-cluster half of "site down": a path that runs on the node it watches cannot
 # report that node's death (#271), and the external probe (#584) is the other half.
@@ -206,7 +206,7 @@ rule(
     silence_minutes=24 * 60,
 )
 
-# --- The importer, which is what the project is for ---------------------------
+# The importer, which is what the project is for
 #
 # Not 24h, for the reason #617 gives about the dashboard panel: the interval IS
 # 24h, so a 24h threshold flags the whole catalogue every day as a matter of
@@ -692,7 +692,7 @@ rule(
     failure_only=True,
 )
 
-# --- Data quality, against its own week (#2604) --------------------------------
+# Data quality, against its own week (#2604)
 #
 # Pillar 2 of `docs/DATA_QUALITY_STRATEGY.md`; the description states the rule.
 # `DataQualityRegressionCheck` compares in the importer, because the baseline is the
@@ -725,7 +725,7 @@ rule(
     silence_minutes=24 * 60,
 )
 
-# --- The platform underneath --------------------------------------------------
+# The platform underneath
 #
 # The node's filesystem rather than `pg_database_size_bytes`: the database is
 # 18 MB and the disk is 75 GB, so what actually fills this node is Parquet, WAL
@@ -808,7 +808,7 @@ rule(
     silence_minutes=24 * 60,
 )
 
-# --- Whether any of the above can be believed ---------------------------------
+# Whether any of the above can be believed
 #
 # #625 dropped about half of all metric points for days, and every rule above went quiet.
 # One rule per signal, never a sum: `enqueue_failed` is absent until a failure, and a
@@ -872,7 +872,7 @@ rule(
 )
 
 
-# --- The image cache (ADR-019, ADR-020, #880) ---------------------------------
+# The image cache (ADR-019, ADR-020, #880)
 #
 # The backfill gauges get no rule: they are large and falling for days after a rollout by
 # design, so any threshold pages on normal operation. They belong on the dashboard.
@@ -940,7 +940,7 @@ rule(
     silence_minutes=24 * 60,
 )
 
-# --- Accounts: the sign-in mail and the deletion route (#4034) -------------------
+# Accounts: the sign-in mail and the deletion route (#4034)
 #
 # Sign-in is the only way into an account, and a relay outage answers every visitor
 # with a 503 and tells nobody. `InactiveAccountCleanup` is the deletion route the
@@ -1048,7 +1048,7 @@ rule(
     silence_minutes=12 * 60,
 )
 
-# --- The Scaleway mail quota (#4017) ---------------------------------------------
+# The Scaleway mail quota (#4017)
 #
 # The quota stops all mail when it is used up, sign-in links included. The BFF reads
 # the project's count hourly on production only, because both clusters send from one
@@ -1091,7 +1091,7 @@ rule(
     silence_minutes=24 * 60,
 )
 
-# --- The edge, as Traefik counts it (#1455) -----------------------------------
+# The edge, as Traefik counts it (#1455)
 #
 # The entrypoint counter sits outside every middleware, so it carries the limiter's 429s.
 # The gateway overwrites `service`, so `code` scopes the query (`code="999"` returns nothing).
@@ -1147,7 +1147,7 @@ rule(
     failure_only=True,
 )
 
-# --- Whose DNS broke, ours or the venue's (#708) -----------------------------------
+# Whose DNS broke, ours or the venue's (#708)
 #
 # `importer_sources_failed{reason}` counts the sources FAILED on each reason, read from
 # `event_source.last_failure_reason` every tick, so it survives a deploy. One venue whose
@@ -1169,7 +1169,7 @@ rule(
     silence_minutes=6 * 60,
 )
 
-# --- The patching a person has to finish (#419) -----------------------------------
+# The patching a person has to finish (#419)
 #
 # `unattended-upgrades` never reboots (harden.sh), so a patched kernel waits on disk and every
 # tool reports the node patched; `/var/run/reboot-required` is the only sign.

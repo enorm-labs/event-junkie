@@ -213,7 +213,7 @@ class DataQualityReportIntegrationTest : BaseControllerTest() {
 
     private fun List<WorklistEntryResponse>.shouldBeEmptyBecauseTheManualEventHasAPromoter() = size shouldBe 0
 
-    // --- seeding ---------------------------------------------------------------------------------
+    // seeding
     //
     // Raw SQL rather than the repositories, deliberately: this test is about what the aggregate
     // query counts, and seeding through the same mapping layer it is meant to verify would let one

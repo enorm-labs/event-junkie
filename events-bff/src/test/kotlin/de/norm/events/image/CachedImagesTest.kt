@@ -46,7 +46,7 @@ class CachedImagesTest {
         serving().serve(null, CARD) shouldBe ServedImage.ABSENT
     }
 
-    // --- which widths a slot is offered ------------------------------------------------------
+    // which widths a slot is offered
 
     @Test
     @DisplayName("a card is offered the widths between its own and three times it")
@@ -87,7 +87,7 @@ class CachedImagesTest {
         served.url shouldBe "/api/images/$HASH/192.jpg"
     }
 
-    // --- which formats a browser is offered --------------------------------------------------
+    // which formats a browser is offered
 
     @Test
     @DisplayName("the formats are offered best first, which is what <picture> requires")

@@ -7,8 +7,6 @@ import org.junit.jupiter.api.Test
 
 // Focused tests for ArtistNameCleanup — one test per behaviour.
 class ArtistNameCleanupTest {
-    // --- stripArtistSuffix ---
-
     @Test
     fun `stripArtistSuffix drops the members a bracket names after the act`() {
         assertSoftly {
@@ -44,8 +42,6 @@ class ArtistNameCleanupTest {
         stripArtistSuffix("Sol Angel (Colombia) - Madrid") shouldBe "Sol Angel"
         stripArtistSuffix("Isolation Berlin") shouldBe "Isolation Berlin"
     }
-
-    // --- stripLineupBracket ---
 
     @Test
     fun `stripLineupBracket drops the crew, label, home town or note a line-up puts after a DJ`() {
@@ -92,8 +88,6 @@ class ArtistNameCleanupTest {
         stripArtistSuffix("WALLS OF JERICHO") shouldBe "WALLS OF JERICHO"
         stripArtistSuffix("Sons of Legion") shouldBe "Sons of Legion"
     }
-
-    // --- stripFriendsTail ---
 
     @Test
     fun `stripFriendsTail drops a session's friends and keeps a bracket before them`() {
@@ -474,7 +468,7 @@ class ArtistNameCleanupTest {
         }
     }
 
-    // --- dash variants on the act/tour boundary ---
+    // dash variants on the act/tour boundary
 
     @Test
     fun `stripArtistSuffix cuts a tour tail on an en or em dash, not only a hyphen`() {

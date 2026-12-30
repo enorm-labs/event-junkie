@@ -10,8 +10,6 @@ import java.time.LocalTime
 
 // Focused tests for EventFieldMapping — one test per behaviour.
 class EventFieldMappingTest {
-    // --- cleanEventTitle ---
-
     @Test
     fun `cleanEventTitle folds a backtick typed as an apostrophe`() {
         cleanEventTitle("MissVergnügen presents Dingo`s Dream - live!").text shouldBe "MissVergnügen presents Dingo's Dream - live!"
@@ -234,8 +232,6 @@ class EventFieldMappingTest {
         cleanEventTitle("\u2060Some Act").text shouldBe "Some Act"
     }
 
-    // --- endOn ---
-
     @Test
     fun `endOn rolls an end at or before the start to the next day`() {
         val night = LocalDate.of(2026, 9, 11)
@@ -252,8 +248,6 @@ class EventFieldMappingTest {
         endOn(night, null, LocalTime.of(6, 0)) shouldBe night
     }
 
-    // --- presaleAboveDoor ---
-
     @Test
     fun `presaleAboveDoor fires only when both prices exist and presale is the dearer`() {
         presaleAboveDoor(BigDecimal("16"), BigDecimal("15")) shouldBe true
@@ -263,8 +257,6 @@ class EventFieldMappingTest {
         presaleAboveDoor(BigDecimal("16"), null) shouldBe false
         presaleAboveDoor(null, BigDecimal("15")) shouldBe false
     }
-
-    // --- orderDoorsBeforeStart ---
 
     @Test
     fun `orderDoorsBeforeStart swaps a transposed doors-after-start pair`() {
@@ -291,8 +283,6 @@ class EventFieldMappingTest {
         orderDoorsBeforeStart(LocalTime.of(19, 0), null) shouldBe (LocalTime.of(19, 0) to null)
         orderDoorsBeforeStart(null, null) shouldBe (null to null)
     }
-
-    // --- parseEventStatus ---
 
     @Test
     fun `parseEventStatus maps German and English badge text case-insensitively`() {
@@ -328,7 +318,7 @@ class EventFieldMappingTest {
         parseEventStatus("Entfällt") shouldBe "CANCELLED"
     }
 
-    // --- parseTitleStatus / stripTitleStatusMarker (#1493) ---
+    // parseTitleStatus / stripTitleStatusMarker (#1493)
 
     @Test
     fun `parseEventStatus reads the new-venue badge as a move`() {
@@ -363,7 +353,7 @@ class EventFieldMappingTest {
         parseTitleStatus("Ausfall der Sinne").shouldBeNull()
     }
 
-    // --- parseRelocation / resolveRelocation (#1551) ---
+    // parseRelocation / resolveRelocation (#1551)
 
     @Test
     fun `parseRelocation reads both houses off the sentence a venue prints on either end of a move`() {
@@ -721,8 +711,6 @@ class EventFieldMappingTest {
         stripTitleStatusMarker("*Abgesagte* Lesung") shouldBe "*Abgesagte* Lesung"
     }
 
-    // --- parseSchemaEventStatus ---
-
     @Test
     fun `parseSchemaEventStatus reads the term after the last slash, on either scheme`() {
         parseSchemaEventStatus("https://schema.org/EventCancelled") shouldBe "CANCELLED"
@@ -737,8 +725,6 @@ class EventFieldMappingTest {
         parseSchemaEventStatus("https://schema.org/EventScheduled") shouldBe "SCHEDULED"
         parseSchemaEventStatus("nonsense") shouldBe "SCHEDULED"
     }
-
-    // --- stripRelocationPrefix ---
 
     // Mikropol writes "verlegt in den", Metropol "Verlegt ins".
     @Test

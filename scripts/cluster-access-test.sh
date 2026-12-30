@@ -45,7 +45,7 @@ hostkey() {
     awk '{ print $2 }' "$WORK/k$1.pub"
 }
 
-# --- the fabricated node --------------------------------------------------------------------------
+# the fabricated node
 
 # The tunnel answers only when it is up with the key the node really has.
 cat >"$BIN/ping" <<'EOF'
@@ -177,7 +177,7 @@ cp "$WORK/stray" "$WORK/stray.before"
 
 run() { "$SCRIPT" production "$@" >"$WORK/out" 2>&1; }
 
-# --- 1. A missing client config stops with the pointer --------------------------------------------
+# 1. A missing client config stops with the pointer
 
 mv "$HOME/.wireguard/production.conf" "$WORK/conf.saved"
 if run; then fail "1: ran without a client config"; elif grep -q 'Adding a Mac to the tunnel' "$WORK/out"; then
@@ -185,14 +185,14 @@ if run; then fail "1: ran without a client config"; elif grep -q 'Adding a Mac t
 else fail "1: no pointer in: $(cat "$WORK/out")"; fi
 mv "$WORK/conf.saved" "$HOME/.wireguard/production.conf"
 
-# --- 2. No way to read the key: the tunnel has the old one and SSH from here is closed ------------
+# 2. No way to read the key: the tunnel has the old one and SSH from here is closed
 
 if run; then fail "2: ran without a server key"; elif grep -q -- '--server-key' "$WORK/out"; then
     pass "2: no server key anywhere, names --server-key"
 else fail "2: no hint in: $(cat "$WORK/out")"; fi
 if [ ! -e "$WORK/run/production.name" ]; then pass "2: the tunnel it brought up is down again"; else fail "2: left the tunnel up"; fi
 
-# --- 3. After a rebuild, with admin_cidrs open and a stray KUBECONFIG ------------------------------
+# 3. After a rebuild, with admin_cidrs open and a stray KUBECONFIG
 
 touch "$STATE/public-ssh-open"
 if KUBECONFIG="$WORK/stray" run; then pass "3: the rebuild run succeeds"; else fail "3: exit $?: $(cat "$WORK/out")"; fi
@@ -211,7 +211,7 @@ if [ "$(kubectl --kubeconfig "$HOME/.kube/config" config current-context)" = oth
 if cmp -s "$WORK/stray" "$WORK/stray.before"; then pass "3: stray KUBECONFIG untouched"; else fail "3: stray KUBECONFIG was written"; fi
 if grep -q 'production-k3s   Ready' "$WORK/out"; then pass "3: ends with get nodes"; else fail "3: no get nodes"; fi
 
-# --- 4. A second run changes nothing ----------------------------------------------------------------
+# 4. A second run changes nothing
 
 snapshot() { find "$HOME" -type f -exec cksum {} + | sort; }
 snapshot >"$WORK/before"
@@ -222,7 +222,7 @@ if cmp -s "$WORK/before" "$WORK/after"; then pass "4: no file changed"; else fai
 if [ "$(grep -c . "$STATE/wg-quick.log")" = "$ups_before" ]; then pass "4: tunnel not restarted"; else fail "4: wg-quick ran again"; fi
 if [ "$(grep -c 'unchanged' "$WORK/out")" = 7 ]; then pass "4: seven 'unchanged' lines"; else fail "4: output: $(cat "$WORK/out")"; fi
 
-# --- 5. --merge adds a context that is not there yet ------------------------------------------------
+# 5. --merge adds a context that is not there yet
 
 kubectl --kubeconfig "$HOME/.kube/config" config delete-context event-junkie-production >/dev/null
 kubectl --kubeconfig "$HOME/.kube/config" config delete-cluster event-junkie-production >/dev/null
@@ -230,20 +230,20 @@ kubectl --kubeconfig "$HOME/.kube/config" config delete-user event-junkie-produc
 if run && grep -q 'left as it is (--merge adds it)' "$WORK/out"; then pass "5: no entry, no --merge: left alone"; else fail "5: $(cat "$WORK/out")"; fi
 if run --merge && [ "$(ca "$HOME/.kube/config")" = CA-new ]; then pass "5: --merge adds it"; else fail "5: --merge: $(cat "$WORK/out")"; fi
 
-# --- 6. --server-key when nothing else can read it ---------------------------------------------------
+# 6. --server-key when nothing else can read it
 
 rm -f "$STATE/public-ssh-open"
 echo "THIRDKEY=" >"$STATE/server-key"
 if run --server-key THIRDKEY=; then pass "6: --server-key repairs a stale tunnel"; else fail "6: exit $?: $(cat "$WORK/out")"; fi
 if grep -q '^PublicKey  = THIRDKEY=$' "$HOME/.wireguard/production.conf"; then pass "6: key from the flag"; else fail "6: key not written"; fi
 
-# --- 7. A tunnel that is only down is brought up to read the key -----------------------------------
+# 7. A tunnel that is only down is brought up to read the key
 
 wg-quick down "$HOME/.wireguard/production.conf"
 if run; then pass "7: a down tunnel needs no --server-key"; else fail "7: exit $?: $(cat "$WORK/out")"; fi
 if grep -q 'server key: read over the tunnel' "$WORK/out"; then pass "7: key read over the tunnel"; else fail "7: $(cat "$WORK/out")"; fi
 
-# --- 8. The tunnel answers but SSH fails: the hint is the agent, not --server-key -------------------
+# 8. The tunnel answers but SSH fails: the hint is the agent, not --server-key
 
 wg-quick down "$HOME/.wireguard/production.conf"
 touch "$STATE/ssh-refused"
@@ -253,13 +253,13 @@ else fail "8: no hint in: $(cat "$WORK/out")"; fi
 if [ ! -e "$WORK/run/production.name" ]; then pass "8: the tunnel it brought up is down again"; else fail "8: left the tunnel up"; fi
 rm -f "$STATE/ssh-refused"
 
-# --- 9. --next: the first run needs the server key and the endpoint -------------------------------------
+# 9. --next: the first run needs the server key and the endpoint
 
 if run --next --endpoint 203.0.113.20; then fail "9: --next ran without --server-key"; elif grep -q -- '--server-key and --endpoint' "$WORK/out"; then
     pass "9: first --next run names --server-key"
 else fail "9: no hint in: $(cat "$WORK/out")"; fi
 
-# --- 10. --next beside a running tunnel: its own config, known_hosts and context ----------------------------
+# 10. --next beside a running tunnel: its own config, known_hosts and context
 
 wg-quick up "$HOME/.wireguard/production.conf"
 cp "$HOME/.ssh/known_hosts" "$WORK/known_hosts.before"

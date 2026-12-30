@@ -97,7 +97,7 @@ $output"
     fi
 }
 
-# --- Before 1.0.0 ----------------------------------------------------------------------------------
+# Before 1.0.0
 
 repo="$(fresh_repo v0.3.12)"
 commit "$repo" "fix(importer): read the date"
@@ -128,7 +128,7 @@ repo="$(fresh_repo v0.3.12)"
 commit "$repo" "FEAT(frontend): shout the type"
 assert_deserved "the type is matched case-insensitively, like label-pr.yml" 0.4.0 "$repo"
 
-# --- Only a product feat is a feat ----------------------------------------------------------------
+# Only a product feat is a feat
 
 repo="$(fresh_repo v0.3.12)"
 commit "$repo" "feat(ci): Nuclei runs behind ZAP"
@@ -148,7 +148,7 @@ repo="$(fresh_repo v0.3.12)"
 commit "$repo" "feat(deploy)!: the values key moves"
 assert_deserved "a breaking feat outside a product scope still breaks" 0.4.0 "$repo"
 
-# --- From 1.0.0 on ---------------------------------------------------------------------------------
+# From 1.0.0 on
 
 repo="$(fresh_repo v1.2.3)"
 commit "$repo" "feat(bff): add a field"
@@ -157,7 +157,7 @@ assert_deserved "a feat after 1.0.0 is a minor" 1.3.0 "$repo"
 commit "$repo" "feat(bff)!: remove the field"
 assert_deserved "a breaking change after 1.0.0 is a major" 2.0.0 "$repo"
 
-# --- The floor -------------------------------------------------------------------------------------
+# The floor
 
 repo="$(fresh_repo v0.3.12)"
 commit "$repo" "fix: one fix"
@@ -168,7 +168,7 @@ repo="$(fresh_repo v1.2.3)"
 commit "$repo" "feat!: break it"
 assert_deserved "the floor never lowers a major to a minor" 2.0.0 "$repo" --at-least minor
 
-# --- What counts as the last release ---------------------------------------------------------------
+# What counts as the last release
 
 repo="$(fresh_repo v0.3.12)"
 commit "$repo" "fix: on main"
@@ -198,7 +198,7 @@ git -C "$repo" init -q -b main
 git -C "$repo" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false commit -q --allow-empty -m "fix: untagged"
 assert_refuses "a history with no release tag is refused" "$repo" "no release tag"
 
-# --- What compute names a commit, without a file to read ------------------------------------------
+# What compute names a commit, without a file to read
 
 compute() {
     local dir="$1"
@@ -245,8 +245,6 @@ repo="$(mktemp -d "$WORK/repo.XXXXXX")"
 git -C "$repo" init -q -b main
 git -C "$repo" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false commit -q --allow-empty -m "fix: untagged"
 assert_compute "a history with no release tag builds as 0.0.0-local" 0.0.0-local "$repo" refs/heads/main abc1234cafe 20260814120000
-
-# ---------------------------------------------------------------------------------------------------
 
 if ((failures != 0)); then
     printf '\n%s\n' "$failures assertion(s) failed." >&2

@@ -9,7 +9,7 @@ templates:
   - configmap.yaml
 
 tests:
-  # --- Memory budget (#1766, #6979) --------------------------------------------------------------
+  # Memory budget (#1766, #6979)
   # Heap and Netty's buffers are both capped, so the native memory of a pod that runs for days fits.
   - it: caps the heap and the direct memory against the memory limit
     set:
@@ -30,7 +30,7 @@ tests:
           path: spec.template.spec.containers[0].resources.limits.memory
           value: "1Gi"
 
-  # --- Serving cached venue images (ADR-019) -----------------------------------------------------
+  # Serving cached venue images (ADR-019)
   # The switch a visitor sees: off, the API hands out the venue's URL; on, a path on our own origin (#792).
   - it: passes no storage configuration while it is not serving images
     set:
@@ -129,7 +129,7 @@ tests:
           path: "$.spec.template.spec.containers[0].env[*].name"
           pattern: "^APP_IMAGES_CACHE_SIZE$"
 
-  # --- Transactional mail (ADR-054) --------------------------------------------------------------
+  # Transactional mail (ADR-054)
   - it: passes no mail configuration without a mail Secret
     set:
       database.host: "10.0.1.2"
@@ -176,7 +176,7 @@ tests:
                 name: event-junkie-mail
                 key: password
 
-  # --- Web Push (ADR-055) ------------------------------------------------------------------------
+  # Web Push (ADR-055)
   - it: passes no VAPID keys without a push Secret
     set:
       database.host: "10.0.1.2"
@@ -219,7 +219,7 @@ tests:
                 name: event-junkie-push
                 key: APP_PUSH_VAPID_PUBLIC_KEY
 
-  # --- The BFF's own database role (ADR-053) ------------------------------------------------------
+  # The BFF's own database role (ADR-053)
   - it: shares the importer's database login while it has no Secret of its own
     set:
       database.host: "10.0.1.2"
@@ -266,7 +266,7 @@ tests:
                 name: events-bff-db
                 key: password
 
-  # --- Where a sign-in link points (ADR-053) ------------------------------------------------------
+  # Where a sign-in link points (ADR-053)
   - it: points sign-in links at this cluster's own host
     set:
       database.host: "10.0.1.2"

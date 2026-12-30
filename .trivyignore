@@ -21,7 +21,6 @@
 #   # <thing>; revisit when 25.0.5 ships. Not reachable from our code path: <why>.
 #   CVE-2026-00000
 #
-# ---------------------------------------------------------------------------------------------
 # WHAT THE LAST EIGHT ENTRIES TAUGHT, KEPT BECAUSE IT WILL HAPPEN AGAIN
 #
 # Between 2026-08-14 and 2026-08-17 this file held two, then eight, waivers — all for the Go
@@ -40,8 +39,6 @@
 # structural, and the question stops being "is this one reachable?" and becomes "why are we still
 # shipping the thing that generates them?". Re-making a true argument on a schedule someone else
 # sets is how a gate stops being read.
-# ---------------------------------------------------------------------------------------------
-# ---------------------------------------------------------------------------------------------
 #
 # 2026-11-05 — back to empty for the sixth time, and again by the mechanism every entry is required
 # to carry. Two waivers died in one digest bump: CVE-2026-116587 (go-jose 4.1.4, added 2026-10-29,
@@ -65,4 +62,3 @@
 # far ended with an upstream release within weeks. **The revisit date is the expiry.** A waiver that reaches
 # it with no imgproxy release carrying the fix triggers our own build of imgproxy on a current Go
 # toolchain, as a new issue. ADR-020's option B (Thumbnailator) is not the exit.
-# ---------------------------------------------------------------------------------------------

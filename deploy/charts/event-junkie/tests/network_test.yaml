@@ -188,7 +188,7 @@ tests:
           path: spec.podSelector.matchLabels["app.kubernetes.io/component"]
           value: importer
 
-  # --- The BFF's route off the cluster (ADR-019) -------------------------------------------------
+  # The BFF's route off the cluster (ADR-019)
   # Explicit values throughout: a case relying on a chart default fails the moment an environment
   # overrides it.
   - it: the BFF has no route off the cluster until it serves images
@@ -235,7 +235,7 @@ tests:
             - protocol: TCP
               port: 443
 
-  # --- The BFF's route to the SMTP relay (ADR-054) ------------------------------------------------
+  # The BFF's route to the SMTP relay (ADR-054)
   - it: the BFF has no route to a mail relay without a mail Secret
     set:
       database.host: "10.0.1.2"
@@ -272,7 +272,7 @@ tests:
             - protocol: TCP
               port: 587
 
-  # --- The BFF's route to the push services (ADR-055) ---------------------------------------------
+  # The BFF's route to the push services (ADR-055)
   - it: the BFF has no route to the push services without a push Secret
     set:
       database.host: "10.0.1.2"
@@ -340,7 +340,7 @@ tests:
       - hasDocuments:
           count: 0
 
-  # --- Response headers -------------------------------------------------------------------------
+  # Response headers
 
   - it: the security headers middleware sets the four it always sent, and none of the ones that are wrong to set
     set:
@@ -490,7 +490,7 @@ tests:
           path: spec.headers.contentTypeNosniff
           value: true
 
-  # --- Metrics scraping (#271) --------------------------------------------------------------------
+  # Metrics scraping (#271)
   # The rule that makes the meters reachable. Its absence is silent: the pods stay healthy, the
   # collector finds them, every scrape is refused.
   - it: allows the collector namespace to reach the management ports
@@ -538,7 +538,7 @@ tests:
       - notExists:
           path: spec.ingress[0].from[0].namespaceSelector
 
-  # --- The smoke hook's route to the ingress controller (#1697) ----------------------------------
+  # The smoke hook's route to the ingress controller (#1697)
   # Egress only: the return half, Traefik into the two workloads, is `-allow-ingress-controller` and
   # exists whether or not the hook does. The pod ports, because policy sees the packet after DNAT.
   - it: the smoke hook reaches the ingress controller on its container ports and nothing else

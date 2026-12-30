@@ -87,7 +87,7 @@ $actual" ;;
 
 printf 'release-highlights.sh\n'
 
-# --- What reaches the summary, and what does not -----------------------------------------------
+# What reaches the summary, and what does not
 repo="$(fresh_repo)"
 commit "$repo" "feat(frontend): add a compact view that hides the posters"
 commit "$repo" "fix(importer): keep a descriptor on a three-letter initialism"
@@ -109,7 +109,7 @@ assert_lacks "CI work is left out" "actionlint" "$out"
 assert_lacks "a feat outside a product scope is left out, whatever its type says" "Nuclei" "$out"
 assert_contains "the counts read in order" "**1 feature · 1 fix** since v1.0.0." "$out"
 
-# --- A breaking change comes first and says so --------------------------------------------------
+# A breaking change comes first and says so
 repo="$(fresh_repo)"
 commit "$repo" "feat(frontend): add a compact view"
 commit "$repo" "feat(bff)!: drop the legacy events endpoint"
@@ -122,14 +122,14 @@ first="$(printf '%s' "$out" | grep '^- ' | head -1)"
 assert_contains "breaking changes are listed first" "**Breaking:**" "$first"
 assert_contains "breaking changes are counted" "2 breaking changes" "$out"
 
-# --- A new venue importer is counted as an event source -----------------------------------------
+# A new venue importer is counted as an event source
 repo="$(fresh_repo)"
 commit "$repo" "feat(importer): import ROSA from its flight payload"
 out="$(highlights "$repo")"
 
 assert_contains "an importer feature counts as an event source" "**1 new event source** since v1.0.0." "$out"
 
-# --- The cap, and the empty case ----------------------------------------------------------------
+# The cap, and the empty case
 repo="$(fresh_repo)"
 for index in 1 2 3 4 5 6 7; do commit "$repo" "feat(frontend): feature $index"; done
 out="$(highlights "$repo")"

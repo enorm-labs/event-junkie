@@ -87,7 +87,7 @@ resolve_environments() {
     printf '%s\n' "$wanted"
 }
 
-# --- The inventory ------------------------------------------------------------------------------
+# The inventory
 #
 # Every line is emitted as `sort-key<TAB>text` and sorted on the key alone, with `sort -s` keeping a
 # multi-line resource's own lines in the order yq produced them. The key is `Kind/name`, so kinds
@@ -173,7 +173,7 @@ inventory() {
     rm -f "$rendered"
 }
 
-# --- The verbs ----------------------------------------------------------------------------------
+# The verbs
 
 verb_inventory() {
     local env
@@ -249,7 +249,7 @@ verb_render() {
     printf '\nThese are scratch files. The committed artifact is docs/architecture/*.inventory.txt.\n'
 }
 
-# --- Dispatch -----------------------------------------------------------------------------------
+# Dispatch
 
 verb="${1:-}"
 shift || true

@@ -230,7 +230,7 @@ class ImageDerivativeServiceTest {
             coVerify(exactly = 0) { client.render("abc123", 192, "jpg") }
         }
 
-    // --- a 404: a missing original, or not (#5707) ---------------------------------------------
+    // a 404: a missing original, or not (#5707)
 
     @Test
     fun `a 404 with the original in the bucket stays a refusal and changes no row`() =

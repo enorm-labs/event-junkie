@@ -33,8 +33,6 @@ class EventControllerTest : BaseControllerTest() {
             .returnResult()
             .responseBody!!
 
-    // -- Helper methods for events --
-
     private fun putEvent(
         id: Long,
         request: EventRequest
@@ -47,8 +45,6 @@ class EventControllerTest : BaseControllerTest() {
             .expectStatus()
             .isOk
     }
-
-    // -- Helper methods for the importer-owned lineup columns (#3026) --
 
     private data class DerivedColumns(
         val titleDerived: Boolean,

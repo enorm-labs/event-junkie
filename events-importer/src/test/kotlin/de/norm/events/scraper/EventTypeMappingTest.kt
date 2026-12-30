@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Test
 
 // Focused tests for EventTypeMapping — one test per behaviour.
 class EventTypeMappingTest {
-    // --- mapEventType ---
-
     @Test
     fun `mapEventType maps base German and English labels`() {
         mapEventType("Konzert") shouldBe "CONCERT"
@@ -68,8 +66,6 @@ class EventTypeMappingTest {
         inferConcertVenueType("The Divine Comedy") shouldBe "CONCERT"
         inferConcertVenueType("Stand Up - Tribute Night") shouldBe "CONCERT"
     }
-
-    // --- inferConcertVenueType ---
 
     @Test
     fun `inferConcertVenueType defaults a plain artist title to CONCERT`() {
@@ -201,8 +197,6 @@ class EventTypeMappingTest {
         inferConcertVenueType("ALKINOOS IOANNIDIS") shouldBe "CONCERT"
     }
 
-    // --- isScreeningTitle ---
-
     @Test
     fun `isScreeningTitle detects football public-viewings and cinema nights`() {
         isScreeningTitle("11FREUNDE WM-QUARTIER") shouldBe true
@@ -319,8 +313,6 @@ class EventTypeMappingTest {
         inferConcertVenueType("The Brave") shouldBe "CONCERT"
     }
 
-    // --- classifyByGenreKeyword ---
-
     @Test
     fun `classifyByGenreKeyword recovers reading exhibition and screening format cues`() {
         classifyByGenreKeyword("Lesung") shouldBe "READING"
@@ -342,8 +334,6 @@ class EventTypeMappingTest {
         classifyByGenreKeyword("Musikkabarett & Lesung") shouldBe "READING"
         classifyByGenreKeyword("Lesung & Gespräch") shouldBe "READING"
     }
-
-    // --- refineConcertVenueType ---
 
     @Test
     fun `refineConcertVenueType defaults an unclassified event to CONCERT`() {
@@ -377,8 +367,6 @@ class EventTypeMappingTest {
         inferUnmarkedTitleType("OFF BEAT: SUMMER SESSIONS") shouldBe "OTHER"
         inferUnmarkedTitleType("DAS LUNSENTRIO") shouldBe "OTHER"
     }
-
-    // --- inferVenueFormatType ---
 
     // The two houses' own format vocabularies, copied so this test does not reach into a scraper.
     private val colosseumFormats =
@@ -421,8 +409,6 @@ class EventTypeMappingTest {
         inferVenueFormatType("Das Betreute Singen September", null, colosseumFormats) shouldBe "OTHER"
         inferVenueFormatType("Das Betreute Singen September", null, emptyMap()) shouldBe "OTHER"
     }
-
-    // --- isFestivalTitle ---
 
     @Test
     fun `isFestivalTitle matches word-anchored festival and festival-ticket markers`() {

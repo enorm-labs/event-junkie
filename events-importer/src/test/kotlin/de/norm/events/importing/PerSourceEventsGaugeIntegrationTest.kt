@@ -174,7 +174,7 @@ class PerSourceEventsGaugeIntegrationTest : BaseControllerTest() {
 
     private fun lastEventCount(source: String) = registry.find("importer.source.last_event_count").tag("source", source).gauge()
 
-    // --- seeding ---------------------------------------------------------------------------------
+    // seeding
     //
     // Raw SQL rather than the repositories, for the reason DataQualityReportIntegrationTest gives:
     // seeding through the mapping layer this test is meant to verify would let one bug hide another.

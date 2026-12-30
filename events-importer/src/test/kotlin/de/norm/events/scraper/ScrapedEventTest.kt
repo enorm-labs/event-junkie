@@ -29,8 +29,6 @@ import java.time.ZoneOffset
  * [EventFieldMappingTest]; here we only assert the mapping actually wires it in.
  */
 class ScrapedEventTest {
-    // --- withGapsFrom ---
-
     private val listingRow =
         ScrapedEvent(
             title = "Listing title",
@@ -666,7 +664,7 @@ class ScrapedEventTest {
                 "a few years before the fall of the Berlin Wall."
     }
 
-    // --- the end (ADR-029) ---
+    // the end (ADR-029)
 
     @Test
     fun `toEventEntity passes a stated end through and leaves it empty otherwise`() {
@@ -751,7 +749,7 @@ class ScrapedEventTest {
         all.dropPastEvents(saturdayAt(7)) {} shouldBe emptyList()
     }
 
-    // --- collapseExhibitionRuns (ADR-029, #337) ---
+    // collapseExhibitionRuns (ADR-029, #337)
 
     private fun day(
         date: LocalDate,

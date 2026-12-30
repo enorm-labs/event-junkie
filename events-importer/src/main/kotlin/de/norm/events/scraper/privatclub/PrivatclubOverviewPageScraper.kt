@@ -192,7 +192,7 @@ class PrivatclubOverviewPageScraper(
         )
     }
 
-    // -- JSON-LD parsing --------------------------------------------------
+    // JSON-LD parsing
 
     /**
      * Reads the schema.org `MusicEvent` from the sibling JSON-LD script: `startDate`
@@ -230,7 +230,7 @@ class PrivatclubOverviewPageScraper(
             .mapNotNull { it.stringOrNull("url") }
             .firstOrNull { it.startsWith("http") }
 
-    // -- HTML fallback parsers --------------------------------------------
+    // HTML fallback parsers
 
     /**
      * Event slug from the URL path via [URI], so scheme, host and port do not matter.

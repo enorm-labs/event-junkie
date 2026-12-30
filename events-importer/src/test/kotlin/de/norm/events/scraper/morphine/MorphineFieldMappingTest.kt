@@ -14,8 +14,6 @@ import java.time.LocalTime
  * pricing, and which price is too ambiguous to store.
  */
 class MorphineFieldMappingTest {
-    // --- stripFormatTail ---
-
     @Test
     fun `strips the Live Recording billing tail from a derived artist name`() {
         stripFormatTail("Invisible Weather - Live Recording") shouldBe "Invisible Weather"
@@ -85,8 +83,6 @@ class MorphineFieldMappingTest {
     fun `keeps the input when stripping would leave nothing`() {
         stripFormatTail("Live Recording") shouldBe "Live Recording"
     }
-
-    // --- parseDayLineDate ---
 
     // #1674 — the four shapes the venue writes on a set line beside a bare name.
     @Test
@@ -198,8 +194,6 @@ class MorphineFieldMappingTest {
         parseDayLineDate(null) shouldBe null
     }
 
-    // --- parseDayLineDoors ---
-
     @Test
     fun `reads the door time out of the day header line`() {
         parseDayLineDoors("Friday, 07.08.26, door  20:00") shouldBe LocalTime.of(20, 0)
@@ -211,8 +205,6 @@ class MorphineFieldMappingTest {
         parseDayLineDoors("Friday, 07.08.26, Einlass 20:00") shouldBe null
         parseDayLineDoors(null) shouldBe null
     }
-
-    // --- parseProgrammeStart ---
 
     @Test
     fun `reads the start the line under the doors labels with the format`() {
@@ -236,8 +228,6 @@ class MorphineFieldMappingTest {
         parseProgrammeStart(listOf("Listening session: 19:30")) shouldBe null
         parseProgrammeStart(emptyList()) shouldBe null
     }
-
-    // --- readPriceNote ---
 
     @Test
     fun `keeps a pricing line verbatim`() {
@@ -267,8 +257,6 @@ class MorphineFieldMappingTest {
         readPriceNote(null) shouldBe null
     }
 
-    // --- parseDoorPrice ---
-
     @Test
     fun `reads a note that states exactly one amount`() {
         parseDoorPrice("10 Euro At The Door") shouldBe BigDecimal("10")
@@ -292,8 +280,6 @@ class MorphineFieldMappingTest {
         parseDoorPrice("  ") shouldBe null
         parseDoorPrice(null) shouldBe null
     }
-
-    // --- parseAdvanceAndDoor ---
 
     @Test
     fun `reads two labelled figures in either order, whatever the case or the decimal mark`() {

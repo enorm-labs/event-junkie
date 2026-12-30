@@ -132,7 +132,7 @@ class ImageMetricsIntegrationTest : BaseControllerTest() {
             .gauge()!!
             .value()
 
-    // --- seeding ---------------------------------------------------------------------------------
+    // seeding
     //
     // Raw SQL rather than the repositories, as PerSourceEventsGaugeIntegrationTest does it: seeding
     // through the mapping layer under test would let one bug hide another.

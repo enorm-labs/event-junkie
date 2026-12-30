@@ -59,7 +59,7 @@ resource "minio_s3_bucket_lifecycle" "o2" {
   }
 }
 
-# --- the wal-g backup bucket, and the rule the privacy notice rests on ---------------------------
+# the wal-g backup bucket, and the rule the privacy notice rests on
 
 # Adopted, not created, as `-o2` above; the same rules about the `import` block apply.
 import {
@@ -114,7 +114,7 @@ resource "minio_s3_bucket_lifecycle" "backups" {
   }
 }
 
-# --- the cached venue image bucket, and the one that must never expire ----------------------------
+# the cached venue image bucket, and the one that must never expire
 
 # Created, not adopted: this bucket has never existed, so there is nothing to take over.
 resource "minio_s3_bucket" "images" {
@@ -135,7 +135,7 @@ resource "minio_s3_bucket" "images" {
 # staging computes the same key as production, so a sweep asking its own database about every key
 # would delete the other environment's objects.
 
-# --- the one public bucket: photographs we took ourselves -----------------------------------------
+# the one public bucket: photographs we took ourselves
 
 # Public, and the only bucket here that is. ADR-028 declined to open `-images` instead: "private
 # because third-party" must not be widened to cover material that is ours, so the different rule
