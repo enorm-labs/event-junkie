@@ -802,7 +802,7 @@ scripts/version.sh last       # 0.3.0 — the newest release tag reachable from 
 scripts/version.sh base       # 0.3.1 — the number the commits since it earn (a patch when nothing landed)
 scripts/version.sh compute    # 0.3.1-snapshot.20260814122042.g33fd32g on a branch; 0.3.1 from the tag v0.3.1
 scripts/version.sh deserved   # 0.4.0, with the commits that decided it on stderr; refuses a tree with nothing to release
-scripts/version-test.sh       # fails if snapshot versions stop ordering — needs helm
+scripts/version-test.sh       # fails if snapshot versions stop ordering — needs helm and the release tags
 scripts/version-deserved-test.sh   # asserts the rule, and what compute names a commit, against fabricated histories
 ```
 

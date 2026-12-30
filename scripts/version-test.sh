@@ -13,7 +13,8 @@
 #
 # Usage: scripts/version-test.sh [chart-dir]
 #
-# Requires: helm, yq, git. Reaches no network and writes only under a temp dir it removes.
+# Requires: helm, yq, and git with the full history and the release tags. Reaches no network and
+# writes only under a temp dir it removes.
 
 set -euo pipefail
 
@@ -62,6 +63,13 @@ assert_eq() {
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+
+# Without a release tag `compute` prints 0.0.0-local for every fixture, and the ordering assertion
+# then fails as if `main` were broken (#7758). Exit 2, so a refusal is not read as a failed assertion.
+if [[ "$("$VERSION_SH" compute refs/heads/main "$(git -C "$REPO_ROOT" rev-parse HEAD)")" == 0.0.0-local ]]; then
+    printf '%s\n' "version-test.sh: no release tag in reach (a shallow clone?); run 'git fetch --unshallow --tags' first" >&2
+    exit 2
+fi
 
 # ---------------------------------------------------------------------------------------------
 # The resolver
