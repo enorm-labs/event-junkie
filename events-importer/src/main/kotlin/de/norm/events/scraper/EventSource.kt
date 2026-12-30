@@ -64,6 +64,9 @@ enum class EventSource {
     /** Ballhaus Ost – the free scene's stage for theatre, performance and music theatre in a 1907 Prenzlauer Berg assembly hall. */
     BALLHAUS_OST,
 
+    /** Ballhaus Spandau – a disco on Dorfstraße in Spandau, open on Fridays and Saturdays with 80s, 90s, rock and Schlager nights. */
+    BALLHAUS_SPANDAU,
+
     /** Ballhaus Wedding Berlin – an 1899 back-courtyard ballroom with concerts, dance socials, slams, improv and variety evenings. */
     BALLHAUS_WEDDING,
 
