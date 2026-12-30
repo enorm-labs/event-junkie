@@ -47,6 +47,10 @@ Find the line that looks like your screen, and jump.
 | A nightly workflow did not run                                                    | [A nightly workflow did not run](#a-nightly-workflow-did-not-run)                                 |
 | `npm warn EBADENGINE`                                                             | [npm warns about the engine](#npm-warns-about-the-engine)                                         |
 | A Playwright test fails against a fix that is in the file                         | [Playwright tests the wrong checkout](#playwright-tests-the-wrong-checkout)                       |
+| e2e specs the change never touched fail on `Content-Security-Policy`              | [e2e tests read a live BFF](#e2e-tests-read-a-live-bff)                                           |
+| A backend flow class fails at `/auth/csrf` with a 404 or an NPE                   | [A test drew a port that is in use](#a-test-drew-a-port-that-is-in-use)                           |
+| `ej.sh status` shows pods not ready                                               | [Pods are not ready](#pods-are-not-ready)                                                         |
+| The admin API has an `imageUrl` and the site shows no image                       | [The image was refused](#the-image-was-refused)                                                   |
 | `NoClassDefFoundError` in packages the change never touched                       | [Gradle loses classes](#gradle-loses-classes)                                                     |
 | `gh` says `API rate limit exceeded` and `gh api rate_limit` shows thousands left  | [gh refuses writes](#gh-refuses-writes)                                                           |
 
@@ -374,6 +378,45 @@ Redirect its output and detach it. Then open the page from a Playwright script t
 about 10 seconds, because Vite optimises the dependencies.
 
 **Why:** [WORKTREES.md §4](../WORKTREES.md#4-take-turns-on-the-stack).
+
+## e2e tests read a live BFF
+
+**Check:** `lsof -nP -iTCP:8080 -sTCP:LISTEN`. `CI=1 npm run test:e2e` serves `vite preview`, which keeps the dev proxy. So every `/api` call a spec
+does not mock goes to port 8080. A BFF from another checkout there fills the pages with real data. Venue images from other hosts then break the
+preview's `img-src 'self'`.
+
+**Fix:** Ask the operator to stop the other BFF, then run the suite again. Do not kill the other session's process.
+
+**Why:** `events-frontend/vite.config.ts` (`server.proxy`), and [WORKTREES.md §4](../WORKTREES.md#4-take-turns-on-the-stack).
+
+## A test drew a port that is in use
+
+**Check:** `lsof -nP -iTCP:<port> -sTCP:LISTEN` for the port in the failed URL. Another local process can hold the random port the test context drew.
+Then every case of the class fails with a 404 from `/api/auth/csrf`, or with a `NullPointerException` at the CSRF cookie in `@BeforeEach`.
+
+**Fix:** Run only those classes again. They draw a new port. Do not kill the other process.
+
+**Why:** [testing.instructions.md](../../.github/instructions/testing.instructions.md) § Backend.
+
+## Pods are not ready
+
+**Check:** `kubectl --context event-junkie-<env> -n event-junkie get pods` and read the `AGE` column, then the warning events. Young pods mean a
+rollout is in progress. Probes refused before the port opened, a 503 from the importer and an HPA without CPU metrics are startup warnings. The
+HelmRelease is in `flux-system`, not `event-junkie`.
+
+**Fix:** Wait some minutes, then read the pods again. Look further only if a pod keeps restarting, or stays not ready after the rollout.
+
+**Why:** [CLUSTER_ACCESS.md](CLUSTER_ACCESS.md).
+
+## The image was refused
+
+**Check:** `curl -sI` the stored `imageUrl` with the project's `USER_AGENT`, and compare `Content-Length` with `app.images.max-bytes`. The
+refusal log line names only the host, so a log search for the URL finds nothing. Then read `cached_image.failure_reason` on the cluster.
+
+**Fix:** An image that is too large usually has a smaller copy on the venue's page. Examples are a Drupal style, a Wix `/v1/fit/` or a PocketBase
+`?thumb=`. Read that URL from the page. Do not build it.
+
+**Why:** the importer's `ImageFetcher` and the BFF's `CachedImageGate` (#7263, #7292).
 
 ## Gradle loses classes
 

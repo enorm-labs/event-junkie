@@ -9,10 +9,16 @@ What is encrypted into git and restored by Flux, what stays hand-made and why, a
 - **Only `github-dispatch` cannot be regenerated.** Everything else comes back from the Keychain, a local file, or an `ALTER ROLE`.
 - **A rebuild silently loses every hand-made one**, and the cluster comes back looking healthy. §8b is the same shape.
 - **`sops-age` is the whole recovery story.** The repository without it is noise.
+- **Set `SOPS_AGE_KEY_FILE` in the same call as `sops`.** The key is `~/.config/sops/age/event-junkie.txt`. A default `keys.txt` can hold another key,
+  and then sops fails with `identity did not match any of the recipients`.
+- **A new key in an encrypted Secret goes in with `sops set`.** Flux applies it a few minutes after the merge. The importer and the BFF read it only at
+  start, so the operator restarts them.
 
 ```sh
 scripts/cluster-secrets.sh staging --check                    # every hand-made key against the Keychain, by length
+export SOPS_AGE_KEY_FILE=~/.config/sops/age/event-junkie.txt
 sops -d deploy/clusters/staging/secrets/events-db.yaml | head  # can I still decrypt?
+sops set deploy/clusters/staging/secrets/events-db.yaml '["data"]["KEY"]' '"<base64>"'  # one key, no editor, other ciphertext unchanged
 flux --context event-junkie-staging get helmreleases -A       # a missing credential fails the release, by design
 ```
 

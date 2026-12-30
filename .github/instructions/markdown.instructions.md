@@ -22,6 +22,8 @@ paths:
       this — do not "simplify" it to `oxfmt`.
     - **oxfmt reads `.editorconfig`.** The `[*] indent_size = 4` is what gives nested list items their four-space indent. A scratch directory does not
       reproduce this repository's formatting unless `.editorconfig` is copied into it — check that before concluding two oxfmt versions disagree.
+    - **Fit a new table cell to its column.** A cell wider than its column makes oxfmt realign every row of the table: a one-row change in
+      `scripts/README.md` became a 182-line diff that conflicts with every other PR touching the table (#7765). Shorten the wording, not the padding.
     - **Write mode runs it twice**, because a table nested under a list item is skipped on the first pass. This file is the one that exhibits it. **Permanent
       and intended** — Prettier behaves identically and oxfmt tracks Prettier, so upstream closed it as _not planned_; do not try to drop the second run on a
       version bump. See [DEVELOPMENT.md](../../docs/DEVELOPMENT.md) §Markdown formatting.

@@ -147,6 +147,9 @@ The verdict also sets the outcome the reporter reads under the bell: `fixed` whe
 reporter cannot see, such as "the venue lists it this way". One or two sentences in the note's language, at most 500 characters. Never a name, an
 address or another reporter's words.
 
+- **Read the act's own profile before a verdict on how it spells its name.** Venue billings mislead: three of four billed "oulcan" in lower case, and
+  the act's own Instagram reads "Oulcan". Read Instagram in the operator's Chrome, because a fetch gets only the login wall. Confirm it is the same act
+  by its city, collective or gigs. A resolved report cannot be reopened, so a wrong `unchanged` stays wrong.
 - **Read `docs/EVENT_SCOPE.md` before you clean a title or an artist.** An event that should not be listed needs no nicer title.
 - **Read the knowledge note before a verdict on a ticket or a promoter.** A sold-out, cancelled or moved show, a presale or box-office price:
   [`industry-ticketing.md`](../../../docs/knowledge/industry-ticketing.md). A promoter against the venue, or a promoter's kind:
@@ -186,6 +189,11 @@ shared helper, the same shape at other venues. The BFF caps a page at 100 rows a
 5. **A migration only for stored rows the next import cannot reach.** An import re-syncs an upcoming event's fields and line-up, so a future event needs
    none. A past event is never imported again: its wrong artist links move in a migration, in the shape of the latest `V*__repair_artist_cleanup_*.sql`.
    An artist row left with no events stays; say so in the PR.
+6. **Name each row the fix drops that the next import will not remove.** The stale cleanup reaches only rows up to the source's last scraped date. A
+   dropped row dated after it stays (WABE 22272, the source's last event). Propose an admin `DELETE /api/admin/events/<id>` for it as an
+   `## After deploy` step, after its report is resolved. A fix that changes the `sourceId` shape also trips the collapse guard
+   (`COLLAPSE_ACCEPTED_AFTER`): the old-key rows stay until the third import in a row that misses them. Compare with staging's fresh import, then
+   propose two more forced imports.
 
 ## Step 5 — Gate
 
