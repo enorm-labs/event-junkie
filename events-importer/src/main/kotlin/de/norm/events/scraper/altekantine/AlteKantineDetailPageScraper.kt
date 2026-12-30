@@ -32,6 +32,9 @@ import java.time.Clock
  * The blurb stays plain on purpose (#6023): its only bold is whole notice lines, as
  * `**Aufgrund der großen Nachfrage empfehlen wir euch Tische zu reservieren.**`.
  *
+ * A night sold through a shop ends its blurb with a paragraph that is only a link, labelled
+ * `Tickets hier` or misspelt `TICKTES hier`. That link is the ticket URL, and the paragraph leaves the description.
+ *
  * @see AlteKantineOverviewPageScraper for overview parsing (discovery, date, fallback).
  * @see AlteKantineWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://alte-kantine.eu/?p=12371">Example detail page</a>
@@ -73,6 +76,7 @@ class AlteKantineDetailPageScraper(
             eventDate = parseAlteKantineDate(detailField(content, "Wann"), clock) ?: UNRESOLVED_EVENT_DATE,
             startTime = parseAlteKantineTime(detailField(content, "Beginn")),
             imageUrl = content.imgSrcAt("img.vc_single_image-img"),
+            ticketUrl = blurbParagraphs(content).firstNotNullOfOrNull(::ticketLink),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.ALTE_KANTINE.sourceIdPrefix}$postId",
             // A clean numeric door price maps to the box office; otherwise the raw label is a note
@@ -181,14 +185,29 @@ private fun detailField(
         }?.ownText()
         ?.blankToNull()
 
-/**
- * The blurb paragraphs from `.line-height-28` joined, minus the `p.p1` line that echoes the
- * title; `null` when absent or empty.
- */
-private fun parseDescription(content: Element): String? =
+/** The blurb's paragraphs in `.line-height-28`, minus the `p.p1` line that echoes the title. */
+private fun blurbParagraphs(content: Element): List<Element> =
     content
         .selectFirst("div.line-height-28")
         ?.select("p")
         ?.filterNot { it.hasClass("p1") }
-        ?.joinToString("\n\n") { it.text().trim() }
+        .orEmpty()
+
+/** The blurb paragraphs joined, minus the ticket-link paragraph; `null` when absent or empty. */
+private fun parseDescription(content: Element): String? =
+    blurbParagraphs(content)
+        .filter { ticketLink(it) == null }
+        .joinToString("\n\n") { it.text().trim() }
+        .blankToNull()
+
+/** The URL of a paragraph that holds nothing but one link with a ticket label, or `null`. */
+private fun ticketLink(paragraph: Element): String? {
+    val link = paragraph.children().singleOrNull()?.takeIf { it.tagName() == "a" } ?: return null
+    return link
+        .absUrl("href")
+        .takeIf { link.text().trim() == paragraph.text().trim() && TICKET_LABEL.containsMatchIn(link.text()) }
         ?.blankToNull()
+}
+
+/** `Tickets`, and the venue's misspelling `TICKTES`, at the head of a link's text. */
+private val TICKET_LABEL = Regex("""^\s*tic?k(?:et|te)s?\b""", RegexOption.IGNORE_CASE)

@@ -67,7 +67,11 @@ val ALTE_KANTINE_LIMITATIONS =
             "the series nights leave the DJ field empty, and the reading series names its stages, not its readers",
             verified = "2026-11-15"
         ),
-        AcceptedLimitation(LimitedAspect.TICKET_URL, "the night states a door price, and the venue sells no tickets online", verified = "2026-10-19"),
+        AcceptedLimitation(
+            LimitedAspect.TICKET_URL,
+            "most nights state only a door price, and only a night another house sells links a shop at the end of its text",
+            verified = "2026-12-30"
+        ),
         AcceptedLimitation(
             LimitedAspect.PRICE,
             "some nights leave the Eintritt field empty (\"Eintritt: €\"), so no figure is published",
