@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { LOCALES } from '@/i18n/locales'
-import { DETAIL_SITEMAPS, INDEXABLE_PATHS, WEEKS_SITEMAP } from '@/lib/seo'
+import { DETAIL_SITEMAPS, EVENTS_SITEMAP_PARTS, INDEXABLE_PATHS, WEEKS_SITEMAP } from '@/lib/seo'
 import {
   ENTITY_KINDS,
   matchDetailRoute,
@@ -193,9 +193,12 @@ describe('the nginx location that proxies to the injector', () => {
 })
 
 describe('matchSitemap', () => {
-  it('recognises the sitemap the index names for each family', () => {
-    // The index, nginx and the BFF all list these four; a fifth family needs every one of them.
-    expect(DETAIL_SITEMAPS.map((path) => matchSitemap(path))).toEqual([...ENTITY_KINDS])
+  it('recognises the sitemap the index names for each family, and each part of the events one', () => {
+    // The index, nginx and the BFF all list these; a fifth family needs every one of them.
+    expect(DETAIL_SITEMAPS.map((path) => matchSitemap(path))).toEqual([
+      ...EVENTS_SITEMAP_PARTS.map((part) => `events-${part}`),
+      ...ENTITY_KINDS.filter((kind) => kind !== 'events'),
+    ])
   })
 
   it('refuses anything else, the static pages sitemap included', () => {
@@ -203,8 +206,12 @@ describe('matchSitemap', () => {
       '/sitemap.xml',
       '/sitemap-pages.xml',
       '/sitemap-genres.xml',
-      '/sitemap-events.xml/x',
-      '/en/sitemap-events.xml',
+      '/sitemap-events.xml',
+      '/sitemap-events-1.xml',
+      '/sitemap-events-13.xml',
+      '/sitemap-events-00.xml',
+      '/sitemap-events-01.xml/x',
+      '/en/sitemap-events-01.xml',
     ]
     expect(paths.map((path) => [path, matchSitemap(path)])).toEqual(
       paths.map((path) => [path, null]),
@@ -219,7 +226,22 @@ describe('matchSitemap', () => {
     expect(source).toBeTruthy()
     const nginx = new RegExp(source ?? '(?!)')
     expect([...DETAIL_SITEMAPS, WEEKS_SITEMAP].filter((path) => !nginx.test(path))).toEqual([])
-    expect(['/sitemap.xml', '/sitemap-pages.xml'].filter((path) => nginx.test(path))).toEqual([])
+    expect(
+      [
+        '/sitemap.xml',
+        '/sitemap-pages.xml',
+        '/sitemap-events.xml',
+        '/sitemap-events-13.xml',
+        '/sitemap-events-1.xml',
+      ].filter((path) => nginx.test(path)),
+    ).toEqual([])
+  })
+
+  it('sends the unsplit events sitemap to the index, with a relative location', () => {
+    const conf = readFileSync(resolve(process.cwd(), 'docker/nginx.conf'), 'utf8')
+    expect(conf).toMatch(
+      /location = \/sitemap-events\.xml \{\s*absolute_redirect off;\s*return 301 \/sitemap\.xml;\s*\}/,
+    )
   })
 })
 

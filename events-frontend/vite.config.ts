@@ -75,10 +75,10 @@ export default defineConfig({
         changeOrigin: true,
       },
       // The detail sitemaps, which nginx sends through the injector on a cluster (#367).
-      '^/sitemap-(events|venues|artists|promoters)\\.xml$': {
+      '^/sitemap-(events-(0[1-9]|1[0-2]|later)|venues|artists|promoters)\\.xml$': {
         target: 'http://localhost:8080',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/sitemap-(\w+)\.xml$/, '/api/sitemaps/$1.xml'),
+        rewrite: (path) => path.replace(/^\/sitemap-([\w-]+)\.xml$/, '/api/sitemaps/$1.xml'),
       },
       // The RSS feed, which nginx sends through the injector on a cluster (#368). The query stays.
       '^/feed\\.xml': {

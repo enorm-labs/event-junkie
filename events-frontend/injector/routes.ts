@@ -3,7 +3,13 @@
 import { type Locale, LOCALES } from '../src/i18n/locales.ts'
 import { todayIso } from '../src/lib/format.ts'
 import { type IsoWeek, isoWeekOf, parseIsoWeek } from '../src/lib/isoWeek.ts'
-import { CALENDAR_PATH, FEED_PATH, INDEXABLE_PATHS, WEEKS_SITEMAP } from '../src/lib/seo.ts'
+import {
+  CALENDAR_PATH,
+  DETAIL_SITEMAPS,
+  FEED_PATH,
+  INDEXABLE_PATHS,
+  WEEKS_SITEMAP,
+} from '../src/lib/seo.ts'
 import type { StaticPath } from '../src/lib/staticPages.ts'
 import { weekPath } from '../src/lib/weekPage.ts'
 
@@ -112,16 +118,15 @@ export function matchWeeksSitemap(url: string): boolean {
   return (url.split('#')[0]?.split('?')[0] ?? '') === WEEKS_SITEMAP
 }
 
-const SITEMAP = new RegExp(`^/sitemap-(${ENTITY_KINDS.join('|')})\\.xml$`)
-
 /**
- * The detail sitemap a request is for (#367), or `null`. The kind comes from {@link ENTITY_KINDS}
- * and never from the request, so nothing the client sent reaches the BFF path.
+ * The detail sitemap a request is for (#367), as the BFF names it (`venues`, `events-03`), or
+ * `null`. The name comes from {@link DETAIL_SITEMAPS} and never from the request, so nothing the
+ * client sent reaches the BFF path.
  */
-export function matchSitemap(url: string): EntityKind | null {
+export function matchSitemap(url: string): string | null {
   const pathname = url.split('#')[0]?.split('?')[0] ?? ''
-  const kind = SITEMAP.exec(pathname)?.[1]
-  return ENTITY_KINDS.find((candidate) => candidate === kind) ?? null
+  const path = DETAIL_SITEMAPS.find((candidate) => candidate === pathname)
+  return path ? path.slice('/sitemap-'.length, -'.xml'.length) : null
 }
 
 /**

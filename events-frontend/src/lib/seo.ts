@@ -185,11 +185,22 @@ const escapeXml = (value: string) =>
   )
 
 /**
- * The detail sitemaps (#367), one per route family. The BFF renders them, and nginx serves them at
- * the root through the injector, because a sitemap only vouches for URLs under its own directory.
+ * The parts of the events sitemap (#7727), one per calendar month over the next twelve and one for
+ * later, because one file would pass Google's 50,000 URLs. The names never change, so this index
+ * stays a build file. The BFF's `EventsSitemapPart` holds the same list.
+ */
+export const EVENTS_SITEMAP_PARTS = [
+  ...Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0')),
+  'later',
+] as const
+
+/**
+ * The detail sitemaps (#367), one per route family and the events one in parts. The BFF renders
+ * them, and nginx serves them at the root through the injector, because a sitemap only vouches for
+ * URLs under its own directory.
  */
 export const DETAIL_SITEMAPS = [
-  '/sitemap-events.xml',
+  ...EVENTS_SITEMAP_PARTS.map((part) => `/sitemap-events-${part}.xml`),
   '/sitemap-venues.xml',
   '/sitemap-artists.xml',
   '/sitemap-promoters.xml',
@@ -336,8 +347,13 @@ export function llmsTxt(): string {
     link('Pages', PAGES_SITEMAP, 'the static pages'),
     link('Weeks', WEEKS_SITEMAP, 'this week and the next four, day by day'),
     ...DETAIL_SITEMAPS.map((path) => {
-      const kind = path.slice('/sitemap-'.length, -'.xml'.length)
-      return link(kind[0]!.toUpperCase() + kind.slice(1), path, 'one URL per page and language')
+      const [kind, part] = path.slice('/sitemap-'.length, -'.xml'.length).split('-') as [
+        string,
+        string?,
+      ]
+      const name = kind[0]!.toUpperCase() + kind.slice(1)
+      const when = part === 'later' ? '12 months out and later' : part && `month ${part}`
+      return link(when ? `${name}, ${when}` : name, path, 'one URL per page and language')
     }),
     '',
   ].join('\n')
