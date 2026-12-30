@@ -83,6 +83,24 @@ class AmtEventPageScraperTest {
     }
 
     @Test
+    fun `an empty Webflow paragraph holding only a zero-width joiner leaves no trailing gap`() {
+        // Verbatim shape of events 22251 and 22250, the two Loone nights.
+        val event =
+            enrichProse(
+                "Loone is a small livestream platform in Berlin.",
+                "There&#x27;s no famous name behind it. ",
+                "\u200D"
+            )
+
+        event.description shouldBe "Loone is a small livestream platform in Berlin.\n\nThere's no famous name behind it."
+    }
+
+    @Test
+    fun `a zero-width joiner inside a paragraph stays`() {
+        enrichProse("Hosted by \uD83D\uDC69\u200D\uD83C\uDFA4 Loone").description shouldBe "Hosted by \uD83D\uDC69\u200D\uD83C\uDFA4 Loone"
+    }
+
+    @Test
     fun `a start the month page already set is kept`() {
         val event = addAmtEventPageFields(night.copy(startTime = LocalTime.of(22, 0)), fixtureDocument("amt/amt-event-loone-invites.html", night.sourceUrl))
 

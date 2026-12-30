@@ -13,13 +13,13 @@ import java.time.LocalTime
  * in the description, its poster, and a start time the prose states. The month page carries only
  * the DJ line, and many nights leave it empty. The poster's `src` is the original file; its `srcset`
  * lists only smaller copies. A night without a poster shows Webflow's empty-binding placeholder,
- * marked `w-dyn-bind-empty`.
+ * marked `w-dyn-bind-empty`. Webflow writes an empty paragraph as `<p>&zwj;</p>`, which is no text and is dropped.
  */
 internal fun addAmtEventPageFields(
     event: ScrapedEvent,
     document: Document
 ): ScrapedEvent {
-    val prose = htmlParagraphText(document.selectFirst(".rich-text-block")?.html())
+    val prose = withoutInvisibleParagraphs(htmlParagraphText(document.selectFirst(".rich-text-block")?.html()))
     val poster = document.selectFirst("img.slika-event:not(.w-dyn-bind-empty)")?.absUrl("src")?.blankToNull()
     return event.copy(
         description = listOfNotNull(event.description, prose).joinToString("\n\n").blankToNull(),
@@ -27,6 +27,14 @@ internal fun addAmtEventPageFields(
         startTime = event.startTime ?: proseStartTime(prose)
     )
 }
+
+/** [prose] without the paragraphs that hold only whitespace and format characters such as U+200D. */
+private fun withoutInvisibleParagraphs(prose: String?): String? =
+    prose
+        ?.split("\n\n")
+        ?.filterNot { paragraph -> paragraph.all { it.isWhitespace() || Character.getType(it) == Character.FORMAT.toInt() } }
+        ?.joinToString("\n\n")
+        ?.blankToNull()
 
 /**
  * The start most nights do not print: a `Start: 7:00 PM` label, else the first running-order slot
