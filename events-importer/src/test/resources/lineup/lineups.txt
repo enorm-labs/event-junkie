@@ -953,7 +953,7 @@ jonny_knuppel:2026-08-07-2200 |  | DARIO | DJ
 jonny_knuppel:2026-08-07-2200 |  | FLOCO_C | DJ
 jonny_knuppel:2026-08-07-2200 |  | SASKIA SASSE | DJ
 jonny_knuppel:2026-08-07-2200 |  | ZUENDHOELZL | DJ
-jonny_knuppel:2026-08-07-2200 |  | LISA | DJ
+jonny_knuppel:2026-08-07-2200 |  | LISA TBA | DJ
 jonny_knuppel:2026-08-08-1500 |  | LEON LICHT | DJ
 jonny_knuppel:2026-08-08-1500 |  | GWEN WAYNE | DJ
 jonny_knuppel:2026-08-08-1500 |  | 2KOMPONENTENKLEBER | DJ
@@ -1060,7 +1060,7 @@ jonny_knuppel:2026-09-25-2200 |  | SOSY | DJ
 jonny_knuppel:2026-09-25-2200 |  | Handmade | DJ
 jonny_knuppel:2026-09-25-2200 |  | LaKrús b2b MS Vorwärts | DJ
 jonny_knuppel:2026-09-25-2200 |  | Mehr is Mehr | DJ
-jonny_knuppel:2026-09-25-2200 |  | LISA | DJ
+jonny_knuppel:2026-09-25-2200 |  | LISA TBA | DJ
 jonny_knuppel:2026-09-25-2200 |  | Flandez b2b Esteban de Haro | DJ
 jonny_knuppel:2026-09-25-2200 |  | Albi Baek | DJ
 jonny_knuppel:2026-09-25-2200 |  | Cecilia Tosh | DJ

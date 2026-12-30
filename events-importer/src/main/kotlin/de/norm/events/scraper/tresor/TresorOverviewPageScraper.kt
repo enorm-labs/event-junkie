@@ -11,6 +11,7 @@ import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hostedActsFromTitle
+import de.norm.events.scraper.isGuestSlot
 import de.norm.events.scraper.parseActSlot
 import de.norm.events.scraper.parseBasicIsoDatePrefix
 import de.norm.events.scraper.parseListing
@@ -128,7 +129,8 @@ private fun parseLineup(root: Element): List<ScrapedArtist> =
  * one artist across nights), or credit the collective curating the floor (`hosted by HARD WAX`),
  * a host rather than a performer and already visible in the floor label.
  *
- * A listening session plays a record and bills no performer, so its slot gives no act. The
+ * A listening session plays a record and bills no performer, so its slot gives no act, and neither does an unnamed
+ * guest slot ([isGuestSlot]): `+ Special Guest` (event 22273). The
  * line names the label's catalogue number or a compilation as often as an artist
  * (`Listening Session: Tresor.299 XOR Gate – Conic Sections`, `Tresor048X Infiniti Collection`).
  */
@@ -136,7 +138,7 @@ internal fun actsOf(
     slot: String,
     stage: String?
 ): List<ScrapedArtist> =
-    if (LISTENING_SESSION.containsMatchIn(slot)) {
+    if (LISTENING_SESSION.containsMatchIn(slot) || isGuestSlot(slot)) {
         emptyList()
     } else {
         // A format in *front* of the act ("Live: Shackleton") names the slot, not the performer.

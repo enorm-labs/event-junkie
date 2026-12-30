@@ -13,6 +13,7 @@ import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.hostingCrewsFromTitle
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.inferYearForWeekday
+import de.norm.events.scraper.isGuestSlot
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.labelNightCrew
 import de.norm.events.scraper.parseListing
@@ -151,7 +152,7 @@ class OhmOverviewPageScraper(
             }.filterNot { SET_NOTE.matches(it) }
             .map { it.replace(SET_LENGTH_NOTE, "").replace(FRIENDS_TAIL, "").trim() }
             .flatMap { it.split(SPECIAL_GUEST_JOIN) }
-            .filterNot { isNonArtistName(it) || NON_MUSIC_ANNOTATION.containsMatchIn(it) || GUEST_SLOT.matches(it) || VISUALS_CREDIT.containsMatchIn(it) }
+            .filterNot { isNonArtistName(it) || NON_MUSIC_ANNOTATION.containsMatchIn(it) || isGuestSlot(it) || VISUALS_CREDIT.containsMatchIn(it) }
             .flatMap(::lineupEntries)
             .filterNot { isNonArtistName(it.name) }
     }
@@ -216,9 +217,6 @@ private val FRIENDS_TAIL = Regex("""\s+(?:&|\+|and|und)\s+friends(?=\s*(?:\(|$))
 
 /** A guest joined to the act before it, outside a bracket: `Viiaan, special guest Dakn`. */
 private val SPECIAL_GUEST_JOIN = Regex("""\s*,\s*special\s+guests?:?\s+(?![^()]*\))""", RegexOption.IGNORE_CASE)
-
-/** An unnamed guest or resident slot: `+ Guest 1`, `Guests`, `+Special Guest`, `Surprise Resident`. `Guest Lister` is an act. */
-private val GUEST_SLOT = Regex("""\+?\s*(?:(?:special|surprise|secret)\s+)?(?:guests?|residents?)(?:\s*\d+)?""", RegexOption.IGNORE_CASE)
 
 /** A line wholly in square brackets: `[ All Night Long ]`, a note on the set billed above it. */
 private val SET_NOTE = Regex("""\s*\[[^\[\]]*]\s*""")
