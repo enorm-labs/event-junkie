@@ -111,6 +111,39 @@ class AedenOverviewPageScraperTest {
         event.artists.shouldBeEmpty()
     }
 
+    // Production stored `// WEDNESDAYS BELONG TO LILITH Lineup: TBC soon` as one line (#7696).
+    @Test
+    fun `keeps the paragraphs and the br lines of the description`() {
+        val octoberUrl = "https://aedenberlin.com/month/?month=2026-10"
+        val event =
+            scraper
+                .scrape(fixtureDocument("aeden/aeden-month-2026-10.html", octoberUrl), octoberUrl)
+                .first { it.eventDate == LocalDate.of(2026, 10, 31) }
+
+        event.description shouldBe
+            "Lineup:\nTBA soon..\n\nWe can’t wait to cuddle and dance with you!\nbe cute, be c**t, clothes off, come cuddle"
+    }
+
+    @Test
+    fun `drops an empty paragraph from the description`() {
+        val page =
+            Jsoup.parse(
+                """
+                <html><body><div class="single-accordion">
+                    <div class="event-title"><h3>LILITH</h3></div>
+                    <div class="event-date"><h3>30/12/2026 Wednesday</h3></div>
+                    <div class="event-lineup"><p>// WEDNESDAYS BELONG TO LILITH</p><p>&nbsp;</p><p></p><p>Lineup:<br>Rachel de Moncuit<br>Varanasi </p><p>&amp; MORE TBA</p></div>
+                </div></body></html>
+                """.trimIndent(),
+                julyUrl
+            )
+
+        val event = scraper.scrape(page, julyUrl).single()
+
+        event.description shouldBe "// WEDNESDAYS BELONG TO LILITH\n\nLineup:\nRachel de Moncuit\nVaranasi\n\n& MORE TBA"
+        event.artists.map { it.name } shouldContainExactly listOf("Rachel de Moncuit", "Varanasi")
+    }
+
     @Test
     fun `leaves the genre null when the venue tagged none`() {
         val event = julyEvents.first { it.title.startsWith("Bleach Berlin") }

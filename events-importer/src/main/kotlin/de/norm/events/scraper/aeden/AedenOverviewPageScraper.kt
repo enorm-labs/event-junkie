@@ -8,6 +8,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.SlotJoins
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.dateTitleId
+import de.norm.events.scraper.descriptionText
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.parseActSlot
@@ -31,8 +32,8 @@ import java.time.format.DateTimeFormatter
  * - `.event-date` — `"01/08/2026 Saturday"` (`d/M/yyyy` plus an English weekday, redundant and
  * ignored — the four-digit year needs no weekday inference);
  * - `.event-genre` — a comma-separated style list (`"Trance, Techno"`), stored raw as the genre;
- * - `.event-lineup` — a prose block stored as the description, whose `Lineup:` paragraph lists
- * the DJs one per `<br>` line (see [parseLineup]);
+ * - `.event-lineup` — a prose block stored as the description with its paragraphs and `<br>`
+ * lines kept (#7696), whose `Lineup:` paragraph lists the DJs one per `<br>` line (see [parseLineup]);
  * - `.event-poster img` — the poster; and
  * - `.accordion-footer a` — the external ticket link (Resident Advisor or Weeztix).
  *
@@ -82,7 +83,7 @@ class AedenOverviewPageScraper {
 
         return ScrapedEvent(
             title = title,
-            description = item.textAt(".event-lineup"),
+            description = item.selectFirst(".event-lineup")?.descriptionText(),
             eventType = EventType.PARTY.name,
             eventDate = eventDate,
             startTime = parseTime(item.textAt(".event-time")),
