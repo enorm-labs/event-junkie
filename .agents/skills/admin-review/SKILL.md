@@ -51,8 +51,9 @@ curl -s "$API/venues/needs-review"                                         > tem
 The suggestion and draft pages cap at 100. Page on with `&page=1` while `totalElements` is larger. Print one line per page with its open count. A page
 with nothing open is one line in the report and needs no further step.
 
-**Every event list you read to find a duplicate must be paged.** `GET $API/events?date=<day>&size=100` caps at 100, and a Friday or Saturday holds 150
-or more.
+**Every admin list caps `size` at 100, and a larger `size` returns 100 rows without an error.** Only `totalElements` and `totalPages` show the rest.
+Page through `page=0..totalPages-1` before you call a row missing, or check the public `/api/search?q=` too. An event list you read to find a duplicate
+needs it most: a Friday or Saturday holds 150 events or more.
 
 ## Step 2 — Worklist
 

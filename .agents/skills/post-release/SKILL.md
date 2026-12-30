@@ -34,6 +34,9 @@ work and every other session can be closed once its pull request merges.
   Check the HelmRelease is Ready and the pods have settled first.
 - **Check the forward before a write** (`scripts/force-import.py` refuses a port no `event-junkie-<env>` forward holds). The tunnel takes `sudo`, which the
   operator runs; if `scripts/ej.sh status` shows it down, say so and stop.
+- **Run `gh` from the checkout, or pass `-R enorm-labs/event-junkie`.** Outside a git checkout `gh pr view` fails, and `2>/dev/null` hides it, so a
+  body file comes out empty and the next `gh pr edit --body-file` blanks the description. Before every `--body-file` edit, check that the file still
+  holds `## After deploy`. Keep the Step 2 `gh pr list` output as the copy to restore from.
 - `git --no-pager`, `gh` non-interactive.
 
 ## Arguments
@@ -130,6 +133,10 @@ version from the HelmRelease history if `versions` is unclear:
 A loop that waits for a rollout matches a prefix: the HelmRelease's `chartVersion` carries a build suffix, `X.Y.Z+<sha>`. `versions` prints a
 `running` and a `resolvable` column, and a bare `grep` matches the resolvable one before the rollout. Read the running column only:
 `scripts/ej.sh versions | awk '$(1)=="<env>" {print $(2)}'`.
+
+A GitHub deployment's `ref` is the tag's commit SHA, never `vX.Y.Z`, and the unfiltered deployments list holds only the newest 30, mostly staging. Take
+the SHA from `gh api repos/enorm-labs/event-junkie/git/ref/tags/vX.Y.Z --jq .object.sha` and poll
+`gh api 'repos/enorm-labs/event-junkie/deployments?environment=production' --jq '.[0].ref'`. Quote the URL, because zsh globs the `?`.
 
 ## Step 2 — The queue
 

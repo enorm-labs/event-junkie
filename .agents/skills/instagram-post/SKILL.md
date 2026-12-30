@@ -70,8 +70,10 @@ role**: the cover takes its turn, the end slide the next ground, and the list sl
 
 ## Rules
 
-- **Every post is at Berlin, and every post and story carries music.** `post-publish.py` tags a post with the place Berlin. A story takes no location. Meta takes no music for a feed post: after the post is live, remind the operator to add it in the app,
-  Edit then Replace Audio. A story gets it as the Music sticker in the app.
+- **Every post is at Berlin. A carousel goes out without music.** `post-publish.py` tags a post with the place Berlin. A story takes no location.
+  @eventjunkie.berlin is a business account, so the app offers only the Meta Sound Collection, and the operator decided against it and against a
+  creator account. Do not remind the operator to add music to a carousel. A story can get the Music sticker in the app. Music on a feed post is
+  possible only as a reel with its own licensed audio ([A reel](#a-reel)).
 - **Publish only on the operator's word for this post**, given after they saw its slides and caption. A yes to one post is no yes to the next. Never open
   instagram.com, and never use the importer's Instagram token to post.
 - **The operator follows accounts by hand.** `scripts/instagram-follow.py next` picks 10 a day. No script presses Follow: the API has no call for it,

@@ -97,7 +97,9 @@ In `docs/EVENT_DATA_SOURCES.md`:
 - Move the venue's row (both rows, for a shared importer) from **🔨 Ready to implement** to **✅ Imported**, keeping alphabetical order, and rewrite the last
   column as the _Comment_ the Imported table uses: platform + parsing quirks, ≤ 50 chars, not the "why/what it needs" phrasing.
 - Update the counts in the status table at the top (Imported +1, Ready −1) **and** the "N importer classes cover M sources" line under the Imported table.
-  `scripts/sources-parity.sh` checks both against the rows and the `EventSource` entries; run it again after a rebase.
+  `scripts/sources-parity.sh` checks both against the rows and the `EventSource` entries; run it again after a rebase, and against `origin/main` after
+  an importer PR merges. Two PRs that raise a count by the same step merge with no conflict on the count line and leave `main` one short. Put the
+  recount in a PR that is still open, not in a PR of its own.
 - Check the venue file under `http/importer/seed/venues/` holds the source and `scripts/dev-seed-parity.sh check` passes (`/scaffold-importer` § 6).
 - Check `docs/venue-images/REVIEWED.tsv` holds the venue's row (`/scaffold-importer` § 6). Ask the operator to confirm the picture before you open
   the PR, and show it in the PR's `### Venue picture` section. Under `/loop` with nobody to answer, open the PR without the row. Show the candidates in

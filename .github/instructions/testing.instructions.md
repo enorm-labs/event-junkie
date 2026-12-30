@@ -46,6 +46,11 @@ Extend what is already here rather than repeating its boilerplate.
   new seed, so before a PR that adds a property or changes the code under one, run it ten times
   (`for i in $(seq 10); do ./gradlew :<module>:test --tests '*<Name>PropertyTest' --rerun -q || break; done`). Otherwise a case that one run in
   fifty finds turns up later, failing an unrelated PR on `main` (#4361).
+- **Compare a created row with a GET read-back, never with the POST's answer.** The POST answers `createdAt` with the clock's nanoseconds, and Postgres
+  keeps microseconds. macOS's clock gives microseconds, so the comparison passes locally and fails only on Linux CI (#7776).
+- **A whole flow class failing at `/auth/csrf` is usually a port, not the change.** A 404 from `localhost:<port>/api/auth/csrf`, or a bare
+  `NullPointerException` at the CSRF cookie in `@BeforeEach`, means another local process holds the random port the context drew. Check with
+  `lsof -nP -iTCP:<port> -sTCP:LISTEN` and rerun only those classes. Never kill the other session's process.
 - `FullLifecycleIntegrationTest` walks create → list → get → update → delete across every entity, mirroring `full-lifecycle.http`; extend it for a new
   cross-entity flow. `ModularityTests` in each module verify Modulith structure and write docs to `build/spring-modulith-docs/`.
 - **An importer test dated today must hold on both sides of 06:00 Berlin.** Before `GRACE_ENDS`, a scrape that lists a today-event starts the stale window
