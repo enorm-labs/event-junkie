@@ -101,6 +101,6 @@ class RambaZambaWebsiteImporterTest {
             result.shouldBeInstanceOf<ImportResult.Success>()
             result.events.filter { it.sourceUrl.contains("/die-reise-ans-ende-der-komoedie") }.shouldBeEmpty()
             result.events.shouldNotBeEmpty()
-            coVerify(atLeast = 1) { htmlFetcher.fetchDocument(match { it.contains("/de/spielplan/die-reise-ans-ende-der-komoedie") }) }
+            coVerify(exactly = 1) { htmlFetcher.fetchDocument(match { it.contains("/de/spielplan/die-reise-ans-ende-der-komoedie") }) }
         }
 }
