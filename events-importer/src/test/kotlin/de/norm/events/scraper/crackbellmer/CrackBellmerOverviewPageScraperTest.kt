@@ -183,6 +183,32 @@ class CrackBellmerOverviewPageScraperTest {
         lineupOfStayToxic("Fagatta (Host), Rovin (Live)") shouldContainExactly listOf("Fagatta", "Rovin")
     }
 
+    @Test
+    fun `splits a bullet list the venue flattened onto the lineup line (event 18936)`() {
+        // https://www.crackbellmer.de/events/wilde-mohre (#7700)
+        val wildeMoehre = listOf("Souphlé", "jännis", "Leevey", "Marius Reische", "music shapes reality")
+        lineupOfStayToxic("Souphlé- jännis- Leevey- Marius Reische- music shapes reality") shouldContainExactly wildeMoehre
+        lineupOfStayToxic("- Souphlé- jännis- Leevey- Marius Reische- music shapes reality") shouldContainExactly wildeMoehre
+    }
+
+    @Test
+    fun `splits an en-dash or a dot bullet list`() {
+        lineupOfStayToxic("– Souphlé– jännis– Leevey") shouldContainExactly listOf("Souphlé", "jännis", "Leevey")
+        lineupOfStayToxic("• Souphlé • jännis•Leevey") shouldContainExactly listOf("Souphlé", "jännis", "Leevey")
+    }
+
+    @Test
+    fun `keeps a hyphen inside a name and a single bulleted act`() {
+        lineupOfStayToxic("Jean-Luc- Anna-Lena") shouldContainExactly listOf("Jean-Luc", "Anna-Lena")
+        lineupOfStayToxic("- Souphlé") shouldContainExactly listOf("Souphlé")
+        lineupOfStayToxic("Souphlé-") shouldContainExactly listOf("Souphlé")
+    }
+
+    @Test
+    fun `skips an empty bullet`() {
+        lineupOfStayToxic("Souphlé- - jännis- ") shouldContainExactly listOf("Souphlé", "jännis")
+    }
+
     /** The 29 August night with its withheld `Secret Line-Up` replaced by [lineup]. */
     private fun lineupOfStayToxic(lineup: String): List<String> {
         val html =

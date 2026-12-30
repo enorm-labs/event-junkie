@@ -153,6 +153,7 @@ class CrackBellmerOverviewPageScraper(
      * A flat, comma-separated billing, so the shared [splitSupportActs] applies — after two venue
      * spellings are normalised: `w/` introduces the acts a host plays with ("hosted by Nicole M
      * Pikole w/ KumKween & Slaxy Lexy"), and `b2b` joins two DJs into one slot; both open a new act.
+     * A bullet list flattened onto the line (`Souphlé- jännis- Leevey`, #7700) is cut at each [LINEUP_BULLET], and [LEADING_BULLET] is stripped from each act.
      *
      * Roles come from the venue's annotations, the only distinction it draws: `(live)` / trailing
      * `LIVE` marks a band, `hosted by …` / `(Host)` whoever fronts the night — both `HEADLINER`.
@@ -167,11 +168,11 @@ class CrackBellmerOverviewPageScraper(
      */
     private fun parseArtists(lineup: String?): List<ScrapedArtist> {
         if (lineup == null) return emptyList()
-        return splitSupportActs(lineup.replace(WITH_SEPARATOR, ", "))
+        return splitSupportActs(lineup.replace(LINEUP_BULLET, ", ").replace(WITH_SEPARATOR, ", "))
             .flatMap { slot ->
                 slot
                     .split(B2B_SEPARATOR)
-                    .map { it.trim() }
+                    .map { it.trim().replace(LEADING_BULLET, "") }
                     .filter { it.isNotBlank() && !TO_BE_ANNOUNCED.containsMatchIn(it) }
                     .map { act -> ScrapedArtist(name = cleanActName(act), role = roleOf(act)) }
                     .filter { it.name.isNotBlank() && !isNonArtistName(it.name) && !isProgrammeFiller(it.name) }
@@ -234,6 +235,15 @@ class CrackBellmerOverviewPageScraper(
 
         /** `Mit Dir Allstars (TBA)`: a crew whose acts the venue has not named yet, so nobody is billed. */
         val TO_BE_ANNOUNCED = Regex("""\(\s*tba\s*\)\s*$""", RegexOption.IGNORE_CASE)
+
+        /**
+         * A list bullet between two acts: a `-` or `–` glued to the act before it and followed by a space or the end, or a `•`
+         * with any padding. `Jean-Luc` keeps its hyphen, because no space follows it.
+         */
+        val LINEUP_BULLET = Regex("""(?<=\S)[-–](?:\s+|$)|\s*•\s*""")
+
+        /** The bullet that opens the first act, or an act after an empty bullet (`Souphlé- - jännis`). */
+        val LEADING_BULLET = Regex("""^[-–•]\s*""")
 
         /** The `w/` ("with") marker introducing the acts a host plays with — an act boundary. */
         val WITH_SEPARATOR = Regex("""\s+w/\s*""", RegexOption.IGNORE_CASE)
