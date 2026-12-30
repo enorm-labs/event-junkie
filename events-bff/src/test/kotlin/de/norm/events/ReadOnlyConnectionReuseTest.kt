@@ -8,9 +8,12 @@ import io.r2dbc.pool.ConnectionPool
 import io.r2dbc.spi.ConnectionFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -29,6 +32,8 @@ import java.sql.DriverManager
 import java.time.Instant
 import java.util.concurrent.locks.LockSupport
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * A write after a cancelled read-only transaction, on the pool's only connection (#7593). Production once answered an
@@ -57,23 +62,28 @@ class ReadOnlyConnectionReuseTest {
     @LocalServerPort
     private var port: Int = 0
 
+    private val pool get() = connectionFactory as ConnectionPool
+
     @Test
     fun `the pool holds one connection, so every probe runs where the cancelled read ran`() {
-        (connectionFactory as ConnectionPool).metrics.get().maxAllocatedSize shouldBe 1
+        pool.metrics.get().maxAllocatedSize shouldBe 1
     }
 
-    /** The cancel lands at a spread of points: before `BEGIN`, during the query, during `COMMIT`, after it. */
+    /**
+     * The cancel lands at a spread of points: before `BEGIN`, during the query, during `COMMIT`, after it. A cancel or a probe
+     * that waits past [STEP_TIMEOUT] ends the sweep: with one connection, every later round would wait for it too (#7771).
+     * "The probe got no connection" is the known leak of a cancel during `BEGIN` (#7782).
+     */
     @Test
     fun `a write after a cancelled read-only transaction runs outside it`() =
-        runTest {
+        runTest(timeout = SWEEP_TIMEOUT) {
             val random = Random(SEED)
-            val failures =
-                (1..CANCEL_ROUNDS).mapNotNull { round ->
-                    val read = launch(Dispatchers.Default) { reader.read() }
-                    LockSupport.parkNanos(random.nextLong(MAX_CANCEL_DELAY_NANOS))
-                    read.cancelAndJoin()
-                    writeAfterCancel()?.let { "round $round: $it" }
-                }
+            val failures = mutableListOf<String>()
+            for (round in 1..CANCEL_ROUNDS) {
+                val result = cancelThenProbe(random) { reader.read() }
+                result.problem?.let { failures += "round $round: $it" }
+                if (result.stuck) break
+            }
 
             withClue("writes that met a leftover read-only transaction:\n${failures.joinToString("\n")}") { failures.shouldBeEmpty() }
         }
@@ -97,15 +107,43 @@ class ReadOnlyConnectionReuseTest {
                     Thread.sleep(CANCEL_SETTLE_MILLIS)
                     lock.rollback()
                 }
-                writeAfterCancel()?.let { "round $round: $it" }
+                val probe =
+                    runBlocking { onRealClock { writeAfterCancel() } }
+                        ?: return@mapNotNull "round $round: the probe got no connection; ${poolState()}"
+                probe.problem?.let { "round $round: $it" }
             }
 
         withClue("writes that met a leftover read-only transaction:\n${failures.joinToString("\n")}") { failures.shouldBeEmpty() }
     }
 
-    /** The statement production failed on, after a probe that names the transaction state it found. Null when both passed. */
-    private fun writeAfterCancel(): String? =
-        runBlocking {
+    /** On a real dispatcher, so the timeout counts wall-clock time and not `runTest`'s virtual time. Null on a timeout. */
+    private suspend fun <T> onRealClock(block: suspend () -> T): T? = withContext(Dispatchers.Default) { withTimeoutOrNull(STEP_TIMEOUT) { block() } }
+
+    private fun poolState() =
+        pool.metrics.get().run {
+            "pool acquired=${acquiredSize()} allocated=${allocatedSize()} idle=${idleSize()} pending=${pendingAcquireSize()}"
+        }
+
+    /** One round: start [read], cancel it after a random delay, then probe. Stuck when the cancel or the probe timed out. */
+    private suspend fun cancelThenProbe(
+        random: Random,
+        read: suspend () -> Unit
+    ): Round =
+        coroutineScope {
+            val running = launch(Dispatchers.Default) { read() }
+            LockSupport.parkNanos(random.nextLong(MAX_CANCEL_DELAY_NANOS))
+            if (onRealClock { running.cancelAndJoin() } == null) return@coroutineScope Round("the cancel did not complete; ${poolState()}", stuck = true)
+            onRealClock { writeAfterCancel() } ?: Round("the probe got no connection; ${poolState()}", stuck = true)
+        }
+
+    private class Round(
+        val problem: String?,
+        val stuck: Boolean = false
+    )
+
+    /** The statement production failed on, after a probe that names the transaction state it found. No problem when both passed. */
+    private suspend fun writeAfterCancel(): Round =
+        Round(
             runCatching {
                 val (pid, readOnly) =
                     db
@@ -122,7 +160,7 @@ class ReadOnlyConnectionReuseTest {
                     else -> null
                 }
             }.getOrElse { "${it.javaClass.simpleName}: ${it.message}" }
-        }
+        )
 
     private fun awaitBlockedOnLock(lock: java.sql.Connection) {
         val deadline = System.nanoTime() + LOCK_WAIT_TIMEOUT_NANOS
@@ -163,6 +201,8 @@ class ReadOnlyConnectionReuseTest {
         private const val CHALLENGE_BYTES = 32
         private const val CHALLENGE_SECONDS = 300L
         private const val VENUE_LIST_REQUEST = "GET /api/venues HTTP/1.1\r\nHost: localhost\r\nAccept: application/json\r\n\r\n"
+        private val STEP_TIMEOUT = 10.seconds
+        private val SWEEP_TIMEOUT = 5.minutes
         private const val BLOCKED_ON_LOCK =
             "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND pid <> pg_backend_pid()"
     }
