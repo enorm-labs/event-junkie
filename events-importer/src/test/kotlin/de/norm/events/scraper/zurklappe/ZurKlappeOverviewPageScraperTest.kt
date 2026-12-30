@@ -16,6 +16,7 @@ import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import tools.jackson.databind.json.JsonMapper
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -103,6 +104,28 @@ class ZurKlappeOverviewPageScraperTest {
         event.artists.map { it.name } shouldBe listOf("The Jakob Sister", "RaverPik")
         event.ticketUrl shouldBe "https://ra.co/events/1"
         event.imageUrl shouldBe "https://example.org/flyer.jpg"
+    }
+
+    @Test
+    fun `scrape reads each slot's set times, and leaves them empty where the timetable is not out`() {
+        val artists =
+            scrapePayload(
+                """[{"slug":"x","title":"X","date":"31.12.2026","time":"23:00","endTime":"15:00","djs":[
+                {"name":"Nadine","startsAt":"2026-12-31T23:30:00+00:00","endsAt":"2027-01-01T01:30:00+00:00","floor":"Mainfloor"},
+                {"name":"unDs b2b FRÆDO","startsAt":"2027-01-01T01:30:00+00:00","endsAt":"${'$'}undefined"},
+                {"name":"Bretter Max","startsAt":"${'$'}undefined","endsAt":"${'$'}undefined"},
+                {"name":"Luca Garcia","startsAt":"TBA"}]}]"""
+            ).single().artists
+
+        artists.map { Triple(it.name, it.setStart, it.setEnd) } shouldBe
+            listOf(
+                Triple("Nadine", Instant.parse("2026-12-31T23:30:00Z"), Instant.parse("2027-01-01T01:30:00Z")),
+                Triple("unDs b2b FRÆDO", Instant.parse("2027-01-01T01:30:00Z"), null),
+                Triple("Bretter Max", null, null),
+                Triple("Luca Garcia", null, null)
+            )
+        // The club has one room, so the floor the payload names is not a stage.
+        artists.mapNotNull { it.stage }.shouldBeEmpty()
     }
 
     // #6312: the payload renamed `raLink` to a `links` array.
