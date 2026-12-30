@@ -159,6 +159,9 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         // The spaced spellings M-BIA's Wix styles use fold onto the tags that already have a family (#4230).
         "hardtrance" to "Hardtrance",
         "hardbounce" to "Hardbounce",
+        // Juke is the Chicago dance music footwork grew from, and venues bill the two as one style (#7736).
+        "footwork" to "Footwork",
+        "juke" to "Footwork",
         // Drum & Bass (delimiter-embedding name; see DRUM_AND_BASS_REGEX pre-pass)
         "drumnbass" to "Drum & Bass",
         "dnb" to "Drum & Bass",
