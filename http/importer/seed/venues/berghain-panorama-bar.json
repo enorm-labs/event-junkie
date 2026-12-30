@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Berlins bekannteste Techno-Institution, in einem früheren Heizkraftwerk am Ostbahnhof. Auf dem Hauptfloor und in der Panorama Bar darüber laufen Wochenendpartys im Marathonformat, vor allem Techno und House.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "capacity": 1500
     },
     "sources": [
         {

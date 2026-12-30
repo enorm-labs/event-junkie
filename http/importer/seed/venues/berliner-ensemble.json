@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Theater, das Bertolt Brecht und Helene Weigel 1949 gründeten, zu Hause im Theater am Schiffbauerdamm, wo 1928 die Dreigroschenoper uraufgeführt wurde. Es spielt ein Repertoire aus neuen und klassischen Stücken auf mehreren Bühnen, dazu Lesungen und Gespräche.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 700
     },
     "sources": [
         {

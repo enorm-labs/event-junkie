@@ -13,6 +13,7 @@
         "descriptionAlt": "Die evangelische Kathedrale auf der Museumsinsel, 1905 fertiggestellt, mit einer Konzertreihe neben den Gottesdiensten.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["live-venue"],
+        "capacity": 1390,
         "programmeUrl": "https://www.berlinerdom.de/termine/",
         "reviewedAt": "2026-12-26T18:52:29Z"
     },
