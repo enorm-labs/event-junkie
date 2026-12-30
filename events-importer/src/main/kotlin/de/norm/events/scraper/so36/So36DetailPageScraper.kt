@@ -197,12 +197,11 @@ class So36DetailPageScraper {
 
     /**
      * The paragraphs of `.product_description`, each `<br>` kept. A `<br><br>` inside one `<p>` is a paragraph of its own
-     * (event 11759), and a text in both languages is one `<p>`, broken where the halves meet (#330).
+     * (event 11759), and a text in both languages is one `<p>`, broken where the halves meet (#330). A list the venue
+     * writes one name to a paragraph under a label stays one paragraph, a name to a line ([listUnderLabel], event 22299).
      */
     private fun parseDescription(document: Document): String? =
-        document
-            .select(".product_description p")
-            .mapNotNull { htmlParagraphText(it.html()) }
+        listUnderLabel(document.select(".product_description p").map { htmlParagraphText(it.html()) })
             .joinToString("\n\n")
             .ifEmpty { null }
 
@@ -298,7 +297,9 @@ class So36DetailPageScraper {
         val supportActs =
             parseSupportActs(subtitle).ifEmpty { descriptionSupport(document).map { ScrapedArtist(name = it, role = ArtistRole.SUPPORT) } }
         val billing = QuotedWork.withoutTail(title.substringBefore(" | ").replace(BRACKETED_FESTIVAL, ""), description)
-        return headlinersFromTitle(billing, unpackWithFrame = true, description = description).ifEmpty { subtitleCoBill(subtitle) } + supportActs
+        return labelledActs(document).ifEmpty {
+            headlinersFromTitle(billing, unpackWithFrame = true, description = description).ifEmpty { subtitleCoBill(subtitle) } + supportActs
+        }
     }
 
     /**
