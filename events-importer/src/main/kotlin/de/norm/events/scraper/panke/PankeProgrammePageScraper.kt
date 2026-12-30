@@ -57,7 +57,7 @@ import java.time.LocalTime
  * **The lineup is read from Resident Advisor links, else from the title or a presenter line.** The bodies
  * are free prose with no convention, so an `ra.co/dj/…` anchor is the one unambiguous marker in a body. A
  * night that links none bills its title's `feat.` acts ([featuredActs]), a tagged `+` bill ([markedBill]),
- * the acts after `with` or before a tour ([titleActs]), or the title a body line presents ([presentedAct]).
+ * the acts after `with`, before a tour or before `and friends` ([titleActs]), or the title a body line presents ([presentedAct]).
  * One with none of these stores no artists. A `[style]` tag also gives the genre.
  *
  * Those links also type the event: no category is published, and titles are series names
@@ -296,8 +296,20 @@ private fun markedBill(title: String): List<ScrapedArtist> {
  * bracket belongs to a part of the title, `(Open Mic with DJ BOOM BAP)`, and `MIT LIVE BANDS` names
  * no act. A dash names an act only before a tour: `SA-ROC – EUROPEAN TOUR 2026` (event 16342) bills
  * SA-ROC, while `We regret to inform you… – A Rejection Fair` (event 16344) bills nobody (#5851).
+ * A presented bill that ends in `and friends` names its host: `TEKLIFE Presents: DJ SPINN and friends` (event 22265) bills DJ SPINN.
  */
-internal fun titleActs(title: String): List<ScrapedArtist> = withActs(title).ifEmpty { touringAct(title) }
+internal fun titleActs(title: String): List<ScrapedArtist> =
+    withActs(title).ifEmpty { touringAct(title) }.ifEmpty {
+        // Without `and friends`, a presented bill can be a night's name.
+        PRESENTED_HOST_WITH_FRIENDS
+            .matchEntire(title.trim())
+            ?.groupValues
+            ?.get(1)
+            ?.trim()
+            ?.takeUnless(::isNonArtistName)
+            ?.let { listOf(ScrapedArtist(name = it, role = DJ_ROLE, titleDerived = true)) }
+            .orEmpty()
+    }
 
 /** The acts after the title's ` with ` or ` mit `, each `LIVE` where it carries a live mark. */
 private fun withActs(title: String): List<ScrapedArtist> {
@@ -533,6 +545,10 @@ private val TITLE_DASH = Regex("""\s[–—-]\s""")
 
 /** A dash's tail that names a tour or a tour date, the one tail that makes the head an act. */
 private val TOUR_TAIL = Regex("""\btour\b""", RegexOption.IGNORE_CASE)
+
+/** `<crew> presents: <act> and friends`, with the act in the group; `&` and `+` join the friends too. */
+private val PRESENTED_HOST_WITH_FRIENDS =
+    Regex("""\S.*?\s+presents?\s*:\s*(\S.*?)\s+(?:and|&|\+|und)\s+(?:friends|freunde)""", RegexOption.IGNORE_CASE)
 
 /** All of a paragraph's text before its link: the tickets label, optionally `on RA`, optionally a colon. */
 private val TICKETS_LEAD = Regex("""tickets?(?:\s+on\s+ra)?\s*:?""", RegexOption.IGNORE_CASE)

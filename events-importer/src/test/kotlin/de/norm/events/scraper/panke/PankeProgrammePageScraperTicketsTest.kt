@@ -117,6 +117,17 @@ class PankeProgrammePageScraperTicketsTest {
     }
 
     @Test
+    fun `a presented bill that ends in and friends bills its host as a DJ`() {
+        // Event 22265: the crew presents the night, and DJ SPINN hosts it.
+        titleActs("TEKLIFE Presents: DJ SPINN and friends").map { it.name to it.role } shouldContainExactly listOf("DJ SPINN" to ArtistRole.DJ)
+        titleActs("TEKLIFE Presents: DJ SPINN and friends").forEach { it.titleDerived shouldBe true }
+        titleActs("Crew presents: Anna & friends").map { it.name } shouldContainExactly listOf("Anna")
+        // Without `and friends`, a presented bill names the night.
+        titleActs("Sherryaeri presents: Rage’N’Bounce – Stay Core – TDC 2026").shouldBeEmpty()
+        titleActs("Crew presents: Anna").shouldBeEmpty()
+    }
+
+    @Test
     fun `a with inside a bracket, a live-bands tail and a plain title bill nobody`() {
         titleActs(">>Who got da Props?!?<< (Open Mic with DJ BOOM BAP)").shouldBeEmpty()
         titleActs("SOULFUL SKA DANCE MIT LIVE BANDS").shouldBeEmpty()
