@@ -197,7 +197,7 @@ with the open count and the verdict counts, and link the file. A failed classifi
 A new artist that the worklist also lists gets one draft, not two.
 
 **The manual venues** (#2993). Check the 8 most due venues every day. A manual venue has no importer, so its events come in only by hand. About
-110 venues on a 14-day cycle is 8 a day; the 14 is `PROGRAMME_CHECK_DAYS` in `events-admin/src/api/venues.ts`. The order is the admin app's "Manual
+On 2026-11-11, 110 venues on a 14-day cycle made 8 a day; the 14 is `PROGRAMME_CHECK_DAYS` in `events-admin/src/api/venues.ts`. The order is the admin app's "Manual
 venues" page: never checked first, then the oldest check. Take 8 even when more are overdue: a backlog shrinks by 8 a day.
 
 ```sh
