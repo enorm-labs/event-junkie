@@ -202,11 +202,11 @@ private fun vocabularyGenre(key: String): String? =
         else -> GENRE_SYNONYMS[key]
     }
 
-/** Vocabulary keys that prose also uses as a plain adjective: "the Steel City's industrial ghosts". */
-private val GENRE_ONLY_IN_MUSIC_CONTEXT = setOf("industrial")
+/** Vocabulary keys that prose also uses as a plain word: "the Steel City's industrial ghosts", "the dancers' fast footwork". */
+private val GENRE_ONLY_IN_MUSIC_CONTEXT = setOf("industrial", "footwork")
 
 /** A hyphenated compound that starts with a [GENRE_ONLY_IN_MUSIC_CONTEXT] key. */
-private val CONTEXTUAL_COMPOUND = Regex("""(industrial)-(\p{L}.*)""", RegexOption.IGNORE_CASE)
+private val CONTEXTUAL_COMPOUND = Regex("""(${GENRE_ONLY_IN_MUSIC_CONTEXT.joinToString("|")})-(\p{L}.*)""", RegexOption.IGNORE_CASE)
 
 /** Words that put a contextual key in music: a music noun ("industrial sound"), or a genre the vocabulary lacks ("Noise, Industrial, Drone"). */
 private val MUSIC_CONTEXT_WORDS =

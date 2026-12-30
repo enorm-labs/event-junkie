@@ -117,6 +117,21 @@ class DescriptionGenresTest {
     }
 
     @Test
+    fun `footwork beside a genre or a music word is a genre, and juke always is`() {
+        // #7736: TEKLIFE's night at Panke (event 22265) took no genre.
+        descriptionGenres("Footwork and juke from Chicago") shouldBe listOf("Footwork")
+        descriptionGenres("Chicago footwork music all night") shouldBe listOf("Footwork")
+        descriptionGenres("Juke from the South Side") shouldBe listOf("Footwork")
+        descriptionGenres("Footwork, Techno, Ambient") shouldBe listOf("Footwork", "Techno", "Ambient")
+    }
+
+    @Test
+    fun `footwork in prose is a dance word, not a genre`() {
+        descriptionGenres("The dancers show off their fast footwork on the stage.").shouldBeEmpty()
+        descriptionGenres("Ein Workshop für Footwork und Koordination").shouldBeEmpty()
+    }
+
+    @Test
     fun `industrial in a German sentence counts beside a genre or a music word`() {
         descriptionGenres("Er gilt als eine der prägenden Kräfte hinter dem frühen Industrial Rock.") shouldBe listOf("Industrial", "Rock")
         descriptionGenres("Der Noise früher europäischer Industrial-Pioniere") shouldBe listOf("Industrial")
