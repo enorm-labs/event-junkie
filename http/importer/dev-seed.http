@@ -9397,6 +9397,68 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# KW Institute for Contemporary Art
+# ————————————————————————————————————————————————————————————
+
+### --- Create KW Institute for Contemporary Art venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "KW Institute for Contemporary Art",
+    "address": "Auguststr. 69",
+    "city": "Berlin",
+    "postalCode": "10117",
+    "district": "mitte",
+    "latitude": 52.527164,
+    "longitude": 13.394822,
+    "websiteUrl": "https://www.kw-berlin.de",
+    "instagramUrl": "https://www.instagram.com/kwinstitutefcontemporaryart/",
+    "description": "An art institution without a permanent collection, founded in 1991 in a former margarine factory in Mitte and home to the Berlin Biennale, with concerts, performances, readings and talks beside its exhibitions.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Kunstinstitution ohne eigene Sammlung, 1991 in einer ehemaligen Margarinefabrik in Mitte gegründet und Sitz der Berlin Biennale, mit Konzerten, Performances, Lesungen und Talks neben ihren Ausstellungen.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["gallery"]
+}
+
+> {%
+    client.global.set("venue_id_kw_institute_for_contemporary_art", response.body.id);
+    client.test("KW Institute for Contemporary Art venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create KW Institute for Contemporary Art event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_kw_institute_for_contemporary_art}},
+    "name": "KW Institute for Contemporary Art",
+    "url": "https://www.kw-berlin.de/en/events",
+    "sourceType": "KW_INSTITUTE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("KW Institute for Contemporary Art event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial KW Institute for Contemporary Art import ---
+POST {{importer-host}}/api/admin/event-sources/kw-institute-for-contemporary-art/import
+Accept: application/json
+
+> {%
+    client.test("KW Institute for Contemporary Art import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # L.U.X
 # ————————————————————————————————————————————————————————————
 
