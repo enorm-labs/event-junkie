@@ -84,6 +84,8 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
+    # Twice the slowest of 40 green runs (19 min): a hung test fails here, not at GitHub's 6 hours (#7764).
+    timeout-minutes: 40
 
     permissions:
       contents: read
@@ -301,6 +303,8 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
+    # Twice the slowest of 40 green runs (7 min).
+    timeout-minutes: 15
 
     permissions:
       contents: read
@@ -398,6 +402,8 @@ jobs:
   dependency-check:
     name: OWASP Dependency-Check (informational)
     runs-on: ubuntu-latest
+    # About a minute with the NVD cache; a cache miss downloads the whole NVD.
+    timeout-minutes: 30
 
     permissions:
       contents: read
