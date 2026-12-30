@@ -1,0 +1,22 @@
+{
+    "venue": {
+        "name": "Ankerklause",
+        "address": "Kottbusser Damm 104",
+        "city": "Berlin",
+        "postalCode": "10967",
+        "district": "kreuzberg",
+        "latitude": 52.495823,
+        "longitude": 13.420585,
+        "websiteUrl": "https://www.ankerklause.de/",
+        "instagramUrl": "https://www.instagram.com/ankerklause/",
+        "facebookUrl": "https://www.facebook.com/ankerklause/",
+        "description": "A nautical-themed harbour pub on the Landwehr Canal at Maybachufer, open daily from morning on, where a monthly First Thursday Club turns the room into a dance floor for indie, club pop and eighties records.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine maritim eingerichtete Hafenkneipe am Landwehrkanal beim Maybachufer, täglich ab dem Vormittag geöffnet, in der der monatliche First Thursday Club zu Indie, Clubpop und Achtzigern tanzen lässt.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"],
+        "programmeUrl": "https://www.ankerklause.de/news.php",
+        "reviewedAt": "2026-12-30T11:00:38Z"
+    },
+    "sources": []
+}
