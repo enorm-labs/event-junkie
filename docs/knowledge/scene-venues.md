@@ -32,6 +32,19 @@ Checked: 2026-12-27
 Sources: [CEE CEE, OHM](https://ceecee.cc/en/die-beats-sind-zurueck-im-club-ohm-empfohlen-von-caroline-whiteley/) · [visitBerlin, RSO.Berlin](https://www.visitberlin.de/de/revier-suedost-und-rsoberlin) · [Crack, Baergarten](https://crackmagazine.net/2020/09/revier-sudost-berlin-griessmuehle/) · [Groove, five years of RSO](https://groove.de/2026/11/17/fuenf-jahre-rso-berlin-jubilaeums-line-up-bekanntgegeben/)
 Checked: 2026-12-27
 
+## Friedrichshain
+
+- **Kater** is on the north bank of the Spree, at the edge of the Holzmarkt 25 quarter. It is almost on the site of the former Bar 25.
+- **Bar 25** was an open-air bar on that bank from 2003 to 2010. It closed in September 2010 after a five-day party.
+- After Bar 25, its team opened **Kater Holzig** on the other bank of the Spree, in a former soap factory. The club Planet used the same rooms until 1993.
+- The landlords limited Kater Holzig to three years from the start. Later, its operating company became insolvent.
+- In 2012, the Swiss foundation Stiftung Abendrot bought the Bar 25 land. The cooperative Holzmarkt 25 eG of the Bar 25 team got a 75-year building
+  lease on it.
+- The team opened **Kater Blau** there on the first weekend of August 2014. The club changed its name to Kater in August 2025.
+
+Sources: [Wikipedia, Bar 25](https://de.wikipedia.org/wiki/Bar_25) · [Wikipedia, Kater Blau](https://de.wikipedia.org/wiki/Kater_Blau) · [Wikipedia, Holzmarkt 25](https://de.wikipedia.org/wiki/Holzmarkt_25)
+Checked: 2026-12-30
+
 ## What our data can say
 
 - A venue's description in `http/importer/seed/venues/<slug>.json` names its building in one sentence. A venue's page on the site shows it.

@@ -26,7 +26,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   158 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
-| ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
+| ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     8 |
 
 A count is the number of rows in its table. `scripts/sources-parity.sh` checks each count, in CI and in the
 commit hook.
@@ -1076,19 +1076,31 @@ New candidates land here first. Check for a server-rendered programme, then move
 URL is recorded, nothing more. A venue's type is a first guess. Correct it against the venue's own site when the row
 is opened.
 
-All rows come from the promoter sweep of 2026-10-04 (see the list below). **Found via** names the promoter site that
-showed a show there. A URL comes from a web search. Nobody opened it yet. A dash means that the search found
-no site of the venue's own.
+**Found via** names where the venue came up. That is a promoter site from the promoter sweep of 2026-10-04 (see the
+list below), or the club guide clubguideberlin.de, read on 2026-12-30. A URL comes from a web search. Nobody opened it
+yet. A dash means that the search found no site of the venue's own.
 
-| Name               | URL | Type | Found via                      |
-| ------------------ | --- | ---- | ------------------------------ |
-| K19                | —   | Club | Patchanka Booking              |
-| Paradox Music Hall | —   | Club | Diffus, Landstreicher Konzerte |
-| Trixxter           | —   | Bar  | Metal Hammer                   |
-| Wowsville          | —   | Bar  | Crunch Tapes                   |
+| Name               | URL                                         | Type | Found via                      |
+| ------------------ | ------------------------------------------- | ---- | ------------------------------ |
+| Ankerklause        | https://www.ankerklause.de/news.php         | Bar  | clubguideberlin.de             |
+| B-Flat             | https://www.b-flat-berlin.de/programm       | Club | clubguideberlin.de             |
+| K19                | —                                           | Club | Patchanka Booking              |
+| Paradox Music Hall | —                                           | Club | Diffus, Landstreicher Konzerte |
+| Pogo Bar           | https://www.kw-berlin.de/en/pogo-bar/       | Bar  | clubguideberlin.de             |
+| Trixxter           | —                                           | Bar  | Metal Hammer                   |
+| Wowsville          | —                                           | Bar  | Crunch Tapes                   |
+| Yorckschlösschen   | https://www.yorckschloesschen.de/livemusik/ | Bar  | clubguideberlin.de             |
 
 Check these points when a row is opened:
 
+- **B-Flat** is a jazz club at Dircksenstraße 40 in Mitte. On 2026-12-30 its home page listed concerts on most nights.
+- **Yorckschlösschen** is a jazz and blues pub at Yorckstraße 15 in Kreuzberg, with free live music from Wednesday to
+  Saturday. On 2026-12-30 a fetch of its live-music page found no dates. A browser may show them.
+- **Ankerklause** is a pub on the Maybachufer. Its news page lists a few DJ nights, so it can be too sparse for an importer.
+- **Pogo Bar** is the bar of the KW Institute for Contemporary Art at Auguststraße 69. The club guide spells it
+  "Pogo Tussy". Its events can sit in the KW programme.
+- Two venues from the club guide have no row. **c-base** is a hackerspace, and most of its events are talks and
+  meetups. **Lovelite** lists its dates only on ticket aggregators.
 - **Trixxter** is the former Trickster under a new spelling. Old listings show Trickster as closed. Trixxter has
   shows on 2026-11-05 and 2026-11-26 (Rolling Stone, Musikexpress), so it is open. One Metal Hammer event spells it
   "Trixxxstar".
