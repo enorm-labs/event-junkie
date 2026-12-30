@@ -40,6 +40,7 @@ import de.norm.events.scraper.bkatheater.BKA_THEATER_LIMITATIONS
 import de.norm.events.scraper.bluemaxtheater.BLUEMAX_THEATER_LIMITATIONS
 import de.norm.events.scraper.bogen47.FITZROY_LIMITATIONS
 import de.norm.events.scraper.bogen47.LARK_LIMITATIONS
+import de.norm.events.scraper.bricks.BRICKS_LIMITATIONS
 import de.norm.events.scraper.brotfabrik.BROTFABRIK_LIMITATIONS
 import de.norm.events.scraper.buergerhausneuenhagen.BUERGERHAUS_NEUENHAGEN_LIMITATIONS
 import de.norm.events.scraper.cafekoepenick.CAFE_KOEPENICK_LIMITATIONS
@@ -303,6 +304,7 @@ object AcceptedLimitations {
             CAFE_KOEPENICK_LIMITATIONS,
             CAPITOL_KOENIGS_WUSTERHAUSEN_LIMITATIONS,
             BINUU_LIMITATIONS,
+            BRICKS_LIMITATIONS,
             BROTFABRIK_LIMITATIONS,
             BUERGERHAUS_NEUENHAGEN_LIMITATIONS,
             CASSIOPEIA_LIMITATIONS,

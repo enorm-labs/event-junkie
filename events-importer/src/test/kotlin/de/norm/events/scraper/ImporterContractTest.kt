@@ -167,6 +167,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.BERLINER_KRIMINAL_THEATER,
         EventSource.BINUU,
         EventSource.BLUEMAX_THEATER,
+        EventSource.BRICKS,
         EventSource.BROTFABRIK,
         EventSource.BUERGERHAUS_NEUENHAGEN,
         EventSource.CAPITOL_KOENIGS_WUSTERHAUSEN,

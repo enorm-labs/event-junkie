@@ -22,9 +22,9 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   268 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   269 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   163 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   165 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -74,6 +74,7 @@ schema change.
 | Bi Nuu                            | https://binuu.de/                                                                         | Club         | No genre or prices on site; only via ticket link                                    |
 | BKA Theater                       | https://www.bka-theater.de/spielplan/                                                     | Theater      | PHP list a year out; JSON-LD prices for next 30                                     |
 | BlueMax Theater                   | https://showslot.com/de/staedte/berlin/bluemax-theater/                                   | Theater      | ShowSlot cards; one row per run; no times or prices                                 |
+| Bricks                            | https://www.bricks-berlin.club/events-guestlist                                           | Club         | Squarespace text blocks; weekday, `dd.MM.`, 12-hour time                            |
 | Brotfabrik                        | https://brotfabrik-berlin.de/veranstaltungen/                                             | Other        | The Events Calendar API; `Bühne`, `Literatur` only                                  |
 | Bürgerhaus Neuenhagen             | https://www.buergerhaus-neuenhagen.de/veranstaltungen/index.php                           | Other        | Verwaltungsportal tiles + event pages; classical, markets, lectures out             |
 | CAPITOL Königs Wusterhausen       | https://www.capitol-kw.de/reihe/S2/Kulturb%26uuml%3Bhne                                   | Other        | Königs Wusterhausen; cinema CMS, series JSON in a script                            |
@@ -309,7 +310,7 @@ schema change.
 | Zosch                             | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                        | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-268 importer classes cover 268 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+269 importer classes cover 269 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -346,7 +347,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-98 sources have a second language, 167 have none, and 3 are unknown. Thirty-eight translate the event text on a second page.
+98 sources have a second language, 168 have none, and 3 are unknown. Thirty-eight translate the event text on a second page.
 Fourteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -411,6 +412,7 @@ the upsert stores none.
 | Bi Nuu                            | Yes             | `/en` path, `hreflang`                               | Not on the listing | https://binuu.de/en                                                                                                                |
 | BKA Theater                       | No              | —                                                    | —                  |                                                                                                                                    |
 | BlueMax Theater                   | Yes             | `/en/` path                                          | Translated         | https://showslot.com/en/cities/berlin/bluemax-theater/                                                                             |
+| Bricks                            | No              | —                                                    | —                  |                                                                                                                                    |
 | Brotfabrik                        | No              | —                                                    | —                  |                                                                                                                                    |
 | Bürgerhaus Neuenhagen             | No              | —                                                    | —                  |                                                                                                                                    |
 | CAPITOL Königs Wusterhausen       | No              | —                                                    | —                  |                                                                                                                                    |
@@ -893,6 +895,8 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Guesstimate                       | https://guesstimate.de/                                          | Other        | Music agency and studio, not a venue                                                                                                                       | Not importable             |
 | Kumpelnest 3000                   | http://www.kumpelnest3000.com/                                   | Bar          | Static site; last event 2017; news on Facebook                                                                                                             | Site change                |
 | Nuke Club                         | http://nukeclub.berlin/                                          | Club         | Lost its venue in 2021; no Berlin site since                                                                                                               | Not importable (closed)    |
+| AM Club                           | —                                                                | Club         | Closed; the operator confirmed it on 2026-12-30                                                                                                            | Not importable (closed)    |
+| Busche Club                       | —                                                                | Club         | Closed; the operator confirmed it on 2026-12-30                                                                                                            | Not importable (closed)    |
 | Per Aspera                        | https://per-aspera.net/                                          | Theater      | Production company, not a venue; last event 2013                                                                                                           | Not importable             |
 | PlaceOne                          | https://www.placeone.eu/                                         | Other        | Rooftop rental; public dates are dance-school parties                                                                                                      | Not importable             |
 | Plötze                            | https://ploetze.berlin/                                          | Open Air     | WordPress frozen since 2021; programme is stale                                                                                                            | More events / re-check     |
