@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""One hand fix through the admin API: an event, a venue or an artist changed, an artist found or created, a source
-enabled or disabled, or a report resolved.
+"""One hand fix through the admin API: an event, a venue, an artist, a source or the reports on one subject.
 
     python3 scripts/admin-write.py event 20469 --set startTime='"20:00"' --env production   # a dry run: the diff
     python3 scripts/admin-write.py event 20469 --set startTime='"20:00"' --expect '"21:00"' --apply   # writes
@@ -9,6 +8,7 @@ enabled or disabled, or a report resolved.
     python3 scripts/admin-write.py artist 'Two Dots (FR)' --as 'Two Dots' --apply
     python3 scripts/admin-write.py artist 17785 --set instagramUrl='"https://www.instagram.com/wutu/"' --expect null
     python3 scripts/admin-write.py source badehaus --disable --env production --apply
+    python3 scripts/admin-write.py event-create temp/sameheads-0109.json --env production     # the duplicate check
     python3 scripts/admin-write.py resolve 20469 --env production --apply                 # an event's reports, fixed
     python3 scripts/admin-write.py resolve venues/42 --outcome unchanged --reply 'The venue lists it so.' --apply
 
@@ -40,22 +40,32 @@ under its stored spelling, more than one needs a choice. With none of those eith
 that ends in a Resident Advisor tag, `Two Dots (FR)`, also lists the rows under the bare name and creates nothing
 until `--as` names the spelling to find or create: which one is a judgement for the caller (`/admin-review` Step 8).
 
+`event-create` takes the `POST /api/admin/events` body (`EventRequest`) from a file. It checks the body first: the
+`venueId` and each `artists[].artistId` exist, `title` and `sourceId` are there, `eventDate` is `YYYY-MM-DD`,
+`startTime` and `doorsTime` are `HH:mm`. Every problem is listed, and none is sent. The dry run is the duplicate
+check: it lists the venue's events on that date, every page, with id, start time and title. A row whose title
+shares a word with the new one, or that starts at the same time, is a likely duplicate. `--apply` refuses one unless
+given `--allow-duplicate`. It prints the new event's id and slug, and the `DELETE` that undoes it. The importer's 400
+is printed as it comes.
+
 `resolve` closes the "Report a problem" reports on one subject: a bare id is an event, `artists/<id>`, `promoters/<id>`
 and `venues/<id>` the others. Every reporter on the subject reads `--reply`, so the operator sees it first. For an event
 it prints the stored pins first: a pin keeps an import's fix out of the row (ADR-042). It prints the `resolved` and
 `notified` counts; a 0 means someone resolved the subject in the admin app first.
 
 Every verb is a dry run unless given `--apply`. Exit codes: 0 done, 1 a refused request, 2 a usage error or another
-cluster's forward on the port, 3 skipped (`--expect` differs, or the artist needs a choice), 4 an unexpected pin, a
-lost field or a source that did not change after the write.
+cluster's forward on the port or a body the importer would refuse, 3 skipped (`--expect` differs, the artist needs a
+choice, or a likely duplicate), 4 an unexpected pin, a lost field or a source that did not change after the write.
 """
 
 import argparse
+import datetime
 import json
 import pathlib
 import re
 import shlex
 import sys
+import unicodedata
 import urllib.error
 import urllib.parse
 
@@ -74,6 +84,12 @@ RA_TAG = re.compile(r"\s\((?:[A-Z]{2}|\d+)\)$")
 
 # `--expect null` guards an empty field, so a missing `--expect` cannot be None.
 NO_EXPECT = object()
+# Words that two unrelated nights at one venue share; a title made of them alone matches nothing.
+COMMON_WORDS = {
+    "and", "und", "the", "der", "die", "das", "mit", "with", "feat", "pres", "presents", "night", "nacht",
+    "party", "live", "berlin", "club", "special", "guest", "guests",
+}  # fmt: skip
+CLOCK = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 EXIT_REFUSED, EXIT_USAGE, EXIT_SKIPPED, EXIT_AFTER_WRITE = 1, 2, 3, 4
 
@@ -271,6 +287,92 @@ def artist(api: str, args) -> None:
     print(f"created {created['id']} {show(created['name'])} {created.get('slug', '')}".rstrip())
 
 
+def title_words(title: str) -> set:
+    """The words of [title] that can tell two nights apart: folded, three letters or more, not in COMMON_WORDS."""
+    text = unicodedata.normalize("NFKD", (title or "").casefold())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return {w for w in re.findall(r"[a-z0-9]+", text) if len(w) >= 3 and w not in COMMON_WORDS}
+
+
+def exists(url: str) -> bool:
+    try:
+        admin_api.http_request(url)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return False
+        raise
+    return True
+
+
+def body_problems(api: str, body: dict) -> list:
+    """What the importer would refuse in [body], or a reference to a row that does not exist."""
+    problems = []
+    for field in ("title", "sourceId"):
+        if not isinstance(body.get(field), str) or not body[field].strip():
+            problems.append(f"{field} is missing or blank")
+    try:
+        datetime.date.fromisoformat(str(body.get("eventDate")))
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(body.get("eventDate"))):
+            raise ValueError
+    except ValueError:
+        problems.append(f"eventDate {show(body.get('eventDate'))} is not a date, YYYY-MM-DD")
+    for field in ("startTime", "doorsTime"):
+        if body.get(field) is not None and not CLOCK.match(str(body[field])):
+            problems.append(f"{field} {show(body[field])} is not HH:mm")
+    venue_id = body.get("venueId")
+    if not isinstance(venue_id, int) or isinstance(venue_id, bool):
+        problems.append(f"venueId {show(venue_id)} is not an id")
+    elif not exists(f"{api}/venues/{venue_id}"):
+        problems.append(f"venue {venue_id} does not exist")
+    for act in body.get("artists") or []:
+        artist_id = act.get("artistId") if isinstance(act, dict) else None
+        if not isinstance(artist_id, int) or isinstance(artist_id, bool):
+            problems.append(f"artists entry {show(act)} has no artistId")
+        elif not exists(f"{api}/artists/{artist_id}"):
+            problems.append(f"artist {artist_id} does not exist")
+    return problems
+
+
+def likely_duplicates(body: dict, rows: list) -> list:
+    """The rows on the night's date that share a title word with [body], or its start time."""
+    words, start = title_words(body["title"]), body.get("startTime")
+    return [
+        row
+        for row in rows
+        if words & title_words(row.get("title")) or (start is not None and (row.get("startTime") or "")[:5] == start)
+    ]
+
+
+def event_create(api: str, args) -> None:
+    try:
+        body = json.loads(pathlib.Path(args.file).read_text())
+    except (OSError, json.JSONDecodeError) as error:
+        raise Refused(EXIT_USAGE, f"{args.file}: {error}") from None
+    if not isinstance(body, dict):
+        raise Refused(EXIT_USAGE, f"{args.file}: the body is a JSON object, the POST /api/admin/events body")
+    problems = body_problems(api, body)
+    if problems:
+        raise Refused(EXIT_USAGE, "not sent:\n" + "\n".join(f"  {p}" for p in problems))
+    url = f"{api}/events?venueId={body['venueId']}&date={body['eventDate']}"
+    rows = sorted(admin_api.pages(admin_api.http_get, url), key=lambda r: r.get("startTime") or "")
+    duplicates = likely_duplicates(body, rows)
+    print(f"venue {body['venueId']} on {body['eventDate']}: {len(rows)} events")
+    for row in rows:
+        mark = "  LIKELY DUPLICATE" if row in duplicates else ""
+        print(f"  {row['id']}  {(row.get('startTime') or '--:--')[:5]}  {row.get('title')}{mark}")
+    print(f"new: {body.get('startTime') or '--:--'}  {body['title']}")
+    if not args.apply:
+        verdict = f"{len(duplicates)} likely duplicate(s)" if duplicates else "no likely duplicate"
+        print(f"dry run: {verdict}, nothing written. Add --apply to write.")
+        return
+    if duplicates and not args.allow_duplicate:
+        ids = ", ".join(str(r["id"]) for r in duplicates)
+        raise Refused(EXIT_SKIPPED, f"skipped: likely a duplicate of {ids}. Add --allow-duplicate if it is not.")
+    created = admin_api.http_request(f"{api}/events", "POST", body)
+    print(f"created {created['id']} {created.get('slug', '')}".rstrip())
+    print(f"undo: curl -X DELETE {api}/events/{created['id']}")
+
+
 def parse_subject(subject: str) -> tuple[str, int]:
     kind, sep, raw = subject.rpartition("/")
     kind = kind if sep else "events"
@@ -327,6 +429,9 @@ def parser() -> argparse.ArgumentParser:
     switch = s.add_mutually_exclusive_group(required=True)
     switch.add_argument("--enable", dest="enabled", action="store_true", default=None, help="enable the source")
     switch.add_argument("--disable", dest="enabled", action="store_false", help="disable the source")
+    c = verbs.add_parser("event-create", help="create an event by hand, after a duplicate check")
+    c.add_argument("file", help="a JSON file with the POST /api/admin/events body")
+    c.add_argument("--allow-duplicate", action="store_true", help="create it even beside a likely duplicate")
     r = verbs.add_parser("resolve", help="resolve the reports on one event, act, promoter or venue")
     r.add_argument("subject", help="<id> for an event, or artists/<id>, promoters/<id>, venues/<id>")
     r.add_argument("--outcome", choices=OUTCOMES, default="fixed", help="fixed (default), or unchanged")
@@ -341,7 +446,10 @@ def main(argv=None) -> int:
     args = parser().parse_args(argv)
     api = f"{admin_api.importer_for(args.env)}/api/admin"
     try:
-        verbs = {"event": event, "venue": venue, "artist": artist, "source": source, "resolve": resolve}
+        verbs = {
+            "event": event, "venue": venue, "artist": artist, "source": source, "event-create": event_create,
+            "resolve": resolve,
+        }  # fmt: skip
         verbs[args.verb](api, args)
     except Refused as refused:
         print(refused.message, file=sys.stderr)
