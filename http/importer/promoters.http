@@ -94,6 +94,70 @@ Content-Type: application/json
     });
 %}
 
+### Patch promoter — a dry run answers the change and stores nothing (#7765)
+PATCH {{importer-host}}/api/admin/promoters/{{promoter_id}}?dryRun=true
+Content-Type: application/json
+
+{
+    "instagramUrl": "https://www.instagram.com/36concerts/",
+    "expect": {"instagramUrl": null}
+}
+
+> {%
+    client.test("the dry run answers the new link", function () {
+        client.assert(response.status === 200, "Expected 200 but got " + response.status);
+        client.assert(response.body.instagramUrl === "https://www.instagram.com/36concerts/", "Expected the new link");
+        client.assert(response.body.kind === "promoter", "Expected the kind to stay");
+    });
+%}
+
+### Patch promoter — a stale expect is a 409
+PATCH {{importer-host}}/api/admin/promoters/{{promoter_id}}
+Content-Type: application/json
+
+{
+    "kind": "collective",
+    "expect": {"kind": "label"}
+}
+
+> {%
+    client.test("status is 409", function () {
+        client.assert(response.status === 409, "Expected 409 but got " + response.status);
+    });
+%}
+
+### Patch promoter — a name is a 400: a rename stays a migration
+PATCH {{importer-host}}/api/admin/promoters/{{promoter_id}}
+Content-Type: application/json
+
+{
+    "name": "36 Konzerte"
+}
+
+> {%
+    client.test("status is 400", function () {
+        client.assert(response.status === 400, "Expected 400 but got " + response.status);
+    });
+%}
+
+### Patch promoter — one field written, the rest kept
+PATCH {{importer-host}}/api/admin/promoters/{{promoter_id}}
+Content-Type: application/json
+
+{
+    "instagramUrl": "https://www.instagram.com/36concerts/",
+    "expect": {"instagramUrl": null}
+}
+
+> {%
+    client.test("the link is written and the rest kept", function () {
+        client.assert(response.status === 200, "Expected 200 but got " + response.status);
+        client.assert(response.body.instagramUrl === "https://www.instagram.com/36concerts/", "Expected the new link");
+        client.assert(response.body.imageUrl === "https://example.com/36-concerts-logo.jpg", "Expected the PUT's image to stay");
+        client.assert(response.body.name === "36 Concerts", "Expected the name to stay");
+    });
+%}
+
 ### Delete promoter
 DELETE {{importer-host}}/api/admin/promoters/{{promoter_id}}
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Asserts that admin-write.py PATCHes an event, a venue or an artist with only the one field changed, writes nothing
-on a dry run, skips a row that changed, fails on a pin or a lost field it did not mean, prints the undo, finds an
-artist before it creates one, enables or disables a source and reads it back, creates an event only after its checks
-and the duplicate check, and resolves a report with the body ResolveRequest takes.
+"""Asserts that admin-write.py PATCHes an event, a venue, a promoter or an artist with only the one field changed,
+writes nothing on a dry run, skips a row that changed, fails on a pin or a lost field it did not mean, prints the
+undo, finds an artist before it creates one, enables or disables a source and reads it back, creates an event only
+after its checks and the duplicate check, and resolves a report with the body ResolveRequest takes.
 
 Usage:
     python3 scripts/test_admin_write.py
@@ -341,6 +341,35 @@ def main() -> int:
     fake = Fake(artists=[])
     code, out, _ = run(fake, "artist", "808")
     check(code == 0 and 'would create "808"' in out, "a name of digits without --set is still a name")
+
+    promoter_url = f"{API}/promoters/812"
+    stored_promoter = {"id": 812, "name": "Spoken Collective", "slug": "spoken-collective", "kind": None}
+    fake = Fake({promoter_url: stored_promoter})
+    code, out, _ = run(fake, "promoter", "812", "--set", 'kind="collective"', "--expect", "null")
+    check(
+        code == 0
+        and not fake.writes()
+        and fake.dry_runs()
+        == [("PATCH", f"{promoter_url}?dryRun=true", {"kind": "collective", "expect": {"kind": None}})],
+        "a promoter dry run asks the importer's dryRun and writes nothing",
+    )
+    check("- null" in out and '+ "collective"' in out, "the promoter dry run prints the diff")
+    fake = Fake({promoter_url: stored_promoter})
+    code, out, _ = run(fake, "promoter", "812", "--set", 'kind="collective"', "--expect", "null", "--apply")
+    check(
+        code == 0 and fake.writes() == [("PATCH", promoter_url, {"kind": "collective", "expect": {"kind": None}})],
+        "--apply PATCHes the promoter's one field",
+    )
+    check(
+        "undo: python3 scripts/admin-write.py promoter 812 --set kind=null --expect '\"collective\"'" in out,
+        "a promoter write prints its undo",
+    )
+    fake = Fake({promoter_url: {**stored_promoter, "kind": "label"}})
+    code, _, err = run(fake, "promoter", "812", "--set", 'kind="collective"', "--expect", "null", "--apply")
+    check(code == 3 and not fake.writes() and '"label"' in err, "a stale expect on a promoter is a skip")
+    fake = Fake({promoter_url: stored_promoter}, refused=["name"])
+    code, _, err = run(fake, "promoter", "812", "--set", 'name="Renamed"', "--apply")
+    check(code == 1 and "400" in err and not fake.writes(), "a promoter rename is the importer's 400")
 
     source_url = f"{API}/event-sources/badehaus"
     fake = Fake({source_url: {"slug": "badehaus", "enabled": True}})

@@ -33,6 +33,11 @@ description and English as the alternate, because German is the site's authorita
 V027, V029, V030) and the normalizer. A rename through the API changes the slug, and the next import would then mint
 the old row again.
 
+**A fix to one promoter between two reviews** is `scripts/admin-write.py promoter <id> --set <field>=<json>`. It sends a
+PATCH of one field, with a dry run first (#7765). The PATCH does not accept `name`. If the promoter has a row in this
+table, change the row in the same step. Otherwise the next `promoter-websites.py` run writes the row's `kind` back, and
+with `--force` also its links.
+
 **`SEARCHED.tsv` records the searches that settled nothing.** Each row is a promoter a scan searched for. `result` is `nothing`
 when no own site turned up. It is `medium` when a site turned up with some doubt, and `candidate` holds that site. `scripts/enrichment-coverage.py --next` skips these rows, so
 `/enrich` does not search them again. No script writes this file to a cluster. A row there is not a review, so the import may still copy a venue's credit

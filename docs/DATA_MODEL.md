@@ -516,7 +516,8 @@ the same language and all-or-nothing constraints V019 gave `venue`. A promoter's
 `event_source` row records a promoter's terms, so the per-source licence gate never reaches a promoter.
 
 **The kind comes from the review, never from an import.** `docs/promoters/REVIEWED.tsv` holds it and
-`scripts/promoter-websites.py` writes it. A row an import mints has no kind until a person decides it.
+`scripts/promoter-websites.py` writes it. A row an import mints has no kind until a person decides it. A fix to one row
+goes through `scripts/admin-write.py promoter`, and the row in `REVIEWED.tsv` changes with it (#7765).
 
 **A promoter row that no event credits is deleted (#2653).** `OrphanPromoterSweep` runs at 03:40 UTC and deletes such
 a row once it is a day old. It keeps a row with a `description` or an `image_url`. A pass does nothing while an import

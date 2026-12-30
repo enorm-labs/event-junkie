@@ -11,6 +11,7 @@ import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -27,7 +28,8 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/admin/promoters")
 @Tag(name = "Admin: Promoters", description = "Admin CRUD endpoints for managing promoters")
 class PromoterController(
-    private val promoterService: PromoterService
+    private val promoterService: PromoterService,
+    private val promoterPatchService: PromoterPatchService
 ) {
     @GetMapping
     @Operation(
@@ -65,6 +67,17 @@ class PromoterController(
         @PathVariable id: Long,
         @Valid @RequestBody request: PromoterRequest
     ): PromoterResponse = promoterService.update(id, request)
+
+    /** Changes only the fields sent, as a PUT of the merged promoter would. `name` is not one of them (#7765). */
+    @PatchMapping("/{id}")
+    @Operation(summary = "Change some fields of a promoter; the name stays")
+    suspend fun patch(
+        @Parameter(description = "Database ID of the promoter.", example = "1")
+        @PathVariable id: Long,
+        @Valid @RequestBody patch: PromoterPatchRequest,
+        @Parameter(description = "Answer what the write would return and store nothing", example = "true")
+        @RequestParam(defaultValue = "false") dryRun: Boolean
+    ): PromoterResponse = promoterPatchService.patch(id, patch, dryRun)
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

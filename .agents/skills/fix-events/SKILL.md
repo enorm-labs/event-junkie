@@ -62,14 +62,14 @@ report in it, and keeps the visitor rules of Step 6, the `Reply:` included.
 An `artists`, `promoters` or `venues` entry is not an event, so Steps 1 to 5 do not apply. List each one after the events with its page URL,
 `https://event-junkie.de/de/<kind>/<slug>`, and its problems, and propose one of these as a numbered verdict:
 
-| Kind        | Problem                            | Verdict                                                                                 |
-| ----------- | ---------------------------------- | --------------------------------------------------------------------------------------- |
-| `artists`   | `NAME`, `WRONG_ACT`                | Hand to [`/artist-cleanup`](../artist-cleanup/SKILL.md): a rename, a split or a merge   |
-| `artists`   | `GENRE`, `LINKS`, `TEXT`, `IMAGE`  | A hand fix of the artist through the admin API, or "accepted" when the source says so   |
-| `promoters` | `NOT_A_PROMOTER`, `NAME`           | Hand to `/artist-cleanup --kind promoters`                                              |
-| `promoters` | `LINKS`, `TEXT`                    | A row for [`/enrich`](../enrich/SKILL.md), or a hand fix                                |
-| `venues`    | `ADDRESS`, `NAME`, `LINKS`, `TEXT` | A hand fix of the venue through the admin API, checked against the venue's own site     |
-| `venues`    | `CLOSED`                           | A finding for the operator: a closed venue disables its source, which is not a hand fix |
+| Kind        | Problem                            | Verdict                                                                                                                                                                                     |
+| ----------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `artists`   | `NAME`, `WRONG_ACT`                | Hand to [`/artist-cleanup`](../artist-cleanup/SKILL.md): a rename, a split or a merge                                                                                                       |
+| `artists`   | `GENRE`, `LINKS`, `TEXT`, `IMAGE`  | A hand fix with `scripts/admin-write.py artist <id> --set`, or "accepted" when the source says so                                                                                           |
+| `promoters` | `NOT_A_PROMOTER`, `NAME`           | Hand to `/artist-cleanup --kind promoters`                                                                                                                                                  |
+| `promoters` | `LINKS`, `TEXT`                    | A row for [`/enrich`](../enrich/SKILL.md), or a hand fix with `scripts/admin-write.py promoter <id> --set`. A promoter with a row in `docs/promoters/REVIEWED.tsv` gets the row changed too |
+| `venues`    | `ADDRESS`, `NAME`, `LINKS`, `TEXT` | A hand fix with `scripts/admin-write.py venue <id> --set`, checked against the venue's own site                                                                                             |
+| `venues`    | `CLOSED`                           | A finding for the operator: a closed venue disables its source, which is not a hand fix                                                                                                     |
 
 Resolve such an entry by its `kind` and `id` once its verdict is final.
 

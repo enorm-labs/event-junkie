@@ -93,7 +93,8 @@ export interface paths {
         delete: operations["delete_1"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change some fields of a promoter; the name stays */
+        patch: operations["patch_1"];
         trace?: never;
     };
     "/api/admin/instagram/venues/{slug}": {
@@ -156,7 +157,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Change some fields of an event, pinning each one the edit changes */
-        patch: operations["patch_1"];
+        patch: operations["patch_2"];
         trace?: never;
     };
     "/api/admin/events/{id}/timetable": {
@@ -214,7 +215,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Change some fields of an artist, pinning the name when the edit changes it */
-        patch: operations["patch_2"];
+        patch: operations["patch_3"];
         trace?: never;
     };
     "/api/admin/artists/{id}/musicbrainz-id": {
@@ -3292,6 +3293,25 @@ export interface components {
                 [key: string]: components["schemas"]["JsonNode"] | null;
             } | null;
         };
+        /** @description The fields of a promoter to change. A field left out keeps its stored value */
+        PromoterPatchRequest: {
+            websiteUrl?: string | null;
+            instagramUrl?: string | null;
+            imageUrl?: string | null;
+            imageAttribution?: string | null;
+            imageLicenceId?: string | null;
+            imageSourceUrl?: string | null;
+            description?: string | null;
+            descriptionLanguage?: string | null;
+            descriptionAlt?: string | null;
+            descriptionAltLanguage?: string | null;
+            /** @description A `PromoterKind` slug, such as `collective`; `null` clears it */
+            kind?: string | null;
+            /** @description Field name to the value a GET returned; a stored value that differs is a 409 and writes nothing */
+            expect?: {
+                [key: string]: components["schemas"]["JsonNode"] | null;
+            } | null;
+        };
         /** @description The fields of an event to change. A field left out keeps its stored value */
         EventPatchRequest: {
             /** Format: int64 */
@@ -4818,6 +4838,42 @@ export interface operations {
             };
         };
     };
+    patch_1: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Answer what the write would return and store nothing
+                 * @example true
+                 */
+                dryRun?: boolean;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Database ID of the promoter.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoterPatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PromoterResponse"];
+                };
+            };
+        };
+    };
     switchOn: {
         parameters: {
             query?: never;
@@ -5030,7 +5086,7 @@ export interface operations {
             };
         };
     };
-    patch_1: {
+    patch_2: {
         parameters: {
             query?: {
                 /**
@@ -5232,7 +5288,7 @@ export interface operations {
             };
         };
     };
-    patch_2: {
+    patch_3: {
         parameters: {
             query?: {
                 /**

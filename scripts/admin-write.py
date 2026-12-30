@@ -7,6 +7,7 @@
     python3 scripts/admin-write.py artist 'Two Dots (FR)'            # found, or a dry-run create
     python3 scripts/admin-write.py artist 'Two Dots (FR)' --as 'Two Dots' --apply
     python3 scripts/admin-write.py artist 17785 --set instagramUrl='"https://www.instagram.com/wutu/"' --expect null
+    python3 scripts/admin-write.py promoter 812 --set kind='"collective"' --expect null
     python3 scripts/admin-write.py source badehaus --disable --env production --apply
     python3 scripts/admin-write.py event-create temp/sameheads-0109.json --env production     # the duplicate check
     python3 scripts/admin-write.py resolve 20469 --env production --apply                 # an event's reports, fixed
@@ -28,6 +29,10 @@ undoes it: the stored value back, with the written one as `--expect`. An event's
 `artist` with a number and `--set` is the field write: `PATCH /api/admin/artists/<id>` takes the link fields, `name`,
 `description`, `musicbrainzId` and the image fields. Without `--set` the argument is a name to find or create. A
 name made only of digits, such as `808`, is found or created with `--as 808`.
+
+`promoter <id> --set` is the same field write through `PATCH /api/admin/promoters/<id>` (#7765): the website and
+Instagram links, the descriptions, the image fields and `kind`. Not the name: a rename changes the slug, so it stays a
+migration, and the importer answers a 400.
 
 `source <slug> --enable` or `--disable` sends `PATCH /api/admin/event-sources/<slug>` with `enabled`. That PATCH has
 no dry run, so the dry run reads the source and prints the change. `--apply` writes it and reads the source again. A
@@ -206,6 +211,15 @@ def venue(api: str, args) -> None:
         )
     print("written.")
     print(undo("venue", args.id, field, stored, answer, args.env))
+
+
+def promoter(api: str, args) -> None:
+    field, value = parse_set(args.set)
+    stored, _, answer = write_row("promoter", api, args.id, field, value, parse_expect(args.expect), args.apply)
+    if answer is None:
+        return
+    print("written.")
+    print(undo("promoter", args.id, field, stored, answer, args.env))
 
 
 def artist_field(api: str, args) -> None:
@@ -407,7 +421,7 @@ def parser() -> argparse.ArgumentParser:
     )
     p.epilog = __doc__.split("\n", 2)[2]
     verbs = p.add_subparsers(dest="verb", required=True)
-    for verb, kind in (("event", "event"), ("venue", "venue")):
+    for verb, kind in (("event", "event"), ("venue", "venue"), ("promoter", "promoter")):
         v = verbs.add_parser(verb, help=f"PATCH one field of one {kind}")
         v.add_argument("id", type=int)
         v.add_argument("--set", required=True, metavar="FIELD=JSON", help="the field and its new value, as JSON")
@@ -447,8 +461,8 @@ def main(argv=None) -> int:
     api = f"{admin_api.importer_for(args.env)}/api/admin"
     try:
         verbs = {
-            "event": event, "venue": venue, "artist": artist, "source": source, "event-create": event_create,
-            "resolve": resolve,
+            "event": event, "venue": venue, "promoter": promoter, "artist": artist, "source": source,
+            "event-create": event_create, "resolve": resolve,
         }  # fmt: skip
         verbs[args.verb](api, args)
     except Refused as refused:
