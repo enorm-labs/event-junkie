@@ -23,10 +23,10 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   265 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   158 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     5 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   159 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
-| ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     8 |
+| ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
 A count is the number of rows in its table. `scripts/sources-parity.sh` checks each count, in CI and in the
 commit hook.
@@ -657,16 +657,25 @@ Colosseum and Gärten der Welt. They reached this document only through Loft, Pu
 the other direction, DNA. CLUB's 23 RA events appear nowhere in the venue's own calendar. Weight a promoter mention at
 least as heavily as an RA count when the next batch is prioritised.
 
-| Name           | URL                                            | Type  | Priority | Comment                                                |
-| -------------- | ---------------------------------------------- | ----- | -------- | ------------------------------------------------------ |
-| KuBiZ          | https://www.kubiz-wallenberg.de/               | Other | Low      | WordPress posts; date in the title; jazz about monthly |
-| Villa Kuriosum | https://www.villakuriosum.net/veranstaltungen/ | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops      |
+| Name                              | URL                                            | Type  | Priority | Comment                                                             |
+| --------------------------------- | ---------------------------------------------- | ----- | -------- | ------------------------------------------------------------------- |
+| KuBiZ                             | https://www.kubiz-wallenberg.de/               | Other | Low      | WordPress posts; date in the title; jazz about monthly              |
+| Villa Kuriosum                    | https://www.villakuriosum.net/veranstaltungen/ | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops                   |
+| B-Flat                            | https://www.b-flat-berlin.de/events            | Club  | High     | Squarespace `?format=json`; 29 upcoming concerts with line-ups      |
+| Yorckschlösschen                  | https://www.yorckschloesschen.de/livemusik/    | Bar   | Medium   | Jimdo HTML; 38 year-less dates, a genre each; pass the hat          |
+| KW Institute for Contemporary Art | https://www.kw-berlin.de/en/events             | Other | Low      | Server-rendered list; a category per event; tours and workshops too |
 
 **The [Clubcommission member list](https://www.clubcommission.de/members/) was read on 2026-10-03.** Its 187 members gave
 seven rows here, which are all imported now, and 26 rows in [Blocked](#-blocked--deferred). The rest are party collectives,
 festivals, agencies and associations, or are recorded already.
 
 **The KuBiZ row was opened on 2026-10-04.** It came from the [Unanalyzed](#-not-analyzed-yet) table.
+
+**The B-Flat, Yorckschlösschen and KW rows were opened on 2026-12-30.** They came from the club guide clubguideberlin.de.
+
+- **B-Flat** is a jazz club at Dircksenstraße 40 in Mitte. `/events?format=json` redirects to `b-flat-berlin.de` and returns `upcoming` and `past` lists. Each item has a start time in epoch milliseconds, a title and an HTML excerpt with the line-up. The doors time is in the tags. Some excerpts state the price, for example `Eintritt: 3 €`. On 2026-12-30 the list held 29 concerts to 2027-01-31, on 29 days.
+- **Yorckschlösschen** is a jazz and blues pub at Yorckstraße 15 in Kreuzberg. The live-music page is plain HTML. Each entry has a weekday and a date without a year, for example `Mi. 30.12.`, then the act, a genre line and `Beginn: 20 Uhr`. The weekday gives the year. Entry is free, and the band passes the hat (`Die Band sammelt`). On 2026-12-30 the page held 38 dates to 2027-03-03. One weekday is misspelled `Die`. `robots.txt` asks for a crawl delay of 5 seconds.
+- **KW Institute for Contemporary Art** is at Auguststraße 69 in Mitte. The club guide lists its basement series Pogo Bar, spelled "Pogo Tussy". Pogo Bar has performance, screenings and readings on the third Thursday of each month, and those are in scope. The KW list at `/en/events` holds the whole house programme. Each entry has a category, a date such as `Fri, 08.01.27`, a time range and a title. On 2026-12-30 its first page held 12 events from 2027-01-06, and a "Show more" link pages on. Most are tours, workshops and family events. The importer keeps the concerts, performances, readings and screenings, as the [Gärten der Welt rule](#-ready-to-implement) does.
 
 **The theatre rows were opened on 2026-12-22** (#7120). Each programme was read with one plain request, and each `robots.txt`
 allows it.
@@ -752,6 +761,8 @@ venue. When `robots.txt` answers 200 or 404, add the source to `ballhaus-berlin.
 `/programm/` links one page per event, and the year, the time and the price are only on those pages. `schlot.de` shows
 only a placeholder. The Events Calendar REST API and iCal are switched off, and the `Product` JSON-LD on an event page
 carries a price of `0` USD. Scaffold it once `robots.txt` allows `/programm/` and `/event/`.
+
+**Ankerklause** was opened on 2026-12-30. It came from the club guide clubguideberlin.de. Ankerklause is a pub at Kottbusser Damm 104. It announces about one DJ night a month in a news post, and the date is only in the prose.
 
 **A handful of tickets is not a programme.** The bar for a candidate is whether the source reflects what the venue is
 doing, not whether it yields a non-zero count. A shop that sells one series a month presents that series as if it were
@@ -974,6 +985,7 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | DOSTO Bernau                      | https://www.jugendtreff-dosto.de/                                | Other        | Youth centre; no published programme                                                                                                                       | Site change                |
 | Little Stage Bar                  | https://littlestageclubneukoelln.wordpress.com/                  | Bar          | WordPress.com posts; none since a 2026-09-26 gig                                                                                                           | More events / re-check     |
 | Galli Theater                     | https://www.galli-theater.de/                                    | Theater      | `robots.txt` disallows every path; children's theatre                                                                                                      | Site change                |
+| Ankerklause                       | https://www.ankerklause.de/news.php                              | Bar          | News posts in prose; one DJ night a month                                                                                                                  | Site change / manual entry |
 
 ## Reading RA in the operator's Chrome
 
@@ -1082,26 +1094,16 @@ is opened.
 list below), or the club guide clubguideberlin.de, read on 2026-12-30. A URL comes from a web search. Nobody opened it
 yet. A dash means that the search found no site of the venue's own.
 
-| Name               | URL                                         | Type | Found via                      |
-| ------------------ | ------------------------------------------- | ---- | ------------------------------ |
-| Ankerklause        | https://www.ankerklause.de/news.php         | Bar  | clubguideberlin.de             |
-| B-Flat             | https://www.b-flat-berlin.de/programm       | Club | clubguideberlin.de             |
-| K19                | —                                           | Club | Patchanka Booking              |
-| Paradox Music Hall | —                                           | Club | Diffus, Landstreicher Konzerte |
-| Pogo Bar           | https://www.kw-berlin.de/en/pogo-bar/       | Bar  | clubguideberlin.de             |
-| Trixxter           | —                                           | Bar  | Metal Hammer                   |
-| Wowsville          | —                                           | Bar  | Crunch Tapes                   |
-| Yorckschlösschen   | https://www.yorckschloesschen.de/livemusik/ | Bar  | clubguideberlin.de             |
+| Name               | URL | Type | Found via                      |
+| ------------------ | --- | ---- | ------------------------------ |
+| K19                | —   | Club | Patchanka Booking              |
+| Paradox Music Hall | —   | Club | Diffus, Landstreicher Konzerte |
+| Trixxter           | —   | Bar  | Metal Hammer                   |
+| Wowsville          | —   | Bar  | Crunch Tapes                   |
 
 Check these points when a row is opened:
 
-- **B-Flat** is a jazz club at Dircksenstraße 40 in Mitte. On 2026-12-30 its home page listed concerts on most nights.
-- **Yorckschlösschen** is a jazz and blues pub at Yorckstraße 15 in Kreuzberg, with free live music from Wednesday to
-  Saturday. On 2026-12-30 a fetch of its live-music page found no dates. A browser may show them.
-- **Ankerklause** is a pub on the Maybachufer. Its news page lists a few DJ nights, so it can be too sparse for an importer.
-- **Pogo Bar** is the bar of the KW Institute for Contemporary Art at Auguststraße 69. The club guide spells it
-  "Pogo Tussy". Its events can sit in the KW programme.
-- Two venues from the club guide have no row. **c-base** is a hackerspace, and most of its events are talks and
+- Two venues from the club guide clubguideberlin.de have no row. **c-base** is a hackerspace, and most of its events are talks and
   meetups. **Lovelite** lists its dates only on ticket aggregators.
 - **Trixxter** is the former Trickster under a new spelling. Old listings show Trickster as closed. Trixxter has
   shows on 2026-11-05 and 2026-11-26 (Rolling Stone, Musikexpress), so it is open. One Metal Hammer event spells it
