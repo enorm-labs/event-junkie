@@ -141,6 +141,19 @@ class MadameClaudeApiScraperTest {
     }
 
     @Test
+    fun `types a live interview as READING and mints no act from its series title`() {
+        val talk =
+            scraper
+                .scrape(
+                    """[{"id":1,"slug":"set2talk-session001","date":"2027-01-07T20:00:00",""" +
+                        """"title":{"rendered":"SET2TALK Session001: Jamie Stewart (Xiu Xiu)"},""" +
+                        """"acf":{"event_type":"Live","event_card_subtitle":"Live Interview"}}]"""
+                ).single()
+        talk.eventType shouldBe "READING"
+        talk.artists.shouldBeEmpty()
+    }
+
+    @Test
     fun `types a party as PARTY and mints no artist from its event-name title`() {
         val party = event("madame_claude:summer-break-send-off")
         party.eventType shouldBe "PARTY"
