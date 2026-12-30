@@ -83,6 +83,23 @@ class InstagramDraftRepositoryTest : BaseControllerTest() {
         }
 
     @Test
+    fun `an act keeps its floor, and a draft stored before the floors has none`() =
+        runTest {
+            val rso = venue("rso-berlin", null)
+            val drafted = event("2026-10-17").copy(acts = listOf("Beka", "Oaky"), actStages = listOf("Keller", null))
+            repository.insert(listOf(NewDraft(rso, post, DraftStatus.PENDING, drafted)))
+
+            repository.findPage(DraftStatus.PENDING, 10, 0).single().actStages shouldBe listOf("Keller", null)
+
+            databaseClient.sql("UPDATE events.instagram_draft SET act_stages = NULL").await()
+            repository.findPage(DraftStatus.PENDING, 10, 0).single().actStages shouldBe listOf(null, null)
+
+            shouldThrow<DataIntegrityViolationException> {
+                databaseClient.sql("UPDATE events.instagram_draft SET act_stages = '{Keller}'").await()
+            }
+        }
+
+    @Test
     fun `the database refuses a caption or flyer text on a judged draft and a draft without a date`() =
         runTest {
             val rso = venue("rso-berlin", null)

@@ -34,6 +34,8 @@ data class DraftRow(
     val doorsTime: LocalTime?,
     val title: String?,
     val acts: List<String>,
+    /** One entry per act, null for an act with no known floor. */
+    val actStages: List<String?>,
     val pricePresale: BigDecimal?,
     val priceBoxOffice: BigDecimal?,
     val evidence: String?,
@@ -109,9 +111,9 @@ class InstagramDraftRepository(
                 .sql(
                     """
                     INSERT INTO $EVENTS_SCHEMA.instagram_draft
-                        (venue_id, media_id, permalink, posted_at, caption, flyer_text, event_date, start_time, doors_time, title, acts,
+                        (venue_id, media_id, permalink, posted_at, caption, flyer_text, event_date, start_time, doors_time, title, acts, act_stages,
                          price_presale, price_box_office, evidence, confidence, model, status, event_id)
-                    VALUES (:venueId, :mediaId, :permalink, :postedAt, :caption, :flyerText, :eventDate, :startTime, :doorsTime, :title, :acts,
+                    VALUES (:venueId, :mediaId, :permalink, :postedAt, :caption, :flyerText, :eventDate, :startTime, :doorsTime, :title, :acts, :actStages,
                             :pricePresale, :priceBoxOffice, :evidence, :confidence, :model, :status, :eventId)
                     ON CONFLICT ON CONSTRAINT instagram_draft_one_per_post_and_date DO NOTHING
                     """.trimIndent()
@@ -129,6 +131,12 @@ class InstagramDraftRepository(
                     "acts",
                     draft.event
                         ?.acts
+                        .orEmpty()
+                        .toTypedArray()
+                ).bind(
+                    "actStages",
+                    draft.event
+                        ?.actStages
                         .orEmpty()
                         .toTypedArray()
                 ).bindNullable("pricePresale", draft.event?.pricePresale, BigDecimal::class.java)
@@ -210,8 +218,9 @@ class InstagramDraftRepository(
             .rowsUpdated()
             .awaitSingle()
 
-    private fun Readable.toDraft(): DraftRow =
-        DraftRow(
+    private fun Readable.toDraft(): DraftRow {
+        val acts = get("acts", Array<String>::class.java)?.toList().orEmpty()
+        return DraftRow(
             id = required("id", Number::class.java).toLong(),
             venueId = required("venue_id", Number::class.java).toLong(),
             venueSlug = required("venue_slug", String::class.java),
@@ -225,7 +234,8 @@ class InstagramDraftRepository(
             startTime = get("start_time", LocalTime::class.java),
             doorsTime = get("doors_time", LocalTime::class.java),
             title = get("title", String::class.java),
-            acts = get("acts", Array<String>::class.java)?.toList().orEmpty(),
+            acts = acts,
+            actStages = get("act_stages", Array<String?>::class.java)?.toList() ?: List(acts.size) { null },
             pricePresale = get("price_presale", BigDecimal::class.java),
             priceBoxOffice = get("price_box_office", BigDecimal::class.java),
             evidence = get("evidence", String::class.java),
@@ -234,11 +244,12 @@ class InstagramDraftRepository(
             eventId = get("event_id", Number::class.java)?.toLong(),
             createdAt = required("created_at", OffsetDateTime::class.java)
         )
+    }
 
     private companion object {
         const val COLUMNS =
             "d.id, d.venue_id, v.slug AS venue_slug, v.name AS venue_name, d.media_id, d.permalink, d.posted_at, d.caption, d.flyer_text, " +
-                "d.event_date, d.start_time, d.doors_time, d.title, d.acts, d.price_presale, d.price_box_office, d.evidence, d.confidence, " +
+                "d.event_date, d.start_time, d.doors_time, d.title, d.acts, d.act_stages, d.price_presale, d.price_box_office, d.evidence, d.confidence, " +
                 "d.status, d.event_id, d.created_at"
         const val FROM = "$EVENTS_SCHEMA.instagram_draft d JOIN $EVENTS_SCHEMA.venue v ON v.id = d.venue_id"
     }

@@ -55,7 +55,7 @@ The rules:
 2. **A post with no caption goes to the model when it has an image.** A post with no caption and no image is not sent.
 3. **The importer downloads each image in the pass, sends it and then drops it.** No image is written to disk, to the database or to object storage. The
    download goes only to `cdninstagram.com` or `fbcdn.net`, over HTTPS, without the Meta token. It takes JPEG, PNG and WebP up to 5 MB.
-4. **The model copies the text of the images into `flyerText`.** A date, a time, an act or a price must occur in the caption or in that text. The validator
+4. **The model copies the text of the images into `flyerText`.** A date, a time, an act, a floor or a price must occur in the caption or in that text. The validator
    cannot prove that the image shows the text. The person who approves the draft compares the text with the post.
 5. **The text from the images follows the caption.** It stays only while its draft waits (ADR-048 rule 6). A CHECK constraint keeps it on unjudged drafts
    only.

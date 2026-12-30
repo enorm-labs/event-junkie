@@ -165,6 +165,92 @@ class PostExtractionValidatorTest {
         event?.flyerText shouldBe "SELF.CONTROL.\nFR 16 Oct\n23:00 – 08:00\nCosmo Vitelli\nCYRK live\nModerna"
     }
 
+    /** The answer for one night of [acts], each a JSON value, read off [flyerText]. */
+    private fun night(
+        flyerText: String,
+        vararg acts: String
+    ): DraftedEvent? =
+        parse(
+            """{"isEvent": true, "flyerText": "${flyerText.replace("\n", "\\n")}", "events": [{"date": "2026-12-31", "title": "NYE",
+              "acts": [${acts.joinToString()}], "evidence": "Do 31.12.2026", "confidence": 0.95}]}""",
+            caption = "süss! Do 31.12. süsse Silvesterparty",
+            postedAt = "2026-12-30T17:15:33Z",
+            images = listOf(FLYER)
+        )?.single()
+
+    private fun act(
+        name: String,
+        floor: String?
+    ) = """{"name": "$name", "floor": ${floor?.let { "\"$it\"" }}}"""
+
+    @Test
+    fun `each act keeps the floor the slide lists it under`() {
+        val event =
+            night(
+                "Do 31.12.2026\n22:00 Uhr\nBarfloor:\nStefan Muchte\nAlexander Kohn\nHolzfloor:\nZuendHoelzl\nBeka\nKarsten Schmidt\n" +
+                    "Keller:\nBambule Soundsystem\nMarty McFly",
+                act("Stefan Muchte", "Barfloor"),
+                act("Alexander Kohn", "Barfloor :"),
+                act("ZuendHoelzl", "Holzfloor"),
+                act("Beka", "Holzfloor"),
+                act("Karsten Schmidt", "Holzfloor"),
+                act("Bambule Soundsystem", "Keller"),
+                act("Marty McFly", "Keller")
+            )
+
+        event?.acts?.zip(event.actStages) shouldBe
+            listOf(
+                "Stefan Muchte" to "Barfloor",
+                "Alexander Kohn" to "Barfloor",
+                "ZuendHoelzl" to "Holzfloor",
+                "Beka" to "Holzfloor",
+                "Karsten Schmidt" to "Holzfloor",
+                "Bambule Soundsystem" to "Keller",
+                "Marty McFly" to "Keller"
+            )
+    }
+
+    @Test
+    fun `a remark in brackets and a host are not part of the floor`() {
+        val event =
+            night(
+                "Do 31.12.2026\nBarfloor (Keller oben):\nThomas Haak\nHolzfloor\nby THE UNKNOWN:\nNikklaas",
+                act("Thomas Haak", "Barfloor (Keller oben)"),
+                act("Nikklaas", "Holzfloor by THE UNKNOWN")
+            )
+
+        event?.actStages shouldBe listOf("Barfloor", "Holzfloor")
+    }
+
+    @Test
+    fun `an act without a floor, or with one the post does not name, stays without one`() {
+        val event =
+            night(
+                "Do 31.12.2026\nBeka\nOaky\nDanny D.",
+                act("Beka", null),
+                act("Oaky", "Main Floor"),
+                "\"Danny D.\""
+            )
+
+        event?.acts shouldBe listOf("Beka", "Oaky", "Danny D.")
+        event?.actStages shouldBe listOf(null, null, null)
+    }
+
+    @Test
+    fun `an act that is dropped takes its floor with it`() {
+        val event =
+            night(
+                "Do 31.12.2026\nBarfloor:\nBeka\nKeller:\nOaky",
+                act("Beka", "Barfloor"),
+                act("Ben Klock", "Barfloor"),
+                act("Beka", "Keller"),
+                act("Oaky", "Keller")
+            )
+
+        event?.acts shouldBe listOf("Beka", "Oaky")
+        event?.actStages shouldBe listOf("Barfloor", "Keller")
+    }
+
     @Test
     fun `a doors time stays apart from the start, and only when the post names its hour`() {
         val event =

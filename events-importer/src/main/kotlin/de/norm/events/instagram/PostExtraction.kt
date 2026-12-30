@@ -30,6 +30,8 @@ data class DraftedEvent(
     val startTime: LocalTime? = null,
     val doorsTime: LocalTime? = null,
     val acts: List<String> = emptyList(),
+    /** The floor each of [acts] plays, in the same order. Null for an act the post gives no floor. */
+    val actStages: List<String?> = List(acts.size) { null },
     val pricePresale: BigDecimal? = null,
     val priceBoxOffice: BigDecimal? = null,
     /** The passage of the caption or the image text the date rests on. */
@@ -94,7 +96,7 @@ sealed interface ExtractionResult {
  * A caption is a venue's promotional text, so the answer is untrusted. The date must quote the
  * caption, fall on the weekday the quote names, and lie between the post's day and [HORIZON_DAYS]
  * after it. A start time, a doors time and a price must each appear in the caption. An act must appear in it too,
- * or spell a handle in it.
+ * or spell a handle in it. A floor that does not appear is dropped, and its act stays.
  *
  * When images were sent, the model also copies the text it reads on them into `flyerText`, and every
  * check accepts that text beside the caption (ADR-049). Nothing here can prove the image says it: the
@@ -113,6 +115,12 @@ object PostExtractionValidator {
     private val HANDLE = Regex("[\\p{L}\\p{N}._]+")
     private val NOT_LETTER_OR_DIGIT = Regex("[^\\p{L}\\p{N}]")
     private const val MIN_NAME_LETTERS = 3
+
+    /** "Barfloor (Keller oben)" is the Barfloor. */
+    private val FLOOR_REMARK = Regex("\\s*\\([^)]*\\)")
+
+    /** "Holzfloor by THE UNKNOWN" is the Holzfloor. */
+    private val FLOOR_HOST = Regex("\\s+(?:hosted\\s+)?by\\s.*", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
 
     /** Whole names only: "so", "do" and "sun" are words, and a false weekday would drop a right date. */
     private val WEEKDAYS: Map<DayOfWeek, Regex> =
@@ -221,18 +229,14 @@ object PostExtractionValidator {
         caption: String
     ): DraftedEvent {
         val date = checkNotNull(date(node.path("date").asString("")))
+        val acts = billedActs(node, caption)
         return DraftedEvent(
             date = date,
             title = node.path("title").asString("").trim(),
             startTime = ModelAnswer.time(node.path("startTime").asString(""))?.takeIf { ModelAnswer.namesHour(it, caption) },
             doorsTime = ModelAnswer.time(node.path("doorsTime").asString(""))?.takeIf { ModelAnswer.namesHour(it, caption) },
-            acts =
-                node
-                    .path("acts")
-                    .toList()
-                    .map { it.asString("").trim() }
-                    .filter { it.isNotEmpty() && namedIn(it, caption) }
-                    .distinct(),
+            acts = acts.map { it.name },
+            actStages = acts.map { it.stage },
             pricePresale = ModelAnswer.price(node.get("pricePresale"))?.takeIf { ModelAnswer.namesPrice(it, caption) },
             priceBoxOffice = ModelAnswer.price(node.get("priceBoxOffice"))?.takeIf { ModelAnswer.namesPrice(it, caption) },
             evidence = node.path("evidence").asString("").trim(),
@@ -240,6 +244,39 @@ object PostExtractionValidator {
             flyerText = flyerText
         )
     }
+
+    private data class BilledAct(
+        val name: String,
+        val stage: String?
+    )
+
+    /** The acts the post names, each with its floor. An act given as a plain string has none. */
+    private fun billedActs(
+        node: JsonNode,
+        caption: String
+    ): List<BilledAct> =
+        node
+            .path("acts")
+            .toList()
+            .map { act ->
+                if (act.isObject) {
+                    BilledAct(act.path("name").asString("").trim(), stage(act.path("floor").asString(""), caption))
+                } else {
+                    BilledAct(act.asString("").trim(), stage = null)
+                }
+            }.filter { it.name.isNotEmpty() && namedIn(it.name, caption) }
+            .distinctBy { it.name }
+
+    /** [floor] without a remark, a host or a colon, or null when the post does not name it. */
+    private fun stage(
+        floor: String,
+        caption: String
+    ): String? =
+        floor
+            .replace(FLOOR_REMARK, "")
+            .replace(FLOOR_HOST, "")
+            .trim { it.isWhitespace() || it == ':' }
+            .takeIf { it.isNotEmpty() && QuotedText.occursIn(it, caption) }
 
     /** The act as written, or the name a handle spells: "henningbaer_" as "Henning Baer", "amoral___dj" as "Amoral". */
     private fun namedIn(

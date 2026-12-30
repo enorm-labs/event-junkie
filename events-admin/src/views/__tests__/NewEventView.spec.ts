@@ -371,6 +371,7 @@ describe('NewEventView', () => {
       startTime: '21:00:00',
       title: 'Open Decks',
       acts: ['DJ Kodah'],
+      actStages: ['Keller'],
       pricePresale: null,
       priceBoxOffice: null,
     } as unknown as InstagramDraft
@@ -383,7 +384,7 @@ describe('NewEventView', () => {
 
     expect(field('title').value).toBe('Open Decks')
     expect(field('sourceUrl').value).toBe('https://www.instagram.com/p/DeTbTdosF6F/')
-    expect(body().querySelector('[data-testid="draft"]')!.textContent).toContain('DJ Kodah')
+    expect(body().querySelector('[data-testid="draft"]')!.textContent).toContain('Keller: DJ Kodah')
 
     await submitWith('save')
 

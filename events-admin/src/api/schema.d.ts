@@ -3696,6 +3696,8 @@ export interface components {
             title?: string | null;
             /** @description Each act as the caption or the flyer text writes it */
             acts: string[];
+            /** @description The floor each act plays, in the order of `acts`. Null for an act the post gives no floor */
+            actStages: (string | null)[];
             pricePresale?: number | null;
             priceBoxOffice?: number | null;
             /** @description The passage of the caption or the flyer text that gives the day */

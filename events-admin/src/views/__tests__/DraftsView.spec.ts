@@ -22,6 +22,7 @@ function draft(overrides: Partial<InstagramDraft>): InstagramDraft {
     doorsTime: null,
     title: 'XTRUDE',
     acts: ['space.trax'],
+    actStages: ['Summe'],
     pricePresale: null,
     priceBoxOffice: null,
     evidence: 'next Saturday, October 17th',
@@ -58,6 +59,7 @@ beforeEach(() => {
       eventDate: '2026-10-18',
       title: 'Prisma Jam',
       acts: [],
+      actStages: [],
     }),
   ]
   fetchMock.mockImplementation(async (input, init) => {
@@ -113,7 +115,7 @@ describe('DraftsView', () => {
     expect(nights).toHaveLength(2)
     expect(nights[0]!.text()).toContain('XTRUDE')
     expect(nights[0]!.text()).toContain('2 posts')
-    expect(nights[0]!.text()).toContain('space.trax')
+    expect(nights[0]!.text()).toContain('Summe: space.trax')
     expect(nights[0]!.text()).toContain('next Saturday, October 17th')
     expect(nights[1]!.text()).toContain('none named')
     expect(wrapper.find('[data-testid="pending-count"]').text()).toBe('3 pending')

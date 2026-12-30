@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { type AdminEvent, fetchEvent, updateEvent } from '@/api/events'
 import {
+  actsByFloor,
   applyChanges,
   approveDraft,
   type DraftChange,
@@ -263,7 +264,7 @@ function time(draft: InstagramDraft) {
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
           <dt class="text-muted-foreground">Acts</dt>
           <dd class="break-words">
-            <template v-if="draft.acts.length">{{ draft.acts.join(', ') }}</template>
+            <template v-if="draft.acts.length">{{ actsByFloor(draft) }}</template>
             <span v-else class="text-muted-foreground italic">none named</span>
           </dd>
           <dt class="text-muted-foreground">Evidence</dt>

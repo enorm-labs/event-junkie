@@ -24,6 +24,27 @@ class InstagramDraftControllerTest : BaseControllerTest() {
 
     private fun event(date: String) = DraftedEvent(date = LocalDate.parse(date), title = "XTRUDE", evidence = "on Saturday", confidence = 0.9)
 
+    @Test
+    fun `a draft answers each act with its floor`() =
+        runTest {
+            val drafted = event("2026-10-17").copy(acts = listOf("Beka", "Oaky"), actStages = listOf("Keller", null))
+            repository.insert(listOf(NewDraft(createVenue("Draft Venue").id, post("a"), DraftStatus.PENDING, drafted)))
+
+            webTestClient
+                .get()
+                .uri("/api/admin/instagram-drafts/${draftId("a")}")
+                .exchange()
+                .expectStatus()
+                .isOk
+                .expectBody()
+                .jsonPath("$.acts[1]")
+                .isEqualTo("Oaky")
+                .jsonPath("$.actStages[0]")
+                .isEqualTo("Keller")
+                .jsonPath("$.actStages.length()")
+                .isEqualTo(2)
+        }
+
     /** Two posts announce the 17th, one the 24th. */
     private suspend fun seed(venueId: Long) {
         repository.insert(listOf(NewDraft(venueId, post("a"), DraftStatus.PENDING, event("2026-10-17"))))
