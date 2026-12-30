@@ -227,6 +227,22 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "movieanthems" to "Charts",
         // Schokoladen's "alt-indie".
         "altindie" to "Indie",
+        // A spelling, a fragment or a one-off compound the genre cleanup found, onto the tag it names.
+        "blackmetalpunk" to "Metal",
+        // Cassiopeia's "Melodic-Black/Death-Metal" splits at the slash.
+        "melodicblack" to "Metal",
+        "guiltypleasures" to "Charts",
+        "industial" to "Industrial",
+        "modernsongwriting" to "Singer-Songwriter",
+        // B-Flat's "Jazz & Rockelementen".
+        "rockelementen" to "Rock",
+        "weltmusik" to "World Music",
+        "weltmusikbrasil" to "World Music",
+        "freeimprovisation" to "Free Improvisation",
+        "freieimprovisation" to "Free Improvisation",
+        "queerindie" to "Indie",
+        // Orangerie's "70s Jazz-Fusio", cut off by the venue.
+        "jazzfusio" to "Fusion",
         // Tango
         "tango" to "Tango",
         // South West Asian and North African, as Badehaus bills a night "Swana FLINTA Edition"; the family map places it already.
@@ -630,7 +646,25 @@ private val NON_GENRE_TOKENS: Set<String> =
         // A place (Schokoladen's "punkrock, Potsdam"), a line-up format and a mood (Liquidrom's "Mixed Chill").
         "potsdam",
         "pianotrio",
-        "mixedchill"
+        "mixedchill",
+        // Formats: Crack Bellmer's "collage session", Huxleys' "Live Hoerspiel", an open stage's "voice art, word art".
+        // A decade the `&` left alone ("1930s & 40s Swing Band"), a stray word ("Acid & Art"), moods and descriptors at
+        // Orangerie, a place, and a star (B-Flat's "Jazz & Hendrix").
+        "collagesession",
+        "coverset",
+        "livehoerspiel",
+        "livelooping",
+        "voiceart",
+        "wordart",
+        "clubbing",
+        "1930s",
+        "art",
+        "celebration",
+        "cozy",
+        "eclectic",
+        "nostalgic",
+        "dsseldorf",
+        "hendrix"
     )
 
 /**

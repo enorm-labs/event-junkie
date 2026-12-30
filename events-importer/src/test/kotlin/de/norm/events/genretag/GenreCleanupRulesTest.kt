@@ -1,8 +1,11 @@
 package de.norm.events.genretag
 
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.collections.shouldNotContainAnyOf
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
@@ -49,5 +52,60 @@ class GenreCleanupRulesTest {
     @Test
     fun `rock chanson files under rock`() {
         genreFamily("rockchanson") shouldBe GenreFamily.ROCK
+    }
+
+    @Test
+    fun `a format, a mood, a place, a star or a lone decade is no genre`() {
+        normalizeGenre("collage session").shouldBeEmpty()
+        normalizeGenre("Live Hoerspiel").shouldBeEmpty()
+        normalizeGenre("voice art, word art").shouldBeEmpty()
+        normalizeGenre("clubbing").shouldBeEmpty()
+        normalizeGenre("cover set!, weirdo mutant punk, synth-punk, disco, house") shouldNotContain "Cover Set!"
+        normalizeGenre("Dub, Live-Looping, Bass").shouldContainExactlyInAnyOrder("Dub", "Bass")
+        normalizeGenre("1930s & 40s Swing Band") shouldNotContain "1930s"
+        normalizeGenre("Disco, House, Acid & Art") shouldNotContain "Art"
+        normalizeGenre("house, community, celebration").shouldContainExactly("House")
+        normalizeGenre("Eclectic, nostalgic, cozy, house music with disco moments.").shouldNotContainAnyOf("Eclectic", "Nostalgic", "Cozy")
+        normalizeGenre("akustik-punk/düsseldorf") shouldNotContain "Düsseldorf"
+        normalizeGenre("Jazz & Hendrix").shouldContainExactly("Jazz")
+    }
+
+    @Test
+    fun `a stray word keeps the genre beside it`() {
+        normalizeGenre("Art Rock") shouldContain "Rock"
+        normalizeGenre("1930s Swing") shouldContain "Swing"
+    }
+
+    @Test
+    fun `a spelling, a fragment or a one-off compound lands on the tag it names`() {
+        normalizeGenre("Blackmetal, BlackmetalPunk").shouldContainExactly("Metal")
+        normalizeGenre("Melodic-Black/Death-Metal").shouldContainExactly("Metal")
+        normalizeGenre("Pop, Queer Anthems, Guilty Pleasures") shouldContain "Charts"
+        normalizeGenre("Techno, Industial").shouldContainExactlyInAnyOrder("Techno", "Industrial")
+        normalizeGenre("modern songwriting").shouldContainExactly("Singer-Songwriter")
+        normalizeGenre("Jazz & Rockelementen").shouldContainExactlyInAnyOrder("Jazz", "Rock")
+        normalizeGenre("Brasilein Jazz, Weltmusik") shouldContain "World Music"
+        normalizeGenre("Modern Vocal Jazz, Weltmusik Brasil") shouldContain "World Music"
+        normalizeGenre("Jazz, Fusion, freie Improvisation, Pop") shouldContain "Free Improvisation"
+        normalizeGenre("queer-indie/punk-pop") shouldContain "Indie"
+        normalizeGenre("queer-indie/punk-pop") shouldNotContain "Queer-Indie"
+        normalizeGenre("70s Jazz-Fusio, Nu Jazz") shouldContain "Fusion"
+    }
+
+    @Test
+    fun `the styles the second cleanup found get their family`() {
+        genreFamily("oi") shouldBe GenreFamily.PUNK
+        genreFamily("afrojazz") shouldBe GenreFamily.JAZZ_BLUES
+        genreFamily("hard-bop") shouldBe GenreFamily.JAZZ_BLUES
+        genreFamily("neo-bop") shouldBe GenreFamily.JAZZ_BLUES
+        genreFamily("post-bop") shouldBe GenreFamily.JAZZ_BLUES
+        genreFamily("klezmer") shouldBe GenreFamily.LATIN_WORLD
+        genreFamily("qawwali") shouldBe GenreFamily.LATIN_WORLD
+        genreFamily("rebetiko") shouldBe GenreFamily.LATIN_WORLD
+        genreFamily("humppa") shouldBe GenreFamily.FOLK
+        genreFamily("neofolk") shouldBe GenreFamily.FOLK
+        genreFamily("french-touch") shouldBe GenreFamily.ELECTRONIC
+        genreFamily("broken-beats") shouldBe GenreFamily.ELECTRONIC
+        genreFamily("oldies") shouldBe GenreFamily.CHARTS
     }
 }
