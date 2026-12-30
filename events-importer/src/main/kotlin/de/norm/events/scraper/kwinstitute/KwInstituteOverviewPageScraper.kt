@@ -27,7 +27,8 @@ import java.net.URI
  * The list holds the whole house programme. Tours and workshops are things a visitor takes part in
  * (EVENT_SCOPE.md §3.2), and so is a teaser with no category, such as the `Free Thursday` opening
  * hours, so [isParticipationFormat] drops them. The category decides, not the title: `Palm Readings`
- * and `Tarot Card Readings` are workshops.
+ * and `Tarot Card Readings` are workshops. `Pogo Bar` names the house's monthly live-art series in
+ * its basement, and is a show.
  */
 class KwInstituteOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -95,7 +96,7 @@ private val PARTICIPATION_FORMATS = setOf("tour", "workshop")
 private fun typeOf(category: String): EventType =
     when (category.lowercase()) {
         "concert" -> EventType.CONCERT
-        "performance" -> EventType.SHOW
+        "performance", "pogo bar" -> EventType.SHOW
         "reading", "talk", "lecture", "book launch" -> EventType.READING
         "screening", "film" -> EventType.SCREENING
         else -> EventType.OTHER

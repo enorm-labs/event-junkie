@@ -88,6 +88,17 @@ class KwInstituteOverviewPageScraperTest {
     }
 
     @Test
+    fun `types the Pogo Bar series as a show`() {
+        val html =
+            """<div class="block--teaser--event"><a href="/en/events/pogo-bar-x" class="teaser__inner">
+            <div class="teaser__label">Pogo Bar</div><div class="teaser__meta">Thu, 21.01.27, 21:00  (en)</div>
+            <div class="teaser__title"><div><p>Hassina Taalbi<br>Cosmic Arbeitsamt</p></div></div></a></div>"""
+        val event = KwInstituteOverviewPageScraper().scrape(Jsoup.parse(html, baseUrl), baseUrl).single()
+        event.eventType shouldBe EventType.SHOW.name
+        event.artists.map { it.name } shouldContainExactly listOf("Hassina Taalbi")
+    }
+
+    @Test
     fun `counts a teaser with no category or only tours and workshops as a participation format`() {
         isParticipationFormat(emptyList()) shouldBe true
         isParticipationFormat(listOf("Tour", "Workshop")) shouldBe true
