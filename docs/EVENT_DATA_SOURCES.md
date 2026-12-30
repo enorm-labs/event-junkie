@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   269 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   270 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   165 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -63,6 +63,7 @@ schema change.
 | Badehaus                          | https://badehaus-berlin.com/                                                              | Club         | "AUSVERKAUFT"/"VERLEGT" labels; ticket + FB links                                   |
 | Baiz                              | https://radar.squat.net/en/node/1609                                                      | Bar          | radar group API; talks and theatre kept; typed by title                             |
 | Ballhaus Ost                      | https://www.ballhausost.de/                                                               | Theater      | Home table, year from weekday; production pages                                     |
+| Ballhaus Spandau                  | https://ballhaus-spandau.club/events/                                                     | Club         | Tickera listing by an `admin-ajax.php` POST; event pages for text and price         |
 | Ballhaus Wedding                  | https://www.ballhauswedding.de/veranstaltungen                                            | Other        | Wix rich text; years by weekday vote; Wix Events                                    |
 | Bar jeder Vernunft                | https://www.bar-jeder-vernunft.de/de/programm/kalender.html                               | Bar          | Neos; per-date JSON-LD; one show page per run                                       |
 | Bar Tausend                       | https://tausendberlin.com/                                                                | Bar          | Divi JSON-LD graph; full and EN text from blocks                                    |
@@ -310,7 +311,7 @@ schema change.
 | Zosch                             | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                        | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-269 importer classes cover 269 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+270 importer classes cover 270 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -347,7 +348,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-98 sources have a second language, 168 have none, and 3 are unknown. Thirty-eight translate the event text on a second page.
+98 sources have a second language, 169 have none, and 3 are unknown. Thirty-eight translate the event text on a second page.
 Fourteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -401,6 +402,7 @@ the upsert stores none.
 | Badehaus                          | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://badehaus-berlin.com/en/                                                                                                    |
 | Baiz                              | No              | —                                                    | —                  |                                                                                                                                    |
 | Ballhaus Ost                      | Yes             | WPML `?lang=en` linked by `hreflang`                 | Translated         | https://www.ballhausost.de/produktion/elektrik/?lang=en                                                                            |
+| Ballhaus Spandau                  | No              | —                                                    | —                  |                                                                                                                                    |
 | Ballhaus Wedding                  | No              | —                                                    | —                  |                                                                                                                                    |
 | Bar jeder Vernunft                | Yes             | `/en/` path, `hreflang`                              | Translated         | https://www.bar-jeder-vernunft.de/en/whats-on/calendar.html                                                                        |
 | Bar Tausend                       | Yes             | Separate page, `hreflang` on the link                | Translated         | https://tausendberlin.com/en/lineup/                                                                                               |

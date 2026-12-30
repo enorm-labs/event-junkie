@@ -345,6 +345,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.B_FLAT,
         EventSource.BADEHAUS,
         EventSource.BALLHAUS_OST,
+        EventSource.BALLHAUS_SPANDAU,
         EventSource.BALLHAUS_WEDDING,
         EventSource.BAR_JEDER_VERNUNFT,
         EventSource.BERGHAIN,
@@ -502,6 +503,7 @@ private val READS_EVERY_PAGE_UNCONDITIONALLY: Set<EventSource> =
     setOf(
         EventSource.AEDEN,
         EventSource.AMT,
+        EventSource.BALLHAUS_SPANDAU,
         EventSource.BALLHAUS_WEDDING,
         EventSource.BERGWERK,
         EventSource.BERLINER_FESTSPIELE,
