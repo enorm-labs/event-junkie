@@ -143,6 +143,16 @@ class MigasOverviewPageScraperTest {
         scrapeOne(title = "Listening Clubbers", category = "listening session").artists.shouldNotBeEmpty()
     }
 
+    // Event 22262: the house's own night, billed under the category `special`.
+    @Test
+    fun `scrape bills no act on a special night and types it from its title`() {
+        scrapeOne(title = "migas anniversary party", category = "special").run {
+            artists.shouldBeEmpty()
+            eventType shouldBe EventType.PARTY.name
+        }
+        scrapeOne(title = "Winter Gathering", category = "special").eventType shouldBe EventType.OTHER.name
+    }
+
     @Test
     fun `scrape keeps billing a guest session named for its guest`() {
         scrapeOne(title = "modú", category = "listening session").artists shouldContainExactly

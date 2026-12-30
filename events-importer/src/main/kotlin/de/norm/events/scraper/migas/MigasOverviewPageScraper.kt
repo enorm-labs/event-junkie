@@ -12,6 +12,7 @@ import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.imgSrcAt
+import de.norm.events.scraper.inferUnmarkedTitleType
 import de.norm.events.scraper.lazyImgSrcAt
 import de.norm.events.scraper.mapEventType
 import de.norm.events.scraper.parseIsoDate
@@ -51,7 +52,7 @@ import java.time.OffsetDateTime
  * entrance fee.") sets `free`. Its "We open at 19:00" is the bar's opening hour, not a door time.
  *
  * One time per event, taken as `startTime`. The genre stays empty though the venue writes real
- * genre prose ("Somali funk, Ethio-jazz, Sudanese pop") into descriptions: its two categories
+ * genre prose ("Somali funk, Ethio-jazz, Sudanese pop") into descriptions: its categories
  * are *formats*, and mining prose for a genre is not something this parser guesses at.
  *
  * @see MigasWebsiteImporter for the fetch side, including why conditional requests are disabled.
@@ -108,7 +109,7 @@ class MigasOverviewPageScraper {
         return ScrapedEvent(
             title = title,
             description = description,
-            eventType = mapEventType(category, EVENT_TYPE_SYNONYMS),
+            eventType = if (isSpecial(category)) inferUnmarkedTitleType(title) else mapEventType(category, EVENT_TYPE_SYNONYMS),
             eventDate = eventDate,
             startTime = startTime,
             imageUrl =
@@ -116,7 +117,7 @@ class MigasOverviewPageScraper {
                     ?: popup.imgSrcAt(POPUP_IMAGE_SELECTOR) ?: item.imgSrcAt(ITEM_IMAGE_SELECTOR),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.MIGAS.sourceIdPrefix}${extractEventSlug(sourceUrl, EVENT_PATH_PREFIX)}",
-            artists = artistsFor(title),
+            artists = if (isSpecial(category)) emptyList() else artistsFor(title),
             free = hasFreeEntryPhrase(description),
             soldOut = cleanedTitle.soldOut
         )
@@ -182,7 +183,7 @@ class MigasOverviewPageScraper {
         val ARTIST_ROLE_DJ = ArtistRole.DJ
 
         /**
-         * migas' two programme categories, both describing the *format* of the night, neither an
+         * The two programme categories that describe the *format* of a night, neither an
          * existing [EventType] synonym:
          * - `playing` — a booked selector plays a record set, which is what [EventType.PARTY]
          *   holds at every other venue (#1783). The selector stays billed: only
@@ -217,6 +218,14 @@ class MigasOverviewPageScraper {
         val HOSTED_SESSION_PATTERN = Regex(""",\s*(?:$PRESENTED_BY_WORDS)\s+\S""", RegexOption.IGNORE_CASE)
 
         const val AUDIENCE_SESSION = "Listening Club"
+
+        /**
+         * The house's own occasions, as `migas anniversary party`: the title names the night, not a
+         * selector, so it bills no act, and its type comes from the title.
+         */
+        const val SPECIAL_CATEGORY = "special"
+
+        fun isSpecial(category: String?): Boolean = category.equals(SPECIAL_CATEGORY, ignoreCase = true)
 
         fun isHostedSession(title: String): Boolean = HOSTED_SESSION_PATTERN.containsMatchIn(title)
     }
