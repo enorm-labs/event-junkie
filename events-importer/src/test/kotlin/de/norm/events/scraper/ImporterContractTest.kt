@@ -317,6 +317,7 @@ private val LISTS_WHOLE_PROGRAMME: Set<EventSource> =
         EventSource.WINTERGARTEN,
         EventSource.WUHLHEIDE,
         EventSource.YAAM,
+        EventSource.YORCKSCHLOESSCHEN,
         EventSource.ZEBRANO_THEATER,
         EventSource.ZEISS_GROSSPLANETARIUM,
         EventSource.ZENNER,

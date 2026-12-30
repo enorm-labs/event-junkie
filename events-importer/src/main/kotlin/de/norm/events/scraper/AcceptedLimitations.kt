@@ -244,6 +244,7 @@ import de.norm.events.scraper.wintergarten.WINTERGARTEN_LIMITATIONS
 import de.norm.events.scraper.wuehlmaeuse.WUEHLMAEUSE_LIMITATIONS
 import de.norm.events.scraper.wuhlheide.WUHLHEIDE_LIMITATIONS
 import de.norm.events.scraper.yaam.YAAM_LIMITATIONS
+import de.norm.events.scraper.yorckschloesschen.YORCKSCHLOESSCHEN_LIMITATIONS
 import de.norm.events.scraper.zbar.Z_BAR_LIMITATIONS
 import de.norm.events.scraper.zebranotheater.ZEBRANO_THEATER_LIMITATIONS
 import de.norm.events.scraper.zenner.ZENNER_LIMITATIONS
@@ -508,6 +509,7 @@ object AcceptedLimitations {
             WUEHLMAEUSE_LIMITATIONS,
             WUHLHEIDE_LIMITATIONS,
             YAAM_LIMITATIONS,
+            YORCKSCHLOESSCHEN_LIMITATIONS,
             Z_BAR_LIMITATIONS,
             ZEBRANO_THEATER_LIMITATIONS,
             ZENNER_LIMITATIONS,

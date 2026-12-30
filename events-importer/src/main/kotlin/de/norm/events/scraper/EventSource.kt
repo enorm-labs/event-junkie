@@ -777,6 +777,9 @@ enum class EventSource {
     /** YAAM – the Young African Art Market, a non-profit socio-cultural centre and beach on the Spree at Schillingbrücke. */
     YAAM,
 
+    /** Yorckschlösschen – a Kreuzberg pub on Yorckstraße, an artists' haunt since the 1970s, with jazz, swing and rhythm & blues from Wednesday to Saturday. */
+    YORCKSCHLOESSCHEN,
+
     /** Z Bar – a cocktail bar in a former Mitte bakery since 1993, with stand-up comedy several nights a week, reading stages and a small cinema. */
     Z_BAR,
 
