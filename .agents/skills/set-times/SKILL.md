@@ -1,14 +1,14 @@
 ---
 name: set-times
-description: "A running order from a flyer screenshot or a text file, onto the event: acts matched or created, floors, the lineup and set times; a numbered proposal, written only on the operator's word"
-argument-hint: "<file> [<event>] [<env>]"
+description: "A running order from a flyer screenshot, a text file or a venue's Instagram post, onto the event: acts matched or created, floors, the lineup and set times; a numbered proposal, written only on the operator's word"
+argument-hint: "<file or post URL> [<event>] [<env>]"
 ---
 
 # Set Times
 
-Take a running order the operator has — a flyer screenshot, a story, a pasted text file — and put it on the event: the acts on the lineup, the floor each
-plays, and the set times. Most venues publish a timetable only on Instagram on the day, so no importer reads it. The output is one numbered proposal, and
-after the operator's word the writes through the admin API.
+Take a running order the operator has — a flyer screenshot, a story, a pasted text file, a link to the venue's Instagram post — and put it on the event: the
+acts on the lineup, the floor each plays, and the set times. Most venues publish a timetable only on Instagram on the day, so no importer reads it. The
+output is one numbered proposal, and after the operator's word the writes through the admin API.
 
 ## Important
 
@@ -26,13 +26,15 @@ after the operator's word the writes through the admin API.
 - **Never copy a person's contact into the repository**, an issue or a commit (AGENTS.md § Privacy). Flyer handles (`@name`) are evidence for a name, not
   data to store.
 - **Never script Resident Advisor.** A read in the operator's Chrome follows [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
-- **Never script Instagram.** Its terms forbid automated access. Work from what the operator hands over; ask for a screenshot instead.
+- **Never fetch or open an `instagram.com` page.** Its terms forbid automated access. Meta's Graph API is the one way in: `scripts/instagram-posts.sh`
+  ([ADR-048](../../../docs/adr/ADR-048_INSTAGRAM_POSTS_THROUGH_BUSINESS_DISCOVERY.md)), and only for a post on a venue's or promoter's own account.
+  A story, or a post the script cannot return, needs a screenshot from the operator.
 - The admin app's event editor sets stages and times by hand too. This command is for a whole running order at once.
 
 ## Arguments
 
 ```text
-/set-times <image or text file> [<event id | event URL>] [production|staging]
+/set-times <image, text file or Instagram post URL> [<event id | event URL>] [production|staging]
 ```
 
 The file is a path, usually under `temp/`. A pasted running order in the message works as well. Without an event, Step 2 finds it from the flyer.
@@ -46,7 +48,7 @@ prints an object. If it prints `null`, that importer refuses a slot with a `day`
 
 ## Step 1 — Read the running order
 
-Turn the image or the text file into slots with the two scripts:
+For an Instagram post URL, start at [From an Instagram post](#from-an-instagram-post). Turn an image or a text file into slots with the two scripts:
 
 ```sh
 scripts/timetable-ocr.sh <image> | scripts/timetable-parse.py    # an image, read on this Mac with its contacts masked
@@ -70,7 +72,7 @@ Write the transcription down before anything else, as printed:
 Also note the event's title, date and venue as the flyer prints them. Then read each row by these rules:
 
 - **Hours alone are full hours**: `23 - 02` is 23:00 to 02:00. A dot or `h` is a separator: `23.30`, `23h30`.
-- **`END`, `CLOSING`, `OPEN END`, `TIL LATE`**, or no end: the set has no end (`null`).
+- **`END`, `ENDE`, `CLOSING`, `OPEN END`, `TIL LATE`**, or no end: the set has no end (`null`).
 - **`ALL NIGHT`, `ALL NIGHT LONG`, `ANL`**: the set starts with the event (its doors, else its start time) and has no end.
 - **`b2b`, `&`, `x`, `vs`, `+`** join acts in one slot. Each act gets the same times. Step 3 decides whether the slot is one artist row or several.
 - **`(live)`, `LIVE`** makes the role `LIVE`; every other act on a club timetable is `DJ`. Keep a concert's `HEADLINER` / `SUPPORT` as stored.
@@ -78,6 +80,31 @@ Also note the event's title, date and venue as the flyer prints them. Then read 
 
 Write a name in its usual spelling, not the flyer's capitals: `RAFON` is `Rafon` unless the act writes itself in capitals (`GNMR`). Check the stored
 artist's spelling in Step 3 before choosing.
+
+### From an Instagram post
+
+Do Step 2 first: the venue gives the handle. Then:
+
+1. Take the handle from the venue's stored link: `curl -sf localhost:28080/api/venues/<slug> | jq -r .instagramUrl`. When a promoter posted it, ask for
+   the handle. The post URL does not hold it.
+2. Read the posts, and pick the one whose `permalink` holds the shortcode of the URL (`/p/<shortcode>/`):
+
+    ```sh
+    scripts/instagram-posts.sh <handle> --limit 50 --json > <scratchpad>/posts.json
+    jq '.business_discovery.media.data[] | select(.permalink | contains("<shortcode>"))' <scratchpad>/posts.json
+    ```
+
+3. Save the `caption` as a text file and run it through `scripts/timetable-parse.py`. Read `unparsed` for the rest: the parser does not know the German `ENDE`,
+   nor a floor heading without a colon.
+4. Download the images into the scratchpad in the same session, because the links expire: each `children.data[].media_url` of a carousel, `media_url` of a
+   single image, `thumbnail_url` of a reel. Read each one with the Read tool. Do not use `timetable-ocr.sh` here: it misreads superscript minutes (`00³⁰`)
+   and merges two floors printed side by side.
+5. **The slide wins for names, days and end times.** A caption often holds only handles and `ENDE`, where the slide prints the act and the hour. Match a
+   handle to a name by its slot, and say so in the proposal when nothing else links the two.
+6. **A start or a changeover on which the caption and the slide disagree is a question**, with both values.
+7. Delete the downloaded files when the times are set.
+
+Error 110 (a personal account or a wrong handle), or no post with that shortcode in the answer: ask the operator for a screenshot.
 
 ## Step 2 — Find the event
 
@@ -92,7 +119,7 @@ The flyer's date is the night's date: a set at 02:00 belongs to the evening befo
 `&venue=<venue slug>`. With two candidates, ask. With none, stop: the event is not imported, and the admin app's New event page creates one by hand.
 
 Then read the event from the importer (`/api/admin/events/<id>`): `artists` (each with `artistId`, `role`, `billingOrder`, `stage`, `setStart`,
-`setEnd`), `pinnedFields`, `doorsTime`, `startTime`. Resolve each `artistId` to a name with `curl -sf localhost:28081/api/admin/artists/<id>`.
+`setEnd`, `slot`, `slotJoin`), `pinnedFields`, `doorsTime`, `startTime`. Resolve each `artistId` to a name with `curl -sf localhost:28081/api/admin/artists/<id>`.
 
 ## Step 3 — Match the acts
 
@@ -136,6 +163,9 @@ Not on the running order, kept without times: none
 Questions: none
 ```
 
+**Acts that share a set share a `slot` number.** Number the joined sets from 1 in billing order, and write the number on both lineup lines (`slot 1`). An act
+that plays alone has none. A pair the lineup already links stays linked, unless the running order gives the two acts separate sets.
+
 The day rule is the API's: a start before the event's doors or start time (06:00 when it has neither) is the next day, and an end at or before its
 start is the day after. Compute it the same way, so the proposal shows what the API will store. A set earlier than the doors on the same evening cannot
 be expressed: say so, and leave that slot out.
@@ -150,7 +180,7 @@ only the event `PUT` changes it. Show `day` beside each slot that is not 0.
 the BFF's `assumedStartTime`, which the API never reads. With neither stored, the day break is 06:00, and a 07:00 closing set lands on the morning
 before the night. Then make the first write a start time: `PATCH` `{"startTime": "<the earliest set's start>"}`, which pins `startTime`.
 
-Skip a write that changes nothing: no item 2 when the acts, roles, order and floors already match. Then stop and wait.
+Skip a write that changes nothing: no item 2 when the acts, roles, order, floors and slots already match. Then stop and wait.
 
 ## Step 5 — Apply the numbers the operator names
 
@@ -162,8 +192,10 @@ this order, one call each:
 2. **New artists**: `scripts/admin-write.py artist '<name>' --env production --apply` for each. It takes an artist of exactly that name when one
    appeared since Step 3, or one that differs only in letter case, else creates it. Keep each printed `id`. A name with an RA tag exits 3: pass the spelling the proposal
    chose with `--as '<name>'`.
-3. **Lineup**: `PATCH localhost:28081/api/admin/events/<id>` with `{"artists": [{"artistId", "role", "billingOrder", "stage"}, …]}`. It replaces the
+3. **Lineup**: `PATCH localhost:28081/api/admin/events/<id>` with `{"artists": [{"artistId", "role", "billingOrder", "stage", "slot"}, …]}`. It replaces the
    whole lineup, so the body carries every act that stays, the untimed ones too. `billingOrder` follows the running order, floor by floor, from 0.
+   `slot` is the number from Step 4 for each act of a joined set, and `null` for a solo act. Left out, it keeps the stored slot, and `null` clears it. The API
+   also clears a slot with one act, or with acts on two stages.
    A stage left `null` stays `null`. The stored set times survive this call (#3026).
 4. **Timetable**: `PUT localhost:28081/api/admin/events/<id>/timetable` with
    `{"slots": [{"artistId", "day": 0, "start": "HH:mm", "end": "HH:mm" | null}, …]}`. It replaces every act's times, so a slot left out clears that
@@ -173,7 +205,7 @@ A 400 names what it refused: read it, fix the body, and send that call again. A 
 
 ## Step 6 — Check what the site shows
 
-Read the event back from the importer and compare each act's `stage`, `setStart` and `setEnd` with the proposal. Then read the public answer after the
-BFF cache has expired (60 s): `curl -sf localhost:28080/api/events/<slug> | jq '.lineup'`. Report the public URL,
+Read the event back from the importer and compare each act's `stage`, `setStart`, `setEnd` and `slot` with the proposal. A joined set reads
+`slotJoin: "B2B"`. Then read the public answer after the BFF cache has expired (60 s): `curl -sf localhost:28080/api/events/<slug> | jq '.lineup'`. Report the public URL,
 `https://event-junkie.de/de/events/<slug>` (staging: `https://staging.event-junkie.de/…`), one line per act with its times, and that `lineup` is now
 pinned.

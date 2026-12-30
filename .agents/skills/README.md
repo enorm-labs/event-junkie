@@ -47,7 +47,7 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/security-report` — read-only: Dependency-Check findings, Dependabot alerts and `npm audit`, reconciled and triaged
 - `/security-triage` — work the Security tab to zero: fix, file or dismiss; the mutating counterpart to `/security-report`
 - `/seo-check [--days N] [--per-kind N]` — what Google Search shows of the site, from the Search Console API: clicks and impressions per week, the top queries and pages, the sitemap status, and the index state of a daily sample of detail pages, which ADR-014's server-rendering trigger needs; `/daily-check` runs it
-- `/set-times <file> [<event>] [<env>]` — a running order from a flyer screenshot or a text file, onto the event: acts matched or created, floors, the lineup and set times; a numbered proposal, written only on the operator's word
+- `/set-times <file or post URL> [<event>] [<env>]` — a running order from a flyer screenshot, a text file or a venue's Instagram post, onto the event: acts matched or created, floors, the lineup and set times; a numbered proposal, written only on the operator's word
 - `/setup-machine` — a new Mac to a working checkout: `scripts/setup-mac.sh` and the `Brewfile`, contributor or operator tier; hands over every step that installs, prompts or needs `sudo`
 - `/squash-commit-message` — a squash commit message for the current branch
 - `/traffic [production|staging] [--hours N]` — sessions and page loads per day for the 14 days kept, less the crawlers that run the SPA; finds a new one by its night-time sessions; adds the account counts and the aggregate counters (top events, feature use, shop clicks); `/daily-check` runs it
