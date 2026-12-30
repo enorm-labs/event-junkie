@@ -71,7 +71,9 @@ enriched like a promoter: a site, an Instagram link and a description. A `media`
 Before the first row, read [`docs/knowledge/industry-promoters.md`](../../../docs/knowledge/industry-promoters.md): promoter against venue, the kinds
 in our data, and the promoters that book many rooms. Check a fact again when its `Checked:` date is more than 180 days old.
 
-An Instagram link counts only when the promoter's own site links it. A search result is a lead to the promoter's site, never the link itself. An
+An Instagram link counts when the promoter's own site links it, or when
+`python3 scripts/artist-instagram.py --kind promoter <slug> <handle> --env production` calls the handle CONFIRMED. A search result is only a lead, to the
+site or to a handle to check. The script's `REVIEWED` line is the row's `instagram` column. An
 About page on that site is where a description comes from. Up to four subagents may split the rows. Give each the rules in [Important](#important), and
 tell them the budget is shared. A subagent sees the Brave tool too, so it searches with `brave_web_search` first, and with the built-in search only when
 the session has no Brave tool.
@@ -90,7 +92,7 @@ Each row as [the README](../../../docs/promoters/README.md) says, sorted by `sto
 after a check that no field holds a tab or a newline. Never use `csv.writer`: the default quoting re-quotes every row that holds a `"`, and `QUOTE_NONE`
 raises on that row and leaves the file truncated (#5216). `name` is the promoter's stored name, or the script skips the row.
 
-- **high** — `website`, and `instagram` when the site links one. Write a description where the site has an About page: one to three sentences in German
+- **high** — `website`, and `instagram` when the site links one or the script confirms it. Write a description where the site has an About page: one to three sentences in German
   and in English, from that page and the venues our events list. Say what it is, since when, what it books and where in Berlin. End on a fact, not on a
   hedged extra format.
 - **low** — a row in `SEARCHED.tsv`, result `nothing`, so the next run skips it. Never a `REVIEWED.tsv` row: that stamps
@@ -108,7 +110,8 @@ or clears a stored link.
 
 ## Venues
 
-`python3 scripts/enrichment-coverage.py` prints the venue line. The venues without an Instagram link get one only from the venue's own site, in a migration
+`python3 scripts/enrichment-coverage.py` prints the venue line. The venues without an Instagram link get one from the venue's own site, or from a handle that
+`python3 scripts/artist-instagram.py --kind venue <slug> <handle> --env production` calls CONFIRMED. Its `MIGRATION` lines go into a migration
 like `V236__read_instagram_links_of_12_venues.sql`: an `UPDATE … FROM (VALUES …)` that keeps a link already set. List each link in the report first.
 The operator confirms them before the migration is written.
 

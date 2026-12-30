@@ -50,8 +50,8 @@ A borderline case is a question for the operator, not a call to make.
     - **Programme link**, in this order: the venue's own programme page; its Resident Advisor club or promoter page; a ticket platform it really sells
       on. None at all is allowed: the page then links the website.
     - **Type** as `VenueType` slugs, and **capacity** only where the venue publishes one.
-    - **Instagram and Facebook pages**, where the venue has one (#2839). Copy the URL from a link on the venue's own site or from a search snippet;
-      never open either host by script. The admin API takes only `https://` URLs on `instagram.com` and `facebook.com`, and the venue page shows them
+    - **Instagram and Facebook pages**, where the venue has one (#2839). Copy the URL from a link on the venue's own site. A handle from a search snippet
+      counts once the venue exists and `python3 scripts/artist-instagram.py --kind venue <slug> <handle>` calls it CONFIRMED. Never open either host by script. The admin API takes only `https://` URLs on `instagram.com` and `facebook.com`, and the venue page shows them
       beside "Website". Leave a field out when you find no account; a guessed handle is worse than none.
 
 3. **Coordinates come from OpenStreetMap; Google only detects.** Google's terms do not let us keep its points on a map that is not Google's, and

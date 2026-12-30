@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks candidate Instagram handles for one act against the nights we hold for it (#7554).
+"""Checks candidate Instagram handles for one act, venue or promoter against the events we hold for it (#7554).
 
     python3 scripts/artist-instagram.py 11355 wilderich_ --env production
     python3 scripts/artist-instagram.py 13617 eza.record ezamusic --env production
@@ -36,6 +36,21 @@ Read-only unless given `--apply`. With it, and exactly one CONFIRMED handle, its
 each. A value stored since the read is a 409, and nothing is written. LIKELY, NO MATCH and UNREADABLE write nothing:
 the operator compares a LIKELY profile's photos, then writes it with `scripts/admin-write.py artist <id> --set`.
 
+`--kind venue` and `--kind promoter` check a venue's or a promoter's handle, named by its slug:
+
+    python3 scripts/artist-instagram.py --kind venue lokschuppen-berlin lokschuppen.berlin --env production
+    python3 scripts/artist-instagram.py --kind promoter 36concerts 36concerts --env production
+
+The terms are the titles and the acts of its events. A promoter's also hold the venues it played. A venue's own name is
+no term, because its own account always names itself. A venue is also CONFIRMED when the profile's website is on the
+host of the stored `websiteUrl`. Nothing is written for these kinds, and `--apply` is refused. A CONFIRMED handle
+prints the line its write path takes, only into an empty field:
+
+    MIGRATION  <slug> instagram <handle>   a row for the venue migration the operator confirms first
+    MIGRATION  <slug> website <url>
+    REVIEWED   <slug> instagram <url>      the column of the promoter's docs/promoters/REVIEWED.tsv row
+    REVIEWED   <slug> website <url>
+
 Exit code: 0 when a handle is CONFIRMED, 1 when none is, 2 on an error, a refused write or at the rate-limit stop.
 """
 
@@ -70,6 +85,9 @@ TITLE_SPLIT = re.compile(
 FILLER = {"many more", "more", "and more", "friends", "special guest", "special guests", "tba", "tbc", "guests"}
 CONFIRMED, LIKELY, NO_MATCH, UNREADABLE = "CONFIRMED", "LIKELY", "NO MATCH", "UNREADABLE"
 LINK, KEPT, MANUAL, IGNORED = "LINK", "KEPT", "MANUAL", "IGNORED"
+KINDS = ("artist", "venue", "promoter")
+# Where a CONFIRMED venue or promoter handle goes: the operator writes it, never this script.
+WRITE_PATH = {"venue": "MIGRATION", "promoter": "REVIEWED"}
 # Never `biography`: it often holds a booking address or a phone number.
 PROFILE_FIELDS = "username,name,website"
 LINK_IN_BIO = {"linktr.ee", "lnk.bio", "beacons.ai", "bio.link", "solo.to", "hoo.be", "linkin.bio", "campsite.bio"}
@@ -127,13 +145,17 @@ def title_parts(title, artist):
     return [p for p in parts if p and fold(p) not in FILLER and fold(p) != fold(artist)]
 
 
-def context(artist, events, venue_handles):
-    """The (kind, term) pairs a caption may name: each venue by name and handle, each title, each co-billed act."""
+def context(artist, events, venue_handles, venues=True):
+    """The (kind, term) pairs a caption may name: each venue by name and handle, each title, each co-billed act.
+
+    Without [venues] the venue terms are left out, as a venue's own account names itself in every caption.
+    """
     terms = []
     for event in events:
         venue = event.get("venue") or {}
-        terms.append(("venue", venue.get("name")))
-        terms.append(("venue", venue_handles.get(venue.get("slug"))))
+        if venues:
+            terms.append(("venue", venue.get("name")))
+            terms.append(("venue", venue_handles.get(venue.get("slug"))))
         terms += [("title", part) for part in title_parts(event.get("title"), artist)]
         terms += [("act", name) for name in event.get("artistNames") or [] if fold(name) != fold(artist)]
     seen, unique = set(), []
@@ -144,8 +166,22 @@ def context(artist, events, venue_handles):
     return unique
 
 
-def judge(artist, terms, handle, answer):
-    """The verdict on one handle, from Business Discovery's answer: `unreadable`, or the `business_discovery` object."""
+def host_of(url):
+    """The host of [url] without `www.` or `m.`, with or without a scheme, or None."""
+    url = (url or "").strip()
+    if not url or re.match(r"(?i)^(mailto|tel|sms):", url):
+        return None
+    if not re.match(r"(?i)^https?://", url):
+        url = f"https://{url}"
+    host = urllib.parse.urlsplit(url).hostname
+    return site(host) if host else None
+
+
+def judge(artist, terms, handle, answer, own_host=None):
+    """The verdict on one handle, from Business Discovery's answer: `unreadable`, or the `business_discovery` object.
+
+    A profile website on [own_host], the host of a venue's stored site, confirms on its own.
+    """
     if answer == "unreadable":
         return {"handle": handle, "verdict": UNREADABLE, "name": None, "named": [], "matches": []}
     name = answer.get("name") or ""
@@ -156,7 +192,8 @@ def judge(artist, terms, handle, answer):
         hits = [(kind, term) for kind, term in terms if holds(caption, term)]
         if hits:
             matches.append(((post.get("timestamp") or "")[:10], post.get("permalink") or "", hits))
-    if named and matches:
+    on_own_host = bool(own_host) and host_of(answer.get("website")) == own_host
+    if (named and matches) or on_own_host:
         verdict = CONFIRMED
     elif named or matches:
         verdict = LIKELY
@@ -169,6 +206,7 @@ def judge(artist, terms, handle, answer):
         "named": named,
         "matches": matches,
         "website": answer.get("website"),
+        "own_host": on_own_host,
     }
 
 
@@ -256,6 +294,30 @@ def outcome(artist, handle, website):
     return lines, {**dict(writes), "expect": {f: None for f, _ in writes}}
 
 
+def listing(kind, subject, handle, website):
+    """The lines for a CONFIRMED venue or promoter [handle], on itself and on its [website]. Nothing is written."""
+    tag, slug = WRITE_PATH[kind], subject["slug"]
+    lines = []
+    stored = subject.get("instagramUrl")
+    if stored:
+        differs = "" if stored.rstrip("/") == profile_url(handle).rstrip("/") else f" (the handle is {handle})"
+        lines.append(f"{KEPT}  {slug} instagramUrl {stored}{differs}")
+    else:
+        lines.append(f"{tag}  {slug} instagram {handle if kind == 'venue' else profile_url(handle)}")
+    link, field, value = link_for(subject["name"], website)
+    if link == IGNORED:
+        lines.append(f"{IGNORED}  {value}")
+    elif link == MANUAL:
+        lines.append(f"{MANUAL}  {slug} {value}")
+    elif field != "websiteUrl":
+        lines.append(f"{IGNORED}  not a website: {value}")
+    elif subject.get("websiteUrl"):
+        lines.append(f"{KEPT}  {slug} websiteUrl {subject['websiteUrl']}")
+    else:
+        lines.append(f"{tag}  {slug} website {value}")
+    return lines
+
+
 def ask(handle, token, posts=POSTS):
     """Business Discovery's `business_discovery` object for [handle], or `unreadable`, and the usage Meta reports.
 
@@ -281,7 +343,7 @@ def ask(handle, token, posts=POSTS):
     return (body["business_discovery"] if state == "alive" else state), links.usage(headers)
 
 
-def check(artist, terms, handles, ask_for):
+def check(artist, terms, handles, ask_for, own_host=None):
     """The verdicts, one handle at a time, and why the run stopped early, or None."""
     results = []
     for i, handle in enumerate(handles):
@@ -289,7 +351,7 @@ def check(artist, terms, handles, ask_for):
             answer, used = ask_for(handle)
         except links.Stopped as e:
             return results, f"{handle}: {e}"
-        results.append(judge(artist, terms, handle, answer))
+        results.append(judge(artist, terms, handle, answer, own_host))
         if used >= links.MAX_USAGE and i + 1 < len(handles):
             return results, f"Meta reports {used} % of the rate limit used"
     return results, None
@@ -301,11 +363,13 @@ def block(result, link_lines=()):
     if result["verdict"] == UNREADABLE:
         return [*lines, "  Business Discovery cannot read it: a personal account or a dead handle."]
     lines.append(f"  profile name: {result['name'] or '-'}")
-    lines.append(f"  act's name in: {', '.join(result['named']) or 'neither the name nor the handle'}")
+    lines.append(f"  name in: {', '.join(result['named']) or 'neither the name nor the handle'}")
+    if result.get("own_host"):
+        lines.append(f"  website on the venue's own host: {result['website']}")
     for date, permalink, hits in result["matches"]:
         lines.append(f"  {date}  {'; '.join(f'{kind} {term}' for kind, term in hits)}  {permalink}")
     if not result["matches"]:
-        lines.append("  no caption names a venue, title or co-billed act")
+        lines.append("  no caption names a venue, a title or a billed act")
     lines += [f"  {line}" for line in link_lines]
     return lines
 
@@ -334,45 +398,60 @@ def exit_code(results, stopped):
     return 0 if any(r["verdict"] == CONFIRMED for r in results) else 1
 
 
-def read_billing(env, importer, artist_id):
-    """The artist, its events (every page, past ones included) and the Instagram handle of each of their venues."""
+def read_billing(env, importer, kind, key):
+    """The subject, its events (every page, past ones included) and the Instagram handle of each of their venues.
+
+    An artist is read from the admin API by id, a venue or a promoter from the public API by slug.
+    """
     bff = f"http://localhost:{BFF_PORTS[env]}"
-    artist = http_get(f"{importer}/api/admin/artists/{artist_id}")
-    slug = urllib.parse.quote(artist["slug"])
-    events = pages(http_get, f"{bff}/api/events?artist={slug}&from={EVER}")
+    if kind == "artist":
+        subject = http_get(f"{importer}/api/admin/artists/{key}")
+    else:
+        subject = http_get(f"{bff}/api/{kind}s/{urllib.parse.quote(key)}")
+    slug = urllib.parse.quote(subject["slug"])
+    events = pages(http_get, f"{bff}/api/events?{kind}={slug}&from={EVER}")
     venue_handles = {}
     for venue_slug in {(e.get("venue") or {}).get("slug") for e in events} - {None}:
         venue = http_get(f"{bff}/api/venues/{urllib.parse.quote(venue_slug)}")
         if venue.get("instagramUrl"):
             venue_handles[venue_slug] = links.follow.handle(venue["instagramUrl"])
-    return artist, events, venue_handles
+    return subject, events, venue_handles
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("artist_id", type=int, help="the artist's id in the admin API")
+    parser.add_argument("subject", help="the artist's id in the admin API, or the venue's or promoter's slug")
     parser.add_argument("handles", nargs="+", metavar="handle", help="a candidate handle, with or without the @")
     parser.add_argument("--posts", type=int, default=POSTS, help=f"how many recent captions to read (default {POSTS})")
+    parser.add_argument("--kind", choices=KINDS, default="artist", help="what the subject is (default artist)")
     parser.add_argument("--apply", action="store_true", help="write the LINK lines of the one CONFIRMED handle")
     add_env_argument(parser)
     args = parser.parse_args(argv)
+    if args.kind == "artist" and not args.subject.isdigit():
+        parser.error("an artist is named by its id")
+    if args.apply and args.kind != "artist":
+        parser.error(f"--apply writes only an artist: a {args.kind}'s line goes to its {WRITE_PATH[args.kind]} path")
 
     handles = [links.follow.bare(h) for h in args.handles]
     importer = importer_for(args.env)
     try:
-        artist, events, venue_handles = read_billing(args.env, importer, args.artist_id)
+        artist, events, venue_handles = read_billing(args.env, importer, args.kind, args.subject)
     except (urllib.error.URLError, TimeoutError) as e:
-        print(f"Cannot read artist {args.artist_id}: {e}", file=sys.stderr)
+        print(f"Cannot read {args.kind} {args.subject}: {e}", file=sys.stderr)
         return 2
-    terms = context(artist["name"], events, venue_handles)
+    terms = context(artist["name"], events, venue_handles, venues=args.kind != "venue")
+    own_host = host_of(artist.get("websiteUrl")) if args.kind == "venue" else None
     stored = artist.get("instagramUrl") or "none"
-    print(f"{artist['name']} (artist {artist['id']}), {len(events)} events, {len(terms)} terms. Stored: {stored}")
+    label = artist["id"] if args.kind == "artist" else artist["slug"]
+    print(f"{artist['name']} ({args.kind} {label}), {len(events)} events, {len(terms)} terms. Stored: {stored}")
     token = links.read_token()
-    results, stopped = check(artist["name"], terms, handles, lambda h: ask(h, token, args.posts))
+    results, stopped = check(artist["name"], terms, handles, lambda h: ask(h, token, args.posts), own_host)
     confirmed = []
     for result in results:
         lines = []
-        if result["verdict"] == CONFIRMED:
+        if result["verdict"] == CONFIRMED and args.kind != "artist":
+            lines = listing(args.kind, artist, result["handle"], result["website"])
+        elif result["verdict"] == CONFIRMED:
             lines, body = outcome(artist, result["handle"], result["website"])
             confirmed.append((result["handle"], body))
         print("\n".join(block(result, lines)))
