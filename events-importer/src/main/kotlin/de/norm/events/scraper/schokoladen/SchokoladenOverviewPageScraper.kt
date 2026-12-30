@@ -122,7 +122,7 @@ class SchokoladenOverviewPageScraper {
             genre = parseGenre(title, subtitle),
             priceNote = ticketNotice,
             soldOut = soldOut,
-            artists = parseArtists(title, subtitle, eventType, plainDescription),
+            artists = parseArtists(title, subtitle, eventType, plainDescription, descriptionDjs(stripMarkupOrNull(description))),
             promoters = promoters
         )
     }
@@ -254,7 +254,8 @@ class SchokoladenOverviewPageScraper {
      * `"<night> w/ <acts>"` title bills the acts only (`15 Jahre Gut Drauf – … mit mOck & Petula`,
      * `Weihnachtstrinken mit: Klinge Komplex`, #4183). The title is stored verbatim — only the derived
      * names are cleaned. Non-concert events (readings, specials) yield no artists unless a
-     * "Support:" line is present or the title bills a `+ DJ` act ([titleDjs]). A reading also bills
+     * "Support:" line is present, or DJs are named: by a description's `DJs:` block ([descriptionDjs]), or else by the title's
+     * `+ DJ` act or `w/ DJs` list ([titleDjs]). A reading also bills
      * its title's name when the [description] repeats it, as `LSD - liebe statt drogen` does (#5722),
      * and the author after the title's last dash ([readingAuthor]); the description reaches no other type. The subtitle's
      * aftershow DJs follow, from [aftershowDjs], and those of a
@@ -265,7 +266,8 @@ class SchokoladenOverviewPageScraper {
         title: String,
         subtitle: String?,
         eventType: String?,
-        description: String?
+        description: String?,
+        blockDjs: List<ScrapedArtist>
     ): List<ScrapedArtist> {
         LEADING_BRACKETED_ACT.find(stripTitleStatusMarker(title))?.let { return buildArtistsForEventType(it.groupValues[1], subtitle, eventType) }
         val artistTitle =
@@ -286,7 +288,7 @@ class SchokoladenOverviewPageScraper {
         val readingDescription = description.takeIf { eventType == EventType.READING.name }
         return (
             buildArtistsForEventType(artistTitle, subtitle, eventType, readingDescription, unpackWithFrame = true) +
-                readingAuthor(title, readingDescription) + titleDjs(title, eventType) + aftershowDjs(subtitle) +
+                readingAuthor(title, readingDescription) + blockDjs.ifEmpty { titleDjs(title, eventType) } + aftershowDjs(subtitle) +
                 aftershowDjs(subtitle, LATE_LEAD_IN) + description.orEmpty().lines().flatMap(::aftershowDjs)
         ).distinct()
     }
@@ -514,19 +516,23 @@ private val DJ_ACT_BEFORE_NOTE = Regex("""(?:^|[+&,])\s*(?:gast[\s-]?)?djs?\s+[^
 
 /**
  * The DJs a non-concert night bills in its title with a `+ DJ` act, `Kneipenabend / Bar Night + DJ Pivnoy Cowboy (…)`
- * (event 14987), read as [aftershowDjs] reads a subtitle. A concert title bills its acts through the shared splitter.
+ * (event 14987), or with a `w/ DJs` list, `in between days special w/ DJs future sailor & monophonic & jim avignon` (event 11908).
+ * Each is read as [aftershowDjs] reads a subtitle. A concert title bills its acts through the shared splitter.
  */
 private fun titleDjs(
     title: String,
     eventType: String?
 ): List<ScrapedArtist> {
     if (eventType == EventType.CONCERT.name) return emptyList()
-    val leadIn = TITLE_DJ_LEAD_IN.find(title) ?: return emptyList()
+    val leadIn = TITLE_DJ_LEAD_IN.find(title) ?: return aftershowDjs(title, TITLE_WITH_DJS)
     return aftershowDjs(title.substring(leadIn.range.first))
 }
 
 /** The `+` in front of a `DJ` act in a title. */
 private val TITLE_DJ_LEAD_IN = Regex("""\+\s*(?=(?:gast[\s-]?)?djs?\s)""", RegexOption.IGNORE_CASE)
+
+/** A night's name and the `w/` before its `DJs`, capturing the list from its label: `in between days special w/ DJs future sailor & …`. */
+private val TITLE_WITH_DJS = Regex("""^.*?\bw/\s*((?:gast[\s-]?)?djs?\s.+)$""", RegexOption.IGNORE_CASE)
 
 /**
  * A two- or three-letter country or city code, possibly two of them ("bln/aus"), or a place the
@@ -708,7 +714,7 @@ private val GUEST_TAIL = Regex("""\s*[&+]\s*guests?\s*$""", RegexOption.IGNORE_C
 private val PLUS_ONE = Regex("""\s*\+\s*\d+\s*$""")
 
 /** The most words a DJ's name runs to; a longer one is the night's name: `No Tears For The Creatures Of The Night DJs`. */
-private const val MAX_DJ_NAME_WORDS = 4
+internal const val MAX_DJ_NAME_WORDS = 4
 
 /** A night's name before its DJs: `Under the Wires w/ DJs …`. */
 private const val NIGHT_WITH = " w/ "
@@ -717,7 +723,7 @@ private const val NIGHT_WITH = " w/ "
 private val DJ_HARD_SEPARATOR = Regex("""\s*[,+]\s*|\s+/\s+""")
 
 /** The `DJ` / `DJs` / `Gast DJ` label in front of a name, with or without a colon: `Gast DJ Christian Krach` (#4886), `DJ: Kingston Headroll`. */
-private val DJ_LABEL = Regex("""^(?:gast[\s-]?)?djs?:?\s+""", RegexOption.IGNORE_CASE)
+internal val DJ_LABEL = Regex("""^(?:gast[\s-]?)?djs?:?\s+""", RegexOption.IGNORE_CASE)
 
 /** A format word after a name: `Everything Crash DJ-Set`, `fragil/stabil DJ night`, `Fish'n'Candy DJ-Team`, `Kreuzgut.Disko DJs`. */
 private val DJ_SUFFIX = Regex("""\s+dj(?:s|[\s-]?(?:set|team|night))?$""", RegexOption.IGNORE_CASE)
