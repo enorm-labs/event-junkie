@@ -44,6 +44,8 @@ import java.math.BigDecimal
  * In `LLULL MACHINES PRESENT DEAR BOY` the act presents a work, so the work comes off.
  * - **The description keeps its bold and italic** (#5983): the bold names the players of a credit list. The
  * credit list is read from the raw HTML, so no reader sees the markers.
+ * - **An event filed under no series is a concert when its opening line says `live`**: `ElektroPunk, DarkWave und
+ * DIY-Rave: bauSTELLE und Unicorn Partisans live bei PANDA platforma` (event 22267). Its title then bills the acts.
  * - **`cost_details` holds one value, two for a range, `0` for free.** A range stores its lower bound as the price and keeps the cost text as the note.
  */
 class PandaPlatformaApiScraper {
@@ -66,13 +68,14 @@ class PandaPlatformaApiScraper {
         }
         val categories = event.tecTermNames("categories").map { it.lowercase() }
         val eventType = typeOf(categories)
+        val resolvedType = eventType ?: titleType(title, event.path("description").asString(""))
         val end = event.tecDateTime("end_date")?.takeIf { it.isAfter(start) }
         val prices = event.tecCostAmounts()
 
         return ScrapedEvent(
             title = title,
             description = event.tecDescription(keepMarkup = true),
-            eventType = eventType ?: titleType(title),
+            eventType = resolvedType,
             typeIsFallback = eventType == null,
             eventDate = start.toLocalDate(),
             startTime = start.toLocalTime(),
@@ -87,7 +90,7 @@ class PandaPlatformaApiScraper {
             priceNote = event.tecText("cost")?.takeIf { prices.size > 1 },
             free = prices.singleOrNull()?.compareTo(BigDecimal.ZERO) == 0,
             soldOut = cleanedTitle.soldOut,
-            artists = if (eventType == EventType.CONCERT.name) concertActs(title, event) else emptyList(),
+            artists = if (resolvedType == EventType.CONCERT.name) concertActs(title, event) else emptyList(),
             // The association's own organizer entry is the venue, not a promoter.
             promoters = event.tecOrganizerNames().filterNot { it.startsWith(HOUSE_NAME, ignoreCase = true) }
         )
@@ -103,8 +106,25 @@ class PandaPlatformaApiScraper {
             else -> null
         }
 
-    /** The type an uncategorised title names: a `staged reading` in English, else the shared title cues (#2992). */
-    private fun titleType(title: String): String = if (READING_TITLE.containsMatchIn(title)) EventType.READING.name else inferUnmarkedTitleType(title)
+    /**
+     * The type of an uncategorised event: a `staged reading` in English, else the shared title cues (#2992), else a
+     * concert when the description's opening line bills a `live` show.
+     */
+    private fun titleType(
+        title: String,
+        description: String
+    ): String {
+        if (READING_TITLE.containsMatchIn(title)) return EventType.READING.name
+        val byTitle = inferUnmarkedTitleType(title)
+        return if (byTitle == EventType.OTHER.name && LIVE.containsMatchIn(openingLine(description))) EventType.CONCERT.name else byTitle
+    }
+
+    private fun openingLine(description: String): String =
+        description
+            .split(LINE_BREAK)
+            .map { decodeHtmlEntities(it.replace(TAG, "")).trim() }
+            .firstOrNull { it.isNotEmpty() }
+            .orEmpty()
 
     /** The credited players, or the title's acts when no line credits one. */
     private fun concertActs(
@@ -169,6 +189,7 @@ class PandaPlatformaApiScraper {
 
         /** The house titles in English as often as in German: `“28”: staged reading`. */
         val READING_TITLE = Regex("""\breading\b""", RegexOption.IGNORE_CASE)
+        val LIVE = Regex("""\blive\b""", RegexOption.IGNORE_CASE)
         val MUSIC_CATEGORIES = setOf("pandamusic", "pandajazz", "pandaexperimental", "pandaglobal")
         val STYLE_BY_CATEGORY = mapOf("pandajazz" to "Jazz", "pandaexperimental" to "Experimental", "pandaglobal" to "World")
     }

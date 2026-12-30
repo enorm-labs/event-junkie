@@ -112,6 +112,30 @@ class PandaPlatformaApiScraperTest {
     }
 
     @Test
+    fun `bills the title's acts on an uncategorised night whose opening line says live, as event 22267`() {
+        val night =
+            JsonMapper().let { mapper ->
+                val root = mapper.readTree(fixtureText("pandaplatforma/pandaplatforma-events.json")) as ObjectNode
+                val events = root.withArray("events")
+                val event = events.first { it.path("slug").asString() == "igr-titov" } as ObjectNode
+                event.put("title", "bauSTELLE + Unicorn Partisans").putArray("categories")
+                event.put(
+                    "description",
+                    "<div>ElektroPunk, DarkWave und DIY-Rave: bauSTELLE und Unicorn Partisans live bei PANDA platforma Berlin.</div>" +
+                        "<p><strong>bauSTELLE</strong></p><p>Bei bauSTELLE muss niemand irgendwas.</p>"
+                )
+                events.removeAll()
+                events.add(event)
+                scraper.scrapePage(mapper.writeValueAsString(root)).events.single()
+            }
+
+        night.eventType shouldBe "CONCERT"
+        night.typeIsFallback shouldBe true
+        night.artists.map { it.name } shouldContainExactly listOf("bauSTELLE", "Unicorn Partisans")
+        event("28-staged-reading").eventType shouldBe "READING"
+    }
+
+    @Test
     fun `reads a free event and a price range`() {
         val lecture = event("gasan-gusejnov-russian-profanity-in-a-disintegrating-empire")
         lecture.free shouldBe true
