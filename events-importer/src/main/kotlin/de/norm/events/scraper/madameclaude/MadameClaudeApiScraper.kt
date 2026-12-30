@@ -127,7 +127,15 @@ class MadameClaudeApiScraper {
             return null
         }
 
-        val eventType = inferEventType(acf?.eventType.blankToNull(), title)
+        val subtitle = acf?.eventCardSubtitle.blankToNull()
+        val eventType =
+            if (subtitle != null &&
+                TALK_SUBTITLE.containsMatchIn(subtitle)
+            ) {
+                EventType.READING.name
+            } else {
+                inferEventType(acf?.eventType.blankToNull(), title)
+            }
 
         // Post date carries the start time; a 00:00 value is the CMS's "unset" sentinel, not midnight.
         val startTime = parseClockPrefix(postDate?.substringAfter('T', "")).takeIf { it != LocalTime.MIDNIGHT }
@@ -140,7 +148,7 @@ class MadameClaudeApiScraper {
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle?.soldOut == true,
-            subtitle = acf?.eventCardSubtitle.blankToNull(),
+            subtitle = subtitle,
             description = description,
             eventType = eventType,
             eventDate = eventDate,
@@ -180,7 +188,7 @@ class MadameClaudeApiScraper {
      * - **Parties** — a "(DJ-Set)" night names its DJs in the title ([djSetArtistsFromTitle], role `DJ`);
      * a party titled as an event ("FLIP-FLAP – Christmas Special") names them under a heading in the
      * description ([partyArtistsFromDescription]), or mints none ("Summer Break Send-Off").
-     * - **Everything else** (quiz, screening, festival) — the title names an event, no artists.
+     * - **Everything else** (quiz, screening, festival, a talk) — the title names an event, no artists.
      *
      * A `<SERIES>: ` lead-in before a co-bill (`MUSIK SCOUT: Stirling Trig + Tontom`, event 14977) names the night, not an act,
      * so [withoutSeriesLeadIn] cuts it first.
@@ -255,6 +263,12 @@ class MadameClaudeApiScraper {
     }
 
     private companion object {
+        /**
+         * A card subtitle that names a talk, which the venue files under `Live`: `Live Interview` (event 22266). It is a
+         * `READING` (EVENT_SCOPE.md §2), and its title names the series and the guest, not an act.
+         */
+        val TALK_SUBTITLE = Regex("""\b(?:interview|talk|conversation|panel)\b""", RegexOption.IGNORE_CASE)
+
         /**
          * ACF `event_type` labels mapped to [EventType]. `Live` and `Open Mic` are live-music formats
          * (→ `CONCERT`); `DJ`, `Party` and `Karaoke` are club nights (→ `PARTY`); `Film Night` is a `SCREENING`.
