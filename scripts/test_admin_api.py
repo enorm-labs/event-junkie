@@ -93,6 +93,9 @@ def main() -> int:
 
     check(admin_api.pages(listing([]), "http://x/a") == [], "an empty list is read as empty")
 
+    events = list(range(20_850))
+    check(admin_api.pages(listing(events), "http://x/events") == events, "209 pages fit the default cap")
+
     message = refusal(listing(rows[:150], total=250))
     check(message == "Read 150 of 250 from http://x/api/admin/venues. Refusing to act on a partial listing.", "short")
     check(refusal(listing(rows, total=150)) is not None, "a read longer than the total is refused too")
