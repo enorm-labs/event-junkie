@@ -17097,6 +17097,40 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# The Floating Lounge — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create The Floating Lounge venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "The Floating Lounge",
+    "address": "Mühlenstraße 73",
+    "city": "Berlin",
+    "postalCode": "10243",
+    "district": "friedrichshain",
+    "latitude": 52.502912,
+    "longitude": 13.444326,
+    "websiteUrl": "https://www.shipotel.com/floatinglounge",
+    "instagramUrl": "https://www.instagram.com/laughingspreecomedy/",
+    "description": "A lounge aboard a hostel boat moored on the Spree by the East Side Gallery, where Laughing Spree stages English-language stand-up several nights a week.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Eine Lounge auf einem Hostelschiff, das an der East Side Gallery auf der Spree liegt, mit englischsprachigem Stand-up von Laughing Spree an mehreren Abenden pro Woche.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["theatre", "bar"],
+    "capacity": 120,
+    "programmeUrl": "https://www.eventbrite.de/o/laughing-spree-comedy-15834031748",
+    "reviewedAt": "2026-12-30T22:47:30Z"
+}
+
+> {%
+    client.test("The Floating Lounge venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # The Playce
 # ————————————————————————————————————————————————————————————
 
