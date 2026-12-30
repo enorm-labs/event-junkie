@@ -235,6 +235,8 @@ class FixtureTest : BaseControllerTest() {
             get("/venues/hinterhof-bar")
                 .jsonPath("$.nearbyStops")
                 .isEmpty
+                .jsonPath("$.sizeClass")
+                .isEqualTo("small")
         }
 
     @Test

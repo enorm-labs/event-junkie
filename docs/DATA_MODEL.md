@@ -51,6 +51,7 @@ classDiagram
         String? descriptionAltLanguage
         List venueTypes
         Int? capacity
+        String? sizeClass
         List programmeFamilies
         List programmeEventTypes
         String? programmeUrl
@@ -265,6 +266,7 @@ Represents a physical venue where music events take place (e.g. Astra Kulturhaus
 | `description_alt_language` | `TEXT`         | Yes      | Language of `description_alt`                                                                                                                                                                                                                                   | `de`                                              |
 | `venue_types`              | `TEXT[]`       | No       | `VenueType` slugs, curated by hand. Empty until curated                                                                                                                                                                                                         | `{live-venue,club}`                               |
 | `capacity`                 | `INTEGER`      | Yes      | Visitors the largest room holds, as the venue publishes it                                                                                                                                                                                                      | `1500`                                            |
+| `size_class`               | `TEXT`         | Yes      | `small`, `medium` or `large`, curated by hand where no capacity is published                                                                                                                                                                                    | `small`                                           |
 | `programme_families`       | `TEXT[]`       | No       | `GenreFamily` slugs, derived from the venue's events                                                                                                                                                                                                            | `{rock,punk}`                                     |
 | `programme_event_types`    | `TEXT[]`       | No       | `EventType` names, derived from the venue's events                                                                                                                                                                                                              | `{CONCERT,PARTY}`                                 |
 | `programme_url`            | `TEXT`         | Yes      | Where a venue we do not import publishes its programme                                                                                                                                                                                                          | `https://ra.co/clubs/185172`                      |
@@ -276,7 +278,9 @@ Represents a physical venue where music events take place (e.g. Astra Kulturhaus
 
 **Venue types and capacity are curated. The programme columns are derived (#327).** An operator sets `venue_types` and
 `capacity` through the admin API or a guarded data migration. A venue can have more than one type. `capacity` stays null
-when the venue does not publish a figure. `VenueProgrammeStore` writes the two `programme_*` columns after each import of
+when the venue does not publish a figure. `size_class` stands in for it there: small holds up to 250, medium up to 999,
+large 1000 or more (#7785). A check constraint refuses a class that contradicts a stored capacity, and the BFF returns the
+class the capacity gives where one is set. `VenueProgrammeStore` writes the two `programme_*` columns after each import of
 the venue, and `VenueProgrammeSweep` writes them for every venue each night. Do not write them by hand: the next pass
 overwrites them.
 

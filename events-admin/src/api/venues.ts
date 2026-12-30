@@ -127,6 +127,7 @@ function toVenueRequest(venue: VenueDetail, review: VenueReview): VenueRequest {
     descriptionAltLanguage: venue.descriptionAltLanguage,
     venueTypes: venue.venueTypes,
     capacity: venue.capacity,
+    sizeClass: venue.sizeClass,
     programmeUrl: venue.programmeUrl,
     reviewedAt: venue.reviewedAt,
     closedOn: venue.closedOn,

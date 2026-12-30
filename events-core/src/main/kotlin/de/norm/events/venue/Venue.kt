@@ -48,6 +48,8 @@ data class Venue(
     val venueTypes: List<String> = emptyList(),
     /** How many visitors the largest room holds, as the venue publishes it; `null` where it does not. */
     val capacity: Int? = null,
+    /** A [SizeClass] slug, curated by hand for a venue with no [capacity] (#7785). [SizeClass.effective] says which counts. */
+    val sizeClass: String? = null,
     /**
      * `GenreFamily` slugs this venue mostly programmes, most frequent first. Derived from its events, never
      * written by hand. Strings, like [district], because the venue module depends on no other.

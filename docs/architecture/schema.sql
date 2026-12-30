@@ -1191,6 +1191,7 @@ CREATE TABLE events.venue (
     instagram_url text,
     facebook_url text,
     programme_checked_at timestamp with time zone,
+    size_class text,
     CONSTRAINT venue_capacity_check CHECK ((capacity > 0)),
     CONSTRAINT venue_description_alt_complete CHECK ((((description_alt IS NULL) AND (description_alt_language IS NULL)) OR ((description_alt IS NOT NULL) AND (description_alt_language IS NOT NULL)))),
     CONSTRAINT venue_description_alt_language_valid CHECK (((description_alt_language IS NULL) OR (description_alt_language = ANY (ARRAY['de'::text, 'en'::text])))),
@@ -1199,7 +1200,14 @@ CREATE TABLE events.venue (
     CONSTRAINT venue_facebook_url_http CHECK ((facebook_url ~ '^https?://'::text)),
     CONSTRAINT venue_image_attributed CHECK (((image_url IS NULL) OR ((image_attribution IS NOT NULL) AND (image_licence_id IS NOT NULL) AND (image_source_url IS NOT NULL)))),
     CONSTRAINT venue_instagram_url_http CHECK ((instagram_url ~ '^https?://'::text)),
-    CONSTRAINT venue_programme_url_http CHECK ((programme_url ~ '^https?://'::text))
+    CONSTRAINT venue_programme_url_http CHECK ((programme_url ~ '^https?://'::text)),
+    CONSTRAINT venue_size_class_matches_capacity CHECK (((size_class IS NULL) OR (capacity IS NULL) OR (size_class =
+CASE
+    WHEN (capacity <= 250) THEN 'small'::text
+    WHEN (capacity < 1000) THEN 'medium'::text
+    ELSE 'large'::text
+END))),
+    CONSTRAINT venue_size_class_valid CHECK (((size_class IS NULL) OR (size_class = ANY (ARRAY['small'::text, 'medium'::text, 'large'::text]))))
 );
 
 --

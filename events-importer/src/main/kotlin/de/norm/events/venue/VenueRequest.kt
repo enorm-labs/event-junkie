@@ -26,6 +26,7 @@ import java.time.LocalDate
 
 @Schema(description = "Request body for creating or updating a venue")
 @AttributedImage
+@ConsistentSizeClass
 data class VenueRequest(
     @field:NotBlank(message = "Venue name must not be blank")
     @field:Size(max = 255, message = "Venue name must not exceed 255 characters")
@@ -123,7 +124,14 @@ data class VenueRequest(
     val venueTypes: List<VenueType> = emptyList(),
     @field:Positive(message = "Capacity must be positive")
     @Schema(description = "How many visitors the largest room holds, as the venue publishes it", example = "1500")
-    val capacity: Int? = null,
+    override val capacity: Int? = null,
+    @Schema(
+        description =
+            "How big the venue is, for one that publishes no capacity: small up to 250, medium to 999, large from 1000. " +
+                "With a capacity set, it must be the class the capacity gives.",
+        example = "small"
+    )
+    override val sizeClass: SizeClass? = null,
     @field:Size(max = URL_MAX_LENGTH, message = "Programme URL must not exceed 2048 characters")
     @field:Pattern(regexp = "https?://.+", message = "Programme URL must start with http:// or https://")
     @Schema(
@@ -145,7 +153,8 @@ data class VenueRequest(
         example = "2026-10-31"
     )
     val closedOn: LocalDate? = null
-) : AttributableImage {
+) : AttributableImage,
+    SizedVenue {
     /**
      * Copies every field of this request onto [base] under [slug]. The one mapping `create` and `update` share,
      * so a field added here reaches both (#3409); what [base] carries beyond the request, such as the derived
@@ -177,6 +186,7 @@ data class VenueRequest(
             descriptionAltLanguage = descriptionAltLanguage,
             venueTypes = venueTypes.distinct().map { it.slug },
             capacity = capacity,
+            sizeClass = sizeClass?.slug,
             programmeUrl = programmeUrl,
             reviewedAt = reviewedAt,
             closedOn = closedOn

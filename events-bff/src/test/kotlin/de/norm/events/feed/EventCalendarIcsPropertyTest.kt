@@ -228,7 +228,8 @@ class EventCalendarIcsPropertyTest {
                             imageSources = emptyList(),
                             intrinsicWidth = null,
                             intrinsicHeight = null,
-                            capacity = null
+                            capacity = null,
+                            sizeClass = null
                         ),
                     genreTags = emptyList()
                 ),

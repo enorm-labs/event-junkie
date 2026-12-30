@@ -28,7 +28,7 @@ afterEach(() => {
   i18n.global.locale.value = 'en'
 })
 
-const event = (slug: string, capacity: number | null) => ({
+const event = (slug: string, sizeClass: 'small' | 'large' | null) => ({
   slug,
   title: slug,
   eventDate: todayIso(),
@@ -39,7 +39,7 @@ const event = (slug: string, capacity: number | null) => ({
     name: `Venue ${slug}`,
     city: 'Berlin',
     imageSources: [],
-    capacity,
+    sizeClass,
   },
 })
 
@@ -70,20 +70,20 @@ async function mountWith(todays: unknown[], locale: 'en' | 'de' = 'en') {
 const surpriseButton = (view: VueWrapper) =>
   view.find<HTMLButtonElement>(`button[title*="${SMALL_ROOM_CAPACITY}"]`)
 
-const smallRoomToday = () => [event('one', 120)]
+const smallRoomToday = () => [event('one', 'small')]
 
 describe('HomeView "Surprise me" (#2722)', () => {
   it('is hidden when no event today is in a small room', async () => {
-    const { view } = await mountWith([event('big', 1500), event('unknown', null)])
+    const { view } = await mountWith([event('big', 'large'), event('unknown', null)])
 
     expect(surpriseButton(view).exists()).toBe(false)
   })
 
   it('opens a small-room event, and a second press opens another', async () => {
     const { view, router } = await mountWith([
-      event('big', 1500),
-      event('one', 120),
-      event('two', 80),
+      event('big', 'large'),
+      event('one', 'small'),
+      event('two', 'small'),
     ])
 
     const button = surpriseButton(view)

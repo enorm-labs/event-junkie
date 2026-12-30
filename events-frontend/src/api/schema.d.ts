@@ -1600,6 +1600,12 @@ export interface components {
              */
             capacity?: number | null;
             /**
+             * @description How big the venue is: small up to 250 visitors, medium to 999, large from 1000. From `capacity` where it is set, else curated by hand. Null where neither is known.
+             * @example small
+             * @enum {string|null}
+             */
+            sizeClass?: "small" | "medium" | "large" | null;
+            /**
              * Format: int32
              * @description Events from today on at this venue
              * @example 220
@@ -1735,6 +1741,12 @@ export interface components {
              * @example 250
              */
             capacity?: number | null;
+            /**
+             * @description How big the venue is: small up to 250 visitors, medium to 999, large from 1000. From `capacity` where it is set, else curated by hand. Null where neither is known.
+             * @example small
+             * @enum {string|null}
+             */
+            sizeClass?: "small" | "medium" | "large" | null;
         };
         /** @description A U-Bahn, S-Bahn or tram station near the venue, from VBB's GTFS data (CC BY 4.0) */
         NearbyStopResponse: {
@@ -1854,6 +1866,12 @@ export interface components {
              * @example 250
              */
             capacity?: number | null;
+            /**
+             * @description How big the venue is: small up to 250 visitors, medium to 999, large from 1000. From `capacity` where it is set, else curated by hand. Null where neither is known.
+             * @example small
+             * @enum {string|null}
+             */
+            sizeClass?: "small" | "medium" | "large" | null;
             /**
              * @description Postal code of the venue's address
              * @example 10245

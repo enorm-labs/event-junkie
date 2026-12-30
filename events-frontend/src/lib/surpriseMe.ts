@@ -3,26 +3,25 @@
 
 import { isPastEvent, type EventSpan } from './format'
 
-/** A venue whose largest room holds at most this many visitors is small. A venue with no capacity is not. */
+/** The most visitors a small venue holds, as `SizeClass.kt` in the BFF has it. Only the button's hint shows it. */
 export const SMALL_ROOM_CAPACITY = 250
 
 type Candidate = EventSpan & {
   slug?: string
   status?: string
-  venue?: { capacity?: number | null }
+  venue?: { sizeClass?: string | null }
 }
 
 /**
- * The events a surprise picks from: in a small room, not over, and going ahead where the venue said.
- * A cancelled or postponed event is not on tonight, and a relocated one is no longer in the room
- * whose capacity qualified it.
+ * The events a surprise picks from: at a small venue, not over, and going ahead where the venue said.
+ * A venue with no size class is not small. A cancelled or postponed event is not on tonight, and a
+ * relocated one is no longer in the room whose size qualified it.
  */
 export function surpriseCandidates<T extends Candidate>(events: readonly T[]): T[] {
   return events.filter(
     (event) =>
       !!event.slug &&
-      event.venue?.capacity != null &&
-      event.venue.capacity <= SMALL_ROOM_CAPACITY &&
+      event.venue?.sizeClass === 'small' &&
       (event.status ?? 'SCHEDULED') === 'SCHEDULED' &&
       !isPastEvent(event),
   )

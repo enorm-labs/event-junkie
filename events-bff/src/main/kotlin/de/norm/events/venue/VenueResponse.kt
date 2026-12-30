@@ -53,7 +53,9 @@ data class VenueSummaryResponse(
     @Schema(description = INTRINSIC_HEIGHT_DESCRIPTION, example = "630")
     val intrinsicHeight: Int?,
     @Schema(description = CAPACITY_DESCRIPTION, example = "250")
-    val capacity: Int?
+    val capacity: Int?,
+    @Schema(description = SIZE_CLASS_DESCRIPTION, example = "small")
+    val sizeClass: SizeClass?
 ) {
     companion object {
         fun fromEntity(
@@ -76,7 +78,8 @@ data class VenueSummaryResponse(
                 imageSources = image.sources,
                 intrinsicWidth = image.intrinsicWidth,
                 intrinsicHeight = image.intrinsicHeight,
-                capacity = entity.capacity
+                capacity = entity.capacity,
+                sizeClass = SizeClass.effective(entity.capacity, entity.sizeClass)
             )
     }
 }
@@ -244,6 +247,9 @@ private const val VENUE_TYPES_DESCRIPTION = "What kind of place this is, as venu
 private const val CHARACTER_TAGS_DESCRIPTION =
     "What the venue says about itself (its kind of space, its door, its access), as character tag slugs, ordered by slug. Set only where the venue's own page states it."
 private const val CAPACITY_DESCRIPTION = "How many visitors the largest room holds, as the venue publishes it. Null where it does not."
+private const val SIZE_CLASS_DESCRIPTION =
+    "How big the venue is: small up to 250 visitors, medium to 999, large from 1000. From `capacity` where it is set, else curated by hand. " +
+        "Null where neither is known."
 private const val PROGRAMME_FAMILIES_DESCRIPTION =
     "Genre family slugs the venue mostly programmes, most frequent first, derived from its events of the last year and ahead."
 private const val PROGRAMME_EVENT_TYPES_DESCRIPTION =

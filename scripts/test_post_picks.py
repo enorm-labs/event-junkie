@@ -157,7 +157,7 @@ def main():
     repeated = [event("again", "a"), event("new", "b"), event("last", "c")]
     notes = m.repeat_notes(repeated, shown, {"last"})
     tagged = tagged_by(m)
-    big = {"slug": "philharmonie-berlin", "name": "Philharmonie", "capacity": 2410}
+    big = {"slug": "philharmonie-berlin", "name": "Philharmonie", "capacity": 2410, "sizeClass": "large"}
     first_days = [
         event("2027-01-02-philharmonie-berlin-gala", "philharmonie-berlin", "2027-01-02") | {"venue": big},
         event("2027-01-02-baiz-read", "baiz", "2027-01-02"),
