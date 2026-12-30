@@ -5,6 +5,8 @@ import de.norm.events.common.BERLIN
 import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.springframework.core.io.buffer.DataBuffer
+import org.springframework.core.io.buffer.DataBufferUtils
 import org.springframework.http.CacheControl
 import org.springframework.http.MediaType
 import org.springframework.r2dbc.core.await
@@ -124,6 +126,55 @@ class SitemapControllerTest : BaseControllerTest() {
             assertThat(xml).contains("<urlset").contains("</urlset>")
         }
 
+    /**
+     * `testUnderDirectMemoryCap` runs this under production's 64 MiB direct-memory cap (`events-bff/build.gradle.kts`).
+     * As one `String`, this sitemap needed about three times that, and the request hung (#7693).
+     */
+    @Test
+    fun `streams an events sitemap of 50k events under the direct-memory cap`(): Unit =
+        runBlocking {
+            val venueId = insertVenue("Lido", "lido")
+            databaseClient
+                .sql(
+                    "INSERT INTO events.event (venue_id, title, slug, event_date, source_id, event_type) " +
+                        "SELECT :venueId, 'Night ' || n, 'night-' || n, CAST(:today AS date) + n % 300, 'test:night-' || n, 'CONCERT' " +
+                        "FROM generate_series(1, $LARGE) n"
+                ).bind("venueId", venueId)
+                .bind("today", today)
+                .await()
+
+            var urls = 0
+            var tail = ""
+            webTestClient
+                .get()
+                .uri("/sitemaps/events.xml")
+                .exchange()
+                .expectStatus()
+                .isOk
+                .returnResult(DataBuffer::class.java)
+                .responseBody
+                .doOnNext { buffer ->
+                    val text = tail + buffer.toString(Charsets.UTF_8)
+                    DataBufferUtils.release(buffer)
+                    val ends = Regex(URL_END).findAll(text).toList()
+                    urls += ends.size
+                    // Too short to hold a whole end tag, so one cut by the chunk boundary is counted once, with the next chunk.
+                    tail =
+                        text.substring(
+                            maxOf(
+                                ends
+                                    .lastOrNull()
+                                    ?.range
+                                    ?.last
+                                    ?.plus(1) ?: 0,
+                                text.length - URL_END.length + 1
+                            )
+                        )
+                }.blockLast()
+
+            assertThat(urls).isEqualTo(2 * LARGE)
+        }
+
     @Test
     fun `answers 404 for a kind that has no detail pages`() {
         webTestClient
@@ -132,5 +183,10 @@ class SitemapControllerTest : BaseControllerTest() {
             .exchange()
             .expectStatus()
             .isNotFound
+    }
+
+    private companion object {
+        const val LARGE = 50_000
+        const val URL_END = "</url>"
     }
 }

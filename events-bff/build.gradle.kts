@@ -203,3 +203,17 @@ tasks.withType<Test> {
     systemProperty("openapi.document", openApiDocument.get().asFile.absolutePath)
     outputs.file(openApiDocument).withPropertyName("openapi.document")
 }
+
+// The sitemap suite again, under production's direct-memory cap (`bff.maxDirectMemorySize` in the chart), so a sitemap
+// that outgrows it fails here first (#7693). Not the whole suite: its cached contexts each hold a Netty server and a
+// connection pool, and production runs one of each.
+val testUnderDirectMemoryCap by tasks.registering(Test::class) {
+    val testSourceSet = sourceSets.test.get()
+    description = "Runs SitemapControllerTest with -XX:MaxDirectMemorySize=64m, as the BFF runs in production."
+    group = "verification"
+    testClassesDirs = testSourceSet.output.classesDirs
+    classpath = testSourceSet.runtimeClasspath
+    filter { includeTestsMatching("de.norm.events.sitemap.SitemapControllerTest") }
+    jvmArgs("-XX:MaxDirectMemorySize=64m")
+}
+tasks.check { dependsOn(testUnderDirectMemoryCap) }
