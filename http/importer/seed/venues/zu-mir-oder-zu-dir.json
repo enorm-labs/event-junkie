@@ -1,0 +1,21 @@
+{
+    "venue": {
+        "name": "Zu mir oder zu dir",
+        "address": "Lychener Straße 15",
+        "city": "Berlin",
+        "postalCode": "10437",
+        "district": "prenzlauer-berg",
+        "latitude": 52.541909,
+        "longitude": 13.415325,
+        "websiteUrl": "https://www.zumiroderzudir.com/",
+        "instagramUrl": "https://www.instagram.com/zumiroderzudir_bar/",
+        "description": "A smokers' bar on Lychener Straße in Prenzlauer Berg, open every night from early evening until late, with a summer terrace and DJs inside on Friday and Saturday nights.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine Raucherbar in der Lychener Straße in Prenzlauer Berg, jeden Abend bis spät geöffnet, mit Sommerterrasse und DJs drinnen an Freitag- und Samstagabenden.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"],
+        "programmeUrl": "https://www.instagram.com/zumiroderzudir_bar/",
+        "reviewedAt": "2026-12-30T14:06:53Z"
+    },
+    "sources": []
+}
