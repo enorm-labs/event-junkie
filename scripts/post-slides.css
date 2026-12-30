@@ -35,6 +35,17 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;font-size
 .cover.band::before{content:'';position:absolute;inset:0 0 auto;height:520px;background:var(--photo) center/cover no-repeat;filter:grayscale(1) contrast(1.2)}
 .cover.band::after{content:'';position:absolute;inset:0 0 auto;height:520px;background:var(--tint);mix-blend-mode:screen}
 .cover.full{--fg:#fff;--dim:#fff;background:linear-gradient(180deg,#0b0b0cd9,#0b0b0c99 45%,#0b0b0ce6),var(--photo) center/cover no-repeat}
+/* A backdrop fills the cover behind the text, over a photo too, in thin lines that leave the headline readable. */
+body:has(.backdrop){position:relative}
+.backdrop{position:absolute;inset:0;pointer-events:none}
+.backdrop svg{width:100%;height:100%;display:block}
+.backdrop ~ .mid,.backdrop ~ footer{position:relative}
+.backdrop .ring{fill:none;stroke:var(--fg);stroke-width:3;opacity:.22}
+.backdrop .sweep{fill:var(--hit)}
+.backdrop .edge{stroke:var(--hit);stroke-width:5;opacity:.7}
+.backdrop .faint{fill:var(--fg);opacity:.3}
+.backdrop .blip{fill:var(--hit)}
+.backdrop .ping{fill:none;stroke:var(--hit);stroke-width:5}
 /* A tonight story, 1080 × 1920. Meta's Ads Guide keeps 14% at the top free and 6% at each side, which the padding
    holds: https://www.facebook.com/business/ads-guide/update/image/instagram-story
    The stamp ends at 1540, and leaves room for the link sticker beside it. */

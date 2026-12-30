@@ -32,9 +32,10 @@ each venue once where it can.
 fewer at the start or the end of the month goes with the week beside it. `--per-day` is the count a week.
 
 An event scores for being a one-off in the next four weeks, for a stated price and for a genre; `gems` adds points for
-a venue with few events. Within a day each venue comes once, and a repeated type, genre or district costs points, so
-ten techno nights do not fill the list. A cancelled, sold-out or untimed event is never suggested. A pick is always
-listed, with a warning when it is one of those. The score knows nothing about taste: choose from the list.
+a venue with few events, and leaves out a venue that holds 1000 people or more. Within a day each venue comes once,
+and a repeated type, genre or district costs points, so ten techno nights do not fill the list. A cancelled, sold-out
+or untimed event is never suggested. A pick is always listed, with a warning when it is one of those. The score knows
+nothing about taste: choose from the list.
 
 With the forward open, each suggestion also names its best-known act by ListenBrainz listeners (#7491). It is a hint
 and not part of the score; a name that does not belong to the event is a wrong MusicBrainz match.
@@ -47,6 +48,8 @@ No event is suggested twice in one week or in two posts in a row. A post folder 
 marked as posted counts when it was posted in the last 7 days, and the post posted last counts always. A story is not a
 post, so a `tonight` story neither counts nor leaves anything out. A pick still goes through, with a warning that names
 the earlier post.
+
+A venue that a post or a story of the last 7 days showed gets a warning on each of its events. It is still suggested.
 
 `post-slides.py` turns the same suggestions into the slides and the caption.
 """
@@ -89,6 +92,8 @@ TONIGHT = "17:00"
 # An event posted this many days ago or fewer is not suggested again.
 REPEAT_DAYS = 7
 FEW_EVENTS = 8
+# A `gems` pick is a place people may not know, and one this big they do. A venue without a capacity is not left out.
+LARGE_VENUE = 1000
 SOME_EVENTS = 15
 SUNDAY = 6
 FRIDAY = 4
@@ -200,6 +205,7 @@ class Suggester:
             and not problem(e)
             and e.get("eventType") in TYPES
             and clock(e) >= EARLIEST
+            and not (self.kind == "gems" and large(e))
         ]
         while rest and len(chosen) < count:
             taken = {venue(c).get("slug") for c in chosen}
@@ -210,6 +216,10 @@ class Suggester:
             chosen.append(best)
             rest.remove(best)
         return sorted(chosen, key=lambda e: (e["slug"] not in picked, clock(e)))
+
+
+def large(event):
+    return (venue(event).get("capacity") or 0) >= LARGE_VENUE
 
 
 def repeats(event, chosen, used):
@@ -332,7 +342,7 @@ def fetch_subject(site, name):
 def row(event, picked, site):
     return {
         "picked": event["slug"] in picked,
-        "warning": problem(event),
+        "warning": "; ".join(x for x in (problem(event), tagged_warning(event)) if x) or None,
         "date": event["eventDate"],
         "time": clock(event),
         "title": event["title"],
@@ -476,6 +486,36 @@ def fetch_fresh(env, site, today):
     return events
 
 
+def recent_posts(root, today):
+    """(folder, event slugs) of every post and story under [root] posted in the last [REPEAT_DAYS] days."""
+    cutoff = (today - datetime.timedelta(days=REPEAT_DAYS)).isoformat()
+    found = []
+    for source in sorted(root.glob("*/post.json")):
+        post = json.loads(source.read_text(encoding="utf-8"))
+        if (post.get("posted") or "") > cutoff:
+            events = [*post.get("events", []), *(e for s in post.get("slides") or [] for e in s.get("events") or [])]
+            found.append((source.parent.name, [e["slug"] for e in events]))
+    return found
+
+
+def mark_tagged(days, posts):
+    """Sets each event's `taggedIn` to the [posts] that showed its venue. The post file keeps only event slugs, and an
+    event's slug is its date, its venue's slug and its title, so the venue is read from there."""
+    for events in days.values():
+        for event in events:
+            prefix = f"{venue(event).get('slug')}-"
+            names = [name for name, slugs in posts if any(s[11:].startswith(prefix) for s in slugs)]
+            if names:
+                event["taggedIn"] = names
+    return days
+
+
+def tagged_warning(event):
+    """A venue in a recent post may still be the right pick, so this warns and drops nothing."""
+    names = event.get("taggedIn")
+    return f"venue tagged in the last {REPEAT_DAYS} days: {', '.join(names)}" if names else None
+
+
 def posted_events(root, today):
     """The slugs not to suggest on [today], each with the folder of the post that showed it last: the events of every
     post under [root] posted in the last [REPEAT_DAYS] days, and of the post posted last. A story is not a post."""
@@ -532,6 +572,8 @@ def add_arguments(parser, extra=()):
 def suggestions(args, site):
     """The picked slugs and the days with their events, each with its best-known act, for [add_arguments]' arguments."""
     picked, days = pick_days(args, site)
+    today = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")).date()
+    mark_tagged(days, recent_posts(args.posts, today))
     dates = [e["eventDate"] for events in days.values() for e in events]
     if dates:
         mark_popularity(days, fetch_popularity(args.env, min(dates), max(dates)))

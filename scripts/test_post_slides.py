@@ -434,8 +434,51 @@ def main():
         ("the cover names the days", weekend["cover"]["title"] == "25–26\nDEC"),
         (
             "gems have a headline of their own",
-            m.draft("gems", {fri: [event("a")]})["cover"]["title"] == "Worth\na look",
+            m.draft("gems", {fri: [event("a")]})["cover"]["title"] == "Under\nthe radar",
         ),
+        (
+            "a gems draft puts the radar behind its cover, and another draft has no backdrop",
+            m.draft("gems", {fri: [event("a")]})["cover"].get("backdrop") == "radar"
+            and "backdrop" not in week["cover"],
+        ),
+        (
+            "the radar fills the cover behind the text, with a photo too",
+            '<div class="backdrop">'
+            in m.cover(
+                post() | {"cover": {"look": "ink", "title": "T", "text": "", "backdrop": "radar"}}, str, None, "band"
+            )
+            and '<div class="backdrop">'
+            in m.headline(
+                {"look": "ink", "title": "T", "text": "", "backdrop": "radar"},
+                "cover",
+                400,
+                "",
+                str,
+                pathlib.Path("/p.jpg"),
+                "full",
+            ),
+        ),
+        (
+            "an unknown backdrop stops the post, and none passes",
+            m.backdrop_problems({"cover": {"backdrop": "sonar"}}) == ["cover.backdrop: sonar is not one of radar"]
+            and m.backdrop_problems(post()) == [],
+        ),
+        (
+            "gems name their dates and say events, not nights",
+            not re.search(r"this week|night|What did I miss", json.dumps(m.DRAFTS["gems"]), re.IGNORECASE)
+            and "{dates}" in m.DRAFTS["gems"]["text"] + m.DRAFTS["gems"]["caption"],
+        ),
+        (
+            "no end slide puts a period after the address",
+            not any(d["end"][1].endswith(m.SITE + ".") for d in m.DRAFTS.values()),
+        ),
+        ("dates within a month name it once", m.dates({"from": "2027-01-01", "to": "2027-01-04"}) == "1 to 4 January"),
+        (
+            "dates over a month end name both months",
+            m.dates({"from": "2026-12-29", "to": "2027-01-03"}) == "29 December to 3 January",
+        ),
+        ("one day is one date", m.dates({"from": "2027-01-01", "to": "2027-01-01"}) == "1 January"),
+        ("the caption fills the dates", filled("{dates}", 0) == "25 to 27 December"),
         ("a week over two months names both", m.span(date(2026, 12, 28), date(2027, 1, 3)) == "28 DEC–\n3 JAN"),
         ("a listed event passes", refused() == []),
         ("a cancelled event stops the post", refused(status="CANCELLED") == ["a: cancelled"]),
@@ -482,7 +525,7 @@ def main():
         (
             "a month post's texts keep only the braces build fills",
             set(re.findall(r"\{\w+\}", json.dumps(month)))
-            <= {"{picks}", "{total}", "{list}", "{venues}", "{artists}", "{photo}"},
+            <= {"{picks}", "{total}", "{list}", "{dates}", "{venues}", "{artists}", "{photo}"},
         ),
         ("the calendar names the month post on the 27th", any("instagram-post month" in x for x in month_due)),
         (
@@ -498,7 +541,7 @@ def main():
         (
             "a spotlight's texts keep only the braces build fills",
             set(re.findall(r"\{\w+\}", json.dumps(spot)))
-            <= {"{picks}", "{total}", "{list}", "{venues}", "{artists}", "{photo}"},
+            <= {"{picks}", "{total}", "{list}", "{dates}", "{venues}", "{artists}", "{photo}"},
         ),
         (
             "a genre spotlight takes its hashtags from the name",
@@ -548,7 +591,16 @@ def main():
         ("a week's row starts with the day", "<b>Fri · 22:00</b>" in shown(show_day=True)),
         ("a row names the type and one genre", "22:00</b> · Concert · House</p>" in shown(eventType="CONCERT")),
         ("a type the site calls other is left out", "22:00</b> · House, Techno</p>" in shown(eventType="OTHER")),
-        ("under a line a row keeps the type alone", "22:00</b> · Party</p>" in shown({"line": "L"}, eventType="PARTY")),
+        (
+            "under a line a fresh row keeps the type alone",
+            "22:00</b> · Party</p>"
+            in m.row({"slug": "a", "line": "L"}, event("a", eventType="PARTY"), False, LABELS, True),
+        ),
+        (
+            "a row of another post leaves the line out and keeps its genre",
+            "L<" not in shown({"line": "L"}, eventType="PARTY")
+            and "22:00</b> · Party · House</p>" in shown({"line": "L"}, eventType="PARTY"),
+        ),
         (
             "a hand-written note replaces the type",
             "22:00</b> · Over-40s</p>" in shown({"note": "Over-40s"}, eventType="PARTY"),
@@ -556,7 +608,7 @@ def main():
         (
             "the list carries an event's line under it",
             m.filler(post({"slug": "a", "line": "Free entry."}) | {"caption": "{list}"}, {"a": event("a")}, 0)("{list}")
-            == "Fri: A at Club\nFree entry.",
+            == "Fri 25 Dec\nA at Club\nFree entry.",
         ),
         ("a fresh row starts with the date", "<b>Fri 25 Dec · 22:00</b>" in shown(show_day="date")),
         (
@@ -582,8 +634,18 @@ def main():
             (turned["cover"]["look"], turned["end"]["look"]) == ("ink", "paper")
             and {s["look"] for s in turned["slides"]} == {"uv"},
         ),
-        ("a list over weeks names the date", m.filler(far, {"a": event("a")}, 0)("{list}") == "Fri 25 Dec: A at Club"),
-        ("a list within a week names the day", filled("{list}", 0).startswith("Fri: Short at Club")),
+        (
+            "a list over weeks heads its day with the date",
+            m.filler(far, {"a": event("a")}, 0)("{list}") == "Fri 25 Dec\nA at Club",
+        ),
+        (
+            "a list within a week heads its day with the date too",
+            filled("{list}", 0).startswith("Fri 25 Dec\nShort at Club"),
+        ),
+        (
+            "two events of one day go under one heading",
+            m.filler(listed, {"a": event("a"), "b": event("b")}, 0)("{list}") == "Fri 25 Dec\nA at Club\n\nB at Club",
+        ),
         ("a note replaces the genres", "</b> · Over-40s party</p>" in shown({"note": "Over-40s party"})),
         ("a venue's text cannot add markup", "<script>" not in shown(title="<script>x</script>")),
         ("a cheaper presale reads as from", m.price(event("p", pricePresale=9.0, priceBoxOffice=12.0)) == "from €9"),
@@ -591,7 +653,10 @@ def main():
         ("a free event says so", m.price(event("p", free=True)) == "Free"),
         ("more than 184 is 180", filled("{total}", 184) == "180"),
         ("more than 180 is 170", filled("{total}", 180) == "170"),
-        ("the list puts a blank line between days", filled("{list}", 0) == "Fri: Short at Club\n\nSat: B at Club"),
+        (
+            "the list puts a blank line between days",
+            filled("{list}", 0) == "Fri 25 Dec\nShort at Club\n\nSat 26 Dec\nB at Club",
+        ),
         ("a link gives its account", m.handle(f"{insta}about.blank.berlin/?hl=de") == "about.blank.berlin"),
         (
             "a link to a post or another site gives none",
@@ -633,17 +698,28 @@ def main():
             m.filler(listed, two, 0, {"club": "club"}, {"a": [("x", ""), ("club", ""), ("y", "")]})(
                 "{list}\n{venues}{artists}"
             )
-            == "Fri: A (@x @y) at Club (@club)\n\nSat: B at Club (@club)\n",
+            == "Fri 25 Dec\nA with @x and @y at Club (@club)\n\nSat 26 Dec\nB at Club (@club)\n",
         ),
         (
             "a listed event mentions its promoters after its acts",
             m.filler(listed, two, 0, {"club": "club"}, {"a": [("x", "")]}, {"a": [("host", ""), ("x", "")]})("{list}")
-            == "Fri: A (@x @host) at Club (@club)\n\nSat: B at Club (@club)",
+            == "Fri 25 Dec\nA with @x and @host at Club (@club)\n\nSat 26 Dec\nB at Club (@club)",
         ),
         (
             "a promoter whose account is the venue's is mentioned once",
             m.filler(listed, two, 0, {"club": "club"}, {}, {"b": [("club", "")]})("{list}")
-            == "Fri: A at Club (@club)\n\nSat: B at Club (@club)",
+            == "Fri 25 Dec\nA at Club (@club)\n\nSat 26 Dec\nB at Club (@club)",
+        ),
+        (
+            "a gems list names three acts as a sentence, the venue in brackets and the line under its event",
+            m.filler(
+                post({"slug": "a", "line": "In German."}, {"slug": "b"}) | {"caption": "{list}"},
+                {"a": event("a"), "b": event("b")},
+                0,
+                {"club": "club"},
+                {"a": [("x", ""), ("y", ""), ("z", "")]},
+            )("{list}")
+            == "Fri 25 Dec\nA with @x, @y and @z at Club (@club)\nIn German.\n\nB at Club (@club)",
         ),
         (
             "without a list the promoters follow the acts on the artist line",
