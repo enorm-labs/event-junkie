@@ -451,7 +451,40 @@ val WIKIDATA_GENRES: Map<String, String> =
         "Q744417" to "Italo", // Italo disco
         "Q848852" to "Euro Dance", // Eurobeat
         "Q2064873" to "Metal", // math metal
-        "Q28401124" to "Rock" // yacht rock
+        "Q28401124" to "Rock", // yacht rock
+        "Q212952" to "Blues", // boogie-woogie
+        "Q486263" to "Latin", // bossa nova
+        "Q805044" to "Balkan", // Balkan brass
+        "Q1143752" to "Cumbia", // cumbia villera
+        "Q1268283" to "World Music", // Romani music
+        "Q53806314" to "World Music", // éntekhno
+        "Q106298881" to "Folk", // contemporary folk music
+        "Q131578" to "Pop", // J-pop
+        "Q27190" to "Punk", // proto-punk
+        "Q768134" to "Latin", // mestizo
+        "Q835891" to "Funk", // funk rock
+        "Q837389" to "Jazz", // Latin jazz
+        "Q1049625" to "Experimental", // musical improvisation
+        "Q1067089" to "World Music", // throat singing
+        "Q1089050" to "Latin", // Latin alternative
+        "Q1141081" to "Downtempo", // lounge music
+        "Q1335569" to "Drum & Bass", // techstep
+        "Q1362878" to "Darkwave", // Neue Deutsche Todeskunst
+        "Q2087267" to "World Music", // laïko
+        "Q2266376" to "Rock", // boogie rock
+        "Q2472420" to "Pop", // estrada
+        "Q2624785" to "Rock", // Russian rock
+        "Q2956176" to "Chanson", // chanson à texte
+        "Q3231749" to "Indie", // post-Britpop
+        "Q3328660" to "Pop", // middle of the road
+        "Q4020968" to "World Music", // world fusion
+        "Q4056436" to "Folk", // bard song
+        "Q105756581" to "Jazz", // big band music
+        "Q107332291" to "Drum & Bass", // dancefloor drum and bass
+        "Q113509746" to "R&B", // French contemporary R&B
+        "Q115485183" to "Hip-Hop", // sigilkore
+        "Q116256909" to "World Music", // Korean traditional music
+        "Q124791567" to "Drum & Bass" // Drum and bass electronic rock
     )
 
 /**
@@ -504,5 +537,16 @@ val WIKIDATA_NO_TAG: Set<String> =
         "Q11974316", // hardcore
         "Q504635", // crossover
         "Q655514", // freestyle music
-        "Q533914" // National Socialist black metal
+        "Q533914", // National Socialist black metal
+        "Q1465419", // music of Greece
+        "Q639197", // instrumental music
+        "Q676", // prose
+        "Q157443", // comedy film
+        "Q188473", // action film
+        "Q358998", // utopian and dystopian fiction
+        "Q1436734", // adventure
+        "Q2319401", // solo performance
+        "Q7915876", // variety
+        "Q21006644", // fusion music genre
+        "Q21010853" // drama fiction
     )
