@@ -83,6 +83,41 @@ class TresorOverviewPageScraperTest {
     }
 
     @Test
+    fun `drops the unnamed guest slot and keeps the seven named acts`() {
+        // Event 22273 closes its line-up with `+ Special Guest` (#7701).
+        val html =
+            """
+            <article class="event-item">
+            <div class="event-date"><a href="https://tresorberlin.com/event/20270205-tresor-313-030/">Fr 05.02</a></div>
+            <a class="event-title" href="https://tresorberlin.com/event/20270205-tresor-313-030/"><span><span>Tresor: 313-030</span></span></a>
+            <div class="event-lineup"><div class="event-floor"><div class="floor-name">Tresor</div>
+            <div class="floor-lineup">
+            <div class="floor-artist"><span>Eric Cloutier</span></div>
+            <div class="floor-artist"><span>Luke Hess</span></div>
+            <div class="floor-artist"><span>Marsch</span></div>
+            <div class="floor-artist"><span>Rebecca Goldberg</span></div>
+            <div class="floor-artist"><span>Mareena b2b Z.I.P.P.O</span></div>
+            <div class="floor-artist"><span>Terrence Dixon</span></div>
+            <div class="floor-artist"><span>+ Special Guest</span></div></div></div></div>
+            </article>
+            """.trimIndent()
+
+        scraper
+            .scrape(Jsoup.parse(html, baseUrl), baseUrl)
+            .single()
+            .artists
+            .map { it.name } shouldContainExactly
+            listOf("Eric Cloutier", "Luke Hess", "Marsch", "Rebecca Goldberg", "Mareena", "Z.I.P.P.O", "Terrence Dixon")
+    }
+
+    @Test
+    fun `keeps a DJ whose name ends in TBA`() {
+        // Event 22278: LISA TBA hosts the night, and the venue links her SoundCloud on event 3786.
+        actsOf("LISA TBA", "Tresor").map { stripArtistSuffix(it.name) } shouldBe listOf("LISA TBA")
+        stripArtistSuffix("lisa tba") shouldBe "lisa tba"
+    }
+
+    @Test
     fun `reduces a branded floor label to the room it names`() {
         // The venue writes labels like "Globus x Black Rave Culture" and
         // "Tresor New Faces hosted by Grab The Groove / 23h", which would otherwise make a new

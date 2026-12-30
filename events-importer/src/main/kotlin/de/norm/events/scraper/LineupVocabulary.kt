@@ -22,6 +22,14 @@ fun splitDjList(list: String): List<String> =
 private val DJ_JOIN = Regex("""\s+(?:und|and)\s+|\s+[&+]\s*|\s*[&+]\s+""", RegexOption.IGNORE_CASE)
 
 /**
+ * Whether a line-up [slot] is an unnamed guest or resident: `+ Guest 1`, `Guests`, `+Special Guest`, `Surprise Resident`.
+ * Ohm and Tresor bill such a slot (event 22273). `Guest Lister` is an act.
+ */
+fun isGuestSlot(slot: String): Boolean = GUEST_SLOT.matches(slot.trim())
+
+private val GUEST_SLOT = Regex("""\+?\s*(?:(?:special|surprise|secret)\s+)?(?:guests?|residents?)(?:\s*\d+)?""", RegexOption.IGNORE_CASE)
+
+/**
  * Whether a room [heading] names a programme item, not a music floor: `Performances`, `Interactive Stations`,
  * `Workshop at 8pm`. The names under it are shows, not acts (#6440). A floor that only contains such a word,
  * `Performance Floor`, is a music floor.

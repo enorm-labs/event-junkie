@@ -190,7 +190,7 @@ class ArtistNameCleanupTest {
     @Test
     fun `lineup notes are no acts`() {
         // Production stored each of these as a DJ or support act (#1843).
-        stripArtistSuffix("lisa tba") shouldBe "lisa"
+        stripArtistSuffix("Ben Klock tba") shouldBe "Ben Klock"
         isNonArtistName("Lineup Tba") shouldBe true
         isNonArtistName(stripArtistSuffix("Line Up tba.")) shouldBe true
         isNonArtistName("All night long") shouldBe true
