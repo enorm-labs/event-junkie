@@ -284,6 +284,29 @@ class LogContextTest {
             }
 
         @Test
+        fun `lets parseListing name its url inside the page scope without a collision`() =
+            runTest {
+                // A second-language listing parse (#7694): `readSecondLanguagePage` opens the page
+                // scope, and the overview scraper's `parseListing` names the same page.
+                withContext(LogContext.forPage("https://example.test/en")) {
+                    listOf("a", "b").parseListing(logger, "an event", url = "https://example.test/en") { it }
+                }
+
+                val json = JsonMapper.builder().build().readTree(encodeAsEcs(appender.list.single()))
+                json.get("message").stringValue() shouldBe "Found 2 event(s)"
+                json.get(LogFields.URL).stringValue() shouldBe "https://example.test/en"
+            }
+
+        @Test
+        fun `keeps parseListing's url payload outside a page scope`() =
+            runTest {
+                listOf("a").parseListing(logger, "an event", url = "https://example.test/de") { it }
+
+                val json = JsonMapper.builder().build().readTree(encodeAsEcs(appender.list.single()))
+                json.get(LogFields.URL).stringValue() shouldBe "https://example.test/de"
+            }
+
+        @Test
         fun `leaves no page url behind once the page is parsed`() =
             runTest {
                 withContext(LogContext.forImportRun("renate")) {
