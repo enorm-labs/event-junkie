@@ -106,6 +106,9 @@ enum class EventSource {
     /** BlueMax Theater – the house on Marlene-Dietrich-Platz where the Blue Man Group played for years, now a stage for musicals and thrillers. */
     BLUEMAX_THEATER,
 
+    /** Bricks – a hip-hop club in Mitte below the Hilton on Gendarmenmarkt, with three floors and a ceiling full of subwoofers. */
+    BRICKS,
+
     /** Brotfabrik Berlin – an 1890 bakery in Weißensee, an arts centre since 1990 with a cinema, a gallery and a stage for theatre and readings. */
     BROTFABRIK,
 

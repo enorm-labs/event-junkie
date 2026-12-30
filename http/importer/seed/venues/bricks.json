@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Bricks",
+        "address": "Anton-Wilhelm-Amo-Straße 30",
+        "city": "Berlin",
+        "postalCode": "10117",
+        "district": "mitte",
+        "latitude": 52.51213,
+        "longitude": 13.39324,
+        "websiteUrl": "https://www.bricks-berlin.club/",
+        "description": "A hip-hop club with three floors below the Hilton on Gendarmenmarkt, whose ceiling holds 400 subwoofers, with hip hop and R&B parties every Friday and Saturday.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Hip-Hop-Club mit drei Floors unter dem Hilton am Gendarmenmarkt, in dessen Decke 400 Subwoofer stecken, mit Hip-Hop- und R&B-Partys an jedem Freitag und Samstag.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["club"],
+        "capacity": 1200
+    },
+    "sources": [
+        {
+            "name": "Bricks",
+            "url": "https://www.bricks-berlin.club/events-guestlist",
+            "sourceType": "BRICKS",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
