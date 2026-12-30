@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   266 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   161 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   162 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -974,6 +974,7 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Nikolaisaal Potsdam               | https://www.nikolaisaal.de/programm/gesamtprogramm.html          | Concert Hall | Mostly classical; robots `/*.html?` hides every later month                                                                                                | Scope decision             |
 | Club Charlotte                    | https://www.kabarett-potsdam.de/clubcharlotte                    | Club         | Potsdam; Obelisk's 2nd stage; nights on Instagram, read by ADR-048                                                                                         | Site change / manual entry |
 | Jatz Bar                          | https://www.jatz-bar.de/events                                   | Bar          | Wix; the events page is one poster image; nights on Instagram, read by ADR-048                                                                             |
+| Kitty Cheng Bar                   | http://kittycheng.de/                                            | Bar          | WordPress site frozen since about 2021, no programme; nights on Instagram, read by ADR-048                                                                 |
 | Archiv Potsdam                    | https://archiv-potsdam.de/event-kalendar/                        | Club         | 3 events; robots blocks `/wp-json/`                                                                                                                        | More events                |
 | Rechenzentrum Potsdam             | https://rz-potsdam.de/termine/                                   | Other        | 82 dates, nearly all courses and exhibitions                                                                                                               | More events                |
 | KuZe Potsdam                      | https://www.kuze-potsdam.de/                                     | Other        | Jimdo; no programme page                                                                                                                                   | Site change                |
