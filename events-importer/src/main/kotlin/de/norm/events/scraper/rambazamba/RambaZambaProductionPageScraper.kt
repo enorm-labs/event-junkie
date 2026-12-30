@@ -4,17 +4,31 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.descriptionText
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+
+private val logger = KotlinLogging.logger {}
+
+/** The house name, not any `im <Name>`: a credit line also names a version (`in einer Fassung des RambaZamba Theaters`). */
+private val AT_PRATER = Regex("""\bim\s+Prater\b""")
 
 /** What a RambaZamba performance page adds to every performance of its production: the text and the credit line. */
 data class RambaZambaProduction(
     val description: String?,
     val subtitle: String?
 ) {
-    /** The listing's label (`Premiere`) stays first: `Premiere · Ödön von Horváth in einer Fassung des RambaZamba Theaters`. */
-    fun applyTo(event: ScrapedEvent): ScrapedEvent =
-        event.copy(description = description, subtitle = listOfNotNull(event.subtitle, subtitle).joinToString(" · ").ifEmpty { null })
+    /**
+     * The listing's label (`Premiere`) stays first: `Premiere · Ödön von Horváth in einer Fassung des RambaZamba Theaters`.
+     * Null for a guest run whose credit line places it `im Prater`: `VOLKSBUEHNE_PRATER` imports those nights (#7695).
+     */
+    fun applyTo(event: ScrapedEvent): ScrapedEvent? {
+        if (subtitle != null && AT_PRATER.containsMatchIn(subtitle)) {
+            logger.debug { "Dropping RambaZamba performance ${event.sourceId}: it plays at the Volksbühne Prater ($subtitle)" }
+            return null
+        }
+        return event.copy(description = description, subtitle = listOfNotNull(event.subtitle, subtitle).joinToString(" · ").ifEmpty { null })
+    }
 }
 
 /**

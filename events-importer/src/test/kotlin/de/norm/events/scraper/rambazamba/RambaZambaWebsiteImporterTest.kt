@@ -6,6 +6,8 @@ import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -76,5 +78,29 @@ class RambaZambaWebsiteImporterTest {
             show.title shouldBe "The Rocky Horror Drag Show"
             show.description.shouldBeNull()
             show.detailUnavailable shouldBe true
+        }
+
+    @Test
+    fun `drops every performance of the guest run in the Prater, which the Volksbühne Prater imports`() =
+        runTest {
+            val wednesday = Clock.fixed(ZonedDateTime.of(2026, 12, 30, 12, 0, 0, 0, BERLIN).toInstant(), BERLIN)
+            coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns
+                FetchResult.Success(
+                    document = fixtureDocument("rambazamba/rambazamba-spielplan-prater.html", sourceUrl),
+                    etag = null,
+                    lastModified = null
+                )
+            coEvery { htmlFetcher.fetchDocument(match { it.contains("/de/spielplan/die-reise-ans-ende-der-komoedie") }) } answers
+                { fixtureDocument("rambazamba/rambazamba-reise-ans-ende-der-komoedie.html", firstArg()) }
+
+            val listing = fixtureDocument("rambazamba/rambazamba-spielplan-prater.html", sourceUrl)
+            RambaZambaSpielplanScraper(wednesday).scrape(listing, sourceUrl).count { it.sourceUrl.contains("/die-reise-ans-ende-der-komoedie") } shouldBe 15
+
+            val result = RambaZambaWebsiteImporter(htmlFetcher, wednesday).importEvents(sourceUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events.filter { it.sourceUrl.contains("/die-reise-ans-ende-der-komoedie") }.shouldBeEmpty()
+            result.events.shouldNotBeEmpty()
+            coVerify(atLeast = 1) { htmlFetcher.fetchDocument(match { it.contains("/de/spielplan/die-reise-ans-ende-der-komoedie") }) }
         }
 }

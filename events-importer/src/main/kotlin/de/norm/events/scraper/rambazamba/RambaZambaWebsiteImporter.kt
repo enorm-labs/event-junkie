@@ -21,7 +21,8 @@ import java.time.Clock
  *
  * Every performance has a page of its own, but its text is the production's. So one page per
  * production is read, keyed by the slug less its date, and its English twin (`/en/spielplan/…`,
- * linked by `hreflang`) for the translation. A failed page flags its performances.
+ * linked by `hreflang`) for the translation. A failed page flags its performances. A production
+ * whose credit line places it `im Prater` is dropped: the Volksbühne Prater lists the same nights.
  *
  * @see RambaZambaSpielplanScraper for the listing.
  * @see RambaZambaProductionPageScraper for a performance page.
@@ -36,6 +37,8 @@ class RambaZambaWebsiteImporter(
     override val eventSource: EventSource = EventSource.RAMBAZAMBA
 
     override val listsWholeProgramme: Boolean = true
+
+    override val doneLine: (kept: Int, listed: Int) -> String = { kept, listed -> "Kept $kept of $listed listed RambaZamba performance(s)" }
 
     private val productionPageScraper = RambaZambaProductionPageScraper()
 
