@@ -1,0 +1,28 @@
+{
+    "venue": {
+        "name": "Pirates Berlin",
+        "address": "Mühlenstraße 78-80",
+        "city": "Berlin",
+        "postalCode": "10243",
+        "district": "friedrichshain",
+        "latitude": 52.502660,
+        "longitude": 13.445569,
+        "websiteUrl": "https://piratesberlin.com/",
+        "instagramUrl": "https://www.instagram.com/pirates_berlin/",
+        "description": "A pirate-themed restaurant, bar and club on the grounds of the historic Mühlenspeicher on the Spree, between the Oberbaumbrücke and the East Side Gallery, with Schlager nights, theme parties and singles parties on two dancefloors.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Restaurant, eine Bar und ein Club im Piraten-Stil auf dem Gelände des historischen Mühlenspeichers an der Spree, zwischen Oberbaumbrücke und East Side Gallery, mit Schlagerabenden, Mottopartys und Singlepartys auf zwei Floors.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["club", "bar"]
+    },
+    "sources": [
+        {
+            "name": "Pirates Berlin",
+            "url": "https://piratesberlin.com/pirates-for-you/",
+            "sourceType": "PIRATES",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

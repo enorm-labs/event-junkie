@@ -12771,6 +12771,68 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Pirates Berlin
+# ————————————————————————————————————————————————————————————
+
+### --- Create Pirates Berlin venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Pirates Berlin",
+    "address": "Mühlenstraße 78-80",
+    "city": "Berlin",
+    "postalCode": "10243",
+    "district": "friedrichshain",
+    "latitude": 52.502660,
+    "longitude": 13.445569,
+    "websiteUrl": "https://piratesberlin.com/",
+    "instagramUrl": "https://www.instagram.com/pirates_berlin/",
+    "description": "A pirate-themed restaurant, bar and club on the grounds of the historic Mühlenspeicher on the Spree, between the Oberbaumbrücke and the East Side Gallery, with Schlager nights, theme parties and singles parties on two dancefloors.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Ein Restaurant, eine Bar und ein Club im Piraten-Stil auf dem Gelände des historischen Mühlenspeichers an der Spree, zwischen Oberbaumbrücke und East Side Gallery, mit Schlagerabenden, Mottopartys und Singlepartys auf zwei Floors.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["club", "bar"]
+}
+
+> {%
+    client.global.set("venue_id_pirates_berlin", response.body.id);
+    client.test("Pirates Berlin venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create Pirates Berlin event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_pirates_berlin}},
+    "name": "Pirates Berlin",
+    "url": "https://piratesberlin.com/pirates-for-you/",
+    "sourceType": "PIRATES",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("Pirates Berlin event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial Pirates Berlin import ---
+POST {{importer-host}}/api/admin/event-sources/pirates-berlin/import
+Accept: application/json
+
+> {%
+    client.test("Pirates Berlin import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Pirschheide
 # ————————————————————————————————————————————————————————————
 
