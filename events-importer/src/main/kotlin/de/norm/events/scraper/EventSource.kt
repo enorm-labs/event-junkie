@@ -531,6 +531,9 @@ enum class EventSource {
     /** PKH Warehouse – a club near Friedrichstraße station on two levels with five areas, for techno, trance and pop nights. */
     PKH_WAREHOUSE,
 
+    /** Pirates Berlin – a pirate-themed restaurant and club on the Spree by the Oberbaumbrücke, with Schlager, theme and singles parties. */
+    PIRATES,
+
     /** Pirschheide – the listed 1958 tower station Potsdam Süd, once the city's main station, restored in 2012 as a hall for party nights and rock nights. */
     PIRSCHHEIDE,
 
