@@ -85,6 +85,19 @@ class ModusComedySeriesTest {
     }
 
     @Test
+    fun `bills the band before a region tour with its year, not the members it lists, as event 22285`() {
+        val title = "FRONTMEN Germany Tour 2027 - Live in Berlin"
+        val description =
+            Jsoup
+                .parseBodyFragment(
+                    """<div class="event-description"><p>Vier Musiker haben sich zusammengefunden.</p>""" +
+                        """<p>FRONTMEN sind:<br>Stenli<br>Svilen Noev (Ostava)<br>Ivan Velkov (P.I.F.)<br>Ersin Mustafov (JEREMY?)</p></div>"""
+                ).selectFirst(".event-description")
+
+        modusLineup(title, EventType.CONCERT.name, description).map { it.name } shouldBe listOf("FRONTMEN")
+    }
+
+    @Test
     fun `splits two acts that are no known duo, tour or not`() {
         val title = "viko & someone Aquarium on tour 2026"
 

@@ -82,7 +82,7 @@ internal val ARTIST_SUFFIX_PATTERN =
             """|\s+[-–—]\s+\S.*!\s*$""" +
             """|\s+[-–—]\s+(?:a\s+)?tribute\s+to\s+\S.*$""" +
             """|\s+[-–—]\s+tribute\s?band\s*$""" +
-            """|(?<=\S)\s+(?:$TOUR_ORDINAL)?(?:$TOUR_REGION[\s-]+tour|(?:$TOUR_REGION[\s-]+)?\p{L}*tournee)\s*$""" +
+            """|(?<=\S)\s+(?:$TOUR_ORDINAL)?(?:$TOUR_REGION[\s-]+tour|(?:$TOUR_REGION[\s-]+)?\p{L}*tournee)(?:\s+(?:19|20)\d{2})?(?:\s+[-–—]\s+\S.*)?\s*$""" +
             """|(?<=\S)\s+tribute\s+band\s*$""" +
             """|\s+[-–—]\s+\p{L}*konzert\s*$""" +
             """|\s+[-–—]\s+\S.*\blive\s+at\s+\S.*$""" +
@@ -95,7 +95,8 @@ internal const val ALL_NIGHT_LONG = """all\s+(?:night|nite)\s+long"""
 
 /**
  * The region before a dashless tour word: `Europa Tournee`, `UK Tour` (#3827). Any `Tournee` goes, but a bare `Tour` needs
- * the region, as a band can end in `Tour`. No city, so `Isolation Berlin Tour` keeps its act.
+ * the region, as a band can end in `Tour`. No city, so `Isolation Berlin Tour` keeps its act. A year and a dashed tail may
+ * follow the tour word, and go with it: `FRONTMEN Germany Tour 2027 - Live in Berlin` (event 22285).
  */
 private const val TOUR_REGION = """(?:europa|europe|european|welt|world|deutschland|germany|uk|usa|us)"""
 
