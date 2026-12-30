@@ -4,7 +4,6 @@ import de.norm.events.BaseControllerTest
 import de.norm.events.common.BERLIN
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
-import org.springframework.r2dbc.core.await
 import java.time.LocalDate
 
 /**
@@ -347,17 +346,6 @@ class EventRelatedTest : BaseControllerTest() {
                 .expectStatus()
                 .isBadRequest
         }
-
-    private suspend fun setStatus(
-        id: Long,
-        status: EventStatus
-    ) {
-        databaseClient
-            .sql("UPDATE events.event SET status = :status WHERE id = :id")
-            .bind("status", status.name)
-            .bind("id", id)
-            .await()
-    }
 
     private fun relatedSlugs() =
         webTestClient
