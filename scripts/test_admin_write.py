@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Asserts that admin-write.py PATCHes an event or a venue with only the one field changed, writes nothing on a dry
-run, skips a row that changed, fails on a pin or a lost field it did not mean, finds an artist before it creates one,
-and resolves a report with the body ResolveRequest takes.
+"""Asserts that admin-write.py PATCHes an event, a venue or an artist with only the one field changed, writes nothing
+on a dry run, skips a row that changed, fails on a pin or a lost field it did not mean, prints the undo, finds an
+artist before it creates one, enables or disables a source and reads it back, and resolves a report with the body
+ResolveRequest takes.
 
 Usage:
     python3 scripts/test_admin_write.py
@@ -56,10 +57,12 @@ VENUE = {
 
 class Fake:
     """The admin API: a GET reads the rows, a PATCH answers [answer] or the patched row, with [pins], or [dry_pins] on
-    a dry run. It records all calls."""
+    a dry run. A PATCH that is no dry run and has no [answer] stores the row. A field in [refused] is a 400. It records
+    all calls."""
 
-    def __init__(self, rows=None, artists=(), answer=None, pins=None, dry_pins=None):
-        self.rows, self.artists, self.answer, self.calls = rows or {}, list(artists), answer, []
+    def __init__(self, rows=None, artists=(), answer=None, pins=None, dry_pins=None, refused=()):
+        self.rows, self.artists, self.answer, self.calls = copy.deepcopy(rows or {}), list(artists), answer, []
+        self.refused = set(refused)
         self.pins, self.dry_pins = pins, dry_pins if dry_pins is not None else pins
 
     def request(self, url, method="GET", body=None, **_):
@@ -72,6 +75,11 @@ class Fake:
             return {"resolved": 2, "notified": 1}
         if method == "POST":
             return {"id": 99, "name": body["name"], "slug": "new"}
+        if self.refused & set(body):
+            detail = f"Unknown field '{next(iter(self.refused & set(body)))}'."
+            raise urllib.error.HTTPError(
+                url, 400, "Bad Request", {}, io.BytesIO(json.dumps({"detail": detail}).encode())
+            )
         stale = {f: v for f, v in body.get("expect", {}).items() if self.rows.get(url, {}).get(f) != v}
         if stale:
             field = next(iter(stale))
@@ -82,7 +90,10 @@ class Fake:
             return self.answer
         fields = {f: v for f, v in body.items() if f != "expect"}
         pins = self.dry_pins if dry_run else self.pins
-        return {**self.rows.get(url, {}), **fields, "pinnedFields": pins if pins is not None else []}
+        row = {**self.rows.get(url, {}), **fields, "pinnedFields": pins if pins is not None else []}
+        if not dry_run:
+            self.rows[url] = row
+        return row
 
     def get(self, url):
         """`exactName` keeps the exact name, `name` the names that contain it in any letter case."""
@@ -203,6 +214,14 @@ def main() -> int:
         "--expect equal to the stored value writes",
     )
 
+    fake = Fake({event_url: EVENT}, pins=["title", "startTime"])
+    code, out, _ = run(fake, "event", "7", "--set", 'startTime="20:00"', "--apply")
+    check(
+        "undo: python3 scripts/admin-write.py event 7 --set 'startTime=\"23:00\"' --expect '\"20:00\"'" in out
+        and "keeps the pin" in out,
+        "an event write prints its undo, which keeps the pin",
+    )
+
     code, _, err = run(Fake({event_url: EVENT}), "event", "7", "--set", "startTime=20:00")
     check(code == 2 and "Quote a string" in err, "an unquoted string is a usage error")
 
@@ -268,6 +287,78 @@ def main() -> int:
     fake = Fake(artists=[*artists, {"id": 3, "name": "Two Dots", "slug": "two-dots-2"}])
     code, _, err = run(fake, "artist", "Two Dots", "--apply")
     check(code == 3 and '1 "Two Dots", 3 "Two Dots"' in err, "two exact matches need a choice")
+
+    artist_url = f"{API}/artists/17785"
+    stored_artist = {"id": 17785, "name": "Wutu", "slug": "wutu", "instagramUrl": None, "soundcloudUrl": None}
+    ig = "https://www.instagram.com/wutu/"
+    fake = Fake({artist_url: stored_artist})
+    code, out, _ = run(fake, "artist", "17785", "--set", f'instagramUrl="{ig}"', "--expect", "null")
+    check(code == 0 and not fake.writes(), "an artist field dry run writes nothing")
+    check(
+        fake.dry_runs()
+        == [("PATCH", f"{artist_url}?dryRun=true", {"instagramUrl": ig, "expect": {"instagramUrl": None}})],
+        "the artist dry run asks the importer's dryRun with the expect",
+    )
+    check(f'+ "{ig}"' in out and "- null" in out and "pins it adds" not in out, "the artist dry run prints the diff")
+    fake = Fake({artist_url: stored_artist})
+    code, out, _ = run(fake, "artist", "17785", "--set", f'instagramUrl="{ig}"', "--expect", "null", "--apply")
+    check(
+        code == 0 and fake.writes() == [("PATCH", artist_url, {"instagramUrl": ig, "expect": {"instagramUrl": None}})],
+        "--apply PATCHes the artist's one field",
+    )
+    check(
+        f"undo: python3 scripts/admin-write.py artist 17785 --set instagramUrl=null --expect '\"{ig}\"'" in out,
+        "an artist write prints its undo",
+    )
+    fake = Fake({artist_url: {**stored_artist, "instagramUrl": "https://www.instagram.com/other/"}})
+    code, _, err = run(fake, "artist", "17785", "--set", f'instagramUrl="{ig}"', "--expect", "null", "--apply")
+    check(
+        code == 3 and not fake.writes() and "other" in err, "a stale expect on an artist is the importer's 409, a skip"
+    )
+    fake = Fake({artist_url: stored_artist}, refused=["slug"])
+    code, _, err = run(fake, "artist", "17785", "--set", 'slug="x"', "--apply")
+    check(
+        code == 1 and "400" in err and "Unknown field 'slug'" in err and not fake.writes(), "a refused field is the 400"
+    )
+    code, _, err = run(Fake(), "artist", "Wutu", "--set", "instagramUrl=null")
+    check(code == 2 and "needs an artist id" in err, "--set with a name is a usage error")
+    code, _, err = run(Fake(), "artist", "Wutu", "--expect", "null")
+    check(code == 2 and "--expect goes with --set" in err, "--expect without --set is a usage error")
+    fake = Fake(artists=[{"id": 808, "name": "808", "slug": "808"}])
+    code, out, _ = run(fake, "artist", "808", "--as", "808")
+    check(code == 0 and "found 808" in out, "a name of digits is found with --as")
+    fake = Fake(artists=[])
+    code, out, _ = run(fake, "artist", "808")
+    check(code == 0 and 'would create "808"' in out, "a name of digits without --set is still a name")
+
+    source_url = f"{API}/event-sources/badehaus"
+    fake = Fake({source_url: {"slug": "badehaus", "enabled": True}})
+    code, out, _ = run(fake, "source", "badehaus", "--disable")
+    check(
+        code == 0 and not fake.writes() and "- true" in out and "+ false" in out,
+        "a source dry run reads and writes nothing",
+    )
+    fake = Fake({source_url: {"slug": "badehaus", "enabled": True}})
+    code, out, _ = run(fake, "source", "badehaus", "--disable", "--env", "local", "--apply")
+    check(
+        code == 0 and fake.writes() == [("PATCH", source_url, {"enabled": False})] and fake.calls[-1][0] == "GET",
+        "--disable PATCHes enabled false and reads the source again",
+    )
+    check(
+        "undo: python3 scripts/admin-write.py source badehaus --enable --env local --apply" in out, "the disable's undo"
+    )
+    fake = Fake({source_url: {"slug": "badehaus", "enabled": False}})
+    code, out, _ = run(fake, "source", "badehaus", "--enable", "--apply")
+    check(code == 0 and fake.writes()[0][2] == {"enabled": True} and "--disable" in out, "--enable, and its undo")
+    fake = Fake({source_url: {"slug": "badehaus", "enabled": True}}, answer={"slug": "badehaus", "enabled": True})
+    code, _, err = run(fake, "source", "badehaus", "--disable", "--apply")
+    check(code == 4 and "enabled=true" in err, "a source that reads unchanged after the write fails")
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            admin_write.parser().parse_args(["source", "badehaus"])
+        check(False, "a source needs --enable or --disable")
+    except SystemExit as exit_:
+        check(exit_.code == 2, "a source needs --enable or --disable")
 
     controller = kotlin / "account/ReportAdminController.kt"
     check(

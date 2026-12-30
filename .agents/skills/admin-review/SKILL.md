@@ -173,7 +173,8 @@ One at a time, on the environment's importer. Re-read each item first: an item s
        ([DEVELOPMENT.md](../../../docs/DEVELOPMENT.md)). Otherwise use the built-in web search with `allowed_domains: ["instagram.com"]`
        and the same two queries without `site:`. On 2026-12-28 Brave found 4 of 6 checked accounts, and the built-in search 1 of 6.
     3. Run `scripts/artist-instagram.py <artist id> <handle> [<handle>…] --env <env>` on the candidates. Write a `CONFIRMED` handle:
-       `PATCH $API/artists/<id>` with `{"instagramUrl": "https://www.instagram.com/<handle>/", "expect": {"instagramUrl": null}}`. List a `LIKELY`
+       `scripts/admin-write.py artist <id> --set instagramUrl='"https://www.instagram.com/<handle>/"' --expect null --env <env>`, the dry run
+       first, then `--apply`. List a `LIKELY`
        handle for the operator, who compares the photos. Write nothing for `NO MATCH` or `UNREADABLE`.
     4. Under a `CONFIRMED` handle the script prints one line on the profile's website (#7716). Write a `LINK` line with the handle: run the script
        again with `--apply`, which sends that field with `expect: null`. `KEPT` and `IGNORED` need nothing. Put a `MANUAL` line on the report's action
