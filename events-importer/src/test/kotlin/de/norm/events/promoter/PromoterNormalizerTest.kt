@@ -668,4 +668,16 @@ class PromoterNormalizerTest {
             SlugGenerator.slugify(canonicalPromoterName("Why Not - Events und Kommunikation UG")) shouldBe "why-not"
         }
     }
+
+    // Kulturhaus Peter Edel's cards credit the family-concert series with the city.
+    @Test
+    fun `folds Kinderphilharmonie Berlin onto Kinderphilharmonie`() {
+        assertSoftly {
+            canonicalPromoterName("Kinderphilharmonie Berlin") shouldBe "Kinderphilharmonie"
+            canonicalPromoterName("KINDERPHILHARMONIE BERLIN") shouldBe "Kinderphilharmonie"
+            canonicalPromoterName("Kinderphilharmonie") shouldBe "Kinderphilharmonie"
+            canonicalPromoterName("Deutsche Oper Berlin") shouldBe "Deutsche Oper Berlin"
+            SlugGenerator.slugify(canonicalPromoterName("Kinderphilharmonie Berlin")) shouldBe "kinderphilharmonie"
+        }
+    }
 }
