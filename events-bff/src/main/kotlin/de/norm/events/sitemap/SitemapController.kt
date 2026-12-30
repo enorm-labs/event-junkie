@@ -23,7 +23,8 @@ private val logger = KotlinLogging.logger {}
 /**
  * The detail-page sitemaps (#367). A crawler never calls this path: a sitemap only vouches for URLs
  * under its own directory, so the frontend serves each one at the site root, as
- * `/sitemap-<kind>.xml`, through the meta-injection sidecar, and `/sitemap.xml` indexes them.
+ * `/sitemap-<kind>.xml`, through the meta-injection sidecar, and `/sitemap.xml` indexes them. The
+ * events sitemap is served in parts by month ([EventsSitemapPart]), `/sitemap-events-<part>.xml`.
  *
  * The body is streamed in small buffers, written as Netty asks for them: the events sitemap as one
  * `String` outgrew the BFF's direct memory (#7693).
@@ -34,7 +35,7 @@ private val logger = KotlinLogging.logger {}
 class SitemapController(
     private val repository: SitemapRepository
 ) {
-    @GetMapping("/{kind:events|venues|artists|promoters}.xml", produces = [MediaType.APPLICATION_XML_VALUE])
+    @GetMapping("/{kind:venues|artists|promoters}.xml", produces = [MediaType.APPLICATION_XML_VALUE])
     @Operation(summary = "List the detail pages of one kind worth crawling, in both locales, as a sitemap")
     // The document, not the buffers it is sent in.
     @ApiResponse(
@@ -46,12 +47,37 @@ class SitemapController(
         @PathVariable kind: String
     ): ResponseEntity<Flux<DataBuffer>> {
         val sitemapKind = requireNotNull(SitemapKind.fromPath(kind)) { "The path pattern admits $kind" }
+        return stream(kind, sitemapKind, repository.entries(sitemapKind))
+    }
+
+    @GetMapping("/events-{part:0[1-9]|1[0-2]|later}.xml", produces = [MediaType.APPLICATION_XML_VALUE])
+    @Operation(
+        summary = "List the events of one calendar month, or of 12 months out and later, that are not over, as a sitemap",
+        description = "The part is the month of an event's end, or else its date, in Berlin time (#7727)"
+    )
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        content = [Content(mediaType = MediaType.APPLICATION_XML_VALUE, schema = Schema(type = "string"))]
+    )
+    suspend fun eventsSitemap(
+        @PathVariable part: String
+    ): ResponseEntity<Flux<DataBuffer>> {
+        val eventsPart = requireNotNull(EventsSitemapPart.fromPath(part)) { "The path pattern admits $part" }
+        return stream("events-$part", SitemapKind.EVENTS, repository.events(eventsPart))
+    }
+
+    private fun stream(
+        name: String,
+        kind: SitemapKind,
+        entries: List<SitemapEntry>
+    ): ResponseEntity<Flux<DataBuffer>> {
         val body =
             Flux
-                .fromIterable(SitemapXml.chunks(sitemapKind, repository.entries(sitemapKind)).asIterable())
+                .fromIterable(SitemapXml.chunks(kind, entries).asIterable())
                 .map<DataBuffer>(DefaultDataBufferFactory.sharedInstance::wrap)
                 // The status is sent by now, so the client sees only a cut-off file.
-                .doOnError { logger.error(it) { "The $kind sitemap failed after its status was sent" } }
+                .doOnError { logger.error(it) { "The $name sitemap failed after its status was sent" } }
         return ResponseEntity
             .ok()
             // An hour, as the static sitemap has: a crawler reads it a few times a day at most.

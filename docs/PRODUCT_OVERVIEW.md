@@ -178,6 +178,7 @@ the first column. It fails in two cases:
 | `/feed.xml`                            | RSS feed of newly imported events, with every events-list filter                                                                              |
 | `/calendar.ics`                        | iCalendar subscription to the next 90 days, with every events-list filter                                                                     |
 | `/robots.txt`                          | Allows search and answer crawlers, refuses AI training crawlers                                                                               |
+| `/sitemap-events.xml`                  | The events sitemap before it was split by month; redirects to `/sitemap.xml`                                                                  |
 | `/manifest.webmanifest`                | Makes the site installable as an app; nothing stored                                                                                          |
 | `/push-sw.js`                          | The push-only service worker, registered only when a visitor turns on notifications                                                           |
 | `/api/events`                          | Event search with the full filter set, paged and sorted                                                                                       |
@@ -200,7 +201,8 @@ the first column. It fails in two cases:
 | `/api/promoters/{slug}`                | One promoter                                                                                                                                  |
 | `/api/genres`                          | Genre tags and their families                                                                                                                 |
 | `/api/search`                          | The header search across all four kinds                                                                                                       |
-| `/api/sitemaps/{kind}.xml`             | The detail sitemaps                                                                                                                           |
+| `/api/sitemaps/{kind}.xml`             | The venues, artists and promoters sitemaps                                                                                                    |
+| `/api/sitemaps/events-{part}.xml`      | The events sitemap in parts by calendar month: `events-01.xml` to `events-12.xml`, and `events-later.xml`                                     |
 | `/api/images/{contentHash}/{file}`     | Cached venue images                                                                                                                           |
 | `/api/meta`                            | Version and commit of the running backend, for the footer                                                                                     |
 | `/api/festivals/current`               | Up to 3 festivals the home page announces, running first; `[]` for none                                                                       |

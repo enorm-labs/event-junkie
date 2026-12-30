@@ -15,7 +15,9 @@ test('serves a sitemap index naming the static and the detail sitemaps', async (
   const xml = await response.text()
   expect(xml).toContain('<sitemapindex')
   expect(xml).toContain('<loc>https://event-junkie.de/sitemap-pages.xml</loc>')
-  expect(xml).toContain('<loc>https://event-junkie.de/sitemap-events.xml</loc>')
+  expect(xml).toContain('<loc>https://event-junkie.de/sitemap-events-01.xml</loc>')
+  expect(xml).toContain('<loc>https://event-junkie.de/sitemap-events-later.xml</loc>')
+  expect(xml).not.toContain('<loc>https://event-junkie.de/sitemap-events.xml</loc>')
 })
 
 test('serves a sitemap listing every static page in both locales', async ({ request }) => {

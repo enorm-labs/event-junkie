@@ -144,6 +144,16 @@ describe('the sitemap index', () => {
       [PAGES_SITEMAP, WEEKS_SITEMAP, ...DETAIL_SITEMAPS].map((path) => `${SITE_URL}${path}`),
     )
   })
+
+  it('names the events sitemap in its thirteen month parts, never as one file (#7727)', () => {
+    const events = DETAIL_SITEMAPS.filter((path) => path.startsWith('/sitemap-events'))
+    expect(events).toEqual(
+      ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', 'later'].map(
+        (part) => `/sitemap-events-${part}.xml`,
+      ),
+    )
+    expect(sitemapIndexXml()).not.toContain('/sitemap-events.xml<')
+  })
 })
 
 describe('robots.txt', () => {

@@ -5,8 +5,12 @@
 ### /sitemap-<kind>.xml, through the frontend's injector sidecar.
 ### ============================================================
 
-### Events that are not over yet, in both locales
-GET {{bff-host}}/api/sitemaps/events.xml
+### Events that are not over yet, in both locales: one part per calendar month (01 to 12), over the next twelve (#7727)
+GET {{bff-host}}/api/sitemaps/events-01.xml
+Accept: application/xml
+
+### Events 12 months out and later
+GET {{bff-host}}/api/sitemaps/events-later.xml
 Accept: application/xml
 
 ### Every venue

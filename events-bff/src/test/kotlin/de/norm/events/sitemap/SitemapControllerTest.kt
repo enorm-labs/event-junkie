@@ -31,6 +31,11 @@ class SitemapControllerTest : BaseControllerTest() {
             .returnResult()
             .responseBody!!
 
+    /** Every part of the events sitemap, in index order, as one list of page paths. */
+    private fun eventLocs(): List<String> = EventsSitemapPart.ALL.flatMap { locs(sitemap("events-${it.path}")) }
+
+    private fun partOf(date: LocalDate) = "events-${EventsSitemapPart.Month(date.monthValue).path}"
+
     /** The page paths a sitemap lists, in order, without the origin. */
     private fun locs(xml: String): List<String> = Regex("<loc>https://event-junkie\\.de(/[^<]*)</loc>").findAll(xml).map { it.groupValues[1] }.toList()
 
@@ -42,7 +47,7 @@ class SitemapControllerTest : BaseControllerTest() {
             insertEvent(venueId, "Running", "running", today.minusDays(3), endDate = today.plusDays(1))
             insertEvent(venueId, "Gone", "gone", today.minusDays(1))
 
-            assertThat(locs(sitemap("events"))).containsExactly(
+            assertThat(eventLocs()).containsExactlyInAnyOrder(
                 "/en/events/running",
                 "/de/events/running",
                 "/en/events/tonight",
@@ -60,7 +65,7 @@ class SitemapControllerTest : BaseControllerTest() {
                 .sql("UPDATE events.event SET content_changed_at = TIMESTAMPTZ '2026-10-06 22:31:40.123456+02' WHERE slug = 'changed'")
                 .await()
 
-            val xml = sitemap("events")
+            val xml = EventsSitemapPart.ALL.joinToString("") { sitemap("events-${it.path}") }
 
             val urls = xml.split("</url>").filter { "<loc>" in it }
             assertThat(urls).hasSize(4)
@@ -84,6 +89,33 @@ class SitemapControllerTest : BaseControllerTest() {
                 .contains("""<xhtml:link href="https://event-junkie.de/de/venues/lido" hreflang="de" rel="alternate"/>""")
                 .contains("""<xhtml:link href="https://event-junkie.de/en/venues/lido" hreflang="x-default" rel="alternate"/>""")
             assertThat(xml).startsWith("""<?xml version="1.0" encoding="UTF-8"?>""")
+        }
+
+    @Test
+    fun `puts each event in the part of the month it ends in`(): Unit =
+        runBlocking {
+            val venueId = insertVenue("Lido", "lido")
+            val nextMonth = today.plusMonths(1).withDayOfMonth(1)
+            insertEvent(venueId, "Now", "now", today)
+            insertEvent(venueId, "Soon", "soon", nextMonth)
+            insertEvent(venueId, "Across", "across", today, endDate = nextMonth.plusDays(1))
+            insertEvent(venueId, "Far", "far", today.plusMonths(13).withDayOfMonth(1))
+
+            assertThat(locs(sitemap(partOf(today)))).containsExactly("/en/events/now", "/de/events/now")
+            assertThat(locs(sitemap(partOf(nextMonth))))
+                .containsExactly("/en/events/across", "/de/events/across", "/en/events/soon", "/de/events/soon")
+            assertThat(locs(sitemap("events-later"))).containsExactly("/en/events/far", "/de/events/far")
+        }
+
+    @Test
+    fun `an events part with no events is a valid empty sitemap`(): Unit =
+        runBlocking {
+            insertEvent(insertVenue("Lido", "lido"), "Now", "now", today)
+
+            val xml = sitemap(partOf(today.plusMonths(6)))
+
+            assertThat(locs(xml)).isEmpty()
+            assertThat(xml).contains("<urlset").contains("</urlset>")
         }
 
     @Test
@@ -128,26 +160,28 @@ class SitemapControllerTest : BaseControllerTest() {
 
     /**
      * `testUnderDirectMemoryCap` runs this under production's 64 MiB direct-memory cap (`events-bff/build.gradle.kts`).
-     * As one `String`, this sitemap needed about three times that, and the request hung (#7693).
+     * As one `String`, this sitemap needed about three times that, and the request hung (#7693). Every event is in
+     * one part, next month's, so one part is at Google's 50,000-URL limit twice over.
      */
     @Test
     fun `streams an events sitemap of 50k events under the direct-memory cap`(): Unit =
         runBlocking {
             val venueId = insertVenue("Lido", "lido")
+            val nextMonth = today.plusMonths(1).withDayOfMonth(1)
             databaseClient
                 .sql(
                     "INSERT INTO events.event (venue_id, title, slug, event_date, source_id, event_type) " +
-                        "SELECT :venueId, 'Night ' || n, 'night-' || n, CAST(:today AS date) + n % 300, 'test:night-' || n, 'CONCERT' " +
+                        "SELECT :venueId, 'Night ' || n, 'night-' || n, CAST(:month AS date) + n % 28, 'test:night-' || n, 'CONCERT' " +
                         "FROM generate_series(1, $LARGE) n"
                 ).bind("venueId", venueId)
-                .bind("today", today)
+                .bind("month", nextMonth)
                 .await()
 
             var urls = 0
             var tail = ""
             webTestClient
                 .get()
-                .uri("/sitemaps/events.xml")
+                .uri("/sitemaps/${partOf(nextMonth)}.xml")
                 .exchange()
                 .expectStatus()
                 .isOk
@@ -176,13 +210,15 @@ class SitemapControllerTest : BaseControllerTest() {
         }
 
     @Test
-    fun `answers 404 for a kind that has no detail pages`() {
-        webTestClient
-            .get()
-            .uri("/sitemaps/genres.xml")
-            .exchange()
-            .expectStatus()
-            .isNotFound
+    fun `answers 404 for a kind that has no detail pages, the unsplit events sitemap and a part that does not exist`() {
+        for (path in listOf("genres", "events", "events-13", "events-1", "events-00")) {
+            webTestClient
+                .get()
+                .uri("/sitemaps/$path.xml")
+                .exchange()
+                .expectStatus()
+                .isNotFound
+        }
     }
 
     private companion object {

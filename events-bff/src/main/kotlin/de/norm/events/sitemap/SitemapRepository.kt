@@ -21,11 +21,28 @@ class SitemapRepository(
     private val databaseClient: DatabaseClient,
     private val clock: Clock
 ) {
+    /** The events of one [part] of the events sitemap that are not over. */
+    suspend fun events(part: EventsSitemapPart): List<SitemapEntry> {
+        val today = LocalDate.now(clock)
+        val (from, until) = part.range(today)
+        val sql =
+            "SELECT e.slug, e.content_changed_at AS lastmod FROM $EVENTS_SCHEMA.event e " +
+                "WHERE $NOT_OVER AND $EVENT_END >= :from" + (if (until != null) " AND $EVENT_END < :until" else "") +
+                " ORDER BY e.event_date, e.slug"
+        val spec = databaseClient.sql(sql).bind("today", today).bind("from", from)
+        return (if (until != null) spec.bind("until", until) else spec)
+            .map { row -> SitemapEntry(row.required("slug", String::class.java), row.get("lastmod", Instant::class.java)) }
+            .all()
+            .collectList()
+            .awaitSingle()
+    }
+
+    /** The slugs of one kind other than events, which [events] lists by part. */
     suspend fun entries(kind: SitemapKind): List<SitemapEntry> {
         val sql =
             when (kind) {
                 SitemapKind.EVENTS -> {
-                    "SELECT e.slug, e.content_changed_at AS lastmod FROM $EVENTS_SCHEMA.event e WHERE $NOT_OVER ORDER BY e.event_date, e.slug"
+                    error("The events sitemap is served by part")
                 }
 
                 SitemapKind.VENUES -> {
@@ -42,18 +59,15 @@ class SitemapRepository(
             }
         val spec = databaseClient.sql(sql)
         return (if (kind == SitemapKind.VENUES) spec else spec.bind("today", LocalDate.now(clock)))
-            .map { row ->
-                SitemapEntry(
-                    slug = row.required("slug", String::class.java),
-                    lastmod = if (kind == SitemapKind.EVENTS) row.get("lastmod", Instant::class.java) else null
-                )
-            }.all()
+            .map { row -> SitemapEntry(slug = row.required("slug", String::class.java)) }
+            .all()
             .collectList()
             .awaitSingle()
     }
 
     private companion object {
-        const val NOT_OVER = "COALESCE(e.end_date, e.event_date) >= :today"
+        const val EVENT_END = "COALESCE(e.end_date, e.event_date)"
+        const val NOT_OVER = "$EVENT_END >= :today"
 
         fun withUpcomingEvent(
             table: String,

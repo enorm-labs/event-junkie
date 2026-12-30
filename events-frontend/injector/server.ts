@@ -6,7 +6,6 @@ import type { ReadableStream } from 'node:stream/web'
 import { bffPath, canonicalPath, entityMeta } from './meta.ts'
 import { rewriteHead } from './rewrite.ts'
 import {
-  type EntityKind,
   matchDetailRoute,
   matchCalendar,
   matchFeed,
@@ -145,9 +144,9 @@ function fail(response: ServerResponse, status: number, reason: string): void {
   response.writeHead(status, { 'content-type': 'text/plain; charset=utf-8' }).end(reason)
 }
 
-/** Streams the BFF's sitemap for `kind` through, with its type and cache lifetime. */
-async function proxySitemap(kind: EntityKind, response: ServerResponse): Promise<void> {
-  const url = `${BFF_URL}/api/sitemaps/${kind}.xml`
+/** Streams the BFF's sitemap `name` through, with its type and cache lifetime. */
+async function proxySitemap(name: string, response: ServerResponse): Promise<void> {
+  const url = `${BFF_URL}/api/sitemaps/${name}.xml`
   const upstream = await fetch(url, {
     headers: { accept: 'application/xml' },
     signal: AbortSignal.timeout(SITEMAP_TIMEOUT_MS),
