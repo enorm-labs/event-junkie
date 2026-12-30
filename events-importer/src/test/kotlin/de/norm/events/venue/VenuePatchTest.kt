@@ -2,6 +2,7 @@ package de.norm.events.venue
 
 import de.norm.events.BaseControllerTest
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
@@ -55,6 +56,28 @@ class VenuePatchTest : BaseControllerTest() {
         patch(created.id, """{"name":""}""").expectStatus().isBadRequest
         patch(created.id, """{"district":"mitte-ost"}""").expectStatus().isBadRequest
         patch(99_999, """{"capacity":10}""").expectStatus().isNotFound
+    }
+
+    @Test
+    fun `PATCH refuses a size class the capacity contradicts, and takes one with the capacity cleared`() {
+        val created = createVenue()
+
+        patch(created.id, """{"sizeClass":"small"}""")
+            .expectStatus()
+            .isBadRequest
+            .expectBody<String>()
+            .returnResult()
+            .responseBody
+            .shouldContain("a capacity of 1500 is 'large'")
+        patch(created.id, """{"sizeClass":"large"}""").expectStatus().isOk
+        getVenue(created.id).sizeClass shouldBe "large"
+
+        patch(created.id, """{"capacity":null,"sizeClass":"small"}""").expectStatus().isOk
+        getVenue(created.id).also {
+            it.capacity shouldBe null
+            it.sizeClass shouldBe "small"
+        }
+        patch(created.id, """{"sizeClass":"tiny"}""").expectStatus().isBadRequest
     }
 
     private fun getVenue(id: Long): VenueResponse =

@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { pickSurprise, SMALL_ROOM_CAPACITY, surpriseCandidates } from '@/lib/surpriseMe'
+import { pickSurprise, surpriseCandidates } from '@/lib/surpriseMe'
 
 // 21:00 Berlin on 9 Oct 2026.
 const NOW = new Date('2026-10-09T19:00:00Z')
 
-const event = (slug: string, capacity: number | null | undefined, extra: object = {}) => ({
+const event = (slug: string, sizeClass: string | null | undefined, extra: object = {}) => ({
   slug,
   eventDate: '2026-10-09',
   status: 'SCHEDULED',
-  venue: { capacity },
+  venue: { sizeClass },
   ...extra,
 })
 
@@ -20,32 +20,35 @@ describe('surpriseCandidates', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('keeps a room up to the threshold and drops a larger one', () => {
+  it('keeps a small venue and drops a medium and a large one', () => {
     const slugs = surpriseCandidates([
-      event('small', 80),
-      event('edge', SMALL_ROOM_CAPACITY),
-      event('large', SMALL_ROOM_CAPACITY + 1),
+      event('small', 'small'),
+      event('medium', 'medium'),
+      event('large', 'large'),
     ]).map((e) => e.slug)
-    expect(slugs).toEqual(['small', 'edge'])
+    expect(slugs).toEqual(['small'])
   })
 
-  it('drops a venue with no capacity', () => {
+  it('drops a venue with no size class', () => {
     expect(surpriseCandidates([event('null', null), event('missing', undefined)])).toEqual([])
   })
 
   it('drops an event that has ended', () => {
-    const ended = event('ended', 100, { startTime: '18:00', endTime: '20:30' })
-    const later = event('later', 100, { startTime: '18:00', endTime: '23:00' })
+    const ended = event('ended', 'small', { startTime: '18:00', endTime: '20:30' })
+    const later = event('later', 'small', { startTime: '18:00', endTime: '23:00' })
     expect(surpriseCandidates([ended, later]).map((e) => e.slug)).toEqual(['later'])
   })
 
   it('keeps an event over midnight and a weekender in its second night', () => {
-    const overMidnight = event('over-midnight', 100, {
+    const overMidnight = event('over-midnight', 'small', {
       startTime: '23:00',
       endDate: '2026-10-10',
       endTime: '06:00',
     })
-    const weekender = event('weekender', 100, { eventDate: '2026-10-08', endDate: '2026-10-11' })
+    const weekender = event('weekender', 'small', {
+      eventDate: '2026-10-08',
+      endDate: '2026-10-11',
+    })
     expect(surpriseCandidates([overMidnight, weekender]).map((e) => e.slug)).toEqual([
       'over-midnight',
       'weekender',
@@ -54,11 +57,11 @@ describe('surpriseCandidates', () => {
 
   it('keeps only a scheduled event', () => {
     const slugs = surpriseCandidates([
-      event('scheduled', 100),
-      event('no-status', 100, { status: undefined }),
-      event('relocated', 100, { status: 'RELOCATED' }),
-      event('cancelled', 100, { status: 'CANCELLED' }),
-      event('postponed', 100, { status: 'POSTPONED' }),
+      event('scheduled', 'small'),
+      event('no-status', 'small', { status: undefined }),
+      event('relocated', 'small', { status: 'RELOCATED' }),
+      event('cancelled', 'small', { status: 'CANCELLED' }),
+      event('postponed', 'small', { status: 'POSTPONED' }),
     ]).map((e) => e.slug)
     expect(slugs).toEqual(['scheduled', 'no-status'])
   })

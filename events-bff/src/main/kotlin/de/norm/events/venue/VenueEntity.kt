@@ -37,6 +37,7 @@ data class VenueEntity(
     val descriptionAltLanguage: String? = null,
     val venueTypes: List<String> = emptyList(),
     val capacity: Int? = null,
+    val sizeClass: String? = null,
     val programmeFamilies: List<String> = emptyList(),
     val programmeEventTypes: List<String> = emptyList(),
     val programmeUrl: String? = null,

@@ -2,11 +2,16 @@ package de.norm.events.venue
 
 import de.norm.events.BaseControllerTest
 import de.norm.events.common.PageResponse
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.r2dbc.core.await
 import org.springframework.test.web.reactive.server.expectBody
 import java.time.Instant
 import java.time.LocalDate
@@ -261,6 +266,35 @@ class VenueControllerTest : BaseControllerTest() {
             .jsonPath("$.errors[?(@.field == 'capacity')]")
             .exists()
     }
+
+    @Test
+    fun `POST venue with a size class its capacity contradicts returns 400, and without a capacity stores it`() {
+        webTestClient
+            .post()
+            .uri("/api/admin/venues")
+            .bodyValue(VenueRequestFixtures.astra(sizeClass = SizeClass.SMALL))
+            .exchange()
+            .expectStatus()
+            .isBadRequest
+            .expectBody()
+            .jsonPath("$.errors[?(@.field == 'sizeClass')]")
+            .exists()
+
+        createVenue(VenueRequestFixtures.astra(capacity = null, sizeClass = SizeClass.MEDIUM)).sizeClass shouldBe "medium"
+    }
+
+    @Test
+    fun `the table refuses an unknown size class and one the capacity contradicts`(): Unit =
+        runBlocking {
+            val id = createVenue().id
+            listOf(
+                "UPDATE events.venue SET size_class = 'tiny', capacity = NULL WHERE id = $id" to "venue_size_class_valid",
+                "UPDATE events.venue SET size_class = 'small' WHERE id = $id" to "venue_size_class_matches_capacity"
+            ).forEach { (sql, constraint) ->
+                shouldThrow<DataIntegrityViolationException> { databaseClient.sql(sql).await() }.message shouldContain constraint
+            }
+            databaseClient.sql("UPDATE events.venue SET size_class = 'large' WHERE id = $id").await()
+        }
 
     @Test
     fun `stores a programme link and a review date, and refuses a link that is not http`() {

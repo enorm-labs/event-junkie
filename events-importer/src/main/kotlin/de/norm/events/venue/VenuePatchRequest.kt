@@ -54,6 +54,8 @@ data class VenuePatchRequest(
     val venueTypes: List<VenueType>? = null,
     @Schema(types = ["integer", "null"])
     val capacity: Optional<Int>? = null,
+    @Schema(type = "string", nullable = true, allowableValues = ["small", "medium", "large"])
+    val sizeClass: Optional<SizeClass>? = null,
     @Schema(type = "string", nullable = true)
     val programmeUrl: Optional<String>? = null,
     @Schema(type = "string", format = "date-time", nullable = true)
@@ -86,6 +88,7 @@ data class VenuePatchRequest(
             descriptionAltLanguage = descriptionAltLanguage.orStored(stored.descriptionAltLanguage),
             venueTypes = venueTypes ?: stored.venueTypes.mapNotNull(VenueType::fromSlug),
             capacity = capacity.orStored(stored.capacity),
+            sizeClass = sizeClass.orStored(SizeClass.fromSlug(stored.sizeClass)),
             programmeUrl = programmeUrl.orStored(stored.programmeUrl),
             reviewedAt = reviewedAt.orStored(stored.reviewedAt),
             closedOn = closedOn.orStored(stored.closedOn)

@@ -34,8 +34,8 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
 | `month`     | About the 27th, on a day free of other posts     | The next month, a slide a week                                                   | Three a week             |
 
 - **`week`, `gems` and `weekend`** start from the operator's picks and the suggestions of `post-picks.py`.
-- **`gems`** counts a venue as small by the number of events it lists, and leaves out a venue that holds 1000 people or more. Most venues have no
-  capacity on the site, so a big club with a short listing can still come up. Check that each pick is a small or easily overlooked event.
+- **`gems`** counts a venue as small by the number of events it lists, and leaves out a venue whose size class is `large` (1000 people or more).
+  A venue with no size class can still come up, so a big club with a short listing can too. Check that each pick is a small or easily overlooked event.
 - **`fresh`** says the events are new on the site, never "just announced", and every event gets a `line` (see the rules). Its draft needs the forward.
 - **A big date** (holiday, festival, year ahead) has no draft command: write its post file by hand, then run `post-slides.py rotate <folder>`.
   A holiday takes [a motif](#the-motif) or a photo of the occasion.

@@ -15,7 +15,8 @@ object VenueRequestFixtures {
         imageUrl: String? = null,
         description: String? = "A large concert hall on the RAW-Gelände in Friedrichshain.",
         venueTypes: List<VenueType> = listOf(VenueType.LIVE_VENUE, VenueType.CLUB),
-        capacity: Int? = 1500
+        capacity: Int? = 1500,
+        sizeClass: SizeClass? = null
     ): VenueRequest =
         VenueRequest(
             name = name,
@@ -29,7 +30,8 @@ object VenueRequestFixtures {
             imageUrl = imageUrl,
             description = description,
             venueTypes = venueTypes,
-            capacity = capacity
+            capacity = capacity,
+            sizeClass = sizeClass
         )
 
     fun create(

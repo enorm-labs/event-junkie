@@ -73,6 +73,12 @@ data class VenueResponse(
     val venueTypes: List<String>,
     @Schema(description = "How many visitors the largest room holds, where the venue publishes it", example = "1500")
     val capacity: Int?,
+    @Schema(
+        description = "The size class stored for the venue, curated by hand where it publishes no capacity; null where none is stored",
+        allowableValues = ["small", "medium", "large"],
+        example = "small"
+    )
+    val sizeClass: String?,
     @Schema(description = "Genre family slugs the venue mostly programmes, derived from its events; read-only", example = "[\"rock\", \"punk\"]")
     val programmeFamilies: List<String>,
     @Schema(description = "Event type names the venue hosts, derived from its events; read-only", example = "[\"CONCERT\", \"PARTY\"]")
@@ -113,6 +119,7 @@ data class VenueResponse(
                 descriptionAltLanguage = venue.descriptionAltLanguage,
                 venueTypes = venue.venueTypes,
                 capacity = venue.capacity,
+                sizeClass = venue.sizeClass,
                 programmeFamilies = venue.programmeFamilies,
                 programmeEventTypes = venue.programmeEventTypes,
                 programmeUrl = venue.programmeUrl,

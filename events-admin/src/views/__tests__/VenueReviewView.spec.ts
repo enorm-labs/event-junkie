@@ -47,6 +47,7 @@ const stored: VenueDetail = {
   descriptionAltLanguage: 'de',
   venueTypes: ['club', 'live-venue'],
   capacity: 300,
+  sizeClass: 'medium',
   programmeUrl: 'https://funkloch.example/programm',
   reviewedAt: '2026-01-15T12:00:00Z',
   programmeCheckedAt: null,

@@ -92,8 +92,6 @@ TONIGHT = "17:00"
 # An event posted this many days ago or fewer is not suggested again.
 REPEAT_DAYS = 7
 FEW_EVENTS = 8
-# A `gems` pick is a place people may not know, and one this big they do. A venue without a capacity is not left out.
-LARGE_VENUE = 1000
 SOME_EVENTS = 15
 SUNDAY = 6
 FRIDAY = 4
@@ -219,7 +217,8 @@ class Suggester:
 
 
 def large(event):
-    return (venue(event).get("capacity") or 0) >= LARGE_VENUE
+    """A `gems` pick is a place people may not know, and a large venue they know. No size class is not large."""
+    return venue(event).get("sizeClass") == "large"
 
 
 def repeats(event, chosen, used):

@@ -37,11 +37,12 @@ VALUES
 -- above each get a source, disabled so no scheduler on a seeded stack ever fetches the example URLs, because
 -- "imported" means a source points at the venue. A real `EventSource` name, so the admin API can read the rows.
 -- Its Instagram and Facebook links (#2839) point at `.example` hosts too, so a spider that follows them leaves nothing.
+-- It publishes no capacity, so it carries a size class instead (#7785).
 INSERT INTO events.venue (name, slug, address, postal_code, district, latitude, longitude, website_url, venue_types, programme_url, reviewed_at,
-                          programme_checked_at, instagram_url, facebook_url)
+                          programme_checked_at, instagram_url, facebook_url, size_class)
 VALUES ('Hinterhof Bar', 'hinterhof-bar', 'Weserstraße 99', '12045', 'neukoelln', 52.487000, 13.432000, 'https://hinterhof.example', '{bar}',
         'https://hinterhof.example/programm', '2026-10-06 18:00:00+00', '2026-10-12 09:00:00+00', 'https://instagram.example/hinterhof_bar/',
-        'https://facebook.example/hinterhofbar/');
+        'https://facebook.example/hinterhofbar/', 'small');
 
 -- A venue that closed for good (ADR-046): it keeps its row and its page, and the venue lists leave it out.
 INSERT INTO events.venue (name, slug, address, postal_code, district, latitude, longitude, website_url, venue_types, closed_on)

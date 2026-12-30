@@ -1370,6 +1370,12 @@ export interface components {
              */
             capacity?: number | null;
             /**
+             * @description How big the venue is, for one that publishes no capacity: small up to 250, medium to 999, large from 1000. With a capacity set, it must be the class the capacity gives.
+             * @example small
+             * @enum {string|null}
+             */
+            sizeClass?: "small" | "medium" | "large" | null;
+            /**
              * @description Where a visitor finds the programme of a venue we do not import: its own programme page, else its Resident Advisor page, else a ticket platform. Shown as a link, never fetched. Leave it out for an imported venue (#2766).
              * @example https://www.example-club.de/programm
              */
@@ -1499,6 +1505,12 @@ export interface components {
              * @example 1500
              */
             capacity?: number | null;
+            /**
+             * @description The size class stored for the venue, curated by hand where it publishes no capacity; null where none is stored
+             * @example small
+             * @enum {string|null}
+             */
+            sizeClass?: "small" | "medium" | "large" | null;
             /**
              * @description Genre family slugs the venue mostly programmes, derived from its events; read-only
              * @example [
@@ -3283,6 +3295,8 @@ export interface components {
             venueTypes?: ("club" | "live-venue" | "arena" | "bar" | "cultural-centre" | "theatre" | "cinema" | "open-air" | "gallery")[] | null;
             /** Format: int32 */
             capacity?: number | null;
+            /** @enum {string|null} */
+            sizeClass?: "small" | "medium" | "large" | null;
             programmeUrl?: string | null;
             /** Format: date-time */
             reviewedAt?: string | null;
