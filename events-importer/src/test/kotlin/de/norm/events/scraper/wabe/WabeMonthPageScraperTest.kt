@@ -154,7 +154,13 @@ class WabeMonthPageScraperTest {
         category: String,
         title: String,
         performer: String = ""
-    ): ScrapedEvent {
+    ): ScrapedEvent = rows(category, title, performer).single()
+
+    private fun rows(
+        category: String,
+        title: String,
+        performer: String = ""
+    ): List<ScrapedEvent> {
         val html =
             """
             <div id="content_area"><div class="j-module n j-hgrid">
@@ -163,7 +169,20 @@ class WabeMonthPageScraperTest {
               <div class="cc-m-hgrid-column last"><div class="j-module n j-text"><p>Saal</p></div></div>
             </div></div>
             """.trimIndent()
-        return scraper.scrape(Jsoup.parse(html, monthUrl("jan")), monthUrl("jan")).single()
+        return scraper.scrape(Jsoup.parse(html, monthUrl("jan")), monthUrl("jan"))
+    }
+
+    @Test
+    fun `splits a pair when one side is a full name, as events 22269 and 22270`() {
+        row("Musik-Show", "Bielfeldts Begegnungen", "RAINER BIELFELDT &amp; FLAMYNGUS").artists.map { it.name } shouldContainExactly
+            listOf("Rainer Bielfeldt", "Flamyngus")
+        row("Chanson / Pop", "Sie stampft. Er lacht.", "FRANZISKA GÜNTHER &amp; MÔRRE").artists.map { it.name } shouldContainExactly
+            listOf("Franziska Günther", "Môrre")
+    }
+
+    @Test
+    fun `drops a workshop, as event 22272`() {
+        rows("Improtheater-Workshop", "Impro-Workshop", "ALEXANDRA WINTERFELDT").shouldBeEmpty()
     }
 
     @Test

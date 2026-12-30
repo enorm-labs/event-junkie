@@ -86,15 +86,15 @@ private fun isPerformerLine(line: String): Boolean {
 }
 
 /**
- * The acts a performer line bills. A pair splits only when both sides are full names, so a duo
- * billed by first names (`KAEY & JOSÉ`) stays one act. The ensemble a leader brings (`& BAND`,
- * `& GÄSTE`) is not an act.
+ * The acts a performer line bills. A pair splits when one side is a full name: `RAINER BIELFELDT &
+ * FLAMYNGUS` is two acts (event 22269). A duo billed by first names only (`KAEY & JOSÉ`) stays one
+ * act. The ensemble a leader brings (`& BAND`, `& GÄSTE`) is not an act.
  */
 private fun actsOf(line: String): List<ScrapedArtist> {
     val guest = GUEST_LABEL.containsMatchIn(line.substringBefore(':', ""))
     val names = deshout(line.substringAfter(':').trim()).replace(ENSEMBLE_TAIL, "").trim()
     val parts = splitSegmentOnConjunctions(names).map { it.trim() }
-    val acts = if (parts.all { ' ' in it }) parts else listOf(names)
+    val acts = if (parts.any { ' ' in it }) parts else listOf(names)
     return acts
         .filterNot { it.isEmpty() || isNonArtistName(it) }
         .map { ScrapedArtist(name = it, role = if (guest) ArtistRole.SUPPORT else ArtistRole.HEADLINER) }
