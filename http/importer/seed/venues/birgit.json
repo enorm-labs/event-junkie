@@ -14,6 +14,7 @@
         "descriptionAlt": "Eine ehemalige Taxiwerkstatt am Schleusenufer, seit 2015 Biergarten mit alten Jahrmarktsfahrgeschäften und am Wochenende Club mit drei Tanzflächen, dazu donnerstags eine Dragshow und sonntags Livemusik.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "open-air", "bar"],
+        "capacity": 1500,
         "programmeUrl": "https://ra.co/clubs/104289",
         "reviewedAt": "2026-10-07T08:19:25Z"
     },

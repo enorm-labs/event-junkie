@@ -13,6 +13,7 @@
         "descriptionAlt": "Seit November 2021 läuft in dem Backsteinbau am Wiesenweg, wo früher Kosmonaut und Polygon feierten, ein Club für Techno und House mit zwei Floors drinnen und dem Open-Air-Garten OXI Garten.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "open-air"],
+        "capacity": 1200,
         "programmeUrl": "https://ra.co/clubs/184646",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

@@ -13,6 +13,7 @@
         "descriptionAlt": "Techno-Club, 2021 vom früheren Team der Griessmühle in der alten Bärenquell-Brauerei eröffnet, mit zwei Hallen-Floors, einem sommerlichen Außen-Floor und einer eigens gebauten Kirsch-Audio-Anlage.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "open-air"],
+        "capacity": 1000,
         "programmeUrl": "https://ra.co/clubs/185172",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

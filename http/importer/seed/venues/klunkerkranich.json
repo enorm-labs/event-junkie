@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der Dachgarten über den Neukölln Arcaden: Bar, Bühne und Club mit einem Programm an jedem Abend.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["open-air", "club", "bar"]
+        "venueTypes": ["open-air", "club", "bar"],
+        "capacity": 1000
     },
     "sources": [
         {
