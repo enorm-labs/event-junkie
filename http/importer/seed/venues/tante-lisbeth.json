@@ -1,0 +1,21 @@
+{
+    "venue": {
+        "name": "Tante Lisbeth",
+        "address": "Muskauer Straße 49",
+        "city": "Berlin",
+        "postalCode": "10997",
+        "district": "kreuzberg",
+        "latitude": 52.501249,
+        "longitude": 13.431630,
+        "websiteUrl": "https://www.pyonen.de/tantelisbeth/",
+        "instagramUrl": "https://www.instagram.com/tantelisbeth_bar/",
+        "description": "A living-room bar near Lausitzer Platz in Kreuzberg with a 1970s bowling alley in the cellar, which turns into a dancefloor for occasional DJ nights.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Wohnzimmerbar am Lausitzer Platz in Kreuzberg mit einer Kegelbahn aus den 70ern im Keller, die gelegentlich für DJ-Abende zur Tanzfläche wird.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"],
+        "sizeClass": "small",
+        "reviewedAt": "2026-12-30T23:10:00Z"
+    },
+    "sources": []
+}
