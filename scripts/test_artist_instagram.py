@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Asserts the verdicts artist-instagram.py gives a handle, and what --apply writes for a CONFIRMED one: the handle
-and the profile's website, each only into an empty field.
+and the profile's website, each only into an empty field. For a venue or a promoter, the lines it prints instead.
 
 Usage:
     python3 scripts/test_artist_instagram.py
@@ -231,6 +231,93 @@ def main():
     expect("--apply on NO MATCH sends nothing", (code, bodies), (1, []))
     code, bodies = apply_run("unreadable")
     expect("--apply on UNREADABLE sends nothing", (code, bodies), (1, []))
+
+    venue_events = [
+        {"title": "BCCO x 240KMH", "venue": {"slug": "muenze", "name": "MUENZE"}, "artistNames": ["UniKhätu"]},
+    ]
+    venue_terms = m.context("MUENZE", venue_events, {"muenze": "muenze_berlin"}, venues=False)
+    expect("a venue's own name is no term", [k for k, _ in venue_terms if k == "venue"], [])
+    expect("a venue keeps its acts", ("act", "UniKhätu") in venue_terms, True)
+    by_caption = m.judge("MUENZE", venue_terms, "muenze_berlin", profile("MÜNZE", "240KMH tonight"))
+    expect("a venue CONFIRMED by a caption", by_caption["verdict"], m.CONFIRMED)
+    by_host = m.judge(
+        "MUENZE",
+        venue_terms,
+        "mz",
+        {**profile("x"), "website": "muenze.berlin/programm"},
+        m.host_of("https://www.muenze.berlin/"),
+    )
+    expect("a venue CONFIRMED by its website host", (by_host["verdict"], by_host["own_host"]), (m.CONFIRMED, True))
+    expect("the host line", "  website on the venue's own host: muenze.berlin/programm" in m.block(by_host), True)
+    other_host = m.judge("MUENZE", venue_terms, "mz", {**profile("x"), "website": "https://other.de"}, "muenze.berlin")
+    expect("another host does not confirm", other_host["verdict"], m.NO_MATCH)
+    expect("a mail link has no host", m.host_of("mailto:a@muenze.berlin"), None)
+
+    promoter_terms = m.context("36 Concerts", venue_events, {"muenze": "muenze_berlin"})
+    by_venue = m.judge("36 Concerts", promoter_terms, "36concerts", profile("36 Concerts", "see you at @muenze_berlin"))
+    expect("a promoter CONFIRMED by a venue it played", by_venue["verdict"], m.CONFIRMED)
+    likely = m.judge("36 Concerts", promoter_terms, "36concerts", profile("36 Concerts", "hello"))
+    expect("a promoter's LIKELY", likely["verdict"], m.LIKELY)
+
+    venue = {"slug": "muenze", "name": "MUENZE", "instagramUrl": None, "websiteUrl": None}
+    expect(
+        "a venue's lines go to the migration",
+        m.listing("venue", venue, "muenze_berlin", "https://muenze.berlin"),
+        ["MIGRATION  muenze instagram muenze_berlin", "MIGRATION  muenze website https://muenze.berlin"],
+    )
+    promoter = {"slug": "36concerts", "name": "36 Concerts", "instagramUrl": None, "websiteUrl": "https://36c.de"}
+    expect(
+        "a promoter's lines go to REVIEWED.tsv, a stored site KEPT",
+        m.listing("promoter", promoter, "36concerts", "https://36concerts.de"),
+        [
+            "REVIEWED  36concerts instagram https://www.instagram.com/36concerts/",
+            "KEPT  36concerts websiteUrl https://36c.de",
+        ],
+    )
+    stored = {**venue, "instagramUrl": "https://www.instagram.com/old/"}
+    expect(
+        "a stored venue handle is KEPT",
+        m.listing("venue", stored, "muenze_berlin", None)[0],
+        "KEPT  muenze instagramUrl https://www.instagram.com/old/ (the handle is muenze_berlin)",
+    )
+    expect(
+        "a venue's SoundCloud is no website",
+        m.listing("venue", venue, "muenze_berlin", sc)[1],
+        f"{m.IGNORED}  not a website: {sc}",
+    )
+
+    def kind_run(kind, answer, subject):
+        """main() for a venue or promoter against stubs: (exit code, output, the requests that wrote)."""
+        writes, out = [], io.StringIO()
+        with (
+            mock.patch.object(m, "importer_for", lambda env: "http://importer"),
+            mock.patch.object(m, "read_billing", lambda *a: (dict(subject), venue_events, {"muenze": "muenze_berlin"})),
+            mock.patch.object(m.links, "read_token", lambda: "t"),
+            mock.patch.object(m, "ask", lambda h, t, p: (answer, 10)),
+            mock.patch.object(m, "http_request", lambda *a: writes.append(a)),
+            contextlib.redirect_stdout(out),
+        ):
+            code = m.main(["--kind", kind, subject["slug"], "@x"])
+        return code, out.getvalue(), writes
+
+    code, out, writes = kind_run("venue", profile("MUENZE", "240KMH"), venue)
+    expect("a CONFIRMED venue prints its MIGRATION line", (code, "MIGRATION  muenze instagram x" in out), (0, True))
+    expect("a venue run writes nothing", writes, [])
+    code, out, writes = kind_run("promoter", profile("36 Concerts", "hello"), promoter)
+    expect("a LIKELY promoter prints no REVIEWED line", (code, "REVIEWED" in out, writes), (1, False, []))
+
+    for argv, label in (
+        (["--kind", "venue", "muenze", "x", "--apply"], "--apply with --kind venue is refused"),
+        (["--kind", "promoter", "36concerts", "x", "--apply"], "--apply with --kind promoter is refused"),
+        (["muenze", "x"], "an artist named by a slug is refused"),
+    ):
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                m.main(argv)
+            code = None
+        except SystemExit as e:
+            code = e.code
+        expect(label, code, 2)
 
     expect("the request asks for the website", "website" in m.PROFILE_FIELDS, True)
     expect("the request never asks for the biography", "biography" in m.PROFILE_FIELDS, False)
