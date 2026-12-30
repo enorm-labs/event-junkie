@@ -26,7 +26,8 @@ import java.time.YearMonth
  * `.j-hgrid`: dates and a grey category label, the poster, the billing, and the room with an
  * `Infos` button. A row may print several dates, one event each. The billing names the show on its
  * first line and the performers in capitals; a `Veranstaltung des …` line credits a guest house.
- * The year comes from the page URL, so a January night on the December page rolls over.
+ * The year comes from the page URL, so a January night on the December page rolls over. A row whose
+ * category names a `Workshop` is a participation format (EVENT_SCOPE.md §3.2), so it is dropped.
  */
 class WabeMonthPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -63,6 +64,10 @@ class WabeMonthPageScraper {
                 ?.let { dateText.substring(it.range.last + 1) }
                 ?.trim()
                 ?.ifEmpty { null }
+        if (category != null && WORKSHOP.containsMatchIn(category)) {
+            logger.debug { "Skipping WABE workshop '${billing.title}': a participation format" }
+            return emptyList()
+        }
         val eventType = eventType(category, billing)
         val event = baseEvent(row, billing, category, eventType, baseUrl)
         return DATE
@@ -209,6 +214,7 @@ class WabeMonthPageScraper {
         private val SOLD_OUT = Regex("""\bausverkauft\b""", RegexOption.IGNORE_CASE)
         private val STATUS = Regex("""\b(?:abgesagt|entfällt|fällt\s+aus|verschoben)\b""", RegexOption.IGNORE_CASE)
         private val THEATRE_WORD = Regex("""theater|schauspiel|monodrama""", RegexOption.IGNORE_CASE)
+        private val WORKSHOP = Regex("""workshop""", RegexOption.IGNORE_CASE)
 
         private val BILLED_TYPES = setOf(EventType.CONCERT.name, EventType.READING.name, EventType.COMEDY.name)
 
