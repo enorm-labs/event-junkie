@@ -1,0 +1,27 @@
+{
+    "venue": {
+        "name": "Yorckschlösschen",
+        "address": "Yorckstr. 15",
+        "city": "Berlin",
+        "postalCode": "10965",
+        "district": "kreuzberg",
+        "latitude": 52.493580,
+        "longitude": 13.382111,
+        "websiteUrl": "https://www.yorckschloesschen.de",
+        "description": "A Kreuzberg pub on Yorckstraße, under the same name for more than 120 years and an artists' haunt since the 1970s, with jazz, swing, soul and rhythm & blues from Wednesday to Saturday and a large beer garden.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Eine Kreuzberger Kneipe in der Yorckstraße, seit mehr als 120 Jahren unter gleichem Namen und seit den 1970ern ein Künstlertreff, mit Jazz, Swing, Soul und Rhythm & Blues von Mittwoch bis Samstag und einem großen Biergarten.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar", "live-venue"]
+    },
+    "sources": [
+        {
+            "name": "Yorckschlösschen",
+            "url": "https://www.yorckschloesschen.de/livemusik/",
+            "sourceType": "YORCKSCHLOESSCHEN",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
