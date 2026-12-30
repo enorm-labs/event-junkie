@@ -127,7 +127,7 @@ class HouseOfMusicOverviewPageScraperTest {
     }
 
     @Test
-    fun `drops a conference and keeps a meetup, as event 15202`() {
+    fun `drops a conference and a market and keeps a meetup, as events 15202 and 22255`() {
         fun titlesWith(title: String) =
             HouseOfMusicOverviewPageScraper()
                 .scrape(Jsoup.parse(fixtureText(laterHtml).replace("House of Music Quiz", title), baseUrl), baseUrl)
@@ -137,6 +137,8 @@ class HouseOfMusicOverviewPageScraperTest {
         titlesWith("MetalCon 16.04. - 17.04.").none { it.contains("MetalCon", ignoreCase = true) } shouldBe true
         titlesWith("Producer Conference Berlin").none { it.contains("Conference") } shouldBe true
         titlesWith("FLINTA* Connect (Xmas Edition)").any { it.equals("FLINTA* Connect (Xmas Edition)", ignoreCase = true) } shouldBe true
+        // A musicians' flea market that bills no act, EVENT_SCOPE.md §3.2 (event 22255).
+        titlesWith("Gear Market / Instrumenten Flohmarkt").none { it.contains("Market") } shouldBe true
     }
 
     @Test

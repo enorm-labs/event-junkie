@@ -6,6 +6,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.WixEventsWarmupData
+import de.norm.events.scraper.billsMarket
 import de.norm.events.scraper.billsTradeFairOrConference
 import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.cleanEventTitle
@@ -47,7 +48,8 @@ import java.net.URI
  * concert stays one, so a soundtrack concert is not read as a film night.
  *
  * A conference is dropped, EVENT_SCOPE.md §3.3: the shared trade-fair words, or the house's own `MetalCon`, a weekend of talks
- * and masterclasses for guitar musicians (event 15202). A meetup such as `FLINTA* Connect` stays.
+ * and masterclasses for guitar musicians (event 15202). A meetup such as `FLINTA* Connect` stays. A market is dropped too,
+ * EVENT_SCOPE.md §3.2 ([billsMarket]): `Gear Market / Instrumenten Flohmarkt` bills no act (event 22255).
  */
 class HouseOfMusicOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -58,9 +60,13 @@ class HouseOfMusicOverviewPageScraper {
     ): List<ScrapedEvent> {
         val events = WixEventsWarmupData.events(document, EventSource.HOUSE_OF_MUSIC) ?: return emptyList()
         return events.parseListing(logger, "House of Music event") { event(it, baseUrl) }.filterNot { event ->
-            isConference(event.title).also { conference ->
-                if (conference) logger.info { "Skipping House of Music conference '${event.title}': out of scope" }
-            }
+            val reason =
+                when {
+                    isConference(event.title) -> "a conference"
+                    billsMarket(event.title) -> "a market"
+                    else -> null
+                }
+            (reason != null).also { if (it) logger.info { "Skipping House of Music event '${event.title}': $reason, out of scope" } }
         }
     }
 
