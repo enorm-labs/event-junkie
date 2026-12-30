@@ -16,12 +16,13 @@ One block per handle, with one verdict:
     NO MATCH    neither
     UNREADABLE  Business Discovery cannot read it: a personal account or a dead handle, the API does not tell which
 
-A CONFIRMED handle is written with `PATCH /api/admin/artists/<id>`, `instagramUrl` and `expect`, by the caller.
+A CONFIRMED handle gets one line on the artist's `instagramUrl`: `LINK` when it is empty, `KEPT` when it holds a
+value, which is never overwritten.
 
 The same request reads the profile's `website`, never its `biography`, which often holds a booking address (#7716).
 For a CONFIRMED handle the website maps by host to one artist link field, and one line says what becomes of it:
 
-    LINK     <artist id> <field> <url>   the field is empty: the write `--apply` sends
+    LINK     <artist id> <field> <url>   the field is empty: `--apply` writes it
     KEPT     <artist id> <field> <url>   the field already holds a value, which stays
     MANUAL   <artist id> <url>           a link-in-bio page, or a site whose host does not name the act
     IGNORED  <reason>                    a track, a video, a ticket shop, a mail or phone link, or no website
@@ -30,8 +31,10 @@ A MANUAL link is the operator's to read. A mail or phone link is never printed.
 
 A link-in-bio page (`linktr.ee` first) is never fetched: its robots.txt disallows every agent.
 
-Read-only unless given `--apply`. With it, and exactly one CONFIRMED handle, a LINK line is sent as
-`PATCH /api/admin/artists/<id>` with `expect: {<field>: null}`. A value stored since the read is a 409.
+Read-only unless given `--apply`. With it, and exactly one CONFIRMED handle, its LINK lines go in one
+`PATCH /api/admin/artists/<id>`: the handle as `instagramUrl`, the website's field, and `expect: {<field>: null}` for
+each. A value stored since the read is a 409, and nothing is written. LIKELY, NO MATCH and UNREADABLE write nothing:
+the operator compares a LIKELY profile's photos, then writes it with `scripts/admin-write.py artist <id> --set`.
 
 Exit code: 0 when a handle is CONFIRMED, 1 when none is, 2 on an error, a refused write or at the rate-limit stop.
 """
@@ -221,17 +224,36 @@ def link_for(artist_name, website):
     return LINK, "websiteUrl", website
 
 
-def outcome(artist, website):
-    """The line for a CONFIRMED handle's [website], and the PATCH body to send, or None."""
+def profile_url(handle):
+    return f"https://www.instagram.com/{handle}/"
+
+
+def field_line(artist, field, value, other):
+    """The `KEPT` line when [artist] holds [field], else the `LINK` line and the field to write."""
+    if artist.get(field):
+        differs = "" if artist[field].rstrip("/") == value.rstrip("/") else f" ({other} {value})"
+        return f"{KEPT}  {artist['id']} {field} {artist[field]}{differs}", None
+    return f"{LINK}  {artist['id']} {field} {value}", (field, value)
+
+
+def outcome(artist, handle, website):
+    """The lines for a CONFIRMED [handle], on itself and on its [website], and the PATCH body to send, or None."""
+    lines, writes = [], []
+    line, write = field_line(artist, "instagramUrl", profile_url(handle), "the handle is")
+    lines.append(line)
+    writes += [write] if write else []
     kind, field, value = link_for(artist["name"], website)
     if kind == IGNORED:
-        return f"{IGNORED}  {value}", None
-    if kind == MANUAL:
-        return f"{MANUAL}  {artist['id']} {value}", None
-    if artist.get(field):
-        other = "" if artist[field] == value else f" (the profile names {value})"
-        return f"{KEPT}  {artist['id']} {field} {artist[field]}{other}", None
-    return f"{LINK}  {artist['id']} {field} {value}", {field: value, "expect": {field: None}}
+        lines.append(f"{IGNORED}  {value}")
+    elif kind == MANUAL:
+        lines.append(f"{MANUAL}  {artist['id']} {value}")
+    else:
+        line, write = field_line(artist, field, value, "the profile names")
+        lines.append(line)
+        writes += [write] if write else []
+    if not writes:
+        return lines, None
+    return lines, {**dict(writes), "expect": {f: None for f, _ in writes}}
 
 
 def ask(handle, token, posts=POSTS):
@@ -273,8 +295,8 @@ def check(artist, terms, handles, ask_for):
     return results, None
 
 
-def block(result, link_line=None):
-    """The lines printed for one handle, and for a CONFIRMED one the line on its website."""
+def block(result, link_lines=()):
+    """The lines printed for one handle, and for a CONFIRMED one the lines on its handle and its website."""
     lines = [f"@{result['handle']}  {result['verdict']}"]
     if result["verdict"] == UNREADABLE:
         return [*lines, "  Business Discovery cannot read it: a personal account or a dead handle."]
@@ -284,13 +306,12 @@ def block(result, link_line=None):
         lines.append(f"  {date}  {'; '.join(f'{kind} {term}' for kind, term in hits)}  {permalink}")
     if not result["matches"]:
         lines.append("  no caption names a venue, title or co-billed act")
-    if link_line:
-        lines.append(f"  {link_line}")
+    lines += [f"  {line}" for line in link_lines]
     return lines
 
 
 def write_links(artist, confirmed, patch):
-    """Sends the one CONFIRMED handle's link write with [patch]: the exit code, 2 on a refused write."""
+    """Sends the one CONFIRMED handle's write with [patch]: the exit code, 2 on a refused write."""
     if len(confirmed) != 1:
         if confirmed:
             print(f"{len(confirmed)} handles are CONFIRMED: no link written. Choose one and write it by hand.")
@@ -332,7 +353,7 @@ def main(argv=None):
     parser.add_argument("artist_id", type=int, help="the artist's id in the admin API")
     parser.add_argument("handles", nargs="+", metavar="handle", help="a candidate handle, with or without the @")
     parser.add_argument("--posts", type=int, default=POSTS, help=f"how many recent captions to read (default {POSTS})")
-    parser.add_argument("--apply", action="store_true", help="send the LINK write of the one CONFIRMED handle")
+    parser.add_argument("--apply", action="store_true", help="write the LINK lines of the one CONFIRMED handle")
     add_env_argument(parser)
     args = parser.parse_args(argv)
 
@@ -350,11 +371,11 @@ def main(argv=None):
     results, stopped = check(artist["name"], terms, handles, lambda h: ask(h, token, args.posts))
     confirmed = []
     for result in results:
-        line = None
+        lines = []
         if result["verdict"] == CONFIRMED:
-            line, body = outcome(artist, result["website"])
+            lines, body = outcome(artist, result["handle"], result["website"])
             confirmed.append((result["handle"], body))
-        print("\n".join(block(result, line)))
+        print("\n".join(block(result, lines)))
     if stopped:
         print(f"Stopped early: {stopped}. Run it again later.", file=sys.stderr)
     written = 0

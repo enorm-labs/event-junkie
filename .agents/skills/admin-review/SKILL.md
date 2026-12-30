@@ -172,16 +172,17 @@ One at a time, on the environment's importer. Re-read each item first: an item s
        `<name> berlin site:instagram.com`. At most two searches per act. Search with Brave's `brave_web_search` tool when the session has it
        ([DEVELOPMENT.md](../../../docs/DEVELOPMENT.md)). Otherwise use the built-in web search with `allowed_domains: ["instagram.com"]`
        and the same two queries without `site:`. On 2026-12-28 Brave found 4 of 6 checked accounts, and the built-in search 1 of 6.
-    3. Run `scripts/artist-instagram.py <artist id> <handle> [<handle>…] --env <env>` on the candidates. Write a `CONFIRMED` handle:
-       `scripts/admin-write.py artist <id> --set instagramUrl='"https://www.instagram.com/<handle>/"' --expect null --env <env>`, the dry run
-       first, then `--apply`. List a `LIKELY`
-       handle for the operator, who compares the photos. Write nothing for `NO MATCH` or `UNREADABLE`.
-    4. Under a `CONFIRMED` handle the script prints one line on the profile's website (#7716). Write a `LINK` line with the handle: run the script
-       again with `--apply`, which sends that field with `expect: null`. `KEPT` and `IGNORED` need nothing. Put a `MANUAL` line on the report's action
-       list. A `MANUAL` link-in-bio page (`linktr.ee` and the like) is never fetched, because its robots.txt disallows every agent. On the
-       operator's word, read it once in the operator's Chrome. Take its social icons (`socialLinks`) and the list entries whose type ends in
-       `_ARTIST`, such as `SOUNDCLOUD_ARTIST`. Every other list entry is a track, a mix or a label's page. A `MANUAL` site whose host does not name
-       the act may be a label's or a collective's: the operator decides whether it is the act's `websiteUrl`.
+    3. Run `scripts/artist-instagram.py <artist id> <handle> [<handle>…] --env <env>` on the candidates. With one `CONFIRMED` handle, run it
+       again with `--apply`. That writes the handle as `instagramUrl` and a `LINK` line of its website in one PATCH, each only into an empty
+       field (#7748). A `KEPT` line is a stored value, never overwritten. List a `LIKELY` handle for the operator, who compares the photos. On
+       the operator's word, write it with
+       `scripts/admin-write.py artist <id> --set instagramUrl='"https://www.instagram.com/<handle>/"' --expect null --env <env> --apply`.
+       Write nothing for `NO MATCH` or `UNREADABLE`.
+    4. Under a `CONFIRMED` handle the script prints one line on the profile's website (#7716). `KEPT` and `IGNORED` need nothing. Put a `MANUAL`
+       line on the report's action list. A `MANUAL` link-in-bio page (`linktr.ee` and the like) is never fetched, because its robots.txt
+       disallows every agent. On the operator's word, read it once in the operator's Chrome. Take its social icons (`socialLinks`) and the list
+       entries whose type ends in `_ARTIST`, such as `SOUNDCLOUD_ARTIST`. Every other list entry is a track, a mix or a label's page. A `MANUAL`
+       site whose host does not name the act may be a label's or a collective's: the operator decides whether it is the act's `websiteUrl`.
     5. Never open `instagram.com` in a browser (it stops at the splash screen), and never fetch it.
 - **`I…` `REJECT`**: `POST $API/instagram-drafts/<draft id>/reject`.
 - **`A…`**: `scripts/musicbrainz-review.py apply <env> <file>`, the dry run first, then `--apply`, with only the named rows left as `PROPOSE`.

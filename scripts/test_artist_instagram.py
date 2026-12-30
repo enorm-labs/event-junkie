@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Asserts the verdicts artist-instagram.py gives a handle, and what becomes of a CONFIRMED profile's website.
+"""Asserts the verdicts artist-instagram.py gives a handle, and what --apply writes for a CONFIRMED one: the handle
+and the profile's website, each only into an empty field.
 
 Usage:
     python3 scripts/test_artist_instagram.py
@@ -9,9 +10,12 @@ validate-python.yml runs it. Reaches no network and writes nothing.
 """
 
 import argparse
+import contextlib
 import importlib.util
+import io
 import pathlib
 import sys
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -144,19 +148,37 @@ def main():
     expect("no website", link(None)[0], m.IGNORED)
     expect("an empty website", link("  ")[0], m.IGNORED)
 
-    artist = {"id": 17785, "name": "Wutu", "soundcloudUrl": None}
-    line, body = m.outcome(artist, sc)
-    expect("the write expects an empty field", body, {"soundcloudUrl": sc, "expect": {"soundcloudUrl": None}})
-    expect("the LINK line", line, f"LINK  17785 soundcloudUrl {sc}")
-    line, body = m.outcome({**artist, "soundcloudUrl": sc}, sc)
-    expect("a stored field gets no write", (line, body), (f"KEPT  17785 soundcloudUrl {sc}", None))
-    line, _ = m.outcome({**artist, "soundcloudUrl": "https://soundcloud.com/other"}, sc)
-    expect("a different stored value names the profile's", line.endswith(f"(the profile names {sc})"), True)
-    expect("a Linktree line", m.outcome(artist, tree), (f"MANUAL  17785 {tree}", None))
-    expect("no website, no write", m.outcome(artist, None)[1], None)
+    ig = "https://www.instagram.com/wutu_dj/"
+    artist = {"id": 17785, "name": "Wutu", "soundcloudUrl": None, "instagramUrl": None}
+    held = {**artist, "instagramUrl": ig}
+    lines, body = m.outcome(artist, "wutu_dj", sc)
+    expect(
+        "the handle and the website share one write, each expecting an empty field",
+        body,
+        {"instagramUrl": ig, "soundcloudUrl": sc, "expect": {"instagramUrl": None, "soundcloudUrl": None}},
+    )
+    expect("the LINK lines", lines, [f"LINK  17785 instagramUrl {ig}", f"LINK  17785 soundcloudUrl {sc}"])
+    lines, body = m.outcome(artist, "wutu_dj", None)
+    expect("an empty instagramUrl is written alone", body, {"instagramUrl": ig, "expect": {"instagramUrl": None}})
+    expect("no website still says so", lines[1], f"{m.IGNORED}  the profile has no website")
+    lines, body = m.outcome(held, "wutu_dj", sc)
+    expect("a stored instagramUrl is KEPT", lines[0], f"KEPT  17785 instagramUrl {ig}")
+    expect("a stored instagramUrl is not in the write", body, {"soundcloudUrl": sc, "expect": {"soundcloudUrl": None}})
+    lines, _ = m.outcome({**artist, "instagramUrl": "https://www.instagram.com/other/"}, "wutu_dj", None)
+    expect("a different stored handle names the confirmed one", lines[0].endswith(f"(the handle is {ig})"), True)
+    lines, body = m.outcome({**held, "soundcloudUrl": sc}, "wutu_dj", sc)
+    expect("both stored, no write", (lines[1], body), (f"KEPT  17785 soundcloudUrl {sc}", None))
+    lines, _ = m.outcome({**held, "soundcloudUrl": "https://soundcloud.com/other"}, "wutu_dj", sc)
+    expect("a different stored value names the profile's", lines[1].endswith(f"(the profile names {sc})"), True)
+    expect(
+        "a Linktree line",
+        m.outcome(held, "wutu_dj", tree),
+        ([f"KEPT  17785 instagramUrl {ig}", f"MANUAL  17785 {tree}"], None),
+    )
+    expect("the lines go under the block", m.block(confirmed, ["LINK  x"])[-1], "  LINK  x")
 
     sent = []
-    one = [("wutu_dj", {"soundcloudUrl": sc, "expect": {"soundcloudUrl": None}})]
+    one = [("wutu_dj", m.outcome(artist, "wutu_dj", sc)[1])]
     expect(
         "one CONFIRMED handle writes",
         (m.write_links(artist, one, lambda i, b: sent.append((i, b))), sent),
@@ -175,7 +197,40 @@ def main():
     def refuse(_id, _body):
         raise m.urllib.error.HTTPError("u", 409, "Conflict", {}, None)
 
+    expect(
+        "a 409 on the handle exits 2",
+        m.write_links(artist, [("wutu_dj", m.outcome(artist, "wutu_dj", None)[1])], refuse),
+        2,
+    )
     expect("a refused write exits 2", m.write_links(artist, one, refuse), 2)
+
+    def apply_run(answer, stored=artist):
+        """main() with --apply against stubs: (exit code, the PATCH bodies sent)."""
+        bodies = []
+        events = [{"title": "Night", "venue": {"slug": "club", "name": "Club Berlin"}, "artistNames": []}]
+        with (
+            mock.patch.object(m, "importer_for", lambda env: "http://importer"),
+            mock.patch.object(m, "read_billing", lambda *a: (dict(stored), events, {})),
+            mock.patch.object(m.links, "read_token", lambda: "t"),
+            mock.patch.object(m, "ask", lambda h, t, p: (answer, 10)),
+            mock.patch.object(m, "http_request", lambda url, method, body: bodies.append(body)),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            code = m.main(["17785", "@wutu_dj", "--apply"])
+        return code, bodies
+
+    code, bodies = apply_run({"name": "Wutu", "media": {"data": [{"caption": "at Club Berlin"}]}, "website": sc})
+    expect(
+        "--apply on a CONFIRMED handle sends the handle and the website",
+        (code, bodies),
+        (0, [{"instagramUrl": ig, "soundcloudUrl": sc, "expect": {"instagramUrl": None, "soundcloudUrl": None}}]),
+    )
+    code, bodies = apply_run({"name": "Wutu", "media": {"data": [{"caption": "hello"}]}, "website": sc})
+    expect("--apply on a LIKELY handle sends nothing", (code, bodies), (1, []))
+    code, bodies = apply_run({"name": "x", "media": {"data": []}})
+    expect("--apply on NO MATCH sends nothing", (code, bodies), (1, []))
+    code, bodies = apply_run("unreadable")
+    expect("--apply on UNREADABLE sends nothing", (code, bodies), (1, []))
 
     expect("the request asks for the website", "website" in m.PROFILE_FIELDS, True)
     expect("the request never asks for the biography", "biography" in m.PROFILE_FIELDS, False)
