@@ -72,6 +72,21 @@ def only_last(m):
         return m.posted_events(root, datetime.date(2026, 12, 23))
 
 
+def tagged_by(m):
+    """The posts each event's venue was tagged in on 2026-12-30, from a folder with a story, a post and an old post."""
+    with tempfile.TemporaryDirectory() as work:
+        root = pathlib.Path(work)
+        posted(root, "2026-12-20-week", ["2026-12-20-speiches-old"], posted="2026-12-20")
+        posted(root, "2026-12-24-christmas", ["2026-12-24-speiches-xmas"], posted="2026-12-24")
+        (root / "2026-12-26-tonight").mkdir()
+        story = {"kind": "tonight", "posted": "2026-12-26", "events": [{"slug": "2026-12-26-speiches-blues"}]}
+        (root / "2026-12-26-tonight" / "post.json").write_text(json.dumps(story), encoding="utf-8")
+        posted(root, "2026-12-31-new-years-eve", ["2026-12-31-speiches-party"])
+        days = {DAY: [event("2027-01-02-speiches-jam", "speiches"), event("2027-01-02-baiz-read", "baiz")]}
+        m.mark_tagged(days, m.recent_posts(root, datetime.date(2026, 12, 30)))
+        return {e["slug"]: e.get("taggedIn") for e in days[DAY]}
+
+
 def main():
     argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
     m = load()
@@ -141,7 +156,45 @@ def main():
     eight = m.suggest(spread, "gems", date(2026, 12, 23), date(2026, 12, 27), total=8)
     repeated = [event("again", "a"), event("new", "b"), event("last", "c")]
     notes = m.repeat_notes(repeated, shown, {"last"})
+    tagged = tagged_by(m)
+    big = {"slug": "philharmonie-berlin", "name": "Philharmonie", "capacity": 2410}
+    first_days = [
+        event("2027-01-02-philharmonie-berlin-gala", "philharmonie-berlin", "2027-01-02") | {"venue": big},
+        event("2027-01-02-baiz-read", "baiz", "2027-01-02"),
+        event("2027-01-03-z-bar-comedy", "z-bar", "2027-01-03"),
+    ]
+
+    def gems(picked=frozenset()):
+        found = m.suggest(first_days, "gems", date(2027, 1, 1), date(2027, 1, 4), picked, total=8)
+        return [e["slug"] for x in found.values() for e in x]
+
     checks = [
+        (
+            "a venue in a post or a story of the last week is named with them",
+            tagged
+            == {
+                "2027-01-02-speiches-jam": ["2026-12-24-christmas", "2026-12-26-tonight"],
+                "2027-01-02-baiz-read": None,
+            },
+        ),
+        (
+            "a tagged venue is a warning on its row, not a drop",
+            "2026-12-24-christmas"
+            in m.row(event("x", "speiches") | {"taggedIn": ["2026-12-24-christmas"]}, set(), "")["warning"]
+            and m.row(event("x"), set(), "")["warning"] is None,
+        ),
+        (
+            "gems leave out a large venue on 1 to 4 January",
+            gems() == ["2027-01-02-baiz-read", "2027-01-03-z-bar-comedy"],
+        ),
+        (
+            "a large venue picked by hand stays",
+            "2027-01-02-philharmonie-berlin-gala" in gems({"2027-01-02-philharmonie-berlin-gala"}),
+        ),
+        (
+            "a large venue still comes up in another kind",
+            "2027-01-02-philharmonie-berlin-gala" in slugs([first_days[0] | {"eventDate": DAY.isoformat()}]),
+        ),
         (
             "a Sunday looks at the next week",
             m.window("week", date(2026, 12, 20)) == (date(2026, 12, 21), date(2026, 12, 27)),

@@ -15,9 +15,10 @@ venue once, on two slides of four. `draft` leaves out what a post of the last 7 
 
 `build` reads every event again from the public site and stops when one is cancelled, sold out, untimed, gone or on a
 day outside the post, so run it again right before the upload. Texts can hold {total} (events in those days, rounded
-down to tens), {picks} (events on the slides), {list} (one line per event), {venues} (the Instagram accounts of the
-venues, from their pages on the site) and {artists} (the accounts of the acts: up to three per concert or comedy night,
-the first-billed act of anything else, then the promoters that host it). With {list} in the caption, each line mentions
+down to tens), {picks} (events on the slides), {list} (the events under a heading per day), {dates} (the post's days,
+such as "1 to 4 January"), {venues} (the Instagram accounts of the venues, from their pages on the site) and {artists}
+(the accounts of the acts: up to three per concert or comedy night, the first-billed act of anything else, then the
+promoters that host it). With {list} in the caption, each line mentions
 its own venue, acts and promoters, and {venues} and {artists} hold none. {photo} credits the cover photo, which the
 slide does not.
 
@@ -28,9 +29,12 @@ photo from the site. `build` writes the cover in that layout as slide-1.jpg, and
 "cover" can take a "motif" for a big date, one of MOTIFS, drawn in the look's colours; a spotlight's draft sets its
 subject's. It takes a
 strip above the headline. A cover photo leaves it out: on a photo the motif is lost, and the photo shows the date.
+"cover" can take a "backdrop", one of BACKDROPS, drawn across the whole cover behind the text, over a photo too. A
+`gems` draft sets "radar".
 
 An event needs only its "slug". "title" replaces the event's own, "note" the genres, "line" adds a sentence under the
-title, and "time" and "price" replace what the event says: `build` does not check those two. "look" is ink, paper or uv.
+title in the caption, and on the slides of a `fresh` post only. "time" and "price" replace what the event says: `build`
+does not check those two. "look" is ink, paper or uv.
 "hosts": true tags the event's promoters in the caption. Without it, `build` names the promoter accounts it leaves out.
 
 A `fresh` post covers the events added to the site in the last 7 days, on any later date, so its slides and its list
@@ -155,11 +159,13 @@ DRAFTS = {
     "gems": {
         "look": "paper",
         "inner": ["ink"],
-        "title": "Worth\na look",
-        "text": "{picks} nights this week you might not know about.",
-        "end": ("What did\nI miss?", "There is more on than fits here."),
-        "caption": "{picks} Berlin nights worth a look this week:\n\n{list}\n\n--\n"
-        f"Which night this week would you add?\n\nMore like these: link in bio.\n{CLOSING}\n\n"
+        "title": "Under\nthe radar",
+        "backdrop": "radar",
+        # The post runs on a Wednesday and its days can reach into the next week, so it names them.
+        "text": "{picks} events from {dates} you might not know about.",
+        "end": ("Found\nsomething\nnew?", "Every event is on event-junkie.de"),
+        "caption": "{picks} Berlin events worth a look, {dates}:\n\n{list}\n\n--\n"
+        f"Which one would you add?\n\nMore like these: link in bio.\n{CLOSING}\n\n"
         "#berlin #berlintips #berlinkultur",
     },
     "fresh": {
@@ -338,7 +344,12 @@ def draft(kind, days, subject=None):
         **({"kind": kind} if kind == "fresh" else {}),
         "from": min(days).isoformat(),
         "to": last.isoformat(),
-        "cover": {"look": text["look"], "title": text.get("title") or span(min(days), max(days)), "text": text["text"]},
+        "cover": {
+            "look": text["look"],
+            "title": text.get("title") or span(min(days), max(days)),
+            "text": text["text"],
+            **({"backdrop": text["backdrop"]} if "backdrop" in text else {}),
+        },
         "slides": [
             {
                 "look": inner[i % len(inner)],
@@ -653,8 +664,25 @@ def months(first, last):
 
 def when(event, long):
     """The day of an event: `Fri`, or `Fri 16 Jan` when the post spans more than a week."""
-    day = day_of(event)
-    return f"{day:%a} {day.day} {day:%b}" if long else f"{day:%a}"
+    return dated(day_of(event)) if long else f"{day_of(event):%a}"
+
+
+def dated(day):
+    return f"{day:%a} {day.day} {day:%b}"
+
+
+def dates(post):
+    """The days of [post] in words: `1 January`, `1 to 4 January`, or `29 December to 3 January`."""
+    first, last = (datetime.date.fromisoformat(post[k]) for k in ("from", "to"))
+    if first == last:
+        return f"{first.day} {first:%B}"
+    start = f"{first.day}" if (first.year, first.month) == (last.year, last.month) else f"{first.day} {first:%B}"
+    return f"{start} to {last.day} {last:%B}"
+
+
+def spoken(names):
+    """[names] as a sentence lists them: `a`, `a and b`, `a, b and c`."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def spans_weeks(post):
@@ -703,11 +731,11 @@ def type_labels():
     return {k: v for k, v in labels.items() if k != "OTHER"}
 
 
-def note_of(entry, event):
+def note_of(entry, event, lined=True):
     """What a row says after the time: the type and a genre, the type alone under a line, or the hand-written note."""
     kind = type_labels().get(event.get("eventType"), "")
     genres = (event.get("genreTags") or [])[: 1 if kind else 2]
-    default = kind if entry.get("line") else " · ".join(x for x in (kind, ", ".join(genres)) if x)
+    default = kind if lined and entry.get("line") else " · ".join(x for x in (kind, ", ".join(genres)) if x)
     return entry.get("note") or default
 
 
@@ -716,17 +744,18 @@ def districts():
     return dict(re.findall(r"slug: '([^']+)', label: '([^']+)'", source))
 
 
-def row(entry, event, show_day, labels):
+def row(entry, event, show_day, labels, lined=False):
+    """One event on a slide. [lined] shows its `line`: a third line under four events crowds a slide, so only fresh."""
     venue = event["venue"]
     district = labels.get(venue.get("district"), "")
     facts = [when(event, show_day == "date") if show_day else "", entry.get("time") or picks.clock(event)]
     facts = " · ".join(x for x in (*facts, entry.get("price") or price(event)) if x)
-    note = note_of(entry, event)
+    note = note_of(entry, event, lined)
     place = " · ".join(x for x in (venue["name"], "" if district.lower() in venue["name"].lower() else district) if x)
     e = html.escape
     return (
         f"<li><h3>{e(entry.get('title') or event['title'])}</h3>"
-        + (f'<p class="line">{e(entry["line"])}</p>' if entry.get("line") else "")
+        + (f'<p class="line">{e(entry["line"])}</p>' if lined and entry.get("line") else "")
         + f"<p><b>{e(facts)}</b>{e(' · ' + note) if note else ''}</p>"
         + f'<p class="venue">{e(place)}</p></li>'
     )
@@ -751,7 +780,8 @@ def headline(part, kind, largest, corner, fill, photo=None, layout=None, motif=N
     return page(
         part["look"],
         kind,
-        (motif_svg(motif) if motif else "")
+        (BACKDROPS[part["backdrop"]]() if part.get("backdrop") else "")
+        + (motif_svg(motif) if motif else "")
         + f'<div class="mid"><div class="big" data-max="{largest}">{html.escape(fill(part["title"]))}</div>'
         f'<p class="sub">{whole_address(html.escape(fill(part["text"])))}</p></div>'
         f'<footer><div class="stamp">{stamp}</div><span>{corner}</span></footer>',
@@ -896,6 +926,46 @@ def notes():
             f'<polygon class="b" points="{star(x, y, 14, 4, 0.3)}"/>' for x, y in ((210, 60), (660, 50), (880, 90))
         )
     )
+
+
+def radar():
+    """Rings, a fading sweep and the blip it finds, across the whole cover behind the text. Thin enough for a photo."""
+    cx, cy, reach = 820, 330, 1100
+
+    def point(angle, r):
+        return cx + r * math.cos(math.radians(angle)), cy + r * math.sin(math.radians(angle))
+
+    rings = "".join(f'<circle class="ring" cx="{cx}" cy="{cy}" r="{r}"/>' for r in (130, 290, 470, 670, 890))
+    cross = f'<path class="ring" d="M0,{cy}H1080M{cx},0V1350"/>'
+    # The trail fades away from the leading edge, as on a radar screen, so it stays light behind the headline.
+    trail = ""
+    for i, shade in enumerate((0.03, 0.06, 0.1, 0.14, 0.19)):
+        (x1, y1), (x2, y2) = point(150 + 11 * i, reach), point(161 + 11 * i, reach)
+        arc = f"M{cx},{cy}L{x1:.0f},{y1:.0f}A{reach},{reach} 0 0 1 {x2:.0f},{y2:.0f}Z"
+        trail += f'<path class="sweep" fill-opacity="{shade}" d="{arc}"/>'
+    edge_x, edge_y = point(205, reach)
+    edge = f'<path class="edge" d="M{cx},{cy}L{edge_x:.0f},{edge_y:.0f}"/>'
+    blip_x, blip_y = point(198, 560)
+    found = f'<circle class="blip" cx="{blip_x:.0f}" cy="{blip_y:.0f}" r="18"/>'
+    found += f'<circle class="ping" cx="{blip_x:.0f}" cy="{blip_y:.0f}" r="40"/>'
+    faint = "".join(f'<circle class="faint" cx="{x}" cy="{y}" r="9"/>' for x, y in RADAR_DOTS)
+    return (
+        '<div class="backdrop"><svg viewBox="0 0 1080 1350" aria-hidden="true">'
+        f"{rings}{cross}{trail}{edge}{faint}{found}</svg></div>"
+    )
+
+
+# The dots the sweep has not reached, placed clear of the headline and the subline.
+RADAR_DOTS = ((990, 70), (1000, 1000), (370, 1110), (700, 1180))
+BACKDROPS = {"radar": radar}
+
+
+def backdrop_problems(post):
+    """Why the cover backdrop cannot be drawn. A post without one has none."""
+    backdrop = post["cover"].get("backdrop")
+    if backdrop is None or backdrop in BACKDROPS:
+        return []
+    return [f"cover.backdrop: {backdrop} is not one of {', '.join(BACKDROPS)}"]
 
 
 def scatter(count, seed):
@@ -1257,13 +1327,13 @@ def mentions(caption):
 
 
 def filler(post, found, total, handles=None, acts=None, hosts=None):
-    """Replaces {total}, {picks}, {list}, {venues}, {artists} and {photo} in a text. Any other brace stays as written.
+    """Replaces {total}, {picks}, {list}, {dates}, {venues}, {artists} and {photo} in a text. Any other brace stays.
     [handles] is each venue's account by its slug, [acts] and [hosts] each event's (account, name) pairs by its slug.
     A caption with {list} mentions the accounts in each event's line, so {venues} and {artists} hold only what no
     line does. The promoters follow the acts, and an account already mentioned for the event is not repeated."""
     handles, acts, hosts = handles or {}, acts or {}, hosts or {}
     tagged = {s: [h for h, _ in [*acts.get(s, ()), *hosts.get(s, ())]] for s in {*acts, *hosts}}
-    listed, inline = [], "{list}" in post.get("caption", "")
+    days, inline = {}, "{list}" in post.get("caption", "")
     for entry in entries(post):
         event = found[entry["slug"]]
         venue = event["venue"]
@@ -1271,20 +1341,22 @@ def filler(post, found, total, handles=None, acts=None, hosts=None):
         tags = [h for h in dict.fromkeys(tagged.get(entry["slug"], ())) if h != place]
         title, name = entry.get("title") or event["title"], venue["name"]
         if inline:
-            title += " (" + " ".join(f"@{h}" for h in tags) + ")" if tags else ""
+            title += f" with {spoken([f'@{h}' for h in tags])}" if tags else ""
             name += f" (@{place})" if place else ""
         line = f"\n{entry['line']}" if entry.get("line") else ""
-        listed.append(f"{when(event, spans_weeks(post))}: {title} at {name}{line}")
+        days.setdefault(day_of(event), []).append(f"{title} at {name}{line}")
+    listed = [x for day in sorted(days) for x in days[day]]
     # `more than` has to stay true when the count is a round number.
     rounded = max(total - 1, 0) // 10 * 10
-    values = {"{total}": str(rounded), "{picks}": str(len(listed)), "{list}": "\n\n".join(listed)}
+    grouped = "\n\n".join(f"{dated(day)}\n" + "\n\n".join(days[day]) for day in sorted(days))
+    values = {"{total}": str(rounded), "{picks}": str(len(listed)), "{list}": grouped, "{dates}": dates(post)}
     places = [] if inline else list(dict.fromkeys(handles.values()))
     shown = [] if inline else [h for h in dict.fromkeys(h for x in tagged.values() for h in x) if h not in places]
     values["{venues}"] = "Venues: " + " ".join(f"@{h}" for h in places) if places else ""
     values["{artists}"] = "Artists: " + " ".join(f"@{h}" for h in shown) if shown else ""
     photo = post["cover"].get("photo")
     values["{photo}"] = caption_credit(photo) if photo else ""
-    return lambda text: re.sub(r"\{(total|picks|list|venues|artists|photo)\}", lambda m: values[m.group(0)], text)
+    return lambda text: re.sub(r"\{(total|picks|list|dates|venues|artists|photo)\}", lambda m: values[m.group(0)], text)
 
 
 def slides(post, found, fill, labels, photo=None):
@@ -1295,7 +1367,8 @@ def slides(post, found, fill, labels, photo=None):
         if "stat" in slide:
             inner.append(headline(slide, "stat", 300, f"{number}/{count}", fill))
             continue
-        rows = "".join(row(x, found[x["slug"]], slide.get("showDay"), labels) for x in slide["events"])
+        lined = post.get("kind") == "fresh"
+        rows = "".join(row(x, found[x["slug"]], slide.get("showDay"), labels, lined) for x in slide["events"])
         inner.append(
             page(
                 slide["look"],
@@ -1637,7 +1710,12 @@ def run_build(args):
             except (urllib.error.URLError, OSError) as error:
                 raise SystemExit(f"cannot read {picks.SITE}: {error}") from error
         counted = [e for e in listed if picks.matches(e, subject)]
-    if reasons := refusals(post, found, counted) + photo_problems(post) + motif_problems(post):
+    if (
+        reasons := refusals(post, found, counted)
+        + photo_problems(post)
+        + motif_problems(post)
+        + backdrop_problems(post)
+    ):
         raise SystemExit("No slides written. Fix these in the post file:\n  " + "\n  ".join(reasons))
 
     handles, without = {}, []

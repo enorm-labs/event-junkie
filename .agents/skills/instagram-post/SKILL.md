@@ -34,8 +34,8 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
 | `month`     | About the 27th, on a day free of other posts     | The next month, a slide a week                                                   | Three a week             |
 
 - **`week`, `gems` and `weekend`** start from the operator's picks and the suggestions of `post-picks.py`.
-- **`gems`** counts a venue as small by the number of events it lists, so a big club with a short listing can come up. Check that each pick is a
-  small or easily overlooked night.
+- **`gems`** counts a venue as small by the number of events it lists, and leaves out a venue that holds 1000 people or more. Most venues have no
+  capacity on the site, so a big club with a short listing can still come up. Check that each pick is a small or easily overlooked event.
 - **`fresh`** says the events are new on the site, never "just announced", and every event gets a `line` (see the rules). Its draft needs the forward.
 - **A big date** (holiday, festival, year ahead) has no draft command: write its post file by hand, then run `post-slides.py rotate <folder>`.
   A holiday takes [a motif](#the-motif) or a photo of the occasion.
@@ -84,13 +84,17 @@ role**: the cover takes its turn, the end slide the next ground, and the list sl
   An event whose only page is on `ra.co` is checked under that rule. Without `claude-in-chrome`, it is unchecked too.
 - **No flyer, no press photo and no artist picture** on a slide: the rights are the venue's or the photographer's. The one exception is
   [the cover photo](#the-cover-photo).
+- **Venue quality is the operator's call.** A pick the operator rejects is replaced, not argued for.
 - **Facts come from the event.** No adjective the venue's page does not support, and no "best". A `note` says what the title does not, such as
   "Over-40s party".
+- **A note replaces a misleading type.** A tea dance is not a "Party": write "Tea dance" as its note.
+- **An event held in German says so in its note**, or in its `line`.
 - **A `fresh` post says the events are new on the site, never "just announced".** The importer knows when it stored an event, not
   when the venue announced it: a source that recovers, or a parser fix, stores old events as new.
 - **Every event of a `fresh` post gets a `line`**: one sentence of about 50 characters, in English, from the venue's page. Say what happens and
   who is on, or one fact such as free entry, a tribute band or a tour. No adjective the page does not support. The line goes on the slide and under
-  the event in the caption.
+  the event in the caption. Any other post can take a `line` too: it goes under the event in the caption only, because a third line crowds a slide
+  of four.
 - **A title fits in about 32 characters.** Shorten it, and keep the name people search for.
 - **Write the English a native speaker uses.** No translated phrase: "smaller nights" is not English, "nights you might not know about" is.
 - **Keep the tone modest.** No claim the post cannot back, such as "hidden" or "deserves more people".
@@ -100,6 +104,8 @@ role**: the cover takes its turn, the end slide the next ground, and the list sl
   occasion, such as a holiday or a festival post, may differ.
 - **No event twice in one week, and none in two posts in a row.** `post-picks.py` leaves out the events of every post posted in the last 7 days
   and of the last post, and prints how many. An operator pick that repeats still goes through with a warning: the exception is the operator's.
+- **A venue shown in the last 7 days gets a warning, not a drop.** `post-picks.py` names the posts and stories that showed it. Tell the operator
+  before the venue goes on another slide.
 
 ## The cover photo
 
@@ -144,6 +150,11 @@ depends on its colour.
 A `spotlight` draft sets its subject's motif itself (`SPOTLIGHT_MOTIFS` in `post-slides.py`). A festival, the year ahead and every weekly post take
 none: a festival's logo is its trademark, so its cover takes a photo or nothing. A motif goes on the cover only, never an emoji in its place.
 
+## The backdrop
+
+A backdrop fills the whole cover behind the text, in thin lines, so it stays with a cover photo. A `gems` draft sets `"backdrop": "radar"`, which
+goes with its title "Under the radar". Keep it on every `gems` post. No other post kind takes one.
+
 ## The caption
 
 - English, short, in the voice of [BRANDING.md § 3](../../../docs/BRANDING.md#3-voice--tone). "I" for what the maintainer does.
@@ -152,7 +163,8 @@ none: a festival's logo is its trademark, so its cover takes a photo or nothing.
 - **Do not tell people what to do.** No "Save this", "Tell me", "Tag who" or "Swipe for", in the caption or on a slide. A question is fine, and invites an answer by itself.
 - **`{venues}` mentions the venues' accounts**, from the Instagram links on our site. Instagram notifies each one, so show the operator the handles with the
   caption. Instagram takes 20 mentions, and `build` stops above that.
-- **A caption with `{list}` mentions the accounts in each event's line**: the acts after the title, the venue after its name. Its `{venues}` and
+- **A caption with `{list}` lists the events under a heading per day**, such as `Fri 1 Jan`, and mentions the accounts in each event's line:
+  `Title with @a and @b at Venue (@venue)`. Its `{venues}` and
   `{artists}` stay empty. A caption without `{list}` mentions them in those two lines.
 - **`{artists}` mentions the acts' accounts**, from the same links: the first three acts of a concert or a comedy night, and only the first-billed act of
   anything else, so a party with a dozen DJs stays one line. An act without a link mentions nobody in its place. `build` prints each act's handle beside
