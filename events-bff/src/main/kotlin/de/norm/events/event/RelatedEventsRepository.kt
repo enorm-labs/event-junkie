@@ -21,7 +21,7 @@ class RelatedEventsRepository(
      * artist, a promoter, its venue, a genre tag or a similar title with it, best match first (#359, #3337,
      * #3338). Each branch of the union starts from an index. A date near the seed's and the same type raise
      * a match, and never make one. Ties fall to the earliest date, then to the list's own order. The seed's
-     * own night at its venue is left out (#6939).
+     * own night at its venue is left out (#6939), and so is an event that will not take place on its date (#7683).
      */
     suspend fun related(
         seed: EventEntity,
@@ -41,7 +41,7 @@ class RelatedEventsRepository(
         return databaseClient
             .sql(
                 "${relatedTagWeights(liveWhere)} SELECT e.id FROM ($RELATED_MATCHES) m JOIN $EVENTS_SCHEMA.event e ON e.id = m.id " +
-                    "$where AND e.id <> :eventId AND $NOT_THE_SAME_NIGHT " +
+                    "$where AND e.id <> :eventId AND $NOT_THE_SAME_NIGHT AND $TAKES_PLACE " +
                     "GROUP BY e.id ORDER BY $RELATED_SCORE DESC, e.event_date ASC, $START_TIME_TIEBREAKER, $TIEBREAK " +
                     "LIMIT :limit"
             ).bindAll(params)
@@ -69,6 +69,12 @@ class RelatedEventsRepository(
 
         /** The folded title as `idx_event_title_search_trgm` indexes it, so the `%` operator reaches the index. */
         private fun titleKey(alias: String) = "replace($alias.title_search, ' ', '')"
+
+        /**
+         * A suggestion is an invitation to go, so a cancelled event and a postponed one, which has no date yet, are none (#7683).
+         * A relocated event still takes place. In SQL, not after it, so the limit fills with events that take place.
+         */
+        private val TAKES_PLACE = "e.status NOT IN ('${EventStatus.CANCELLED.name}', '${EventStatus.POSTPONED.name}')"
 
         /** The night's own dates are the event page's "More dates" (#6931), so they are no suggestion (#6939). */
         private val NOT_THE_SAME_NIGHT = "NOT (e.venue_id = :venueId AND ${seriesKey("e.title")} = ${seriesKey(":title")})"
