@@ -258,7 +258,7 @@ Fetch each `url` once with `curl -4`, with the `USER_AGENT` of `scripts/musicbra
 have no IPv6 address, so only the IPv4 answer says what the importer gets. A Mac often reaches a site over IPv6: `giri` answered 200 over IPv6
 while its IPv4 host refused the TLS handshake (#5366). Then one verdict per source:
 
-- **Enabled, more than 4 days since its last success, and the site is still down**: ACT, "disable `<slug>` on both clusters", as #4175 did. The
+- **Enabled, more than 4 days since its last success, and the site is still down**: ACT, "disable `<slug>` on both clusters": `scripts/admin-write.py source <slug> --disable --env <env>`. The
   next metrics refresh drops its gauges, so no restart is needed (#6282). `ej-importer-stale` fires on it every day until then. Name the source's issue, or draft one in the form of #4751.
 - **Enabled, and the site answers**: the parser is the cause, not the site. DRAFTED, a 🔍 Importer / data defect. A source in
   `KnownBlockedSource.kt` is KNOWN: `ej-importer-stale-blocked` covers it.
@@ -266,7 +266,7 @@ while its IPv4 host refused the TLS handshake (#5366). Then one verdict per sour
 - **Disabled, and the page still matches the error**: KNOWN, naming its issue. A disabled source publishes no gauge, so this line is the only
   watch on its site.
 - **Disabled, and the cause is gone**, such as a programme back on a venue's site, or `giri` completing the IPv4 handshake: ACT, "re-enable
-  `<slug>` and force an import", with the commands from its issue. A page that changed, but not to a programme, is one line under Data. A
+  `<slug>` and force an import": `scripts/admin-write.py source <slug> --enable --env <env>`, then `scripts/force-import.py <env> <slug>`. A page that changed, but not to a programme, is one line under Data. A
   returned anchor is not a returned layout: MAAYA's `#events` id came back on a rebuilt site the scraper could not read (#4175). Check the
   scraper's selectors before calling the cause gone.
 
@@ -433,7 +433,8 @@ runs says "only on the operator's number", auto mode is that number. Work throug
    `UNSURE`.
 4. **The manual venues.** Create each `M` proposal, then mark the venue checked. Mark each NOTHING MISSING venue checked. Read the RA pages in the
    operator's Chrome when `claude-in-chrome` is connected. Otherwise those venues stay MANUAL ONLY.
-5. **The failed sources.** Disable or re-enable each source by its verdict, with the commands from its issue or as #4175 did, then force the import.
+5. **The failed sources.** Disable or re-enable each source by its verdict: `scripts/admin-write.py source <slug> --disable` or `--enable`, with
+   `--env <env> --apply`. Force the import of a re-enabled one with `scripts/force-import.py <env> <slug> --apply`.
 6. **The problem reports.** Run [`/fix-events`](../fix-events/SKILL.md) with no argument. A parser fix goes out as a **draft** pull request by
    [`.agents/skills/open-pr/SKILL.md`](../open-pr/SKILL.md), read and followed, with `--draft`, without asking. The Skill tool refuses `/open-pr`, so do not invoke it. Apply each hand fix, then each `R` resolve with the reply as written.
 7. **After deploy.** When an `after_deploy` step is due, run [`/post-release`](../post-release/SKILL.md).

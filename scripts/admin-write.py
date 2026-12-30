@@ -1,24 +1,37 @@
 #!/usr/bin/env python3
-"""One hand fix through the admin API: an event or a venue changed, an artist found or created, or a report resolved.
+"""One hand fix through the admin API: an event, a venue or an artist changed, an artist found or created, a source
+enabled or disabled, or a report resolved.
 
     python3 scripts/admin-write.py event 20469 --set startTime='"20:00"' --env production   # a dry run: the diff
     python3 scripts/admin-write.py event 20469 --set startTime='"20:00"' --expect '"21:00"' --apply   # writes
     python3 scripts/admin-write.py venue 42 --set reviewedAt='"2026-12-27T12:00:00Z"' --apply
     python3 scripts/admin-write.py artist 'Two Dots (FR)'            # found, or a dry-run create
     python3 scripts/admin-write.py artist 'Two Dots (FR)' --as 'Two Dots' --apply
+    python3 scripts/admin-write.py artist 17785 --set instagramUrl='"https://www.instagram.com/wutu/"' --expect null
+    python3 scripts/admin-write.py source badehaus --disable --env production --apply
     python3 scripts/admin-write.py resolve 20469 --env production --apply                 # an event's reports, fixed
     python3 scripts/admin-write.py resolve venues/42 --outcome unchanged --reply 'The venue lists it so.' --apply
 
-`event` and `venue` read the row, then send the PATCH of the one field (#7507) with `?dryRun=true` (#7511): the
-importer runs the write, answers, and rolls it back. The diff shows that answer, and for an event the pins the write
-adds. The rest of the row stays as stored. `--expect` goes in the PATCH as `expect`, and the importer refuses a stale
-value with a 409 inside the write (#7508), on the dry run too. `--set` takes JSON: a string is quoted, `null` clears.
-A field the PATCH does not take is the importer's 400, which names the fields it accepts.
+`event`, `venue` and `artist <id> --set` read the row, then send the PATCH of the one field (#7507) with
+`?dryRun=true` (#7511): the importer runs the write, answers, and rolls it back. The diff shows that answer, and for
+an event the pins the write adds. The rest of the row stays as stored. `--expect` goes in the PATCH as `expect`, and
+the importer refuses a stale value with a 409 inside the write (#7508), on the dry run too. `--set` takes JSON: a
+string is quoted, `null` clears, and `--expect null` guards an empty field. A field the PATCH does not take
+is the importer's 400, which names the fields it accepts.
 
 With `--apply` the dry run comes first, then the write. A pin the write adds that the dry run did not show fails the
 run and names it, for the operator to remove with `DELETE /api/admin/events/<id>/pins/<pin>`. A PATCH that adds no pin
 says whether the event already held the value or the field was already pinned.
-After a venue PATCH, an image or a description the response lost fails the run.
+After a venue PATCH, an image or a description the response lost fails the run. Each write prints the command that
+undoes it: the stored value back, with the written one as `--expect`. An event's undo keeps the pin the write added.
+
+`artist` with a number and `--set` is the field write: `PATCH /api/admin/artists/<id>` takes the link fields, `name`,
+`description`, `musicbrainzId` and the image fields. Without `--set` the argument is a name to find or create. A
+name made only of digits, such as `808`, is found or created with `--as 808`.
+
+`source <slug> --enable` or `--disable` sends `PATCH /api/admin/event-sources/<slug>` with `enabled`. That PATCH has
+no dry run, so the dry run reads the source and prints the change. `--apply` writes it and reads the source again. A
+forced import goes through `scripts/force-import.py`, which waits for the import and reports whether it refreshed.
 
 `artist` reads `GET /artists?exactName=` (#7510) and keeps the rows of exactly that name. A cluster without #7510
 ignores the parameter and lists every artist, which the filter still gets right, only slower. With none it reads
@@ -33,14 +46,15 @@ it prints the stored pins first: a pin keeps an import's fix out of the row (ADR
 `notified` counts; a 0 means someone resolved the subject in the admin app first.
 
 Every verb is a dry run unless given `--apply`. Exit codes: 0 done, 1 a refused request, 2 a usage error or another
-cluster's forward on the port, 3 skipped (`--expect` differs, or the artist needs a choice), 4 an unexpected pin or a
-lost field after the write.
+cluster's forward on the port, 3 skipped (`--expect` differs, or the artist needs a choice), 4 an unexpected pin, a
+lost field or a source that did not change after the write.
 """
 
 import argparse
 import json
 import pathlib
 import re
+import shlex
 import sys
 import urllib.error
 import urllib.parse
@@ -57,6 +71,9 @@ OUTCOMES = ("fixed", "unchanged")
 MAX_REPLY = 500
 
 RA_TAG = re.compile(r"\s\((?:[A-Z]{2}|\d+)\)$")
+
+# `--expect null` guards an empty field, so a missing `--expect` cannot be None.
+NO_EXPECT = object()
 
 EXIT_REFUSED, EXIT_USAGE, EXIT_SKIPPED, EXIT_AFTER_WRITE = 1, 2, 3, 4
 
@@ -79,13 +96,14 @@ def parse_set(value: str) -> tuple[str, object]:
         raise Refused(EXIT_USAGE, f"--set {field}: {raw!r} is not JSON. Quote a string: {field}='\"{raw}\"'") from None
 
 
-def parse_json(name: str, raw: str | None):
+def parse_expect(raw: str | None):
+    """`--expect` as JSON, or NO_EXPECT when it was not given."""
     if raw is None:
-        return None
+        return NO_EXPECT
     try:
         return json.loads(raw)
     except json.JSONDecodeError:
-        raise Refused(EXIT_USAGE, f"{name}: {raw!r} is not JSON. Quote a string: '\"{raw}\"'") from None
+        raise Refused(EXIT_USAGE, f"--expect: {raw!r} is not JSON. Quote a string: '\"{raw}\"'") from None
 
 
 def show(value) -> str:
@@ -103,6 +121,13 @@ def send_patch(url: str, body: dict) -> dict:
         raise Refused(EXIT_SKIPPED, f"skipped: {detail} Changed since the proposal?") from error
 
 
+def undo(kind: str, row_id, field: str, stored: dict, answer: dict, env: str) -> str:
+    """The command that puts [field] back to its [stored] value, guarded by the value the write left."""
+    words = ["python3", "scripts/admin-write.py", kind, str(row_id), "--set", f"{field}={show(stored.get(field))}"]
+    words += ["--expect", show(answer.get(field)), "--env", env, "--apply"]
+    return "undo: " + " ".join(shlex.quote(w) for w in words)
+
+
 def new_pins(stored: dict, answer: dict) -> list:
     return sorted(set(answer.get("pinnedFields") or []) - set(stored.get("pinnedFields") or []))
 
@@ -114,7 +139,7 @@ def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply
     """
     url = f"{api}/{kind}s/{row_id}"
     stored = admin_api.http_request(url)
-    body = {field: value} if expect is None else {field: value, "expect": {field: expect}}
+    body = {field: value} if expect is NO_EXPECT else {field: value, "expect": {field: expect}}
     preview = send_patch(f"{url}?dryRun=true", body)
     print(f"{kind} {row_id}: {field}")
     print(f"  - {show(stored.get(field))}")
@@ -129,7 +154,7 @@ def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply
 
 def event(api: str, args) -> None:
     field, value = parse_set(args.set)
-    expect = parse_json("--expect", args.expect)
+    expect = parse_expect(args.expect)
     stored, preview, answer = write_row("event", api, args.id, field, value, expect, args.apply)
     if answer is None:
         return
@@ -146,11 +171,16 @@ def event(api: str, args) -> None:
     else:
         held = "the event already held the value" if stored.get(field) == answer.get(field) else "already pinned"
         print(f"written, no new pin: {held}.")
+    print(undo("event", args.id, field, stored, answer, args.env))
+    if pinned:
+        print(
+            f"  The undo keeps the pin. Remove it with DELETE /api/admin/events/{args.id}/pins/<pin> to let imports in."
+        )
 
 
 def venue(api: str, args) -> None:
     field, value = parse_set(args.set)
-    stored, _, answer = write_row("venue", api, args.id, field, value, parse_json("--expect", args.expect), args.apply)
+    stored, _, answer = write_row("venue", api, args.id, field, value, parse_expect(args.expect), args.apply)
     if answer is None:
         return
     lost = [f for f in VENUE_KEPT_AFTER_WRITE if f != field and stored.get(f) and not answer.get(f)]
@@ -159,6 +189,42 @@ def venue(api: str, args) -> None:
             EXIT_AFTER_WRITE, f"written, but the venue lost {', '.join(lost)}. Restore it from the dry run's GET."
         )
     print("written.")
+    print(undo("venue", args.id, field, stored, answer, args.env))
+
+
+def artist_field(api: str, args) -> None:
+    if not args.name.isdigit():
+        raise Refused(
+            EXIT_USAGE, f"--set needs an artist id, got {args.name!r}. Find the id with: artist {show(args.name)}"
+        )
+    if args.chosen is not None:
+        raise Refused(EXIT_USAGE, "--as names an artist to find or create, not one to change: leave it out with --set")
+    field, value = parse_set(args.set)
+    artist_id = int(args.name)
+    stored, _, answer = write_row("artist", api, artist_id, field, value, parse_expect(args.expect), args.apply)
+    if answer is None:
+        return
+    print("written.")
+    print(undo("artist", artist_id, field, stored, answer, args.env))
+
+
+def source(api: str, args) -> None:
+    url = f"{api}/event-sources/{urllib.parse.quote(args.slug)}"
+    stored = admin_api.http_request(url)
+    wanted = args.enabled
+    print(f"source {args.slug}: enabled")
+    print(f"  - {show(stored.get('enabled'))}")
+    print(f"  + {show(wanted)}")
+    if not args.apply:
+        print("dry run: nothing written. Add --apply to write.")
+        return
+    admin_api.http_request(url, "PATCH", {"enabled": wanted})
+    read_back = admin_api.http_request(url)
+    if read_back.get("enabled") != wanted:
+        raise Refused(EXIT_AFTER_WRITE, f"written, but the source reads enabled={show(read_back.get('enabled'))}.")
+    print("written.")
+    flag = "--disable" if wanted else "--enable"
+    print(f"undo: python3 scripts/admin-write.py source {shlex.quote(args.slug)} {flag} --env {args.env} --apply")
 
 
 def exact(api: str, name: str) -> list:
@@ -176,6 +242,11 @@ def exact(api: str, name: str) -> list:
 
 
 def artist(api: str, args) -> None:
+    if args.set is not None:
+        artist_field(api, args)
+        return
+    if args.expect is not None:
+        raise Refused(EXIT_USAGE, "--expect goes with --set")
     name = args.chosen or args.name
     found = exact(api, name)
     if len(found) > 1:
@@ -239,11 +310,23 @@ def parser() -> argparse.ArgumentParser:
         v.add_argument("id", type=int)
         v.add_argument("--set", required=True, metavar="FIELD=JSON", help="the field and its new value, as JSON")
         v.add_argument("--expect", metavar="JSON", help="skip unless the stored value equals this, as JSON")
-    a = verbs.add_parser("artist", help="find an artist by its exact name, else create it")
-    a.add_argument("name")
-    a.add_argument(
-        "--as", dest="chosen", metavar="NAME", help="the spelling to find or create, for a name with an RA tag"
+    a = verbs.add_parser(
+        "artist", help="find an artist by its exact name, else create it; or, with an id and --set, PATCH one field"
     )
+    a.add_argument("name", help="a name to find or create, or an artist id with --set")
+    a.add_argument(
+        "--as",
+        dest="chosen",
+        metavar="NAME",
+        help="the spelling to find or create: for a name with an RA tag, or a name of digits only",
+    )
+    a.add_argument("--set", metavar="FIELD=JSON", help="with an artist id: the field and its new value, as JSON")
+    a.add_argument("--expect", metavar="JSON", help="with --set: skip unless the stored value equals this, as JSON")
+    s = verbs.add_parser("source", help="enable or disable one event source")
+    s.add_argument("slug", help="the source's slug, from GET /api/admin/event-sources")
+    switch = s.add_mutually_exclusive_group(required=True)
+    switch.add_argument("--enable", dest="enabled", action="store_true", default=None, help="enable the source")
+    switch.add_argument("--disable", dest="enabled", action="store_false", help="disable the source")
     r = verbs.add_parser("resolve", help="resolve the reports on one event, act, promoter or venue")
     r.add_argument("subject", help="<id> for an event, or artists/<id>, promoters/<id>, venues/<id>")
     r.add_argument("--outcome", choices=OUTCOMES, default="fixed", help="fixed (default), or unchanged")
@@ -258,7 +341,8 @@ def main(argv=None) -> int:
     args = parser().parse_args(argv)
     api = f"{admin_api.importer_for(args.env)}/api/admin"
     try:
-        {"event": event, "venue": venue, "artist": artist, "resolve": resolve}[args.verb](api, args)
+        verbs = {"event": event, "venue": venue, "artist": artist, "source": source, "resolve": resolve}
+        verbs[args.verb](api, args)
     except Refused as refused:
         print(refused.message, file=sys.stderr)
         return refused.code
