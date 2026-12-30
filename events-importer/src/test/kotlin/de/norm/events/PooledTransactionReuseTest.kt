@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.jupiter.api.Assumptions.abort
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -22,6 +23,8 @@ import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.r2dbc.core.await
 import org.springframework.r2dbc.core.awaitSingle
 import org.springframework.transaction.annotation.Transactional
+import org.testcontainers.postgresql.PostgreSQLContainer
+import java.sql.DriverManager
 import java.util.concurrent.locks.LockSupport
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.minutes
@@ -42,6 +45,8 @@ class PooledTransactionReuseTest {
 
     @Autowired private lateinit var connectionFactory: ConnectionFactory
 
+    @Autowired private lateinit var postgres: PostgreSQLContainer
+
     private val pool get() = connectionFactory as ConnectionPool
 
     @Test
@@ -58,19 +63,22 @@ class PooledTransactionReuseTest {
     /**
      * The cancel lands at a spread of points: before `BEGIN`, during the query, during `COMMIT`, after it. A cancel or a probe
      * that waits past [STEP_TIMEOUT] ends the sweep: with one connection, every later round would wait for it too (#7771).
-     * "The probe got no connection" is the known leak of a cancel during `BEGIN` (#7782).
+     * A probe stuck on the known leak of a cancel during `BEGIN` (#7782) skips the test instead of failing it, after the
+     * rounds before it passed. Remove that once upstream fixes it.
      */
     private fun sweep(transaction: suspend () -> Unit) =
         runTest(timeout = SWEEP_TIMEOUT) {
             val random = Random(SEED)
             val failures = mutableListOf<String>()
+            var knownLeak: String? = null
             for (round in 1..CANCEL_ROUNDS) {
                 val result = cancelThenProbe(random) { transaction() }
-                result.problem?.let { failures += "round $round: $it" }
+                if (result.knownLeak) knownLeak = "round $round: ${result.problem}" else result.problem?.let { failures += "round $round: $it" }
                 if (result.stuck) break
             }
 
             withClue("queries that ran inside a leftover transaction:\n${failures.joinToString("\n")}") { failures.shouldBeEmpty() }
+            knownLeak?.let { abort<Unit>("the sweep stopped on the known leak of a cancel during BEGIN (#7782), $it") }
         }
 
     /** On a real dispatcher, so the timeout counts wall-clock time and not `runTest`'s virtual time. Null on a timeout. */
@@ -90,12 +98,32 @@ class PooledTransactionReuseTest {
             val running = launch(Dispatchers.Default) { transaction() }
             LockSupport.parkNanos(random.nextLong(MAX_CANCEL_DELAY_NANOS))
             if (onRealClock { running.cancelAndJoin() } == null) return@coroutineScope Round("the cancel did not complete; ${poolState()}", stuck = true)
-            onRealClock { leftoverTransaction() } ?: Round("the probe got no connection; ${poolState()}", stuck = true)
+            onRealClock { leftoverTransaction() } ?: stuckProbe()
         }
+
+    private fun stuckProbe(): Round {
+        val state = poolState()
+        return leakedBackend()?.let { Round("$it; $state", stuck = true, knownLeak = true) }
+            ?: Round("the probe got no connection; $state", stuck = true)
+    }
+
+    /** #7782: the pool's only connection checked out, its backend idle in the transaction a cancelled `BEGIN` opened. */
+    private fun leakedBackend(): String? {
+        val metrics = pool.metrics.get()
+        if (metrics.acquiredSize() != 1 || metrics.idleSize() != 0) return null
+        return DriverManager.getConnection(postgres.jdbcUrl, postgres.username, postgres.password).use { connection ->
+            connection.createStatement().executeQuery(LEAKED_BACKEND).use { rows ->
+                generateSequence { if (rows.next()) "backend ${rows.getInt(1)} idle in transaction after ${rows.getString(2)}" else null }
+                    .toList()
+                    .singleOrNull()
+            }
+        }
+    }
 
     private class Round(
         val problem: String?,
-        val stuck: Boolean = false
+        val stuck: Boolean = false,
+        val knownLeak: Boolean = false
     )
 
     /** No problem when the probe ran in its own transaction. The two timestamps differ only after a transaction's first statement. */
@@ -139,5 +167,8 @@ class PooledTransactionReuseTest {
         private const val SHORT_QUERY = "SELECT pg_sleep(0.005)"
         private val STEP_TIMEOUT = 10.seconds
         private val SWEEP_TIMEOUT = 5.minutes
+        private const val LEAKED_BACKEND =
+            "SELECT pid, query FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() " +
+                "AND state = 'idle in transaction' AND query LIKE 'BEGIN%'"
     }
 }
