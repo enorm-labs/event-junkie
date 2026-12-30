@@ -22,8 +22,8 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   265 |
-| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     5 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   266 |
+| 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   159 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
@@ -58,6 +58,7 @@ schema change.
 | ART Stalker                      | https://www.reservix.de/berlin/venue/art-stalker/v41370                                   | Bar          | Reservix venue page, paged; robots bars the shop's list                             |
 | Astra Kulturhaus                 | https://www.astra-berlin.de/                                                              | Concert Hall | schema.org `MusicEvent`; presale + door prices                                      |
 | ausland                          | https://ausland.berlin/program/all                                                        | Club         | TYPO3 list + event pages; German page read too                                      |
+| B-Flat                           | https://b-flat-berlin.de/events                                                           | Club         | Squarespace HTML, robots bars `?format=json`; event pages add doors and price       |
 | Backsteinboot                    | https://backsteinboot.org/program-(landing-page)-1                                        | Club         | Cargo cards; drops workshops, markets, weekly                                       |
 | Badehaus                         | https://badehaus-berlin.com/                                                              | Club         | "AUSVERKAUFT"/"VERLEGT" labels; ticket + FB links                                   |
 | Baiz                             | https://radar.squat.net/en/node/1609                                                      | Bar          | radar group API; talks and theatre kept; typed by title                             |
@@ -306,7 +307,7 @@ schema change.
 | Zosch                            | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                       | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-265 importer classes cover 265 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+266 importer classes cover 266 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -343,8 +344,8 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-96 sources have a second language, 166 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
-Thirteen put both languages in one field.
+97 sources have a second language, 166 have none, and 3 are unknown. Thirty-seven translate the event text on a second page.
+Fourteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
 it stores the row, and only when the scraper gave no second language. The second half becomes the publisher's second
@@ -391,6 +392,7 @@ the upsert stores none.
 | ART Stalker                      | Yes             | `?_locale=en` on the Reservix pages                  | Not translated     | https://www.reservix.de/berlin/venue/art-stalker/v41370?_locale=en                                                                 |
 | Astra Kulturhaus                 | No              | —                                                    | —                  |                                                                                                                                    |
 | ausland                          | Yes             | English first; `/de/` path, `hreflang`               | Not on the listing | https://ausland.berlin/de/program/all                                                                                              |
+| B-Flat                           | Yes             | One field: German, links, English                    | One field          | [captured page](../events-importer/src/test/resources/scraper/bflat/bflat-event-emily-intsiful.html)                               |
 | Backsteinboot                    | No              | —                                                    | —                  |                                                                                                                                    |
 | Badehaus                         | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://badehaus-berlin.com/en/                                                                                                    |
 | Baiz                             | No              | —                                                    | —                  |                                                                                                                                    |
@@ -661,7 +663,6 @@ least as heavily as an RA count when the next batch is prioritised.
 | --------------------------------- | ---------------------------------------------- | ----- | -------- | ------------------------------------------------------------------- |
 | KuBiZ                             | https://www.kubiz-wallenberg.de/               | Other | Low      | WordPress posts; date in the title; jazz about monthly              |
 | Villa Kuriosum                    | https://www.villakuriosum.net/veranstaltungen/ | Other | Low      | TEC REST API; 37 events in 2026, mostly workshops                   |
-| B-Flat                            | https://www.b-flat-berlin.de/events            | Club  | High     | Squarespace `?format=json`; 29 upcoming concerts with line-ups      |
 | Yorckschlösschen                  | https://www.yorckschloesschen.de/livemusik/    | Bar   | Medium   | Jimdo HTML; 38 year-less dates, a genre each; pass the hat          |
 | KW Institute for Contemporary Art | https://www.kw-berlin.de/en/events             | Other | Low      | Server-rendered list; a category per event; tours and workshops too |
 
@@ -671,9 +672,8 @@ festivals, agencies and associations, or are recorded already.
 
 **The KuBiZ row was opened on 2026-10-04.** It came from the [Unanalyzed](#-not-analyzed-yet) table.
 
-**The B-Flat, Yorckschlösschen and KW rows were opened on 2026-12-30.** They came from the club guide clubguideberlin.de.
+**The Yorckschlösschen and KW rows were opened on 2026-12-30.** They came from the club guide clubguideberlin.de.
 
-- **B-Flat** is a jazz club at Dircksenstraße 40 in Mitte. `/events?format=json` redirects to `b-flat-berlin.de` and returns `upcoming` and `past` lists. Each item has a start time in epoch milliseconds, a title and an HTML excerpt with the line-up. The doors time is in the tags. Some excerpts state the price, for example `Eintritt: 3 €`. On 2026-12-30 the list held 29 concerts to 2027-01-31, on 29 days.
 - **Yorckschlösschen** is a jazz and blues pub at Yorckstraße 15 in Kreuzberg. The live-music page is plain HTML. Each entry has a weekday and a date without a year, for example `Mi. 30.12.`, then the act, a genre line and `Beginn: 20 Uhr`. The weekday gives the year. Entry is free, and the band passes the hat (`Die Band sammelt`). On 2026-12-30 the page held 38 dates to 2027-03-03. One weekday is misspelled `Die`. `robots.txt` asks for a crawl delay of 5 seconds.
 - **KW Institute for Contemporary Art** is at Auguststraße 69 in Mitte. The club guide lists its basement series Pogo Bar, spelled "Pogo Tussy". Pogo Bar has performance, screenings and readings on the third Thursday of each month, and those are in scope. The KW list at `/en/events` holds the whole house programme. Each entry has a category, a date such as `Fri, 08.01.27`, a time range and a title. On 2026-12-30 its first page held 12 events from 2027-01-06, and a "Show more" link pages on. Most are tours, workshops and family events. The importer keeps the concerts, performances, readings and screenings, as the [Gärten der Welt rule](#-ready-to-implement) does.
 

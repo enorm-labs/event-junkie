@@ -49,6 +49,9 @@ enum class EventSource {
     /** ausland – a basement venue in the former Lychi 60 squat in Prenzlauer Berg, for improvised and experimental music, film and performance. */
     AUSLAND,
 
+    /** B-Flat – a Mitte jazz club founded by musicians in 1995, with a concert most nights and a jam session every Wednesday. */
+    B_FLAT,
+
     /** Baiz – a smokers' pub on Schönhauser Allee whose name stands for Berlin Informationszentrum, with readings, talks and concerts on its small stage. */
     BAIZ,
 
