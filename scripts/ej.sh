@@ -67,7 +67,7 @@ die() {
     exit 1
 }
 
-# --- per-environment facts ---------------------------------------------------------------------
+# per-environment facts
 # Functions rather than associative arrays: macOS ships bash 3.2.
 
 node_of() { case "$1" in staging) echo 10.10.1.1 ;; production) echo 10.10.0.1 ;; esac; }
@@ -119,7 +119,7 @@ check_env() {
     esac
 }
 
-# --- tunnels ------------------------------------------------------------------------------------
+# tunnels
 
 tunnel_up() {
     if [ "$(uname -s)" = Darwin ]; then
@@ -159,7 +159,7 @@ tunnel_stop() {
     fi
 }
 
-# --- /etc/hosts ---------------------------------------------------------------------------------
+# /etc/hosts
 # Checked, never written: it is the operator's file. Production passes on public DNS too, so the day
 # `publish_dns` flips this stops asking for a line that is no longer needed.
 
@@ -177,7 +177,7 @@ hosts_check() {
     fi
 }
 
-# --- forwards -----------------------------------------------------------------------------------
+# forwards
 
 # start_time_of <pid> → when the process started, single-spaced; empty when there is no such process
 start_time_of() { ps -o lstart= -p "$1" 2>/dev/null | awk '{ $1 = $1; print }' || true; }
@@ -401,7 +401,7 @@ forward_stop() {
     done
 }
 
-# --- versions ------------------------------------------------------------------------------------
+# versions
 # Two numbers per cluster, and their disagreement is the finding: `running` is history[0] on the
 # HelmRelease (needs the tunnel), `resolvable` is what Flux would select from the registry right now
 # (scripts/deployed-versions.sh, no cluster). Different means a publish will move it on the next
@@ -431,7 +431,7 @@ link_for() {
     esac
 }
 
-# --- status.js ----------------------------------------------------------------------------------
+# status.js
 # One JSON document assembled by python3 from environment variables, so nothing here escapes
 # anything. The page computes nothing beyond "is this port answering right now".
 
@@ -482,7 +482,7 @@ print("window.EJ_STATUS = " + json.dumps(doc, indent=2) + ";")
 ' >"$STATUS_JS"
 }
 
-# --- verbs --------------------------------------------------------------------------------------
+# verbs
 
 cmd_up() {
     local env="${1:-}"

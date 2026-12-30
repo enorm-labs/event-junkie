@@ -64,9 +64,7 @@ resource "hcloud_server" "k3s" {
   }
 }
 
-# ---------------------------------------------------------------------------
 # Dedicated PostgreSQL node
-# ---------------------------------------------------------------------------
 
 resource "hcloud_primary_ip" "postgres_ipv4" {
   count = local.dedicated_postgres && var.postgres_public_ipv4 ? 1 : 0

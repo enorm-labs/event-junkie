@@ -175,7 +175,7 @@ class CachedImageServingTest : BaseControllerTest() {
                 }
         }
 
-    // --- the substitution, which is what a browser actually sees --------------------------------
+    // the substitution, which is what a browser actually sees
 
     @Test
     @DisplayName("an event's imageUrl becomes a path on our own origin")

@@ -133,9 +133,7 @@ RCLONE_PINNED="$(require 'rclone_version default' "$(hcl_default rclone_version)
 RCLONE_SHA_amd64="$(require 'rclone_checksums.amd64' "$(hcl_map_default rclone_checksums amd64)")"
 RCLONE_SHA_arm64="$(require 'rclone_checksums.arm64' "$(hcl_map_default rclone_checksums arm64)")"
 
-# ---------------------------------------------------------------------------
 # k3s
-# ---------------------------------------------------------------------------
 
 # The stable channel, not the newest GitHub release: "newest tag" regularly means a minor nobody is
 # being asked to move to.
@@ -160,9 +158,7 @@ else
     K3S_STATUS=behind K3S_GAP=minor
 fi
 
-# ---------------------------------------------------------------------------
 # wal-g
-# ---------------------------------------------------------------------------
 
 # `/releases/latest` excludes drafts and prereleases by itself, and wal-g ships those.
 fetch "$WALG_RELEASE" "$WORK/walg.json"
@@ -198,9 +194,7 @@ if [[ "$WALG_STATUS" == behind && "$CHECKSUMS" == 1 ]]; then
     WALG_NEW_arm64="$(walg_checksum "$WALG_ASSET_arm64")"
 fi
 
-# ---------------------------------------------------------------------------
 # rclone
-# ---------------------------------------------------------------------------
 
 fetch "$RCLONE_RELEASE" "$WORK/rclone.json"
 
@@ -225,9 +219,7 @@ if [[ "$RCLONE_STATUS" == behind && "$CHECKSUMS" == 1 ]]; then
     done
 fi
 
-# ---------------------------------------------------------------------------
 # Report
-# ---------------------------------------------------------------------------
 
 if [[ "$JSON" == 1 ]]; then
     jq -n \

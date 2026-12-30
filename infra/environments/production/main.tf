@@ -66,10 +66,8 @@ module "environment" {
   k3s_extra_tls_sans = ["k8s.${var.domain}"]
 }
 
-# ---------------------------------------------------------------------------
 # Address records. The zone belongs to the bootstrap stack and is read, never managed, from here,
 # so a `destroy` here removes the records and leaves the zone, its delegation and its DNSSEC key.
-# ---------------------------------------------------------------------------
 
 data "hcloud_zone" "main" {
   name = var.domain
@@ -110,13 +108,11 @@ resource "hcloud_zone_rrset" "address" {
   }
 }
 
-# ---------------------------------------------------------------------------
 # The redirect domains. `event-junkie.com` and `eventjunkie.de` serve nothing (the chart 308s it, ADR-014) but must
 # resolve: production solves HTTP-01 over the name being certified, and a domain that answers
 # nothing leaves a Certificate stuck in pending with every other object green (#634). `www` is
 # here because it is redirected at Traefik, not in DNS. No `prod-check` equivalent: a rehearsal
 # name on a domain that only redirects would be a record nobody remembers to remove.
-# ---------------------------------------------------------------------------
 
 data "hcloud_zone" "redirect" {
   for_each = toset(var.redirect_domains)

@@ -97,7 +97,7 @@ class ProhibitedContentClearingIntegrationTest : BaseControllerTest() {
             .map { row, _ -> row.get("c", Number::class.java)!!.toLong() }
             .awaitSingle()
 
-    // --- seeding -------------------------------------------------------------------------------
+    // seeding
     //
     // Raw SQL rather than the repository, for the reason FindDueForImportIntegrationTest gives:
     // seeding through the mapping layer under test would let one bug hide another.

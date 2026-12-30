@@ -52,7 +52,7 @@ tests:
     asserts:
       - notFailedTemplate: {}
 
-  # --- The importer's replica count is pinned by the schema ------------------------------------
+  # The importer's replica count is pinned by the schema
   # ADR-008: two schedulers means two concurrent imports of one source. `values.schema.json` gives it
   # `const: 1`, and this is what proves the schema is wired in at all: delete the `const` and every
   # other assertion in this directory still passes.

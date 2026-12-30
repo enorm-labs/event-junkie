@@ -154,7 +154,7 @@ class CassiopeiaOverviewPageScraperTest {
         event.artists shouldBe emptyList()
     }
 
-    // -- HTML fixture builders ---
+    // HTML fixture builders
 
     /**
      * Builds a minimal Cassiopeia overview page HTML with the given event items.

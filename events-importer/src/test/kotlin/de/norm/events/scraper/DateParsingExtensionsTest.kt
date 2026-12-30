@@ -15,8 +15,6 @@ import java.time.MonthDay
 import java.time.ZoneOffset
 
 class DateParsingExtensionsTest {
-    // --- parseTime ---
-
     @Test
     fun `parseTime parses valid HH-mm time`() {
         parseTime("19:00") shouldBe LocalTime.of(19, 0)
@@ -50,8 +48,6 @@ class DateParsingExtensionsTest {
         parseTime("25:00").shouldBeNull()
     }
 
-    // --- parseIsoDate ---
-
     @Test
     fun `parseIsoDate parses full ISO datetime`() {
         parseIsoDate("2026-05-16T20:00") shouldBe LocalDate.of(2026, 5, 16)
@@ -69,8 +65,6 @@ class DateParsingExtensionsTest {
         parseIsoDate("2026/05/16").shouldBeNull()
     }
 
-    // --- parseIsoTime ---
-
     @Test
     fun `parseIsoTime parses time from full ISO datetime`() {
         parseIsoTime("2026-05-16T20:00") shouldBe LocalTime.of(20, 0)
@@ -86,8 +80,6 @@ class DateParsingExtensionsTest {
     fun `parseIsoTime returns null for invalid time component`() {
         parseIsoTime("2026-05-16Tinvalid").shouldBeNull()
     }
-
-    // --- parseBasicIsoDatePrefix ---
 
     @Test
     fun `parseBasicIsoDatePrefix reads the YYYYMMDD permalink prefix`() {
@@ -105,8 +97,6 @@ class DateParsingExtensionsTest {
         parseBasicIsoDatePrefix("20261332-nathan-evans").shouldBeNull()
     }
 
-    // --- parseGermanDayMonth ---
-
     @Test
     fun `parseGermanDayMonth reads a day and a German month name, padded or not, in any case`() {
         parseGermanDayMonth("29", "Mai") shouldBe MonthDay.of(5, 29)
@@ -123,7 +113,7 @@ class DateParsingExtensionsTest {
         parseGermanDayMonth("", "Mai").shouldBeNull()
     }
 
-    // --- parseNumericDayMonth / parseNumericDate ---
+    // parseNumericDayMonth / parseNumericDate
 
     @Test
     fun `parseNumericDayMonth reads the first dotted day and month, padded or not, anywhere in the text`() {
@@ -150,8 +140,6 @@ class DateParsingExtensionsTest {
         parseNumericDate("31.04.", 2026).shouldBeNull()
         parseNumericDate("no date", 2026).shouldBeNull()
     }
-
-    // --- parseGermanDate ---
 
     @Test
     fun `parseGermanDate parses DD-MM-YYYY format`() {
@@ -184,8 +172,6 @@ class DateParsingExtensionsTest {
         parseGermanDate("11.12.26").shouldBeNull()
     }
 
-    // --- parseGermanShortDate ---
-
     @Test
     fun `parseGermanShortDate parses DD-MM-YY format`() {
         parseGermanShortDate("11.12.26") shouldBe LocalDate.of(2026, 12, 11)
@@ -216,8 +202,6 @@ class DateParsingExtensionsTest {
         parseGermanShortDate("11.12.2026").shouldBeNull()
     }
 
-    // --- parseRealDate ---
-
     @Test
     fun `parseRealDate reads the leading ISO date from a data-realdate attribute`() {
         parseRealDate("2026-07-08 19:00:00 +0200") shouldBe LocalDate.of(2026, 7, 8)
@@ -229,8 +213,6 @@ class DateParsingExtensionsTest {
         parseRealDate("").shouldBeNull()
         parseRealDate("08.07.2026 19:00").shouldBeNull()
     }
-
-    // --- parseGermanMonthAbbreviation ---
 
     @Test
     fun `parseGermanMonthAbbreviation maps abbreviations case- and punctuation-insensitively`() {
@@ -254,8 +236,6 @@ class DateParsingExtensionsTest {
         parseGermanMonthAbbreviation(null).shouldBeNull()
     }
 
-    // --- parseEnglishMonthAbbreviation ---
-
     @Test
     fun `parseEnglishMonthAbbreviation maps every three-letter abbreviation case-insensitively`() {
         Month.entries.forEach { month ->
@@ -268,8 +248,6 @@ class DateParsingExtensionsTest {
     fun `parseEnglishMonthAbbreviation returns null for a longer spelling, a German one and no text`() {
         listOf("Sept", "March", "Okt", "", null).forEach { parseEnglishMonthAbbreviation(it).shouldBeNull() }
     }
-
-    // --- inferYearForWeekday ---
 
     private fun clockAt(date: String) = Clock.fixed(LocalDate.parse(date).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
 
@@ -299,8 +277,6 @@ class DateParsingExtensionsTest {
         resolved shouldBe LocalDate.of(2026, 7, 3)
     }
 
-    // --- neighbouringMonthOnWeekday ---
-
     @Test
     fun `neighbouringMonthOnWeekday moves a mistyped month to the one the weekday names`() {
         // Golden Gate printed "Sa. 03. September 2026": 3 September is a Thursday, 3 October a Saturday.
@@ -326,8 +302,6 @@ class DateParsingExtensionsTest {
         // 31 March 2026 is a Tuesday. February has no 31st, and 31 April does not exist.
         neighbouringMonthOnWeekday(LocalDate.of(2026, 3, 31), DayOfWeek.TUESDAY).shouldBeNull()
     }
-
-    // --- dateCheckedAgainstWeekday ---
 
     @Test
     fun `dateCheckedAgainstWeekday keeps a date its weekday agrees with, and logs nothing`() {
@@ -375,8 +349,6 @@ class DateParsingExtensionsTest {
         date shouldBe LocalDate.of(2026, 9, 3)
         warnings shouldHaveSize 1
     }
-
-    // --- parseEnglishWeekday ---
 
     @Test
     fun `parseEnglishWeekday reads a full English weekday in any case`() {

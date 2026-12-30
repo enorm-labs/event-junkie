@@ -85,7 +85,7 @@ fail() {
     failures=$((failures + 1))
 }
 
-# --- 1. The detail slug, from the API rather than from a literal ---------------------------------
+# 1. The detail slug, from the API rather than from a literal
 # With a poster: the baseline's detail cell is the page whose LCP is the image, and an event without
 # one measures something else. `size=20` is the list page's own page size.
 events="$OUT/events.json"
@@ -99,7 +99,7 @@ slug="$(jq -r 'first(.content[] | select(.imageUrl != null) | .slug) // empty' <
     exit 1
 }
 
-# --- 2. The runs ---------------------------------------------------------------------------------
+# 2. The runs
 # `list` and `detail` are the row labels in `perf/README.md`; keep them in step with that table.
 # `markets`, `children` and `topic` have no hand-taken row (#4975, #5082, #6994): the workflow's step summary carries their numbers.
 CELLS=(
@@ -141,7 +141,7 @@ for cell in "${CELLS[@]}"; do
 done
 [[ "$failures" -eq 0 ]] || exit 1
 
-# --- 3. Medians, and the audits that failed in every run ------------------------------------------
+# 3. Medians, and the audits that failed in every run
 # A per-metric median of the three runs, which is what the baseline table reports. An audit counts as
 # failing only when it failed in ALL runs: one flaky run must not gate a deployment.
 # shellcheck disable=SC2016  # jq program: $rows and $id are jq variables, not shell ones
@@ -201,7 +201,7 @@ for cell in "${CELLS[@]}"; do
     cell_name="$page/$profile"
     first="$OUT/$page-$profile-1.json"
 
-    # --- The gate ---------------------------------------------------------------------------------
+    # The gate
     [[ "$accessibility" -eq 100 ]] || fail "$cell_name: accessibility is $accessibility, expected 100."
     [[ "$best_practices" -eq 100 ]] || fail "$cell_name: best-practices is $best_practices, expected 100."
 
@@ -232,7 +232,7 @@ for cell in "${CELLS[@]}"; do
     done < <(jq -r '.failing[] | "\(.category)|\(.id)"' <<<"$summary")
 done
 
-# --- 4. The noindex header, asserted rather than assumed -------------------------------------------
+# 4. The noindex header, asserted rather than assumed
 # The SEO exception above rests on this header existing. Reading it is what makes the exception a
 # check: a host that lost the override would otherwise pass as "not the apex, 69 is fine".
 if [[ "$is_apex" -eq 0 ]]; then
@@ -240,7 +240,7 @@ if [[ "$is_apex" -eq 0 ]]; then
     [[ "$robots" == *noindex* ]] || fail "$host serves no 'X-Robots-Tag: noindex' on /de/events (got '${robots:-none}'), so the SEO exception for is-crawlable does not hold (#286)."
 fi
 
-# --- 5. The table ----------------------------------------------------------------------------------
+# 5. The table
 lh_version="$("$LIGHTHOUSE" --version)"
 chrome_version="$(jq -r '.environment.hostUserAgent' <"$OUT/list-mobile-1.json")"
 

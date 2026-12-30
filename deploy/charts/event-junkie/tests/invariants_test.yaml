@@ -19,12 +19,12 @@ tests:
       networkPolicy.databaseCidr: "10.0.1.2/32"
       database.existingSecret: "events-db"
     asserts: &invariants
-      # --- Namespaces belong to whoever installs the chart -----------------------------------
+      # Namespaces belong to whoever installs the chart
       # Flux's HelmRelease sets targetNamespace, and a hardcoded metadata.namespace silently wins over it.
       - notExists:
           path: metadata.namespace
 
-      # --- Selector labels must be the immutable subset ---------------------------------------
+      # Selector labels must be the immutable subset
       # spec.selector is immutable after creation, and `helm.sh/chart` and `app.kubernetes.io/version`
       # change every release; a chart that mixes them installs and then fails the *second* release. Two
       # paths because a Deployment selects through `spec.selector.matchLabels` and a Service through
@@ -38,7 +38,7 @@ tests:
       - notExists:
           path: '$..selector["app.kubernetes.io/version"]'
 
-      # --- Images ------------------------------------------------------------------------------
+      # Images
       # `image.tag` falls back to `.Chart.AppVersion`, which keeps chart and images in step (#264).
       - notMatchRegex:
           path: "$..image"
@@ -49,7 +49,7 @@ tests:
           path: "$..image"
           pattern: "(^|/)[^/:]+$"
 
-      # --- Pod Security Standards, `restricted` profile ----------------------------------------
+      # Pod Security Standards, `restricted` profile
       # The chart satisfies every field of the profile, and these keep that true rather than incidental.
       # https://kubernetes.io/docs/concepts/security/pod-security-standards/
       - notExists:
@@ -68,7 +68,7 @@ tests:
       - notExists:
           path: "$..hostPath"
 
-      # --- Flyway's JDBC connection -------------------------------------------------------------
+      # Flyway's JDBC connection
       # The Spring property is `spring.flyway.user`; the `_USERNAME` spelling binds to nothing and
       # migrations never run. Chart-wide, because the wrong spelling is as silent anywhere. Its control
       # lives in importer_test.yaml: the frontend has no `env` at all.
@@ -76,7 +76,7 @@ tests:
           path: "$..env[*].name"
           pattern: "^SPRING_FLYWAY_USERNAME$"
 
-      # --- The chart does not decide what actuator exposes ---------------------------------------
+      # The chart does not decide what actuator exposes
       # A ConfigMap key becomes an environment variable through envFrom, which outranks application.yaml —
       # so a chart-set exposure list silently 404s every endpoint it omits, in every cluster, while passing
       # every other test (#538). Two paths, because a plain `env` entry is the second way back in.
@@ -91,7 +91,7 @@ tests:
       - ../values-k3d.yaml
     asserts: *invariants
 
-  # --- The controls ---------------------------------------------------------------------------
+  # The controls
   # Every assertion above passes when its path expression matches nothing. These are the positive
   # counterparts, scoped with `documentSelector`, and they fail if the documents stop being reachable.
   # Delete one and the invariant above it silently stops being an invariant.

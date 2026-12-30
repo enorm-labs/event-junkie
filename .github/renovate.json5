@@ -284,7 +284,7 @@
   ],
 
   packageRules: [
-    // --- Guards: things that must never move on their own ----------------------------------------
+    // Guards: things that must never move on their own
     {
       // **`custom.regex` is not only ours.** Enabling it also activates every regex manager an
       // extended preset defines — measured on #1071, where `config:recommended` contributed one that
@@ -336,7 +336,7 @@
       enabled: false,
     },
 
-    // --- Grouping: files that must not drift apart -----------------------------------------------
+    // Grouping: files that must not drift apart
     {
       // `gotk-components.yaml` is byte-identical across both clusters and must stay that way.
       //
@@ -396,7 +396,7 @@
       ],
     },
 
-    // --- Everything else stays alone -------------------------------------------------------------
+    // Everything else stays alone
     {
       // `cert-manager-webhook-hetzner`, `signal-cli-rest-api`, `postgres-exporter`,
       // `curlimages/curl`, `gitleaks` and the Gradle wrapper each get their own pull request. They

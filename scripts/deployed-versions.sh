@@ -136,8 +136,6 @@ resolve() {
     printf '%s\n' "$out" | yq -p json -N '.[0].version'
 }
 
-# ---------------------------------------------------------------------------------------------
-
 wanted="${1:-}"
 [[ -d "$CLUSTERS_DIR" ]] || die "no such directory: $CLUSTERS_DIR"
 

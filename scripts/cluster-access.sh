@@ -189,7 +189,7 @@ if iface_up "$OTHER"; then
     sudo wg-quick down "$WG_DIR/$OTHER.conf"
 fi
 
-# --- 1. The server key ----------------------------------------------------------------------------
+# 1. The server key
 
 BROUGHT_UP=0
 TUNNEL_ANSWERS=0
@@ -224,7 +224,7 @@ Pass --server-key <key> from KeePass #18, or read /etc/wireguard/public.key from
 fi
 SERVER_KEY="$(tr -d '[:space:]' <<<"$SERVER_KEY")"
 
-# --- 2. The client config and the tunnel ---------------------------------------------------------
+# 2. The client config and the tunnel
 
 current="$(awk '/^\[Peer\]/ { p = 1 } p && /^[[:space:]]*PublicKey/ { sub(/^[^=]*=[[:space:]]*/, ""); print; exit }' "$CONF")"
 if [ "$current" = "$SERVER_KEY" ]; then
@@ -251,7 +251,7 @@ node_answers || die "tunnel $ENV is up but $TUNNEL_IP does not answer. Check 'su
 No handshake usually means outbound UDP/51820 is blocked, or the server key is wrong."
 echo "tunnel $ENV: up ($TUNNEL_IP answers)"
 
-# --- 3. Host keys ----------------------------------------------------------------------------------
+# 3. Host keys
 
 refresh_host_key "$TUNNEL_IP" "$(scan "$TUNNEL_IP")"
 refresh_host_key "$PUBLIC_IP" "$(scan "$PUBLIC_IP")"
@@ -259,7 +259,7 @@ if [ -n "$DB_NODE" ]; then
     refresh_host_key "$DB_NODE" "$({ node_ssh "$TUNNEL_IP" ssh-keyscan -T 5 -t ed25519 "$DB_NODE" 2>/dev/null || true; } | awk '!/^#/ { print; exit }')"
 fi
 
-# --- 4. The kubeconfig -----------------------------------------------------------------------------
+# 4. The kubeconfig
 
 install -d -m 0700 "$HOME/.kube"
 fetched="$(node_ssh "$TUNNEL_IP" sudo cat /etc/rancher/k3s/k3s.yaml)" || die "cannot read k3s.yaml from $TUNNEL_IP"
@@ -310,6 +310,6 @@ else
     echo "kubeconfig $KUBE_CONFIG: has no $NAME, left as it is (--merge adds it)"
 fi
 
-# --- 5. Proof --------------------------------------------------------------------------------------
+# 5. Proof
 
 kubectl --kubeconfig "$KUBE_FILE" --context "$NAME" get nodes

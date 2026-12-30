@@ -10,7 +10,7 @@ templates:
   - configmap.yaml
 
 tests:
-  # --- Memory budget (#4265) ------------------------------------------------------------------
+  # Memory budget (#4265)
   # Heap and Netty's buffers are both capped, as the BFF's are (#1766), so the pod fits its limit.
   - it: caps the heap and the direct memory in JAVA_TOOL_OPTIONS
     set:
@@ -27,7 +27,7 @@ tests:
             name: JAVA_TOOL_OPTIONS
             value: "-XX:MaxRAMPercentage=50 -XX:MaxDirectMemorySize=64m"
 
-  # --- The single replica is a correctness constraint, not a cost one -------------------------
+  # The single replica is a correctness constraint, not a cost one
   # Two schedulers means two concurrent imports of one source; the RUNNING check has no lock. A rolling
   # update briefly runs two pods, the same failure by another route — hence Recreate.
   - it: runs exactly one replica and replaces rather than rolls
@@ -60,7 +60,7 @@ tests:
           path: spec.strategy.type
           value: Recreate
 
-  # --- The operator's account ids (#7615) -----------------------------------------------------
+  # The operator's account ids (#7615)
   # From the database Secret, optional, and never a literal: a Secret without the key still starts the importer.
   - it: passes the operator's account ids from the database Secret, optionally
     set:
@@ -83,7 +83,7 @@ tests:
       - notExists:
           path: 'spec.template.spec.containers[0].env[?(@.name=="APP_REPORTS_OPERATOR_ACCOUNT_IDS")].value'
 
-  # --- Flyway's JDBC connection ---------------------------------------------------------------
+  # Flyway's JDBC connection
   # The apps are R2DBC and Flyway is JDBC, so the importer needs two connection configurations for one
   # database; forgetting the JDBC half means migrations never run, silently. Each path filters `env` by
   # name — `env[?(@.name=="…")]` — so a filter matching nothing is an unknown path, not a pass. Also the
@@ -125,7 +125,7 @@ tests:
       value: Deployment
     asserts: *flyway
 
-  # --- Nothing outside the cluster can address the importer ------------------------------------
+  # Nothing outside the cluster can address the importer
   # Its /api/admin/** has no authentication of its own; no Ingress names its Service and the Service is
   # ClusterIP. ingress_test.yaml asserts the first half from the Ingress side.
   - it: exposes itself only inside the cluster
@@ -140,7 +140,7 @@ tests:
           path: spec.type
           value: ClusterIP
 
-  # --- Cached venue images (ADR-019) ------------------------------------------------------------
+  # Cached venue images (ADR-019)
   # Off has to mean the importer carries no storage configuration at all. **`images.enabled: false` is
   # set explicitly**: `cluster-assertions.sh` re-runs this suite against every cluster's values, and a
   # test relying on a chart default fails the moment an environment overrides it.
@@ -242,7 +242,7 @@ tests:
       - failedTemplate:
           errorMessage: "images.storage.prefix is required when images.enabled — it is what separates this environment's objects from the other's."
 
-  # --- The imgproxy sidecar (ADR-020) -----------------------------------------------------------
+  # The imgproxy sidecar (ADR-020)
   # A tag without its digest would let a Renovate bump move the version and leave the pin behind.
   - it: refuses an imgproxy tag that carries no digest
     template: importer-deployment.yaml
@@ -430,7 +430,7 @@ tests:
           value: true
 
 
-  # --- Translation: two switches, and the chart owns only the first ---------------------------
+  # Translation: two switches, and the chart owns only the first
   # A missing Secret must not be a broken cluster: with the engine off the deployment names no Secret
   # at all (ADR-026).
   - it: switches no translation on while the engine is off
@@ -498,7 +498,7 @@ tests:
             name: APP_TRANSLATION_MAX_PER_RUN
             value: "250"
 
-  # --- Event classification: off by default, and it shares the Anthropic key (#3241, #3247) -----
+  # Event classification: off by default, and it shares the Anthropic key (#3241, #3247)
   - it: switches no classification on and names no key while both callers are off
     set:
       database.host: "10.0.1.2"
@@ -726,7 +726,7 @@ tests:
                 key: APP_ANTHROPIC_API_KEY
           count: 1
 
-  # --- Discogs: off by default, and off means no Secret named (#2026) ---------------------------
+  # Discogs: off by default, and off means no Secret named (#2026)
   - it: names no Discogs secret while the lookup is off
     set:
       database.host: "10.0.1.2"

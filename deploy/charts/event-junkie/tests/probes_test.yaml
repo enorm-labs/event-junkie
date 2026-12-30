@@ -25,7 +25,7 @@ tests:
       value: Deployment
       matchMany: true
     asserts: &probes
-      # --- Readiness: "can this pod serve?" ----------------------------------------------------
+      # Readiness: "can this pod serve?"
       - equal:
           path: spec.template.spec.containers[*].readinessProbe.httpGet.path
           value: /actuator/health/readiness
@@ -40,12 +40,12 @@ tests:
           path: spec.template.spec.containers[*].readinessProbe.failureThreshold
           value: 3
 
-      # --- Liveness: "is this process wedged?" -------------------------------------------------
+      # Liveness: "is this process wedged?"
       - equal:
           path: spec.template.spec.containers[*].livenessProbe.httpGet.path
           value: /actuator/health/liveness
 
-      # --- Startup watches LIVENESS, and that is the assertion --------------------------------
+      # Startup watches LIVENESS, and that is the assertion
       # Pointing the startup probe at readiness would fail a first install: the BFF's readiness waits for
       # the importer's Flyway migrations, and 30 × 5s of waiting ends in a killed container. The liveness
       # path has never depended on the database and must not start.

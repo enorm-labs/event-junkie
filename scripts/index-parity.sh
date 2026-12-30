@@ -46,7 +46,7 @@ note() {
     exit 1
 }
 
-# --- 1. every file in the directory has a row -------------------------------------------------
+# 1. every file in the directory has a row
 #
 # A row names the file in backticks. Grepping for the backticked name rather than parsing the table
 # keeps the index free to grow prose around it.
@@ -62,7 +62,7 @@ while read -r name; do
     fi
 done <<<"$files"
 
-# --- 2. every path the index names exists ---------------------------------------------------------
+# 2. every path the index names exists
 #
 # A bare name is a file in scripts/; anything with a slash is a path from the repository root, which
 # is how the index names the three operator scripts that live under deploy/ and infra/.
@@ -93,7 +93,7 @@ while read -r ref; do
     [ -e "$ref" ] || note "$INDEX names \`$ref\`, and it does not exist"
 done <<<"$(grep -oE '`[^`]*/[^`]*`' "$INDEX" | tr -d '`' | sort -u)"
 
-# --- 3. every scripts/<name> referenced in the tree exists ----------------------------------------
+# 3. every scripts/<name> referenced in the tree exists
 #
 # `-I` skips binaries. The character class before `scripts/` is the anchor described in the header;
 # a match at the start of a line has nothing before it and is kept by the `^` alternative.
@@ -105,7 +105,7 @@ while read -r ref; do
 done <<<"$(git ls-files -z -- . ':!.agents/skills/asd-ste100' ':!.agents/skills/gh' | xargs -0 grep -IohsE '(^|[^A-Za-z0-9_/.-])scripts/[A-Za-z0-9_.-]+\.(sh|py)' |
     sed -E 's/^[^s]*scripts\//scripts\//' | sort -u)"
 
-# --- 4. every script answers --help --------------------------------------------------------------
+# 4. every script answers --help
 #
 # Exit 0 and a first line that starts with `Usage:` (`usage:` from argparse). The first line is checked
 # because exit 0 alone proves too little: a script that ignores `--help` and does its ordinary, cheap

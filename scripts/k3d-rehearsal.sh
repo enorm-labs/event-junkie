@@ -730,7 +730,7 @@ cmd_test() {
     ok "helm test passed"
 }
 
-# --- The Flux half (#414) ------------------------------------------------------------------------
+# The Flux half (#414)
 #
 # `up` installs the working tree's chart ("does my change work?"); this installs the chart *published*
 # in GHCR through the controllers that run on Hetzner ("does the delivery mechanism work?"). NOT

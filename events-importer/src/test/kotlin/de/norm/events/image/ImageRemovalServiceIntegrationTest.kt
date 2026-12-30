@@ -70,7 +70,7 @@ class ImageRemovalServiceIntegrationTest : BaseControllerTest() {
     @AfterAll
     fun stopBucket() = minio.stop()
 
-    // --- the takedown ---------------------------------------------------------------------------
+    // the takedown
 
     @Test
     fun `takes down the images of one venue and leaves another venue's alone`(): Unit =
@@ -134,7 +134,7 @@ class ImageRemovalServiceIntegrationTest : BaseControllerTest() {
             service().takeDown("cassiopeia").images shouldBe 0
         }
 
-    // --- the sweep ------------------------------------------------------------------------------
+    // the sweep
 
     @Test
     fun `the sweep deletes a row no event points at, and its objects`(): Unit =
@@ -284,7 +284,7 @@ class ImageRemovalServiceIntegrationTest : BaseControllerTest() {
             objectExists("staging/originals/aaa") shouldBe false
         }
 
-    // --- the lock -------------------------------------------------------------------------------
+    // the lock
 
     @Test
     fun `a sweep waits for a cache pass that writes the hash of the row it discards`(): Unit =
@@ -335,7 +335,7 @@ class ImageRemovalServiceIntegrationTest : BaseControllerTest() {
             storage().listAll().map { it.key } shouldContainExactlyInAnyOrder listOf("staging/originals/mine")
         }
 
-    // --- fixtures -------------------------------------------------------------------------------
+    // fixtures
 
     private fun storage() = ImageStorage(client, storageProperties)
 

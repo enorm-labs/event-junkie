@@ -76,7 +76,7 @@ assert_equals() {
     fi
 }
 
-# --- 1. The chart's invariants, against what Flux will actually apply ---------------------------
+# 1. The chart's invariants, against what Flux will actually apply
 
 run_suites_against_clusters() {
     printf '\n== chart invariants, per cluster ==\n'
@@ -106,7 +106,7 @@ run_suites_against_clusters() {
     done
 }
 
-# --- 2a. Published values files must not pin an image tag ---------------------------------------
+# 2a. Published values files must not pin an image tag
 #
 # Every component's `image.tag` falls back to `.Chart.AppVersion`, the mechanism keeping chart and
 # images in step (#264). An explicit tag opts that component out silently — the render looks correct
@@ -130,7 +130,7 @@ check_image_tags() {
     done
 }
 
-# --- 2a-bis. A real database host needs a real database CIDR ------------------------------------
+# 2a-bis. A real database host needs a real database CIDR
 #
 # `networkPolicy.databaseCidr` and `database.host` are two settings for one address, because
 # NetworkPolicy cannot resolve a name (#416), and exactly one combination is silently wrong: a **real
@@ -162,7 +162,7 @@ check_database_cidr() {
     done
 }
 
-# --- 2b. The ClusterIssuer gates no deploy --------------------------------------------------------
+# 2b. The ClusterIssuer gates no deploy
 #
 # A release waits for everything it renders, so an issuer inside it turns a Let's Encrypt outage into
 # a failed upgrade and a failed rollback (#4445). Every part fails quietly: nothing shows until the
@@ -218,7 +218,7 @@ check_cluster_issuers() {
     done
 }
 
-# --- 2b-i. A Kustomization that fails is heard ------------------------------------------------------
+# 2b-i. A Kustomization that fails is heard
 #
 # The controller reports a failed apply only as an event (#4491). An object missing from the Alert
 # sends none, and one missing from the workflow's `types` dispatches into nothing on GitHub. Both look
@@ -263,7 +263,7 @@ check_kustomization_alerts() {
     done
 }
 
-# --- 2b-ii. Exactly one environment may be indexable --------------------------------------------
+# 2b-ii. Exactly one environment may be indexable
 #
 # `ingress.noindex` defaults to `false`, so *forgetting* it makes an environment indexable — an
 # omission no single render can tell from a choice; only the set of clusters shows it. Production is
@@ -304,7 +304,7 @@ Set ingress.noindex: true in spec.values."
     done
 }
 
-# --- 2b-iii. Only k3d raises the per-source rate limit --------------------------------------------
+# 2b-iii. Only k3d raises the per-source rate limit
 #
 # k3d has two values files, and the ceiling the DAST scan needs was once in only one of them, the one the
 # scan does not install (#7085). Everywhere else the chart's numbers hold, pinned by `rate_limit_test.yaml`.
@@ -327,7 +327,7 @@ check_rate_limit() {
     done
 }
 
-# --- 2c. Every third-party chart is pinned to one version ---------------------------------------
+# 2c. Every third-party chart is pinned to one version
 #
 # A range lets an upstream release reach the cluster with no diff, no review and no commit — the
 # property GitOps exists to remove. **Iterate documents, not files**, here and in every check that
@@ -356,7 +356,7 @@ check_version_pins() {
     done
 }
 
-# --- 2d. Every namespace a release creates is declared, and carries a PSA level -----------------
+# 2d. Every namespace a release creates is declared, and carries a PSA level
 #
 # **`createNamespace: true` creates a bare namespace**, and Pod Security Admission is enforced by
 # namespace *label*, so a release that makes its own namespace makes an ungoverned one with no visible

@@ -63,7 +63,6 @@ for _var in HCLOUD_TOKEN AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY MINIO_ENDPOINT 
 done
 unset _var
 
-# ---------------------------------------------------------------------------
 # Plaintext alternative, only ever in `.envrc`, never here: a file holding cloud-admin credentials
 # inside a public repository's working tree, with `.gitignore` and gitleaks as the second and
 # third lines of defence.

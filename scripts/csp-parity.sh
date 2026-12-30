@@ -63,7 +63,7 @@ fail() {
     failures=$((failures + 1))
 }
 
-# --- 1. The two directive lists -----------------------------------------------------------------
+# 1. The two directive lists
 
 chart_directives="$(yq -N -r \
     '.ingress.securityHeaders.contentSecurityPolicy.directives[]' "$VALUES")"
@@ -103,7 +103,7 @@ if grep -q '^img-src' <<<"$chart_directives"; then
     fail "values.yaml lists an img-src directive. The template derives it from images.serving.enabled — see the values comment"
 fi
 
-# --- 2 and 3. The script hashes -----------------------------------------------------------------
+# 2 and 3. The script hashes
 
 # Every inline `<script>` in the page, hashed the way CSP asks: SHA-256 over the element's exact
 # text content, base64, prefixed. `src=` scripts are excluded — they are covered by `'self'`.
@@ -139,7 +139,7 @@ while IFS= read -r hash; do
     fi
 done <<<"$declared_hashes"
 
-# --- The verdict ---------------------------------------------------------------------------------
+# The verdict
 
 if [[ "$failures" -gt 0 ]]; then
     printf '\ncsp-parity.sh: %d problem(s). The chart, the preview server and index.html must agree.\n' "$failures" >&2

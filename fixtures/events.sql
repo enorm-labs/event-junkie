@@ -134,10 +134,8 @@ FROM events.event e
          CROSS JOIN events.promoter p
 WHERE e.source_id LIKE 'dast-%' AND e.event_type = 'PARTY';
 
--- ============================================================================================
 -- The named half: one event per shape, `source_id = 'fixture-<shape>'`. Each row is the whole
 -- shape and nothing else, so a test that fails names the one thing that broke.
--- ============================================================================================
 
 -- The cast for the named rows. `mobius-trio` above is the one row a MusicBrainz lookup verified
 -- (ADR-031). The MBID is nobody's: the site links it and MusicBrainz answers 404, which is the

@@ -9,7 +9,7 @@ templates:
   - frontend-deployment.yaml
 
 tests:
-  # --- production renders none of it -------------------------------------------------------------
+  # production renders none of it
 
   - it: renders no SEO ConfigMap when noindex is off, as production has it
     set:
@@ -46,7 +46,7 @@ tests:
       - notExists:
           path: spec.template.metadata.annotations["checksum/seo"]
 
-  # --- what the override actually says -----------------------------------------------------------
+  # what the override actually says
 
   - it: serves a disallow-all robots.txt when noindex is on
     set:
@@ -107,7 +107,7 @@ tests:
           path: data["sitemap.xml"]
           pattern: "<urlset"
 
-  # --- the two halves must agree, and this is where they are checked ----------------------------
+  # the two halves must agree, and this is where they are checked
 
   - it: mounts both files with subPath, so the rest of the bundle survives
     set:

@@ -211,7 +211,7 @@ class ImageCacheServiceIntegrationTest : BaseControllerTest() {
             clock = Clock.systemUTC()
         )
 
-    // --- the success path, which needs a server to fetch from and a bucket to store in -----------
+    // the success path, which needs a server to fetch from and a bucket to store in
 
     @Test
     fun `fetches, stores and records an image in one pass`(): Unit =
@@ -650,7 +650,7 @@ class ImageCacheServiceIntegrationTest : BaseControllerTest() {
             .also { ImageIO.write(BufferedImage(12, 8, BufferedImage.TYPE_INT_RGB), "png", it) }
             .toByteArray()
 
-    // --- seeding -------------------------------------------------------------------------------
+    // seeding
 
     private suspend fun insertVenue(): Long =
         databaseClient

@@ -121,7 +121,7 @@ sql_quote() {
     printf "'%s'" "${1//$q/$q$q}"
 }
 
-# --- How each node is reached ---------------------------------------------------------------------
+# How each node is reached
 
 # The second pair's addresses, from the state.
 if [ "$NEXT" = 1 ]; then
@@ -170,7 +170,7 @@ db_ssh() {
 
 iface_up() { [ -e "${EJ_WG_RUN_DIR:-/var/run/wireguard}/$1.name" ]; }
 
-# --- Steps ----------------------------------------------------------------------------------------
+# Steps
 
 # wait_boot <name> <command that runs its arguments on the node…>: waits for the result cloud-init's last step writes.
 wait_boot() {

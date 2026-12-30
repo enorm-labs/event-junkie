@@ -71,9 +71,7 @@ if [[ "$("$VERSION_SH" compute refs/heads/main "$(git -C "$REPO_ROOT" rev-parse 
     exit 2
 fi
 
-# ---------------------------------------------------------------------------------------------
 # The resolver
-# ---------------------------------------------------------------------------------------------
 
 # resolve <range> <version>...
 #
@@ -124,9 +122,7 @@ assert_resolves_newest() {
     assert_eq "$description" "$newest" "$(resolve "$range" "$@")"
 }
 
-# ---------------------------------------------------------------------------------------------
 # Fixtures
-# ---------------------------------------------------------------------------------------------
 
 # The ten snapshots published under the old scheme, in ASCII order, which is unrelated to publication
 # order. Real shas: they are still in the registry and every new snapshot has to outrank them.
@@ -153,9 +149,7 @@ for sha in "${SHAS_NEWEST_LAST[@]}"; do
     stamp=$((stamp + 30))
 done
 
-# ---------------------------------------------------------------------------------------------
 # Ordering — the regression this file is named for
-# ---------------------------------------------------------------------------------------------
 
 printf 'Ordering under staging'"'"'s range (%s)\n' "$STAGING_RANGE"
 
@@ -196,9 +190,7 @@ assert_eq \
     "0.1.0" \
     "$(resolve "$PRODUCTION_RANGE" "${CURRENT_SCHEME[@]}" "0.1.0")"
 
-# ---------------------------------------------------------------------------------------------
 # The computed string itself
-# ---------------------------------------------------------------------------------------------
 
 printf '\nWhat version.sh compute produces\n'
 
@@ -216,9 +208,7 @@ assert_eq \
     "$("$VERSION_SH" compute refs/heads/main "$(git -C "$REPO_ROOT" rev-parse HEAD)")" \
     "$("$VERSION_SH" compute refs/heads/main "$(git -C "$REPO_ROOT" rev-parse HEAD)")"
 
-# ---------------------------------------------------------------------------------------------
 # Still a version Helm will accept
-# ---------------------------------------------------------------------------------------------
 
 printf '\nChart acceptance\n'
 
@@ -248,8 +238,6 @@ if lint_stamped "${leading_zero/.g/.}"; then
 else
     pass "helm lint --strict rejects it without the g prefix (leading zero in a numeric identifier)"
 fi
-
-# ---------------------------------------------------------------------------------------------
 
 if ((failures != 0)); then
     printf '\n%s\n%s\n%s\n' \

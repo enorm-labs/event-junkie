@@ -61,7 +61,7 @@ tests:
           path: "$..backend.service.port.name"
           value: http
 
-  # --- the redirect hosts -----------------------------------------------------------------------
+  # the redirect hosts
   # `redirectHosts` is a list that behaves like a scalar — production lists five names, staging and
   # k3d none — so the `range` needs a multi-entry case to be exercised at all (#634). **Named hosts are
   # set here rather than taken from values**: `cluster-assertions.sh` re-runs this against every
@@ -118,7 +118,7 @@ tests:
           path: spec.redirectRegex.permanent
           value: true
 
-  # --- noindex is a two-part mechanism, and half of it is silent -------------------------------
+  # noindex is a two-part mechanism, and half of it is silent
   # The header needs a Middleware and an Ingress annotation naming it. Only the Middleware: every
   # response lacks the header while the manifest looks correct — a staging environment that believes
   # it is noindexed. Only the annotation: Traefik drops the route. Production renders neither half, and
@@ -216,7 +216,7 @@ tests:
       - notExists:
           path: metadata.annotations["traefik.ingress.kubernetes.io/router.middlewares"]
 
-  # --- plain HTTP to HTTPS (#1891) ---------------------------------------------------------------
+  # plain HTTP to HTTPS (#1891)
   # Per Ingress and not global, so cert-manager's HTTP-01 solver still answers on port 80. First in the
   # list, so a plain-HTTP request gets its 308 before any other middleware runs.
   - it: redirects plain HTTP to HTTPS with a permanent redirect when TLS is on
@@ -287,7 +287,7 @@ tests:
           pattern: "https-redirect"
         template: ingress.yaml
 
-  # --- the rate limit, which is two limits and therefore two objects ---------------------------
+  # the rate limit, which is two limits and therefore two objects
   # `inFlightReq` bounds concurrency by request host; `rateLimit` groups by client address, which the
   # hostPort preserves (#1013). **ONE TYPE PER OBJECT IS THE INVARIANT, AND IT IS NOT A STYLE
   # RULE**: Traefik refuses a Middleware carrying two types (`multi-types middleware not supported`) and

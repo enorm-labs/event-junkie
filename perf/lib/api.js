@@ -49,7 +49,7 @@ export function checkPage(response, label) {
     )
 }
 
-// --- The endpoints -----------------------------------------------------------------------------
+// The endpoints
 
 export const api = {
     /** `GET /events?…` — the search endpoint behind the events list page. */
@@ -95,7 +95,7 @@ export const api = {
     csrf: () => get('/auth/csrf', {group: 'detail', name: '/auth/csrf'}),
 }
 
-// --- Signed in ---------------------------------------------------------------------------------
+// Signed in
 
 /**
  * A seeded session from `fixtures/accounts.json` (#4102), sent as headers. Each request gets an
@@ -164,7 +164,7 @@ export function savedSearchCount(query) {
     return api.searchEvents(`?${[...params, 'size=1'].join('&')}`)
 }
 
-// --- Discovery ---------------------------------------------------------------------------------
+// Discovery
 
 /** Every status counts as expected, the failed dial (`0`) included, so a wait is not a failure. */
 const WAITING = http.expectedStatuses(0, {min: 200, max: 599})

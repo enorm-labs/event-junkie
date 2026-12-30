@@ -19,7 +19,7 @@ EJ_STAGING="${EJ_STAGING:-10.10.1.1}"
 EJ_PRODUCTION="${EJ_PRODUCTION:-10.10.0.1}"
 EJ_PRODUCTION_DB="${EJ_PRODUCTION_DB:-10.0.1.21}"
 
-# --- the session --------------------------------------------------------------------------------
+# the session
 # Short names for scripts/ej.sh, so there is one copy of the mechanics.
 
 ej-up() { "$EJ_REPO/scripts/ej.sh" up staging; }
@@ -29,7 +29,7 @@ ej-down-prod() { "$EJ_REPO/scripts/ej.sh" down production "$@"; }
 ej-status() { "$EJ_REPO/scripts/ej.sh" status; }
 ej-versions() { "$EJ_REPO/scripts/ej.sh" versions; }
 
-# --- cluster ----------------------------------------------------------------------------------
+# cluster
 # `--context` pinned: both clusters live in one kubeconfig.
 
 ejk() { kubectl --context event-junkie-staging "$@"; }
@@ -39,7 +39,7 @@ ejfp() { flux --context event-junkie-production "$@"; }
 ej9() { k9s --context event-junkie-staging "$@"; }
 ej9p() { k9s --context event-junkie-production "$@"; }
 
-# --- the site ---------------------------------------------------------------------------------
+# the site
 # `-k` is correct: staging issues from Let's Encrypt's *staging* CA. --resolve rather than
 # /etc/hosts, so nothing is left behind.
 
@@ -54,7 +54,7 @@ ej-api() {
         "https://staging.event-junkie.de/api/${1:-events?size=1}"
 }
 
-# --- one venue, end to end ---------------------------------------------------------------------
+# one venue, end to end
 # Answered from the APIs rather than psql: the admin API has the source row, and the public API says
 # whether the events reached what a visitor sees. The importer is deliberately unroutable, so its
 # half needs a port-forward (node-originated traffic is not subject to NetworkPolicy in k3s); the
@@ -83,7 +83,7 @@ ej-venue() {
         python3 -c 'import json,sys; d=json.load(sys.stdin); print("future events:", d.get("totalElements")); [print(" ", e.get("eventDate"), (e.get("title") or "")[:60]) for e in (d.get("content") or [])]'
 }
 
-# --- database ---------------------------------------------------------------------------------
+# database
 # Opens the forward, runs psql, closes the forward — an -f -N ssh left running is what holds port
 # 15432 three days later. A forward `ej.sh up` started is used and left to `ej.sh down`.
 
@@ -111,7 +111,7 @@ ej-psql-super-prod() {
     ssh -i "$EJ_SSH_KEY" -J "ops@${EJ_PRODUCTION}" "ops@${EJ_PRODUCTION_DB}" 'sudo -u postgres psql -d events'
 }
 
-# --- backups ------------------------------------------------------------------------------------
+# backups
 
 # `walg check`, not `systemctl status`: the timers can be green while every archive fails.
 ej-backups() { ssh -i "$EJ_SSH_KEY" "ops@${EJ_STAGING}" 'sudo -u postgres walg check'; }

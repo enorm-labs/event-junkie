@@ -156,7 +156,7 @@ class ArtistAssociationSync(
         return own + artistsByFormerSlug(slugs - own.keys).mapValues { it.value.name }
     }
 
-    // -- Resolution --
+    // Resolution
 
     /**
      * Batch-fetches known artists by slug and auto-creates the rest. Each name is slugged with its
@@ -218,7 +218,7 @@ class ArtistAssociationSync(
         return if (renamed.isEmpty()) slugsBySourceId else slugsBySourceId.mapValues { (_, slugs) -> slugs.mapTo(mutableSetOf()) { renamed[it] ?: it } }
     }
 
-    // -- Stored rows --
+    // Stored rows
 
     /** The ids among [eventIds] that link at least one artist. */
     suspend fun eventIdsWithLineup(eventIds: List<Long>): Set<Long> =
@@ -230,7 +230,7 @@ class ArtistAssociationSync(
             artistRepository.findAllById(ids).toList().associate { it.id to it.slug }
         }
 
-    // -- Association syncing --
+    // Association syncing
 
     /**
      * Synchronizes artist associations by diff, matched on `(eventId, artistId)`: inserts new,

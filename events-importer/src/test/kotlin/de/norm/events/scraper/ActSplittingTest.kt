@@ -37,8 +37,6 @@ class ActSplittingTest {
         splitSupportActs("Support Lesbiens") shouldContainExactly listOf("Support Lesbiens")
     }
 
-    // --- splitSupportActs ---
-
     @Test
     fun `splitSupportActs cuts on hard separators and guarded conjunctions`() {
         splitSupportActs("GUM + CLAVV") shouldContainExactly listOf("GUM", "CLAVV")
@@ -61,8 +59,6 @@ class ActSplittingTest {
         // A guest in a bracket is splitBracketedGuest's, which splits it once.
         splitSupportActs("Dosenstolz (feat. Tancred)") shouldContainExactly listOf("Dosenstolz (feat. Tancred)")
     }
-
-    // --- splitSegmentOnConjunctions ---
 
     @Test
     fun `splitBackToBack splits a b2b slot and keeps a bracketed duo whole`() {
@@ -272,8 +268,6 @@ class ActSplittingTest {
         splitHeadlinerTitle("Barker – Utility (Ostgut Ton, 2019 • 43 min • vinyl)") shouldBe
             listOf("Barker – Utility (Ostgut Ton, 2019 • 43 min • vinyl)")
     }
-
-    // --- splitHeadlinerTitle ---
 
     // The Portuguese and Italian `e` is a co-bill join; a title spelled out letter by letter is not (#1533).
     @Test

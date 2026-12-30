@@ -133,7 +133,7 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           done
 
-      # --- Build the artifacts the images copy ---------------------------------------------------
+      # Build the artifacts the images copy
 
       - name: Set up Java 25 (Temurin)
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -459,7 +459,7 @@ jobs:
           done
           scripts/cosign-sign.sh "${refs[@]}"
 
-      # --- Publish the chart ----------------------------------------------------------------------
+      # Publish the chart
 
       - name: Set up Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0

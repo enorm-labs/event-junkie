@@ -95,7 +95,7 @@ class FindDueForImportIntegrationTest : BaseControllerTest() {
             .toList()
             .map { it.slug }
 
-    // --- seeding ---------------------------------------------------------------------------------
+    // seeding
     //
     // Raw SQL rather than the repository, for the reason PerSourceEventsGaugeIntegrationTest gives:
     // seeding through the mapping layer under test would let one bug hide another. `last_import_at`

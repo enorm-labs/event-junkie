@@ -52,10 +52,8 @@ module "environment" {
   k3s_extra_tls_sans = ["staging.event-junkie.de"]
 }
 
-# ---------------------------------------------------------------------------
 # Deliberately no DNS records: `staging.event-junkie.de` resolves only over the tunnel
 # (PLATFORM_SETUP.md §6). So TLS cannot use HTTP-01, and cert-manager uses DNS-01 against the
 # Hetzner DNS API: the TXT record is public, the A record never exists. The chart renders that
 # solver (#261), #265 installs the webhook, and the token is an hcloud one, which is why
 # `hcloud_zone` in bootstrap/ is the official provider's resource.
-# ---------------------------------------------------------------------------

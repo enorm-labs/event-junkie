@@ -222,7 +222,7 @@ variable "object_storage_bucket_o2" {
   }
 }
 
-# --- the off-provider copy (#6298) ----------------------------------------------------------------
+# the off-provider copy (#6298)
 
 variable "offsite_bucket" {
   description = "Scaleway bucket for the encrypted copy. Must match `offsite_bucket` in `modules/environment`."
