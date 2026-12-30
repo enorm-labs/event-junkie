@@ -126,6 +126,7 @@ import de.norm.events.scraper.kugelbar.KUGELBAR_LIMITATIONS
 import de.norm.events.scraper.kulturgiesserei.KULTURGIESSEREI_LIMITATIONS
 import de.norm.events.scraper.kulturhausbabelsberg.KULTURHAUS_BABELSBERG_LIMITATIONS
 import de.norm.events.scraper.kulturhausspandau.KULTURHAUS_SPANDAU_LIMITATIONS
+import de.norm.events.scraper.kwinstitute.KW_INSTITUTE_LIMITATIONS
 import de.norm.events.scraper.labsaal.LABSAAL_LIMITATIONS
 import de.norm.events.scraper.leopoldbloom.LEOPOLD_BLOOM_LIMITATIONS
 import de.norm.events.scraper.lido.LIDO_LIMITATIONS
@@ -382,6 +383,7 @@ object AcceptedLimitations {
             KONRAD_TOENZ_LIMITATIONS,
             KUEHLSPOT_LIMITATIONS,
             KUGELBAR_LIMITATIONS,
+            KW_INSTITUTE_LIMITATIONS,
             KULTURGIESSEREI_LIMITATIONS,
             KULTURHAUS_ALTE_SCHULE_LIMITATIONS,
             KULTURHAUS_BABELSBERG_LIMITATIONS,

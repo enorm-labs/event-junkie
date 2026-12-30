@@ -363,6 +363,9 @@ enum class EventSource {
     /** Kühlspot Social Club – a volunteer-run club in a listed Weißensee courtyard for improvised and experimental music and free jazz. */
     KUEHLSPOT,
 
+    /** KW Institute for Contemporary Art – a Mitte art house in an old margarine factory, home to the Berlin Biennale, with concerts, performances, talks. */
+    KW_INSTITUTE,
+
     /** Kugelbar – a Wedding corner bar with two retro bowling lanes in the basement, quiz and bingo nights and open-deck DJ nights. */
     KUGELBAR,
 

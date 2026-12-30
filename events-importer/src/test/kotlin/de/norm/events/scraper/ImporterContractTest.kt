@@ -394,6 +394,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.KOMOEDIE_ERNST_REUTER_SAAL,
         EventSource.KREUZWERK,
         EventSource.KULTURGIESSEREI,
+        EventSource.KW_INSTITUTE,
         EventSource.KULTURHAUS_BABELSBERG,
         EventSource.LABSAAL,
         EventSource.LIDO,
