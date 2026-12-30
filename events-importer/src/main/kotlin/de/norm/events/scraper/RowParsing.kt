@@ -2,6 +2,7 @@ package de.norm.events.scraper
 
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.Level
+import org.slf4j.MDC
 
 /**
  * [parse] applied to every row, dropping a row that yields null or throws. A row that throws is
@@ -49,6 +50,8 @@ inline fun <T, R> Iterable<T>.flatMapSkippingFailures(
 /**
  * A listing's rows through [mapSkippingFailures], after one INFO line counting them: `Found <n> <what>(s)`.
  * The source comes from the run's MDC, and [url], when given, goes in the payload rather than the text.
+ * Inside [LogContext.forPage] the MDC already names the page, and Boot's ECS formatter refuses a key
+ * set both ways, so the payload stays out (#7694).
  */
 inline fun <T, R : Any> Iterable<T>.parseListing(
     logger: KLogger,
@@ -59,7 +62,7 @@ inline fun <T, R : Any> Iterable<T>.parseListing(
     val rows = this as? Collection<T> ?: toList()
     logger.at(Level.INFO) {
         message = "Found ${rows.size} ${countedNoun(what)}(s)"
-        payload = url?.let { mapOf(LogFields.URL to it) }
+        payload = url?.takeIf { MDC.get(LogFields.URL) == null }?.let { mapOf(LogFields.URL to it) }
     }
     return rows.mapSkippingFailures(logger, what, parse)
 }
