@@ -66,7 +66,8 @@ data class WuehlmaeuseTicket(
  * category, cut at the last dash. [toEvents] folds the categories of one performance into one event.
  *
  * A cancelled show says so in the act or the programme line (`KANN LEIDER NICHT STATTFINDEN`,
- * `abgesagt`); the marker leaves the title and sets the status. A family show for small children
+ * `abgesagt`); the marker leaves the title and sets the status. A move note after the show's name
+ * (`MÄNNER NERVEN STARK – VERLEGT auf 2027`) leaves the subtitle for the status note ([splitStatusNote]). A family show for small children
  * (`Familien-Zaubershow für Kinder ab 4 Jahre`) is a show, marked `for-children` (EVENT_SCOPE.md §3.5). An interview
  * night (`Ingmar Stadelmann trifft Roger G.`, a `LIVE-Talk`, event 18983) is a talk; every other performance is comedy.
  *
@@ -103,9 +104,11 @@ class WuehlmaeuseApiScraper {
                 val ticket = categories.first()
                 val bill = listOfNotNull(ticket.act, ticket.programme).joinToString(" – ")
                 val childrens = childrensShowPhrase(ticket.act, ticket.programme)
+                val (show, note) = splitStatusNote(ticket.programme)
                 ScrapedEvent(
                     title = ticket.act,
-                    subtitle = ticket.programme,
+                    subtitle = show,
+                    statusNote = note,
                     eventType =
                         when {
                             childrens != null -> EventType.SHOW.name
@@ -129,6 +132,30 @@ class WuehlmaeuseApiScraper {
                         }
                 ).forChildrenIf(childrens)
             }.sortedWith(compareBy({ it.eventDate }, { it.startTime }))
+
+    /**
+     * The show's name and the booking note of a programme line: `MÄNNER NERVEN STARK – Dezember 2026 – VERLEGT auf 2027`
+     * is the name `MÄNNER NERVEN STARK` and the note `Dezember 2026 – VERLEGT auf 2027` (#7697). The note starts at the
+     * first segment after the name with a move or cancel word, with the period segments in front of it. The status and a new date are
+     * still read from it as a status note. A line with no such segment is all name.
+     */
+    private fun splitStatusNote(programme: String?): Pair<String?, String?> {
+        if (programme == null) return null to null
+        val breaks = SEGMENT_BREAK.findAll(programme).map { it.range }.toList()
+        val starts = listOf(0) + breaks.map { it.last + 1 }
+        val ends = breaks.map { it.first } + programme.length
+        val segments = starts.indices.map { programme.substring(starts[it], ends[it]) }
+        // The first segment is the name even when it holds the word: a show can be called `Fällt aus dem Rahmen`.
+        val moved =
+            segments
+                .withIndex()
+                .drop(1)
+                .firstOrNull { MOVE_NOTE.containsMatchIn(it.value) }
+                ?.index ?: return programme to null
+        var first = moved
+        while (first > 1 && PERIOD.matches(segments[first - 1].trim())) first--
+        return programme.substring(0, ends[first - 1]).blankToNull() to programme.substring(starts[first]).trim()
+    }
 
     private fun isStaged(ticket: WuehlmaeuseTicket): Boolean = ticket.programme?.let(STAGING_FORMAT::containsMatchIn) == true
 
@@ -219,6 +246,15 @@ class WuehlmaeuseApiScraper {
         val INTERVIEW = Regex("""\s+trifft\s+""")
         val MEMBERS = Regex("""\(([^)]+)\)\s*$""")
         val DOCTOR = Regex("""\bDr\.\s*""")
+        val SEGMENT_BREAK = Regex("""\s+[–-]\s+""")
+        val MOVE_NOTE = Regex("""(?<!\p{L})(?:verlegt|verschoben|abgesagt|fällt(?!\p{L}).*(?<!\p{L})aus)(?!\p{L})""", RegexOption.IGNORE_CASE)
+
+        /** A month and year or a bare year, which says which nights a note is about: `Dezember 2026`, `2027`. */
+        val PERIOD =
+            Regex(
+                """(?:(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+)?\d{4}""",
+                RegexOption.IGNORE_CASE
+            )
         val CANCELLED_TAIL = Regex("""\s*[-–]\s*(?:ersatzlos\s+)?(?:kann leider nicht stattfinden|abgesagt)\b""", RegexOption.IGNORE_CASE)
     }
 }
