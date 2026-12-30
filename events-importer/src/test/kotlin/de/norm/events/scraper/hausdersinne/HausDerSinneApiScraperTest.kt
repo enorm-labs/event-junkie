@@ -44,6 +44,24 @@ class HausDerSinneApiScraperTest {
             scraper.scrapePage(mapper.writeValueAsString(root)).events
         }
 
+    /** The fixture's vernissage alone, with [description] and [cost] in place of its own. A [cost] fills `cost_details` with its amounts. */
+    private fun vernissageWith(
+        description: String,
+        cost: String = ""
+    ) = JsonMapper().let { mapper ->
+        val root = mapper.readTree(fixture) as ObjectNode
+        val events = root.withArray("events")
+        val vernissage = events.first { it.path("slug").asString().startsWith("vernissage-ellen-ernst") } as ObjectNode
+        vernissage.put("description", description).put("cost", cost)
+        (vernissage.path("cost_details") as ObjectNode).withArray("values").apply {
+            removeAll()
+            Regex("""\d+""").findAll(cost).forEach { add(it.value) }
+        }
+        events.removeAll()
+        events.add(vernissage)
+        scraper.scrapePage(mapper.writeValueAsString(root)).events.single()
+    }
+
     @Test
     fun `keeps the stage and the milongas, and drops the classes, the prácticas and the closure notice`() {
         page.events shouldHaveSize 16
@@ -165,5 +183,62 @@ class HausDerSinneApiScraperTest {
             eventType shouldBe "OTHER"
             typeIsFallback shouldBe true
         }
+    }
+
+    @Test
+    fun `reads free entry from the description when the cost is empty`() {
+        event("vernissage-ellen-ernst-berlin-zwischen-stadtwelten-und-zeitbruecken").run {
+            free shouldBe true
+            pricePresale.shouldBeNull()
+            priceNote.shouldBeNull()
+        }
+    }
+
+    @Test
+    fun `keeps a donation entry as the price note, not free, and not the sellers' stall fee`() {
+        event("flohmarkt-milonga-stoebern-entdecken-verkaufen-und-tanzen").run {
+            free shouldBe false
+            pricePresale.shouldBeNull()
+            priceNote shouldBe "Eintritt auf Spendenbasis"
+        }
+        event("special-u-30-milonga-night-we-are-celebrating-one-year-of-young-people-tango-hub").run {
+            free shouldBe false
+            pricePresale.shouldBeNull()
+            priceNote shouldBe "Eintritt auf Spendenbasis"
+        }
+    }
+
+    @Test
+    fun `lets the cost field win over the description`() {
+        vernissageWith("<p>Eintritt frei!</p>", cost = "12 € – 15 €").run {
+            free shouldBe false
+            pricePresale shouldBe BigDecimal("12")
+            priceNote shouldBe "12 € – 15 €"
+        }
+        vernissageWith("<p>Eintritt auf Spendenbasis.</p>", cost = "10 €").run {
+            free shouldBe false
+            pricePresale shouldBe BigDecimal("10")
+            priceNote.shouldBeNull()
+        }
+    }
+
+    @Test
+    fun `reads no entry from a description without one`() {
+        vernissageWith("<p>Standgebühr: 10 € pro Verkäufer/in. Kommt vorbei!</p>").run {
+            free shouldBe false
+            pricePresale.shouldBeNull()
+            priceNote.shouldBeNull()
+        }
+    }
+
+    @Test
+    fun `reads no free night from a concession beside an entry price, nor from free entry for one group`() {
+        vernissageWith("<p>Eintritt: 12 €, Kinder frei.</p>").run {
+            free shouldBe false
+            pricePresale.shouldBeNull()
+            priceNote.shouldBeNull()
+        }
+        vernissageWith("<p>Eintritt frei für Mitglieder.</p>").free shouldBe false
+        vernissageWith("<p>Am 17. Januar um 19 Uhr.</p><p>Der Eintritt ist frei!</p>").free shouldBe true
     }
 }

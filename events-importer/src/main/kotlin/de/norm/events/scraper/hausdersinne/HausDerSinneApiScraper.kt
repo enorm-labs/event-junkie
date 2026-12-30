@@ -3,6 +3,8 @@ package de.norm.events.scraper.hausdersinne
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
+import de.norm.events.scraper.PAY_WHAT_YOU_WANT
+import de.norm.events.scraper.SENTENCE_BREAK
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.TecPage
@@ -10,6 +12,7 @@ import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.detectFree
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.parsePriceValue
 import de.norm.events.scraper.parseTecPage
 import de.norm.events.scraper.performersBilledWith
 import de.norm.events.scraper.splitDjList
@@ -35,6 +38,9 @@ import tools.jackson.databind.JsonNode
  * Tuesday `Sentidos` night files both, because its milonga follows the class.
  * - **An entry with no category is a closure notice** (`Heute tanzt das Haus mal nicht – Neujahrspause!`).
  * - **A milonga bills its DJs in the title** (`mit den DJs Juliana (Neo) und …`); the bracket names the DJ's style.
+ * - **With no `cost`, the description's entry sentence decides** ([entrySentence]): `Der Eintritt zur Vernissage ist frei!` is free,
+ * and `Eintritt auf Spendenbasis` is the price note of a night that is not free (#3011). A stall fee for sellers names no `Eintritt`.
+ * No amount is stored from the text, but an amount in the sentence keeps a `Kinder frei` from reading as free entry.
  */
 class HausDerSinneApiScraper {
     private val logger = KotlinLogging.logger {}
@@ -64,6 +70,8 @@ class HausDerSinneApiScraper {
         val end = event.tecDateTime("end_date")?.takeIf { it.isAfter(start) }
         val prices = event.tecCostAmounts()
         val cost = event.tecText("cost")
+        val entry = if (cost == null && prices.isEmpty()) description?.let(::entrySentence) else null
+        val donation = entry?.takeIf(PAY_WHAT_YOU_WANT::containsMatchIn)?.removeSuffix(".")
 
         return ScrapedEvent(
             title = title,
@@ -78,12 +86,15 @@ class HausDerSinneApiScraper {
             sourceUrl = event.stringOrNull("url") ?: return null,
             sourceId = event.tecSourceId(EventSource.HAUS_DER_SINNE, slug),
             pricePresale = tecFromPrice(prices),
-            priceNote = cost?.takeIf { prices.size > 1 },
-            free = detectFree(pricePresale = prices.singleOrNull(), priceNote = cost),
+            priceNote = cost?.takeIf { prices.size > 1 } ?: donation,
+            free = detectFree(pricePresale = prices.singleOrNull() ?: parsePriceValue(entry), priceNote = cost ?: entry),
             soldOut = cleanedTitle.soldOut,
             artists = actsOf(title, eventType, description)
         )
     }
+
+    /** The first sentence of [description] that names the `Eintritt`. */
+    private fun entrySentence(description: String): String? = description.split(SENTENCE_BREAK).map(String::trim).firstOrNull(ENTRY::containsMatchIn)
 
     /** The first category that names a format, in [CATEGORY_TYPES] order: a reading before a concert before a dance night. */
     private fun typeOf(categories: List<String>): String? = CATEGORY_TYPES.entries.firstOrNull { (name, _) -> name in categories }?.value
@@ -176,6 +187,8 @@ class HausDerSinneApiScraper {
             }
 
     private companion object {
+        val ENTRY = Regex("""\bEintritt\b""", RegexOption.IGNORE_CASE)
+
         val PARTICIPATION_CATEGORIES = setOf("Workshop/Tanzunterricht", "Tango Práctica")
 
         val CATEGORY_TYPES =
