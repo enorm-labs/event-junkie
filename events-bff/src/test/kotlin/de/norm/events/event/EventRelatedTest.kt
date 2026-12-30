@@ -4,6 +4,7 @@ import de.norm.events.BaseControllerTest
 import de.norm.events.common.BERLIN
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
+import org.springframework.r2dbc.core.await
 import java.time.LocalDate
 
 /**
@@ -139,6 +140,32 @@ class EventRelatedTest : BaseControllerTest() {
             insertEvent(sameHeaven, "Jamsession", "same-title-elsewhere", today.plusDays(8))
 
             relatedSlugs().isEqualTo(listOf("same-title-elsewhere", "other-night"))
+        }
+
+    @Test
+    fun `suggests only an event that takes place, a relocated one included (#7683)`(): Unit =
+        runBlocking {
+            val lido = insertVenue("Lido", "lido")
+            insertEvent(lido, "Source", "source", today.plusDays(1))
+            // Every status, so a new one fails here until someone decides whether it takes place.
+            val takesPlace = setOf(EventStatus.SCHEDULED, EventStatus.RELOCATED)
+            EventStatus.entries.forEachIndexed { i, status ->
+                val slug = status.name.lowercase()
+                setStatus(insertEvent(lido, "Night $slug", slug, today.plusDays(i + 2L)), status)
+            }
+
+            relatedSlugs().isEqualTo(EventStatus.entries.filter { it in takesPlace }.map { it.name.lowercase() })
+        }
+
+    @Test
+    fun `answers a cancelled event with events that take place (#7683)`(): Unit =
+        runBlocking {
+            val lido = insertVenue("Lido", "lido")
+            setStatus(insertEvent(lido, "Source", "source", today.plusDays(1)), EventStatus.CANCELLED)
+            setStatus(insertEvent(lido, "Also Cancelled", "also-cancelled", today.plusDays(2)), EventStatus.CANCELLED)
+            insertEvent(lido, "Scheduled", "scheduled", today.plusDays(3))
+
+            relatedSlugs().isEqualTo(listOf("scheduled"))
         }
 
     @Test
@@ -320,6 +347,17 @@ class EventRelatedTest : BaseControllerTest() {
                 .expectStatus()
                 .isBadRequest
         }
+
+    private suspend fun setStatus(
+        id: Long,
+        status: EventStatus
+    ) {
+        databaseClient
+            .sql("UPDATE events.event SET status = :status WHERE id = :id")
+            .bind("status", status.name)
+            .bind("id", id)
+            .await()
+    }
 
     private fun relatedSlugs() =
         webTestClient
