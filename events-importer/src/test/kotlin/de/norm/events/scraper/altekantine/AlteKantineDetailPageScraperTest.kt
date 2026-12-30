@@ -141,6 +141,34 @@ class AlteKantineDetailPageScraperTest {
     }
 
     @Test
+    fun `reads a closing ticket-link paragraph as the ticket URL and drops it from the description`() {
+        fun eventWith(lastParagraph: String) =
+            scraper
+                .scrape(
+                    Jsoup.parse(
+                        """
+                        <h2 class="heading-1">Silvester in der Kulturbrauerei</h2>
+                        <div class="line-height-28"><p>Die spektakulärste Silvesterparty Berlins!</p>$lastParagraph</div>
+                        <ul class="list-style-6"><li><label>Wann:</label>31.12.</li><li><label>Was:</label>Party</li></ul>
+                        """.trimIndent()
+                    ),
+                    "https://alte-kantine.eu/?p=12702"
+                ).shouldNotBeNull()
+
+        // Verbatim from event 22252, the venue's misspelling included.
+        eventWith("""<p><a href="https://www.soda-berlin.de/events/silvester-in-der-kulturbrauerei-31-12-2026">TICKTES hier</a></p>""").run {
+            ticketUrl shouldBe "https://www.soda-berlin.de/events/silvester-in-der-kulturbrauerei-31-12-2026"
+            description shouldBe "Die spektakulärste Silvesterparty Berlins!"
+        }
+        // A link inside a sentence is text, and a link that names no ticket is no shop.
+        eventWith("""<p>Mehr <a href="https://example.de/info">hier</a>.</p>""").run {
+            ticketUrl.shouldBeNull()
+            description.shouldNotBeNull() shouldContain "Mehr hier."
+        }
+        eventWith("""<p><a href="https://example.de/fotos">Fotos</a></p>""").ticketUrl.shouldBeNull()
+    }
+
+    @Test
     fun `classifies a quiz from the title when the Was label is free text`() {
         val event = parse("altekantine-detail-quiz.html", "https://alte-kantine.eu/?p=12281").shouldNotBeNull()
 
