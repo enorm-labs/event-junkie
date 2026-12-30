@@ -1,0 +1,29 @@
+{
+    "venue": {
+        "name": "B-Flat",
+        "address": "Dircksenstr. 40",
+        "city": "Berlin",
+        "postalCode": "10178",
+        "district": "mitte",
+        "latitude": 52.523554,
+        "longitude": 13.406989,
+        "websiteUrl": "https://b-flat-berlin.de",
+        "instagramUrl": "https://www.instagram.com/bflatberlin/",
+        "facebookUrl": "https://www.facebook.com/BFlatBerlin",
+        "description": "A jazz club on Dircksenstraße by Alexanderplatz, opened by musicians in 1995 in a room built for its acoustics, with a concert most nights and a jam session every Wednesday.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Jazzclub in der Dircksenstraße am Alexanderplatz, 1995 von Musikern in einem auf die Akustik ausgelegten Raum eröffnet, mit einem Konzert an den meisten Abenden und einer Jamsession an jedem Mittwoch.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["live-venue"]
+    },
+    "sources": [
+        {
+            "name": "B-Flat",
+            "url": "https://b-flat-berlin.de/events",
+            "sourceType": "B_FLAT",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}

@@ -33,6 +33,7 @@ import de.norm.events.scraper.bergwerk.BERGWERK_LIMITATIONS
 import de.norm.events.scraper.berlinerensemble.BERLINER_ENSEMBLE_LIMITATIONS
 import de.norm.events.scraper.berlinerfestspiele.BERLINER_FESTSPIELE_LIMITATIONS
 import de.norm.events.scraper.berlinerkriminaltheater.BERLINER_KRIMINAL_THEATER_LIMITATIONS
+import de.norm.events.scraper.bflat.B_FLAT_LIMITATIONS
 import de.norm.events.scraper.bigfeeling.BIGFEELING_LIMITATIONS
 import de.norm.events.scraper.binuu.BINUU_LIMITATIONS
 import de.norm.events.scraper.bkatheater.BKA_THEATER_LIMITATIONS
@@ -281,6 +282,7 @@ object AcceptedLimitations {
             ASTRA_LIMITATIONS,
             AUSLAND_LIMITATIONS,
             BACKSTEINBOOT_LIMITATIONS,
+            B_FLAT_LIMITATIONS,
             BADEHAUS_LIMITATIONS,
             BAIZ_LIMITATIONS,
             BALLHAUS_BERLIN_LIMITATIONS,
