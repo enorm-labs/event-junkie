@@ -1,0 +1,21 @@
+{
+    "venue": {
+        "name": "Kitty Cheng Bar",
+        "address": "Torstraße 99",
+        "city": "Berlin",
+        "postalCode": "10119",
+        "district": "mitte",
+        "latitude": 52.530173,
+        "longitude": 13.404434,
+        "websiteUrl": "http://kittycheng.de/",
+        "instagramUrl": "https://www.instagram.com/kittychengbar/",
+        "description": "A late-night bar on Torstraße in Mitte since 2010, with hip-hop and R&B DJ nights on Fridays, guest DJs on Saturdays and an after-work party on Wednesdays.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Seit 2010 eine Nachtbar an der Torstraße in Mitte, mit Hip-Hop- und R&B-Nächten am Freitag, Gast-DJs am Samstag und einer After-Work-Party am Mittwoch.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar", "club"],
+        "programmeUrl": "https://www.instagram.com/kittychengbar/",
+        "reviewedAt": "2026-12-30T14:45:00Z"
+    },
+    "sources": []
+}
