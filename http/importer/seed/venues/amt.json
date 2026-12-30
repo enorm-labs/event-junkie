@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Technoclub in den S-Bahn-Bögen am Alexanderplatz, mit späten elektronischen Nächten rund um Techno und House.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "capacity": 1000
     },
     "sources": [
         {

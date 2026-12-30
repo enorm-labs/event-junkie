@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der ehemalige Flughafen ist Europas größtes Baudenkmal: Auf dem überdachten, 25 Hektar großen Vorfeld laufen Open-Air-Konzerte in Stadiongröße, im THF TOWER Talks.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["open-air", "arena"]
+        "venueTypes": ["open-air", "arena"],
+        "capacity": 3800
     },
     "sources": [
         {

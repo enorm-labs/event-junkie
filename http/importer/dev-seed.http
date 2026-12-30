@@ -763,7 +763,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Technoclub in den S-Bahn-Bögen am Alexanderplatz, mit späten elektronischen Nächten rund um Techno und House.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "capacity": 1000
 }
 
 > {%
@@ -859,6 +860,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Schöneberger Gemeindekirche von Franz Schwechten, dem Architekten der Kaiser-Wilhelm-Gedächtniskirche, 1894 geweiht, mit Gospelchören auf Tournee, Candlelight-Konzerten, Jazz und Tango im Kirchenschiff.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue"],
+    "capacity": 1200,
     "reviewedAt": "2026-12-14T12:00:00Z"
 }
 
@@ -2447,6 +2449,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine ehemalige Taxiwerkstatt am Schleusenufer, seit 2015 Biergarten mit alten Jahrmarktsfahrgeschäften und am Wochenende Club mit drei Tanzflächen, dazu donnerstags eine Dragshow und sonntags Livemusik.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air", "bar"],
+    "capacity": 1500,
     "programmeUrl": "https://ra.co/clubs/104289",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -5188,7 +5191,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der ehemalige Flughafen ist Europas größtes Baudenkmal: Auf dem überdachten, 25 Hektar großen Vorfeld laufen Open-Air-Konzerte in Stadiongröße, im THF TOWER Talks.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["open-air", "arena"]
+    "venueTypes": ["open-air", "arena"],
+    "capacity": 3800
 }
 
 > {%
@@ -6737,6 +6741,7 @@ Content-Type: application/json
     "descriptionAlt": "Im ehemaligen Busdepot aus den 1920er Jahren auf dem Gelände der Arena Berlin an der Spree liegen mehrere Hallen unter Glasdächern für elektronische Clubnächte, Konzerte, Festivals und Kunstausstellungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "live-venue", "gallery"],
+    "capacity": 1500,
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -6768,7 +6773,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein großer Latin-Tanzclub in Schöneberg über mehrere Etagen, jede Woche mit denselben Residentnächten — Salsa, Merengue und Bachata neben Reggaeton, Hip-Hop und Charts — dazu Tanzkurse vor der Party.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "capacity": 1600
 }
 
 > {%
@@ -8442,7 +8448,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Dachgarten über den Neukölln Arcaden: Bar, Bühne und Club mit einem Programm an jedem Abend.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["open-air", "club", "bar"]
+    "venueTypes": ["open-air", "club", "bar"],
+    "capacity": 1000
 }
 
 > {%
@@ -12361,6 +12368,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit November 2021 läuft in dem Backsteinbau am Wiesenweg, wo früher Kosmonaut und Polygon feierten, ein Club für Techno und House mit zwei Floors drinnen und dem Open-Air-Garten OXI Garten.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air"],
+    "capacity": 1200,
     "programmeUrl": "https://ra.co/clubs/184646",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -14515,6 +14523,7 @@ Content-Type: application/json
     "descriptionAlt": "Techno-Club, 2021 vom früheren Team der Griessmühle in der alten Bärenquell-Brauerei eröffnet, mit zwei Hallen-Floors, einem sommerlichen Außen-Floor und einer eigens gebauten Kirsch-Audio-Anlage.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air"],
+    "capacity": 1000,
     "programmeUrl": "https://ra.co/clubs/185172",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -14672,7 +14681,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Sandstrand von SAGE Berlin am Kreuzberger Spreeufer, mit Liegestühlen, Bar und einem überdachten Pavillon, der Partys, Open Airs und Livemusik das ganze Jahr über möglich macht.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["open-air"]
+    "venueTypes": ["open-air"],
+    "capacity": 1500
 }
 
 > {%

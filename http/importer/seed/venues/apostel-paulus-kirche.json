@@ -13,6 +13,7 @@
         "descriptionAlt": "Die Schöneberger Gemeindekirche von Franz Schwechten, dem Architekten der Kaiser-Wilhelm-Gedächtniskirche, 1894 geweiht, mit Gospelchören auf Tournee, Candlelight-Konzerten, Jazz und Tango im Kirchenschiff.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["live-venue"],
+        "capacity": 1200,
         "reviewedAt": "2026-12-14T12:00:00Z"
     },
     "sources": [

@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der Sandstrand von SAGE Berlin am Kreuzberger Spreeufer, mit Liegestühlen, Bar und einem überdachten Pavillon, der Partys, Open Airs und Livemusik das ganze Jahr über möglich macht.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["open-air"]
+        "venueTypes": ["open-air"],
+        "capacity": 1500
     },
     "sources": []
 }

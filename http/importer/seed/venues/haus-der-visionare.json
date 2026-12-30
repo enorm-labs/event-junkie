@@ -12,6 +12,7 @@
         "descriptionAlt": "Im ehemaligen Busdepot aus den 1920er Jahren auf dem Gelände der Arena Berlin an der Spree liegen mehrere Hallen unter Glasdächern für elektronische Clubnächte, Konzerte, Festivals und Kunstausstellungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "live-venue", "gallery"],
+        "capacity": 1500,
         "reviewedAt": "2026-10-07T09:58:32Z"
     },
     "sources": []
