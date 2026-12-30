@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   266 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     4 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   160 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   161 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -924,6 +924,7 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Taborkirche                       | https://www.taborkirche.de                                       | Concert Hall | Our URL is a Leipzig parish; no Berlin site found                                                                                                          | New site                   |
 | West Germany                      | —                                                                | Club         | No own site; RA only                                                                                                                                       | Site change / manual entry |
 | Torte Bar                         | https://www.torte-bar.de/                                        | Bar          | No programme on its site; the Instagram pass reads it (ADR-048)                                                                                            | Site change / manual entry |
+| August Fengler                    | https://www.augustfengler.de/                                    | Bar          | Jimdo; the monthly DJ programme is a flyer image only; the Instagram pass reads it (ADR-048)                                                               | Site change / manual entry |
 | Ipse                              | —                                                                | Open Air     | Back as IPSE.UFER; no own site, RA only                                                                                                                    | Site change / manual entry |
 | Musikbrauerei                     | https://musikbrauerei.com/events/                                | Concert Hall | Hand-edited Kadence page; 17 past entries, 1 upcoming                                                                                                      | More events / re-check     |
 | P61 Gallery                       | https://www.p61gallery.com/programm                              | Other        | Digital-art museum; programme is exhibitions                                                                                                               | Scope decision             |
