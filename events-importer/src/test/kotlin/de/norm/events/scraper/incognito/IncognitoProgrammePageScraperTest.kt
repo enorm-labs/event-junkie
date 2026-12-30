@@ -69,6 +69,18 @@ class IncognitoProgrammePageScraperTest {
     }
 
     @Test
+    fun `a chanson evening is a concert, and its accompanist is support`() {
+        val event =
+            scrapeJson(
+                """[{"id":"termin-22249","title":"BONSOIR LA MUSIQUE!","date":"2027-02-19","category":"shows",""" +
+                    """"format":"Chansonabend","artist":"Frank Brunet · Andreas Peschel am Klavier"}]"""
+            ).single()
+        event.eventType shouldBe "CONCERT"
+        event.artists.map { it.name to it.role } shouldContainExactly
+            listOf("Frank Brunet" to ArtistRole.HEADLINER, "Andreas Peschel" to ArtistRole.SUPPORT)
+    }
+
+    @Test
     fun `maps the format label to a type`() {
         byId("new-years-comedy").eventType shouldBe "COMEDY"
         byId("experience-05").eventType shouldBe "CONCERT"

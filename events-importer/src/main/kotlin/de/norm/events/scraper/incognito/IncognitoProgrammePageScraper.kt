@@ -101,13 +101,25 @@ class IncognitoProgrammePageScraper {
         mapEventType(format, FORMAT_TYPES)?.let(EventType::valueOf)
             ?: EventType.PARTY.takeIf { category == KARAOKE }
 
-    /** The names in [artist], or none where the field is prose: a name has no lowercase word. */
+    /**
+     * The names in [artist], or none where the field is prose: a name has no lowercase word. An accompanist's
+     * instrument is cut and the name billed as support: `Frank Brunet · Andreas Peschel am Klavier` (event 22249).
+     */
     private fun actsOf(artist: String?): List<ScrapedArtist> {
         val names = artist?.split(NAME_SEPARATOR)?.map { it.trim() }?.filter { it.isNotEmpty() } ?: return emptyList()
-        if (names.any { name -> name.split(WHITESPACE).any { it.firstOrNull()?.isLowerCase() == true } || isNonArtistName(name) }) return emptyList()
-        return names.map { name ->
-            DJ_PREFIX.find(name)?.let { ScrapedArtist(name = name.substring(it.range.last + 1), role = ArtistRole.DJ) }
-                ?: ScrapedArtist(name = name, role = ArtistRole.HEADLINER)
+        val acts = names.map { name -> ACCOMPANIST.find(name)?.let { name.substring(0, it.range.first) to true } ?: (name to false) }
+        if (acts.any { (name, _) -> name.split(WHITESPACE).any { it.firstOrNull()?.isLowerCase() == true } || isNonArtistName(name) }) return emptyList()
+        return acts.map { (name, accompanist) ->
+            when {
+                accompanist -> {
+                    ScrapedArtist(name = name, role = ArtistRole.SUPPORT)
+                }
+
+                else -> {
+                    DJ_PREFIX.find(name)?.let { ScrapedArtist(name = name.substring(it.range.last + 1), role = ArtistRole.DJ) }
+                        ?: ScrapedArtist(name = name, role = ArtistRole.HEADLINER)
+                }
+            }
         }
     }
 
@@ -115,13 +127,17 @@ class IncognitoProgrammePageScraper {
         private const val EVENTS_DATA = "script#incog-events"
         private const val CALENDAR_SCRIPT = "script[src*=calendar-app.js]"
         private const val KARAOKE = "karaoke"
-        private val NAME_SEPARATOR = Regex("""\s*(?:,|&|\bund\b)\s*""")
+        private val NAME_SEPARATOR = Regex("""\s*(?:,|&|·|\bund\b)\s*""")
+
+        /** An instrument after an accompanist's name: `am Klavier`, `an der Gitarre`. */
+        private val ACCOMPANIST = Regex("""\s+(?:am|an\s+der|an\s+den)\s+\p{L}+$""")
         private val DJ_PREFIX = Regex("""^DJ\s+""")
 
         /** The `format` labels the base table lacks. A drag revue, a solo show and a premiere are [EventType.SHOW] by default. */
         private val FORMAT_TYPES =
             mapOf(
                 "chanson" to EventType.CONCERT.name,
+                "chansonabend" to EventType.CONCERT.name,
                 "eurovision" to EventType.SCREENING.name,
                 "karaoke" to EventType.PARTY.name,
                 "fetisch-karaoke" to EventType.PARTY.name,
