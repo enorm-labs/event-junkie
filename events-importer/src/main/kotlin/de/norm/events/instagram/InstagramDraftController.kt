@@ -3,6 +3,7 @@ package de.norm.events.instagram
 import de.norm.events.common.PageResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
@@ -117,6 +118,11 @@ data class InstagramDraftResponse(
     val title: String?,
     @Schema(description = "Each act as the caption or the flyer text writes it")
     val acts: List<String>,
+    @ArraySchema(
+        arraySchema = Schema(description = "The floor each act plays, in the order of `acts`. Null for an act the post gives no floor"),
+        schema = Schema(types = ["string", "null"])
+    )
+    val actStages: List<String?>,
     val pricePresale: BigDecimal?,
     val priceBoxOffice: BigDecimal?,
     @Schema(description = "The passage of the caption or the flyer text that gives the day")
@@ -144,6 +150,7 @@ data class InstagramDraftResponse(
                 doorsTime = row.doorsTime,
                 title = row.title,
                 acts = row.acts,
+                actStages = row.actStages,
                 pricePresale = row.pricePresale,
                 priceBoxOffice = row.priceBoxOffice,
                 evidence = row.evidence,

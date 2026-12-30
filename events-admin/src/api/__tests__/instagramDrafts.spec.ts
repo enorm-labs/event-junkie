@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { type AdminEvent, emptyNewEventForm } from '@/api/events'
 import {
+  actsByFloor,
   applyChanges,
   approveDraft,
   draftChanges,
@@ -57,6 +58,7 @@ function draft(overrides: Partial<InstagramDraft> = {}): InstagramDraft {
     doorsTime: '22:00:00',
     title: 'XTRUDE',
     acts: ['space.trax'],
+    actStages: [null],
     pricePresale: 15,
     priceBoxOffice: null,
     evidence: 'next Saturday, October 17th',
@@ -79,6 +81,23 @@ describe('groupByNight', () => {
 
     expect(nights.map((n) => n.drafts.map((d) => d.id))).toEqual([[1, 2], [3], [4]])
     expect(nights[2]!.venueName).toBe('Prisma')
+  })
+})
+
+describe('actsByFloor', () => {
+  it('groups the acts by floor, in the order the post names them', () => {
+    const acts = ['Beka', 'Marty McFly', 'Oaky', 'Danny D.']
+
+    expect(actsByFloor({ acts, actStages: ['Barfloor', 'Keller', 'Barfloor', null] })).toBe(
+      'Barfloor: Beka, Oaky · Keller: Marty McFly · Danny D.',
+    )
+  })
+
+  it('lists the acts alone when no floor is known, or the importer sends none', () => {
+    const acts = ['Beka', 'Oaky']
+
+    expect(actsByFloor({ acts, actStages: [null, null] })).toBe('Beka, Oaky')
+    expect(actsByFloor({ acts } as InstagramDraft)).toBe('Beka, Oaky')
   })
 })
 

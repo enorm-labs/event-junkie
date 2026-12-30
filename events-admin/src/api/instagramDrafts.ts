@@ -162,6 +162,21 @@ export function groupByNight(drafts: readonly InstagramDraft[]): DraftNight[] {
   return [...nights.values()]
 }
 
+/**
+ * The acts of [draft] as one line, grouped by floor: "Barfloor: Beka, Oaky · Keller: Marty McFly".
+ * An act with no floor stands without a label. An importer from before the floors sends no `actStages`.
+ */
+export function actsByFloor(draft: Pick<InstagramDraft, 'acts' | 'actStages'>): string {
+  const floors = new Map<string | null, string[]>()
+  for (const [index, act] of draft.acts.entries()) {
+    const floor = draft.actStages?.[index] ?? null
+    floors.set(floor, [...(floors.get(floor) ?? []), act])
+  }
+  return [...floors]
+    .map(([floor, acts]) => (floor ? `${floor}: ${acts.join(', ')}` : acts.join(', ')))
+    .join(' · ')
+}
+
 /** The New event form, filled from [draft]. The source URL is the post, so the event page links it. */
 export function formFromDraft(draft: InstagramDraft, empty: NewEventForm): NewEventForm {
   const price = (value: number | null) => (value == null ? '' : value.toFixed(2))

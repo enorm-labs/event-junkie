@@ -11,7 +11,13 @@ import {
   type NewEventForm,
   toCreateRequest,
 } from '@/api/events'
-import { approveDraft, fetchDraft, formFromDraft, type InstagramDraft } from '@/api/instagramDrafts'
+import {
+  actsByFloor,
+  approveDraft,
+  fetchDraft,
+  formFromDraft,
+  type InstagramDraft,
+} from '@/api/instagramDrafts'
 import { suggestedGenre } from '@/api/genreSuggestion'
 import { type AdminVenue, fetchAllVenues } from '@/api/venues'
 import { Button } from '@/components/ui/button'
@@ -219,7 +225,7 @@ async function save(addAnother: boolean) {
     </h2>
     <p>
       Acts the post names:
-      <template v-if="draft.acts.length">{{ draft.acts.join(', ') }}</template>
+      <template v-if="draft.acts.length">{{ actsByFloor(draft) }}</template>
       <span v-else class="text-muted-foreground italic">none</span>. Add them in the event editor
       after saving. Saving approves this night.
     </p>

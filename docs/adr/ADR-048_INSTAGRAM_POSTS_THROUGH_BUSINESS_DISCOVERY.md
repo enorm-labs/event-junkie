@@ -69,8 +69,8 @@ The rules:
    "Event Junkie Importer" calls Business Discovery. Instagram Login has no Business Discovery.
 2. **Only business and creator accounts.** A venue with a personal account stays with entry by hand.
 3. **The importer reads `id`, `caption`, `permalink`, `timestamp` and `media_type`.** It never reads `media_url`. No image goes to the model.
-4. **The model drafts facts.** These are date, start time, title, acts and price. The year comes from the post's date. A post can announce more than one
-   event. The calls follow ADR-041: Spring AI, Haiku, a cap per run, and the monthly limit.
+4. **The model drafts facts.** These are date, start time, title, acts with their floors, and price. The year comes from the post's date. A post can
+   announce more than one event. The calls follow ADR-041: Spring AI, Haiku, a cap per run, and the monthly limit.
 5. **A person approves each draft** in `events-admin`. An approved draft becomes an event through the New event form. A rejected draft creates nothing.
 6. **The caption stays only while its draft waits.** Approval or rejection deletes it. A draft that waits for more than 14 days is deleted with its caption.
 7. **No caption and no image reaches the public site.** The event shows the approved facts only.

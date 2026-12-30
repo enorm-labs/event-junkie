@@ -100,6 +100,8 @@ event at the venue on that date (paged, Step 1). Give each night one verdict, nu
 
 - **Acts come from the caption or the flyer text, never from the draft's `acts` alone.** The model reads a handle as a name and a floor (`Keller`) as an
   act. When two posts list one night, the newer post wins.
+- **The floor of an act is in the draft's `actStages`**, in the order of `acts`. Check it against the caption or the flyer text too, and show it on the line:
+  `Beka (Holzfloor)`. Write it as the venue's stored events spell it: a post's `BARFLOOR` is `Barfloor`. An act with no floor in the post gets none.
 - **An act whose name ends in an RA tag** (`Two Dots (FR)`, `EMA (1)`) shows the choice of Step 8 on its line: `Two Dots (new, tag dropped)`,
   `Lobo (artist <id>, same act)` or `Amo (IT) (new, tag kept: another Amo)`.
 - **Leave a start time empty when no post names one.** A guessed time on the public site is worse than none.
@@ -166,8 +168,8 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   act keeps the tag, because the tag keeps the two apart: `Amo (IT)` stays beside `Amo`. Step 4 shows the choice before the operator names the number.
   Then write the `POST $API/events` body to `temp/create-<venue-slug>-<date>.json`: `venueId`, `sourceId`
   `manual:<venue-slug>:<date>-<title-slug>`, the `permalink` as `sourceUrl`, and the acts as `artists` (`DJ` at a party, `HEADLINER` at a concert
-  or a comedy night, `LIVE` for a live set at a party). Send `"priceCurrency": "EUR"` or leave the key out: `null` is a 400 "Field
-  'priceCurrency' must not be null." Run `scripts/admin-write.py event-create <file> --env <env>`. It checks the venue and every artist id, and
+  or a comedy night, `LIVE` for a live set at a party), each with its floor from Step 4 as `stage`.
+  Send `"priceCurrency": "EUR"` or leave the key out: `null` is a 400 "Field 'priceCurrency' must not be null." Run `scripts/admin-write.py event-create <file> --env <env>`. It checks the venue and every artist id, and
   lists the venue's events that date, every page. A `LIKELY DUPLICATE` line is a row the post may already be: compare it, and skip the `CREATE`
   when it is the same night. Otherwise `--apply`, with `--allow-duplicate` when the marked row is another night. Approve the draft with the
   `id` it prints.

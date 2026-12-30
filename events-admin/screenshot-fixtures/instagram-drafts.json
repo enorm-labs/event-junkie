@@ -17,6 +17,9 @@
       "acts": [
         "Daniel de Boer"
       ],
+      "actStages": [
+        null
+      ],
       "pricePresale": null,
       "priceBoxOffice": null,
       "evidence": "Sunday Oct 11",
@@ -46,6 +49,13 @@
         "Giulia Gutterer",
         "Sesto Senso"
       ],
+      "actStages": [
+        "SUMME",
+        "SUMME",
+        "SUMME",
+        "SUMME",
+        "SUMME"
+      ],
       "pricePresale": null,
       "priceBoxOffice": null,
       "evidence": "FR 16 Oct",
@@ -69,6 +79,7 @@
       "doorsTime": null,
       "title": "selfcontrolbln",
       "acts": [],
+      "actStages": [],
       "pricePresale": null,
       "priceBoxOffice": null,
       "evidence": "selfcontrolbln on the SUMME floor on Friday",
@@ -97,6 +108,13 @@
         "Phil Berg",
         "Elli Acula",
         "Angel D'lite"
+      ],
+      "actStages": [
+        null,
+        null,
+        null,
+        null,
+        null
       ],
       "pricePresale": null,
       "priceBoxOffice": 25,
