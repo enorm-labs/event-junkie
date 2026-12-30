@@ -42,6 +42,19 @@ GET https://event-junkie.de/api/events?promoter=<slug>&size=100      # its event
 
 Checked: 2026-12-26
 
+## The Pyonen
+
+- The Pyonen are a Berlin artist collective. They organise the Nation of Gondwana, a yearly open-air festival for electronic music.
+- The festival started in 1995. Since 1999 it takes place near Grünefeld in Brandenburg, on a weekend in July.
+- The festival's site gives 15 to 18 July 2027 as the next dates.
+- The same site lists three bars: Tante Lisbeth, Zur Fetten Ecke and Dorf. It hosts the pages of the first two.
+- The operator says that the three bars belong to the Pyonen. The site does not state who runs them.
+- Dorf was Zum Böhmischen Dorf until 2026. It is in the Reuterkiez, not in the Richardkiez, where the historic Böhmisches Dorf is.
+- The operator says that Bar 23 also belonged to the group, and that it is closed.
+
+Sources: [Wikipedia, Nation of Gondwana](https://de.wikipedia.org/wiki/Nation_of_Gondwana) · [pyonen.de](https://www.pyonen.de/) · [pyonen.de, 30th edition](https://pyonen.de/nog2024/dreissigste-edition/) · the operator, 2026-12-31
+Checked: 2026-12-31
+
 ## The rules for a post
 
 - Name the act and the venue first. Name a promoter only when the venue's page names it.
