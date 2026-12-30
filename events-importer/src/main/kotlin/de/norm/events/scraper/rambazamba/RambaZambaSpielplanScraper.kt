@@ -18,8 +18,9 @@ import java.time.Clock
 /**
  * Pure HTML parser for the RambaZamba Spielplan (`/de/spielplan`), one Kirby page under month
  * headings. A row is the `div` around a `Calendar:eventLinks` link, with `Di 22.12. 19:30` and no
- * year. The year comes from the weekday: the page slug carries one too, but mistyped (`-06-02-5027`)
- * or left out (`drag-it-up`). The title prints one `span` per letter and an `&nbsp` between words.
+ * year. The year comes from the weekday: the page slug carries a date too, but with a mistyped year
+ * (`-06-02-5027`), with none (`-06-03`, even `laengsten10-03`), or not at all (`drag-it-up`).
+ * The title prints one `span` per letter and an `&nbsp` between words.
  * A label can follow it after a `<br>`: `→ Premiere`, `→ Theatertag`, `→ Karaoke für alle`.
  */
 class RambaZambaSpielplanScraper(
@@ -82,7 +83,7 @@ class RambaZambaSpielplanScraper(
         private val PARTY = Regex("""\bkaraoke\b|\bparty\b""", RegexOption.IGNORE_CASE)
         private val DAY_MONTH = Regex("""^(\d{1,2})\.(\d{1,2})\.$""")
         private val IMAGE_URL = Regex(""""url"\s*:\s*"([^"]+)"""")
-        private val TRAILING_DATE = Regex("""-\d{1,2}-\d{1,2}-\d{4}$""")
+        private val TRAILING_DATE = Regex("""-?\d{1,2}-\d{1,2}(-\d{4})?$""")
 
         private fun plainText(element: Element): String? =
             element
@@ -91,7 +92,10 @@ class RambaZambaSpielplanScraper(
                 .collapseWhitespace()
                 .blankToNull()
 
-        /** `kasimir-und-karoline` from `/de/spielplan/kasimir-und-karoline-16-01-2027`: every performance of a production shares its text. */
+        /**
+         * `kasimir-und-karoline` from `/de/spielplan/kasimir-und-karoline-16-01-2027`, `…-16-01` or `…16-01`: every performance
+         * of a production shares its text, so the importer fetches one page per key.
+         */
         fun productionSlug(page: String): String = page.trimEnd('/').substringAfterLast('/').replace(TRAILING_DATE, "")
     }
 }

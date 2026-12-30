@@ -67,4 +67,19 @@ class RambaZambaSpielplanScraperTest {
         drag.startTime shouldBe LocalTime.of(22, 0)
         drag.sourceId shouldBe "rambazamba:drag-it-up-2027-01-23-2200"
     }
+
+    @Test
+    fun `keys a production by its slug, whatever date shape the performance page carries`() {
+        listOf("xyz", "xyz-06-03", "xyz-06-03-2026", "xyz-06-02-5027", "xyz10-03").forEach {
+            RambaZambaSpielplanScraper.productionSlug("https://www.rambazamba-theater.de/de/spielplan/$it/") shouldBe "xyz"
+        }
+        RambaZambaSpielplanScraper.productionSlug("https://x/de/spielplan/laengsten10-03") shouldBe "laengsten"
+    }
+
+    @Test
+    fun `keeps a slug without a trailing day and month whole`() {
+        RambaZambaSpielplanScraper.productionSlug("https://x/de/spielplan/drag-it-up") shouldBe "drag-it-up"
+        RambaZambaSpielplanScraper.productionSlug("https://x/de/spielplan/4bdc692f4e-1713358569") shouldBe "4bdc692f4e-1713358569"
+        RambaZambaSpielplanScraper.productionSlug("https://x/de/spielplan/richard-iii-28-01-2027") shouldBe "richard-iii"
+    }
 }
