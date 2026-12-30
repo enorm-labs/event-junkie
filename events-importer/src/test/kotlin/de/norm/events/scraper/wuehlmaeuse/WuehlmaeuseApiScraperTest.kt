@@ -82,6 +82,36 @@ class WuehlmaeuseApiScraperTest {
     }
 
     @Test
+    fun `strips the punctuation after a cancel marker, not a name's own (#7738)`() {
+        fun parsed(
+            act: String,
+            programme: String
+        ) = scraper
+            .toEvents(
+                scraper
+                    .scrapePage(
+                        """[{"name": "$act &#8211; Reihe 1-10<br />$programme<br />Berlin Die Wühlmäuse<br />Dienstag, 09.03.2027 um 20:00 Uhr<br />",""" +
+                            """"permalink": "https://wuehlmaeuse.de/veranstaltung/show/ticket/1", "prices": {"price": "2500"}}]"""
+                    ).tickets
+            ).single()
+
+        assertSoftly {
+            parsed("Lilo Wanders", "Ein Abend mit Lilo Wanders &#8211; Abgesagt!").let {
+                it.subtitle shouldBe "Ein Abend mit Lilo Wanders"
+                it.status shouldBe "CANCELLED"
+            }
+            parsed("Lilo Wanders &#8211; KANN LEIDER NICHT STATTFINDEN!", "Ein Abend mit Lilo Wanders").let {
+                it.title shouldBe "Lilo Wanders"
+                it.status shouldBe "CANCELLED"
+            }
+            parsed("Lilo Wanders", "Der Wille war da &#8211; nur ich nicht! &#8211; abgesagt.").let {
+                it.subtitle shouldBe "Der Wille war da – nur ich nicht!"
+                it.status shouldBe "CANCELLED"
+            }
+        }
+    }
+
+    @Test
     fun `bills a series' host and no act for a singalong`() {
         picked.first { it.title.startsWith("Lach-Stoff") }.artists.map { it.name } shouldContainExactly listOf("Tan Caglar")
         picked.first { it.title == "Rudelsingen 2027" }.artists.shouldBeEmpty()

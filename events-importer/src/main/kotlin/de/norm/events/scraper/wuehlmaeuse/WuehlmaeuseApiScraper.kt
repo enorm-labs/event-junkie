@@ -255,6 +255,6 @@ class WuehlmaeuseApiScraper {
                 """(?:(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+)?\d{4}""",
                 RegexOption.IGNORE_CASE
             )
-        val CANCELLED_TAIL = Regex("""\s*[-–]\s*(?:ersatzlos\s+)?(?:kann leider nicht stattfinden|abgesagt)\b""", RegexOption.IGNORE_CASE)
+        val CANCELLED_TAIL = Regex("""\s*[-–]\s*(?:ersatzlos\s+)?(?:kann leider nicht stattfinden|abgesagt)\b[!.]*""", RegexOption.IGNORE_CASE)
     }
 }
