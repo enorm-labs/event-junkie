@@ -13199,6 +13199,37 @@ Content-Type: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Pik As — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Pik As venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Pik As",
+    "address": "Torstraße 114",
+    "city": "Berlin",
+    "postalCode": "10119",
+    "district": "mitte",
+    "latitude": 52.529557,
+    "longitude": 13.402650,
+    "instagramUrl": "https://www.instagram.com/pik_as_berlin_official/",
+    "description": "A traditional corner pub on Torstraße in Mitte with draught Engelhardt Pils, Mexikaner shots and 80s and 90s hits, and dancing at the weekend.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Klassische Kiezkneipe an der Torstraße in Mitte mit Engelhardt Pils vom Fass, Mexikaner und Hits der 80er und 90er, am Wochenende wird getanzt.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"],
+    "reviewedAt": "2026-12-30T22:42:00Z"
+}
+
+> {%
+    client.test("Pik As venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Pirates Berlin
 # ————————————————————————————————————————————————————————————
 

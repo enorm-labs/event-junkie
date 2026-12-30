@@ -1,0 +1,19 @@
+{
+    "venue": {
+        "name": "Pik As",
+        "address": "Torstraße 114",
+        "city": "Berlin",
+        "postalCode": "10119",
+        "district": "mitte",
+        "latitude": 52.529557,
+        "longitude": 13.402650,
+        "instagramUrl": "https://www.instagram.com/pik_as_berlin_official/",
+        "description": "A traditional corner pub on Torstraße in Mitte with draught Engelhardt Pils, Mexikaner shots and 80s and 90s hits, and dancing at the weekend.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Klassische Kiezkneipe an der Torstraße in Mitte mit Engelhardt Pils vom Fass, Mexikaner und Hits der 80er und 90er, am Wochenende wird getanzt.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["bar"],
+        "reviewedAt": "2026-12-30T22:42:00Z"
+    },
+    "sources": []
+}
