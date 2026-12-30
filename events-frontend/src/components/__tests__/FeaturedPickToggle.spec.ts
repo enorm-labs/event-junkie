@@ -64,6 +64,7 @@ describe('FeaturedPickToggle', () => {
 
     await button(view).trigger('click')
     await flushPromises()
+    expect(account.prepareCsrf).toHaveBeenCalledBefore(account.addFeaturedPick)
     expect(account.addFeaturedPick).toHaveBeenCalledExactlyOnceWith('tonight')
     expect(view.emitted('update:featured')).toEqual([[true]])
     expect(button(view).attributes('aria-pressed')).toBe('true')

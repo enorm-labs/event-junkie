@@ -10,7 +10,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Sparkles } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { addFeaturedPick, fetchFeaturedPick, removeFeaturedPick } from '@/api/account'
+import { addFeaturedPick, fetchFeaturedPick, prepareCsrf, removeFeaturedPick } from '@/api/account'
 import { ApiError } from '@/api/client'
 import { useSession } from '@/composables/useSession'
 
@@ -57,6 +57,7 @@ async function press() {
   // A read still on its way may predate this write.
   const write = ++latestRead
   try {
+    await prepareCsrf()
     await (next ? addFeaturedPick(slug) : removeFeaturedPick(slug))
     if (write === latestRead) stored.value = next
   } catch (e) {
