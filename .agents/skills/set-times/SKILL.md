@@ -55,7 +55,8 @@ scripts/timetable-ocr.sh <image> | scripts/timetable-parse.py    # an image, rea
 scripts/timetable-parse.py < temp/<event>.txt                     # a text file, or a pasted running order saved as one
 ```
 
-The JSON holds `floors` (each with its `slots`: `acts`, `start`, `end`, `allNight`, and the `line` as read), `warnings` and `unparsed`. The parser
+The JSON holds `floors` (each with its `slots`: `acts`, `start`, `end`, `allNight`, `day`, and the `line` as read), `warnings` and `unparsed`. `day` is
+the day heading above the slot as printed (`fri 01.01.`), or `null`. It is not the API's `day`, which Step 4 counts. The parser
 folds Cyrillic look-alikes to Latin, splits the joins below (and `B28` / `828`, OCR's `B2B`), and fixes nothing it is unsure of. **Every warning is a
 question for the operator.** OCR reads a flyer's `7` as a `1`: a slot that does not follow the one before it on its floor, or runs far longer than
 the others there, is warned about with the reading that would fit. A line in `unparsed` that looks like a slot is a row the parser could not read.
@@ -72,7 +73,7 @@ Write the transcription down before anything else, as printed:
 Also note the event's title, date and venue as the flyer prints them. Then read each row by these rules:
 
 - **Hours alone are full hours**: `23 - 02` is 23:00 to 02:00. A dot or `h` is a separator: `23.30`, `23h30`.
-- **`END`, `ENDE`, `CLOSING`, `OPEN END`, `TIL LATE`**, or no end: the set has no end (`null`).
+- **`END`, `ENDE`, `CLOSING`, `OPEN END`, `TIL LATE`**, an hour with a plus (`10+`), or no end: the set has no end (`null`).
 - **`ALL NIGHT`, `ALL NIGHT LONG`, `ANL`**: the set starts with the event (its doors, else its start time) and has no end.
 - **`b2b`, `&`, `x`, `vs`, `+`** join acts in one slot. Each act gets the same times. Step 3 decides whether the slot is one artist row or several.
 - **`(live)`, `LIVE`** makes the role `LIVE`; every other act on a club timetable is `DJ`. Keep a concert's `HEADLINER` / `SUPPORT` as stored.
@@ -94,8 +95,7 @@ Do Step 2 first: the venue gives the handle. Then:
     jq '.business_discovery.media.data[] | select(.permalink | contains("<shortcode>"))' <scratchpad>/posts.json
     ```
 
-3. Save the `caption` as a text file and run it through `scripts/timetable-parse.py`. Read `unparsed` for the rest: the parser does not know the German `ENDE`,
-   nor a floor heading without a colon.
+3. Save the `caption` as a text file and run it through `scripts/timetable-parse.py`.
 4. Download the images into the scratchpad in the same session, because the links expire: each `children.data[].media_url` of a carousel, `media_url` of a
    single image, `thumbnail_url` of a reel. Read each one with the Read tool. Do not use `timetable-ocr.sh` here: it misreads superscript minutes (`00³⁰`)
    and merges two floors printed side by side.
