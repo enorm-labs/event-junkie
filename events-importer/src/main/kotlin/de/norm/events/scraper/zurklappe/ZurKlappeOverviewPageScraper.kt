@@ -5,6 +5,7 @@ import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.SCRAPER_JSON
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.endOn
 import de.norm.events.scraper.flightStringOrNull
 import de.norm.events.scraper.jsonArrayAt
@@ -16,6 +17,7 @@ import de.norm.events.scraper.stringOrNull
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import tools.jackson.databind.JsonNode
+import java.time.Instant
 
 private const val EVENTS_KEY = "events"
 
@@ -73,9 +75,20 @@ class ZurKlappeOverviewPageScraper {
             sourceUrl = resolveUrl(baseUrl, "/events/$slug"),
             sourceId = "${EventSource.ZUR_KLAPPE.sourceIdPrefix}$slug",
             ticketUrl = raLink(node),
-            artists = node.path("djs").mapNotNull { dj -> dj.stringOrNull("name")?.let { ScrapedArtist(it) } }
+            artists = node.path("djs").mapNotNull(::toArtist)
         )
     }
+
+    /** One slot of the running order. A `b2b` slot stays whole here, and the import boundary splits it with its times. */
+    private fun toArtist(dj: JsonNode): ScrapedArtist? =
+        dj.stringOrNull("name")?.let { name ->
+            ScrapedArtist(name = name, setStart = instantOrNull(dj, "startsAt"), setEnd = instantOrNull(dj, "endsAt"))
+        }
+
+    private fun instantOrNull(
+        node: JsonNode,
+        field: String
+    ): Instant? = node.flightStringOrNull(field)?.let { dateOrNull { Instant.parse(it) } }
 
     /**
      * The first RA event URL of the night's `links`, each a URL or an object holding one under `url`, else the older
