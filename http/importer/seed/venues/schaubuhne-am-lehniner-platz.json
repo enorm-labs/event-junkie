@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Thomas Ostermeiers Ensembletheater im Bau von Erich Mendelsohn aus den 1920er Jahren am Kurfürstendamm, dessen drei Säle sich zu einem Raum öffnen lassen. Es spielt neue Stücke und Klassiker, viele mit englischen Übertiteln, und lädt zu Gesprächen über Politik und neue Bücher.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "capacity": 1030
     },
     "sources": [
         {

@@ -13,6 +13,7 @@
         "descriptionAlt": "Die Sporthalle von Bernau und Heimspielstätte der Basketballer von LOK Bernau. Zwischen den Spielen gibt es Konzerte, Partys, Comedy und Familienshows auf Eis, gebucht über die Agentur BigFeeling.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["arena"],
+        "capacity": 2000,
         "reviewedAt": "2026-12-13T20:00:00Z"
     },
     "sources": [

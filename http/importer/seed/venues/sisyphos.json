@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein weitläufiger Gartenclub in einer ehemaligen Hundekuchenfabrik in Rummelsburg, mit Techno- und House-Partys über ganze Wochenenden auf mehreren Floors und Open-Air-Flächen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "open-air"]
+        "venueTypes": ["club", "open-air"],
+        "capacity": 1500
     },
     "sources": [
         {

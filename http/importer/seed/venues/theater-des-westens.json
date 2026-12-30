@@ -13,6 +13,7 @@
         "descriptionAlt": "Ein Theater von 1896 an der Kantstraße beim Bahnhof Zoo, in dem 1961 My Fair Lady erstmals auf Deutsch lief. Stage Entertainment führt es als Musicalhaus, mit langen Spielzeiten neuer Musicals aus Berlin.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["theatre"],
+        "capacity": 1600,
         "programmeUrl": "https://www.stage-entertainment.de/stage-theater-des-westens-berlin",
         "reviewedAt": "2026-12-22T12:30:42Z"
     },

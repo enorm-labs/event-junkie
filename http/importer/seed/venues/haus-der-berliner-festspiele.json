@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Theater der Berliner Festspiele in Wilmersdorf, von Fritz Bornemann für die Freie Volksbühne gebaut und 1963 unter Erwin Piscator eröffnet. Hier finden MaerzMusik, das Jazzfest Berlin, das Theatertreffen und das Treffen junge Szene statt, dazwischen Gespräche und Gastspiele.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre", "live-venue"]
+        "venueTypes": ["theatre", "live-venue"],
+        "capacity": 999
     },
     "sources": [
         {

@@ -2066,7 +2066,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Berlins bekannteste Techno-Institution, in einem früheren Heizkraftwerk am Ostbahnhof. Auf dem Hauptfloor und in der Panorama Bar darüber laufen Wochenendpartys im Marathonformat, vor allem Techno und House.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "capacity": 1500
 }
 
 > {%
@@ -2191,6 +2192,7 @@ Content-Type: application/json
     "descriptionAlt": "Die evangelische Kathedrale auf der Museumsinsel, 1905 fertiggestellt, mit einer Konzertreihe neben den Gottesdiensten.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue"],
+    "capacity": 1390,
     "programmeUrl": "https://www.berlinerdom.de/termine/",
     "reviewedAt": "2026-12-26T18:52:29Z"
 }
@@ -2223,7 +2225,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Theater, das Bertolt Brecht und Helene Weigel 1949 gründeten, zu Hause im Theater am Schiffbauerdamm, wo 1928 die Dreigroschenoper uraufgeführt wurde. Es spielt ein Repertoire aus neuen und klassischen Stücken auf mehreren Bühnen, dazu Lesungen und Gespräche.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 700
 }
 
 > {%
@@ -6547,7 +6550,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Theater der Berliner Festspiele in Wilmersdorf, von Fritz Bornemann für die Freie Volksbühne gebaut und 1963 unter Erwin Piscator eröffnet. Hier finden MaerzMusik, das Jazzfest Berlin, das Theatertreffen und das Treffen junge Szene statt, dazwischen Gespräche und Gastspiele.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre", "live-venue"]
+    "venueTypes": ["theatre", "live-venue"],
+    "capacity": 999
 }
 
 > {%
@@ -7807,6 +7811,7 @@ Content-Type: application/json
     "descriptionAlt": "Egon Eiermanns achteckige Kirche aus blauen Glasbausteinen neben der kriegszerstörten Turmruine am Breitscheidplatz, mit der Jazzreihe InSpirit an zehn Sommersonntagen, experimentellen Abenden des CTM Festivals an der Orgel und Popkonzerten zu Gast.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue"],
+    "capacity": 700,
     "reviewedAt": "2026-12-17T12:00:00Z"
 }
 
@@ -10459,7 +10464,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein großer Mainstreamclub über mehrere Floors in den Bahnbögen an der Warschauer Straße, an jedem Abend geöffnet, mit Resident-DJs zwischen Hip-Hop, House, Afrobeats, Reggaeton und Charts.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "capacity": 2500
 }
 
 > {%
@@ -14541,6 +14547,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Sporthalle von Bernau und Heimspielstätte der Basketballer von LOK Bernau. Zwischen den Spielen gibt es Konzerte, Partys, Comedy und Familienshows auf Eis, gebucht über die Agentur BigFeeling.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["arena"],
+    "capacity": 2000,
     "reviewedAt": "2026-12-13T20:00:00Z"
 }
 
@@ -14825,7 +14832,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Thomas Ostermeiers Ensembletheater im Bau von Erich Mendelsohn aus den 1920er Jahren am Kurfürstendamm, dessen drei Säle sich zu einem Raum öffnen lassen. Es spielt neue Stücke und Klassiker, viele mit englischen Übertiteln, und lädt zu Gesprächen über Politik und neue Bücher.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "capacity": 1030
 }
 
 > {%
@@ -15331,7 +15339,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein weitläufiger Gartenclub in einer ehemaligen Hundekuchenfabrik in Rummelsburg, mit Techno- und House-Partys über ganze Wochenenden auf mehreren Floors und Open-Air-Flächen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "open-air"]
+    "venueTypes": ["club", "open-air"],
+    "capacity": 1500
 }
 
 > {%
@@ -17099,6 +17108,7 @@ Content-Type: application/json
     "descriptionAlt": "Das große Haus am Marlene-Dietrich-Platz, 1999 als Musicaltheater eröffnet und jeden Februar der Berlinale Palast. Seit Oktober 2025 spielt hier ALIZÉ, die erste feste Show des Cirque du Soleil in Europa.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["theatre"],
+    "capacity": 1754,
     "programmeUrl": "https://www.livenation.de/theater-am-potsdamer-platz-tickets-vdp1286556",
     "reviewedAt": "2026-12-22T12:30:42Z"
 }
@@ -17256,6 +17266,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Theater von 1896 an der Kantstraße beim Bahnhof Zoo, in dem 1961 My Fair Lady erstmals auf Deutsch lief. Stage Entertainment führt es als Musicalhaus, mit langen Spielzeiten neuer Musicals aus Berlin.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["theatre"],
+    "capacity": 1600,
     "programmeUrl": "https://www.stage-entertainment.de/stage-theater-des-westens-berlin",
     "reviewedAt": "2026-12-22T12:30:42Z"
 }
@@ -18714,6 +18725,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein ehemaliges Waschhaus an der Schiffbauergasse, Anfang der 1990er besetzt und seit 1993 ein gemeinnütziges Kulturzentrum: mit Konzerten, Clubnächten, Comedy, Lesungen, Tanz der eigenen Oxymoron-Kompanie und der Galerie Kunstraum.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre", "live-venue", "club"],
+    "capacity": 1200,
     "reviewedAt": "2026-12-13T11:07:45Z"
 }
 

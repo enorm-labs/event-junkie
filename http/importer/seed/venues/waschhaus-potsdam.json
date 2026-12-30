@@ -14,6 +14,7 @@
         "descriptionAlt": "Ein ehemaliges Waschhaus an der Schiffbauergasse, Anfang der 1990er besetzt und seit 1993 ein gemeinnütziges Kulturzentrum: mit Konzerten, Clubnächten, Comedy, Lesungen, Tanz der eigenen Oxymoron-Kompanie und der Galerie Kunstraum.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre", "live-venue", "club"],
+        "capacity": 1200,
         "reviewedAt": "2026-12-13T11:07:45Z"
     },
     "sources": [
