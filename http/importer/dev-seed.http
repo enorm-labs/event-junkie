@@ -4413,6 +4413,37 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Dorf — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Dorf venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Dorf",
+    "address": "Sanderstraße 11",
+    "city": "Berlin",
+    "postalCode": "12047",
+    "district": "neukoelln",
+    "latitude": 52.492337,
+    "longitude": 13.425941,
+    "instagramUrl": "https://www.instagram.com/dorfberlin/",
+    "description": "A Reuterkiez bar in Neukölln that reopened as Dorf in April 2026 after years as Zum Böhmischen Dorf, with DJ weekends from its residents, comedy every other Wednesday, a Monday pub quiz and Sunday tango with live music.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Bar im Neuköllner Reuterkiez, früher Zum Böhmischen Dorf und seit April 2026 als Dorf wiedereröffnet, mit DJ-Wochenenden der Residents, Comedy jeden zweiten Mittwoch, Kneipenquiz am Montag und Tango mit Livemusik am Sonntag.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["bar"],
+    "reviewedAt": "2026-12-30T15:00:00Z"
+}
+
+> {%
+    client.test("Dorf venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # Downstairs Comedy Club
 # ————————————————————————————————————————————————————————————
 
