@@ -197,7 +197,7 @@ class VenueControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT venue with name that collides with existing slug returns 409`() {
-        val first = createVenue("Über Club")
+        createVenue("Über Club")
         val second = createVenue("Unique Venue")
 
         webTestClient
@@ -210,9 +210,6 @@ class VenueControllerTest : BaseControllerTest() {
             .expectBody()
             .jsonPath("$.detail")
             .isEqualTo("A venue with slug 'uber-club' already exists (generated from name 'Uber Club')")
-
-        deleteVenue(first.id)
-        deleteVenue(second.id)
     }
 
     @Test

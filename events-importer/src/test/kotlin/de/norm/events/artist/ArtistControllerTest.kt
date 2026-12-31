@@ -194,7 +194,7 @@ class ArtistControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT artist with name that collides with existing slug returns 409`() {
-        val first = createArtist("Motörhead")
+        createArtist("Motörhead")
         val second = createArtist("Unique Artist")
 
         webTestClient
@@ -207,14 +207,11 @@ class ArtistControllerTest : BaseControllerTest() {
             .expectBody()
             .jsonPath("$.detail")
             .isEqualTo("An artist with slug 'motorhead' already exists (generated from name 'Motorhead')")
-
-        deleteArtist(first.id)
-        deleteArtist(second.id)
     }
 
     @Test
     fun `an act with an ARTIST_SLUG_OVERRIDES entry is created beside its namesake and keeps its slug on rename`() {
-        val gore = createArtist("Gore")
+        createArtist("Gore")
         val goere = createArtist("Göre")
 
         // A rename recomputes the slug; without the override it would be `gore` and answer 409 (#2942).
@@ -228,9 +225,6 @@ class ArtistControllerTest : BaseControllerTest() {
             .expectBody()
             .jsonPath("$.slug")
             .isEqualTo("goere")
-
-        deleteArtist(gore.id)
-        deleteArtist(goere.id)
     }
 
     @Test
@@ -247,13 +241,11 @@ class ArtistControllerTest : BaseControllerTest() {
             .expectStatus()
             .isOk
         runBlocking { artistRepository.findById(created.id) }?.namePinned shouldBe false
-
-        deleteArtist(created.id)
     }
 
     @Test
     fun `a source-scoped homonym keeps its suffixed slug when its name is recased`() {
-        val dj = createArtist("Maschine")
+        createArtist("Maschine")
         val singer = runBlocking { artistRepository.save(ArtistEntity(name = "Maschine", slug = "maschine-2")) }
 
         // Recomputed from the name, the slug would be the DJ's `maschine` and answer 409 (#2954).
@@ -267,9 +259,6 @@ class ArtistControllerTest : BaseControllerTest() {
             .expectBody()
             .jsonPath("$.slug")
             .isEqualTo("maschine-2")
-
-        deleteArtist(dj.id)
-        deleteArtist(requireNotNull(singer.id))
     }
 
     @Test
@@ -340,8 +329,6 @@ class ArtistControllerTest : BaseControllerTest() {
         edited.descriptionAltLicenceId shouldBe null
         edited.descriptionAltSourceUrl shouldBe null
         edited.descriptionAltOrigin shouldBe null
-
-        deleteArtist(created.id)
     }
 
     @Test
@@ -373,8 +360,6 @@ class ArtistControllerTest : BaseControllerTest() {
 
         // A PUT without the field leaves the verdict alone.
         put(ArtistRequestFixtures.adicts().copy(name = "Adicts")).musicbrainzId shouldBe mbid
-
-        deleteArtist(created.id)
     }
 
     @Test
@@ -388,8 +373,6 @@ class ArtistControllerTest : BaseControllerTest() {
             .exchange()
             .expectStatus()
             .isBadRequest
-
-        deleteArtist(created.id)
     }
 
     // #2946: the review of AMBIGUOUS names lists one verdict, and the acts billed soon.
