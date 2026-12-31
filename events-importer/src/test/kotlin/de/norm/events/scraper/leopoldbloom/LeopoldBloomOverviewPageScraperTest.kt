@@ -16,6 +16,8 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.time.LocalDate
 
 /** Unit tests for [LeopoldBloomOverviewPageScraper], against a saved copy of the real one-pager. */
@@ -83,6 +85,49 @@ class LeopoldBloomOverviewPageScraperTest {
         val night = on(LocalDate.of(2027, 1, 26))
         night.eventType shouldBe EventType.READING.name
         night.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `New Year's Eve is the night's name and bills no act`() {
+        val night = on(LocalDate.of(2026, 12, 31))
+        night.title shouldBe "New Years Eve Special"
+        night.soldOut shouldBe false
+        night.artists.shouldBeEmpty()
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            " – <i>Sold out | ausverkauft</i> ",
+            " – Sold out",
+            " – sold out",
+            " – ausverkauft",
+            " | ausverkauft",
+            " – ausverkauft | Sold out",
+            " (Sold out | ausverkauft)"
+        ]
+    )
+    fun `a sold-out note changes only the sold-out flag, with or without a genre tail`(note: String) {
+        listOf("New Years Eve Special", "Rudy Redl Trio: Gospel – day 2", "Ana Rocha – fado jazz, world music").forEach { bill ->
+            val before = scraper.scrape(section("December 31 2026: $bill"), baseUrl).single()
+            val after = scraper.scrape(section("December 31 2026: $bill$note"), baseUrl).single()
+            before.soldOut shouldBe false
+            after shouldBe before.copy(soldOut = true)
+        }
+    }
+
+    @Test
+    fun `a sold-out line that names two days marks both nights`() {
+        val nights = scraper.scrape(section("October 18 | 19 2027: Real Trio – Sold out | ausverkauft"), baseUrl)
+        nights.map { it.sourceId to it.soldOut } shouldContainExactly
+            listOf("leopold_bloom:2027-10-18-real-trio" to true, "leopold_bloom:2027-10-19-real-trio" to true)
+    }
+
+    @Test
+    fun `a title that holds the words keeps them`() {
+        val night = scraper.scrape(section("March 4th 2027: Real Trio: Sold Out Tour"), baseUrl).single()
+        night.title shouldBe "Real Trio: Sold Out Tour"
+        night.soldOut shouldBe false
     }
 
     @Test
