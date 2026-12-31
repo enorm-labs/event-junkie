@@ -2,6 +2,8 @@ package de.norm.events.scraper.speakeazy
 
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -109,5 +111,32 @@ class SpeakeazyEventPageScraperTest {
     @Test
     fun `yields nothing for a page without the event article`() {
         scraper.enrich(listed("gone"), page("<p>Seite nicht gefunden</p>")).shouldBeNull()
+    }
+
+    @Test
+    fun `reads the band, the price and the shop from the blurb of a tea dance (event 22520)`() {
+        val html =
+            """
+            <article class="eventitem"><div class="sqs-html-content">
+              <p>Unser Tanztee mit musikalischer Unterstützung der Berlin Jive Company lädt zum Tanzen ein.</p>
+              <p>Tickets gibt es <a href="https://www.eventim-light.com/de/a/1/e/2">hier</a>.</p><p>Abenbkasse : EUR 20,00</p></div></article>
+            """.trimIndent()
+        val event = scraper.enrich(listed("tanztee"), page(html)).shouldNotBeNull()
+
+        event.artists.map { it.name } shouldContainExactly listOf("Berlin Jive Company")
+        event.ticketUrl shouldBe "https://www.eventim-light.com/de/a/1/e/2"
+        event.priceBoxOffice shouldBe BigDecimal("20.00")
+    }
+
+    @Test
+    fun `an unnamed studio band is no act`() {
+        val html =
+            "<article class='eventitem'><div class='sqs-html-content'>" +
+                "<p>Musikalische Unterstützung von einer hochkarätigen Studioband.</p></div></article>"
+        scraper
+            .enrich(listed("bassball"), page(html))
+            .shouldNotBeNull()
+            .artists
+            .shouldBeEmpty()
     }
 }

@@ -25,6 +25,7 @@ import org.jsoup.nodes.Element
  * - **A private party is listed too**, members only, and is dropped.
  * - **A programme name follows the act after a colon**, `Stock & Pankow : Annäherung an Bob Dylan`; only the act is billed.
  * - **The house's `Bassball` sessions bill a studio band and changing guests**, so they name no act.
+ * - **A `Tanztee` names a format**, so its band comes from the event page (event 22520).
  */
 class SpeakeazyOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -76,7 +77,14 @@ class SpeakeazyOverviewPageScraper {
             sourceUrl = url,
             sourceId = "${EventSource.SPEAKEAZY.sourceIdPrefix}${extractEventSlug(url)}",
             soldOut = cleanedTitle.soldOut,
-            artists = if (HOUSE_SESSION.containsMatchIn(title)) emptyList() else buildArtistsForEventType(title.substringBefore(": "), null, eventType)
+            artists =
+                if (HOUSE_SESSION.containsMatchIn(title) ||
+                    TEA_DANCE.containsMatchIn(title)
+                ) {
+                    emptyList()
+                } else {
+                    buildArtistsForEventType(title.substringBefore(": "), null, eventType)
+                }
         )
     }
 
@@ -86,5 +94,7 @@ class SpeakeazyOverviewPageScraper {
         val SPACED_COLON = Regex("""\s+:\s+""")
 
         val HOUSE_SESSION = Regex("""\bbassball\b.*\bsession\b""", RegexOption.IGNORE_CASE)
+
+        val TEA_DANCE = Regex("""\btanztee\b""", RegexOption.IGNORE_CASE)
     }
 }

@@ -308,6 +308,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "juliantsf" to "Julian TSF",
         // Hafenbar bills its DJ with and without the full stops (#7070).
         "djupek" to "DJ U.P.E.K",
+        // Ballhaus Spandau writes the initials in capitals; the de-shouter would lower them (event 22494).
+        "djogb" to "DJ OGB",
         // The silent-film pianist: the Distel bills `Stephan v. Bothmer`, the Wühlmäuse the full title.
         "stephanvbothmer" to "Stephan Graf von Bothmer",
         "stephangrafvbothmer" to "Stephan Graf von Bothmer",

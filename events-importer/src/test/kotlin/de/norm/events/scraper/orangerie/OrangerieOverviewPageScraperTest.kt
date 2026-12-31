@@ -258,7 +258,7 @@ class OrangerieOverviewPageScraperTest {
     }
 
     @Test
-    fun `types a bingo the title names a quiz and credits its host as the promoter (event 21864)`() {
+    fun `types a bingo the title names a quiz, bills its host and credits the host as the promoter (events 21864, 22516 and 22517)`() {
         val html =
             """<html><head><script type="application/ld+json">{"@type":"ItemList","itemListElement":[{"@type":"Event",""" +
                 """"name":"Musikbingo w/ DUCT TAPE","startDate":"2027-01-28T20:00:00+01:00",""" +
@@ -270,6 +270,17 @@ class OrangerieOverviewPageScraperTest {
 
         bingo.eventType shouldBe EventType.QUIZ.name
         bingo.promoters shouldContainExactly listOf("DUCT TAPE")
-        bingo.artists.shouldBeEmpty()
+        bingo.artists shouldContainExactly listOf(ScrapedArtist("DUCT TAPE", ArtistRole.HEADLINER))
+    }
+
+    @Test
+    fun `bills the two DJs of an all-night set (event 22515)`() {
+        val html =
+            """<html><head><script type="application/ld+json">{"@type":"ItemList","itemListElement":[{"@type":"Event",""" +
+                """"name":"babxi & Unmarried Woman: All Night Long","startDate":"2027-01-16T21:00:00+01:00"}]}</script></head><body>""" +
+                """<div class="card"><h3 class="card-title">babxi &amp; Unmarried Woman: All Night Long</h3></div></body></html>"""
+
+        scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl).single().artists shouldContainExactly
+            listOf(ScrapedArtist("babxi", ArtistRole.DJ), ScrapedArtist("Unmarried Woman", ArtistRole.DJ, b2bWithPrevious = true))
     }
 }

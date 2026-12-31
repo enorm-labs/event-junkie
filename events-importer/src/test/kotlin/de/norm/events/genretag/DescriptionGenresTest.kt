@@ -273,4 +273,12 @@ class DescriptionGenresTest {
         descriptionGenres("Die besten Hits von:\nSEAN PAUL - BLACK EYED PEAS - DAFT PUNK - PITBULL").shouldBeEmpty()
         descriptionGenres("Von Daft Punk bis Punk") shouldBe listOf("Punk")
     }
+
+    // Event 22489, Dancing Queens at Ballhaus Spandau, named its styles only in compounds with a music noun.
+    @Test
+    fun `a genre before a music noun is a genre, also one prose uses in another sense`() {
+        descriptionGenres("Disco-Klassiker. Neu als House-Mix.") shouldBe listOf("Disco", "House")
+        descriptionGenres("Die größten Disco-Hymnen werden zu treibenden House-Tracks") shouldBe listOf("Disco", "House")
+        descriptionGenres("Eine House-Party bei Freunden").shouldBeEmpty()
+    }
 }

@@ -41,7 +41,7 @@ class BFlatOverviewPageScraperTest {
         denim.sourceUrl shouldBe "https://b-flat-berlin.de/events/gyb4lhmmebe89bd-5m6z2-wedje"
         denim.sourceId shouldBe "b_flat:gyb4lhmmebe89bd-5m6z2-wedje"
         denim.imageUrl!! shouldStartWith "https://images.squarespace-cdn.com/"
-        denim.artists.map { it.name } shouldContainExactly listOf("Emily Intsiful Band DENIM")
+        denim.artists.map { it.name } shouldContainExactly listOf("DENIM")
         denim.description.shouldBeNull()
     }
 
@@ -66,5 +66,20 @@ class BFlatOverviewPageScraperTest {
         event(LocalDate.of(2027, 1, 6)).artists.shouldBeEmpty()
         event(LocalDate.of(2027, 1, 31)).artists.shouldBeEmpty()
         event(LocalDate.of(2027, 1, 22)).artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `bills a band by its own name in capitals, and an ensemble without the word for what it is`() {
+        fun acts(date: LocalDate) = event(date).artists.map { it.name }
+
+        // Events 22451, 22452 and 22461.
+        acts(LocalDate.of(2026, 12, 30)) shouldContainExactly listOf("DENIM")
+        acts(LocalDate.of(2026, 12, 31)) shouldContainExactly listOf("DENIM")
+        events
+            .single { "ZAKOHANA" in it.title }
+            .artists
+            .first()
+            .name shouldBe "ZAKOHANA"
+        events.single { "Big Mama Society" in it.title }.artists.map { it.name } shouldContainExactly listOf("Big Mama Society")
     }
 }

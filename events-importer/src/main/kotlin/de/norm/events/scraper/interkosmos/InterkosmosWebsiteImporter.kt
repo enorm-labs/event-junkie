@@ -53,8 +53,8 @@ val INTERKOSMOS_LIMITATIONS =
         EventSource.INTERKOSMOS,
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
-            "the comedy nights are open mics, and a party's hosts appear only in prose",
-            verified = "2026-11-15"
+            "a comedy night names its host and not its comedians, and a party's hosts appear only in prose",
+            verified = "2026-12-31"
         ),
         AcceptedLimitation(
             LimitedAspect.TICKET_URL,

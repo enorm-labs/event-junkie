@@ -171,4 +171,11 @@ class ColumbiaTheaterOverviewPageScraperTest {
         columbiaTheaterArtists("Desertfest", supportRows = emptyList(), eventType = eventType).shouldBeEmpty()
         columbiaTheaterEventType("Manifest") shouldBe inferConcertVenueType("Manifest")
     }
+
+    // ADR-039: the house never says a night is comedy, so a comedian headliner may retype it (event 22309).
+    @Test
+    fun `only a concert is a fallback type`() {
+        events.all { it.typeIsFallback == (it.eventType == "CONCERT") } shouldBe true
+        event("20260803-soulfly").typeIsFallback shouldBe true
+    }
 }

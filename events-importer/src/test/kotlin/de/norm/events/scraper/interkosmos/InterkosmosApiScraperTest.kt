@@ -112,4 +112,23 @@ class InterkosmosApiScraperTest {
         type: String
     ) =
         """{"id": $id, "title": {"rendered": "$title"}, "ik_event_type": "$type", "ik_date": "2026-11-10", "link": "https://www.interkosmos.cc/ik_event/$id/"}"""
+
+    @Test
+    fun `bills the host a comedy night names, and no host of a party (event 22506)`() {
+        fun host(
+            text: String,
+            type: String = "Comedy"
+        ): List<String> {
+            val row = oneOffRow(9100, "Night", type).dropLast(1) + """, "content": {"rendered": "<p>$text</p>"}}"""
+            return InterkosmosApiScraper()
+                .scrape("[$row]", "[]", today)
+                .single()
+                .artists
+                .map { it.name }
+        }
+
+        host("Euer Host ist Juri Belenki, bekannt aus Berlin.") shouldContainExactly listOf("Juri Belenki")
+        host("Moderiert wird die Show von Marie Harnau (Comedy Flash).") shouldContainExactly listOf("Marie Harnau")
+        host("Euer Host ist Juri Belenki.", type = "Party").shouldBeEmpty()
+    }
 }

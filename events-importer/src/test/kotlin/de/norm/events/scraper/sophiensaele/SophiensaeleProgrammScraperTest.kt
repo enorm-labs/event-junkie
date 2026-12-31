@@ -54,4 +54,13 @@ class SophiensaeleProgrammScraperTest {
         events.map { it.room }.toSet() shouldContainExactlyInAnyOrder
             setOf("Kantine", "Hochzeitssaal", "Festsaal", "Sophiensæle Küche / Kitchen", "Kantine Sophiensæle")
     }
+
+    @Test
+    fun `skips a warm-up, which the audience takes part in (events 22503 and 22504)`() {
+        val row = fixtureDocument("sophiensaele/sophiensaele-home.html", baseUrl)
+        row.select("span, a").filter { it.ownText().trim() == "Diskurs" }.forEach { it.text("Warm-up") }
+
+        val left = SophiensaeleProgrammScraper().scrape(row, baseUrl)
+        left.size shouldBe events.size - events.count { it.eventType == EventType.READING.name }
+    }
 }

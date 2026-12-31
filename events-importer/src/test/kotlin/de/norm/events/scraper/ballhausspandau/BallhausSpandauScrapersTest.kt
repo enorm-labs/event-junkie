@@ -2,6 +2,7 @@ package de.norm.events.scraper.ballhausspandau
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
@@ -72,7 +73,7 @@ class BallhausSpandauScrapersTest {
     fun `a page with a line-up and a music line bills the DJ and the styles`() {
         val event = enrich("silvester-party-2026-27", "ballhaus-spandau-event-silvester.html")!!
         event.artists shouldContainExactly listOf(ScrapedArtist("DJ Reemon", ArtistRole.DJ))
-        event.genre!! shouldBe "Charts, 80TH, 90TH, Black, House, RnB, Classics, All Time Favorites"
+        event.genre!! shouldBe "Charts, 80s, 90s, Black, House, RnB, Classics, All Time Favorites"
         event.priceBoxOffice shouldBe BigDecimal("25.00")
         event.description!! shouldNotContain "KI generiert"
     }
@@ -98,5 +99,47 @@ class BallhausSpandauScrapersTest {
     @Test
     fun `a page without the content block yields nothing`() {
         BallhausSpandauEventPageScraper().enrich(listing.first(), Jsoup.parse("<main><p>Seite nicht gefunden</p></main>")).shouldBeNull()
+    }
+
+    private fun page(
+        title: String,
+        vararg paragraphs: String
+    ): ScrapedEvent {
+        val body = paragraphs.joinToString("") { "<p>$it</p>" }
+        val document = Jsoup.parse("<div class='entry-content'><h2 class='wp-block-heading'>$title</h2>$body</div>", baseUrl)
+        return BallhausSpandauEventPageScraper().enrich(listing.first().copy(title = title), document)!!
+    }
+
+    @Test
+    fun `a line of styles without a label is the genre and not the text (events 22492 and 22493)`() {
+        val best = page("Winter Party", "Kommt tanzen!", "BEST OF 90’S | 2000’S | CHARTS | DANCE | ALL TIME FAVORITES")
+        best.genre shouldBe "90s, 2000s, Charts, Dance, All Time Favorites"
+        best.description shouldBe "Kommt tanzen!"
+
+        page("Ü30 Party", "Charts | 80th | 90th | Black | House").genre shouldBe "Charts, 80s, 90s, Black, House"
+        page("Lange Nacht", "Bar | Garderobe | Raucherbereich").genre.shouldBeNull()
+    }
+
+    @Test
+    fun `a music line bills its DJ and names the styles (event 22494)`() {
+        val single = page("Single Party", "Unser Flirtspiel!", "Music by DJ OGB: Charts | 80th | House")
+        single.artists shouldContainExactly listOf(ScrapedArtist("DJ Ogb", ArtistRole.DJ))
+        single.genre shouldBe "Charts, 80s, House"
+        single.description shouldBe "Unser Flirtspiel!"
+    }
+
+    @Test
+    fun `a presenting DJ is billed (event 22496)`() {
+        page("Après-Ski Schlagerparty", "DJ UPEK präsentiert die besten Hits der letzten Jahre").artists shouldContainExactly
+            listOf(ScrapedArtist("DJ Upek", ArtistRole.DJ))
+    }
+
+    @Test
+    fun `a night titled by its style takes it as the genre and bills no name without DJ (event 22497)`() {
+        val rock = page("Classic Rock Nacht", "Bad Company, Moody Blues und mehr", "Music by Micha")
+        rock.genre shouldBe "Classic Rock"
+        normalizeGenre(rock.genre) shouldBe listOf("Rock")
+        rock.artists.shouldBeEmpty()
+        page("Tanz Nacht", "Kommt vorbei").genre.shouldBeNull()
     }
 }

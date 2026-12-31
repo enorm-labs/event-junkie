@@ -34,6 +34,8 @@ import java.time.temporal.TemporalAdjusters
  *   sometimes have no type, so the title types them and names the author.
  * - **A title that names a `Workshop` or `basteln` is out** too, whatever its type: the lantern crafting for a campaign
  *   group came as an `Infoveranstaltung`.
+ * - **A comedy night bills the host its text names**, `Euer Host ist Juri Belenki` or `Moderiert wird die Show von Marie Harnau`
+ *   (event 22506). Its comedians are an open list.
  * - `ik_url` is the ticket link, and `ik_price` a bare number such as `10`, which `parsePriceValue` does not read.
  */
 class InterkosmosApiScraper {
@@ -112,11 +114,18 @@ class InterkosmosApiScraper {
         val start = parseTime(node.stringOrNull("ik_time_start"))
         val end = parseTime(node.stringOrNull("ik_time_end"))?.takeIf { start != null && it.isAfter(start) }
         val price = node.stringOrNull("ik_price")
+        val description = node.wpRendered("content")?.let(::descriptionOf)
+        val host =
+            description
+                ?.takeIf { type == COMEDY }
+                ?.let(COMEDY_HOST::find)
+                ?.groupValues
+                ?.get(1)
         val amount = price?.germanDecimalOrNull() ?: parsePriceValue(price)
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle.soldOut,
-            description = node.wpRendered("content")?.let(::descriptionOf),
+            description = description,
             eventType = TYPES[type] ?: EventType.READING.name.takeIf { author != null } ?: EventType.OTHER.name,
             typeIsFallback = type !in TYPES && author == null,
             eventDate = date,
@@ -129,7 +138,7 @@ class InterkosmosApiScraper {
             ticketUrl = node.stringOrNull("ik_url"),
             pricePresale = amount,
             priceNote = price?.takeIf { amount == null },
-            artists = listOfNotNull(author?.blankToNull()?.let { ScrapedArtist(it) })
+            artists = listOfNotNull((author?.blankToNull() ?: host)?.let { ScrapedArtist(it) })
         )
     }
 
@@ -145,9 +154,14 @@ class InterkosmosApiScraper {
         val PARTICIPATION_TITLE = Regex("""\b(workshop|bastel)""", RegexOption.IGNORE_CASE)
         val BUCHBAR = Regex("""BuchBar mit (.+)""")
 
+        const val COMEDY = "Comedy"
+
+        /** The first and last name after either phrase. */
+        val COMEDY_HOST = Regex("""(?:\bHost ist|\bModeriert wird die Show von)\s+(\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){1,2})""")
+
         val TYPES =
             mapOf(
-                "Comedy" to EventType.COMEDY.name,
+                COMEDY to EventType.COMEDY.name,
                 "Lesung" to EventType.READING.name,
                 "Poetry Slam" to EventType.READING.name,
                 // A games night is a QUIZ, also beside a beat table (EVENT_SCOPE.md §2).
