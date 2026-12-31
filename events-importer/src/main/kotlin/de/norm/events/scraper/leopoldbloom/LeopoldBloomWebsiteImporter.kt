@@ -39,6 +39,9 @@ val LEOPOLD_BLOOM_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.IMAGE, "the programme list carries no picture per night", verified = "2026-12-29"),
         AcceptedLimitation(LimitedAspect.PRICE, "the programme list prints no price", verified = "2026-12-29"),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the club presents every night itself", verified = "2026-12-29"),
-        AcceptedLimitation(LimitedAspect.SOLD_OUT, "the programme list states no ticket status", verified = "2026-12-29"),
-        AcceptedLimitation(LimitedAspect.CANCELLATION, "the programme list has no status, so a cancelled night can only disappear", verified = "2026-12-29")
+        AcceptedLimitation(
+            LimitedAspect.CANCELLATION,
+            "the programme list marks no cancellation, so a cancelled night can only disappear",
+            verified = "2026-12-29"
+        )
     )
