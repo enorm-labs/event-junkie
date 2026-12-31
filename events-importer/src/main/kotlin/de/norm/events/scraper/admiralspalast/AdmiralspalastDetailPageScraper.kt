@@ -144,7 +144,9 @@ class AdmiralspalastDetailPageScraper {
         }
 
         val note = row.textAt(RESCHEDULE_NOTE)
-        val eventType = mapEventType(category, GENRE_EVENT_TYPES) ?: EventType.SHOW.name
+        // The house files a biopical under `Konzert`, and its title still names a staged show (#7818).
+        val eventType =
+            if (STAGED_FORMAT.containsMatchIn(title)) EventType.SHOW.name else mapEventType(category, GENRE_EVENT_TYPES) ?: EventType.SHOW.name
 
         val startTime = parseTime(row.textAt(WEEKDAY_AND_TIME)?.substringAfter(',')?.trim())
 
@@ -181,7 +183,7 @@ class AdmiralspalastDetailPageScraper {
      * or score frame bills none but an ensemble named after it. A programme part that ends `mit der <ensemble>` bills only the
      * ensemble. An act part `<headliner> with <guest>` bills the guest as a guest. A ballet names its work before the
      * dash and bills only a company named after it: `Der Nussknacker - Imperial Ballet & Live Orchestra`. A work followed by
-     * `– Performed by <act>` bills only the act ([actPerformingWork]).
+     * `– Performed by <act>` bills only the act ([actPerformingWork]). A musical or a biopical bills nobody: its head is the work.
      * These rules stay here and out of the shared lists, which other venues read (#3150).
      */
     private fun billedActs(
@@ -189,7 +191,7 @@ class AdmiralspalastDetailPageScraper {
         eventType: String,
         description: String?
     ): List<ScrapedArtist> {
-        if (SLAM.containsMatchIn(title)) return emptyList()
+        if (SLAM.containsMatchIn(title) || STAGED_FORMAT.containsMatchIn(title)) return emptyList()
         if (BALLET_AFTER_WORK.containsMatchIn(title)) return balletCompany(title)
         val actTitle = if (eventType == EventType.READING.name) title.replaceFirst(READER, ": ") else title
         if (eventType != EventType.CONCERT.name) return buildArtistsForEventType(actTitle, subtitle = null, eventType = eventType, description = description)
@@ -313,6 +315,12 @@ class AdmiralspalastDetailPageScraper {
 
         /** A slam names a format, not a performer: `Comedy Champions Slam - Kiezpoeten Berlin`. */
         val SLAM = Regex("""\bslam\b""", RegexOption.IGNORE_CASE)
+
+        /**
+         * A staged format after the dash: `Rocket Man - Das Elton John Biopical`, `MAMMA MIA! - Das Original-Musical`.
+         * A capitalised word after it makes it part of another noun: `Die größten Musical Hits aller Zeiten`.
+         */
+        val STAGED_FORMAT = Regex("""\s[-–—]\s.*\b(?:Musical|MUSICAL|Biopical|BIOPICAL)\b(?!\s+\p{Lu})""")
 
         /**
          * A tribute or score production: `The Sounds of Vangelis`, `The Magic of Hans Zimmer`, `A Tribute
