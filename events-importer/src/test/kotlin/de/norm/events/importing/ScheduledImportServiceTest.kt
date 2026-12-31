@@ -6,7 +6,11 @@ import de.norm.events.scraper.ImportResult
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
@@ -22,13 +26,13 @@ import java.time.ZoneOffset
 
 class ScheduledImportServiceTest {
     private val eventSourceRepository: EventSourceRepository = mockk(relaxed = true)
-    private val eventImportService: EventImportService = mockk(relaxed = true)
+    private val importJobLauncher: ImportJobLauncher = mockk(relaxed = true)
 
     private val now: Instant = Instant.parse("2026-05-14T12:00:00Z")
 
     /** Fixed clock pinned to [now] so tick() uses the same reference time as the test fixtures. */
     private val fixedClock: Clock = Clock.fixed(now, ZoneOffset.UTC)
-    private val service = ScheduledImportService(eventSourceRepository, eventImportService, fixedClock)
+    private val service = ScheduledImportService(eventSourceRepository, importJobLauncher, fixedClock)
 
     private fun source(
         id: Long = 1L,
@@ -346,7 +350,7 @@ class ScheduledImportServiceTest {
             private val limitAwareService =
                 ScheduledImportService(
                     eventSourceRepository,
-                    eventImportService,
+                    importJobLauncher,
                     fixedClock,
                     Duration.ofMinutes(30),
                     listOf(slowImporter)
@@ -412,7 +416,7 @@ class ScheduledImportServiceTest {
                 ApplicationContextRunner()
                     .withInitializer { it.beanFactory.conversionService = ApplicationConversionService.getSharedInstance() }
                     .withBean(EventSourceRepository::class.java, { eventSourceRepository })
-                    .withBean(EventImportService::class.java, { eventImportService })
+                    .withBean(ImportJobLauncher::class.java, { importJobLauncher })
                     .withBean(EventImporter::class.java, { slowImporter })
                     .withBean(ScheduledImportService::class.java)
                     .run { context ->
@@ -449,16 +453,15 @@ class ScheduledImportServiceTest {
         }
 
         @Test
-        fun `tick imports due sources concurrently`() =
+        fun `tick hands the due sources to the launcher`() =
             runTest {
                 val dueSource = source(lastImportAt = null)
                 coEvery { eventSourceRepository.findDueForImport(any()) } returns listOf(dueSource).asFlow()
-                coEvery { eventImportService.importConcurrently(any()) } returns
-                    listOf(ImportResultResponse(sourceSlug = "test-source", imported = true, eventCount = 5))
+                every { importJobLauncher.launchScheduled(any()) } returns listOf(dueSource)
 
                 service.tick()
 
-                coVerify(exactly = 1) { eventImportService.importConcurrently(listOf(dueSource)) }
+                verify(exactly = 1) { importJobLauncher.launchScheduled(listOf(dueSource)) }
             }
 
         @Test
@@ -474,7 +477,30 @@ class ScheduledImportServiceTest {
 
                 service.tick()
 
-                coVerify(exactly = 0) { eventImportService.importConcurrently(any()) }
+                verify(exactly = 0) { importJobLauncher.launchScheduled(any()) }
+            }
+
+        /** BKA Theater's crawl delay makes a run 49 minutes long, and every other source waited for it (#7845). */
+        @Test
+        fun `a tick returns while a source still imports, and the next tick starts another source`() =
+            runTest {
+                val slow = source(id = 1L, slug = "slow")
+                val other = source(id = 2L, slug = "other")
+                val importService: EventImportService = mockk()
+                coEvery { importService.importFromSource(slow, any()) } coAnswers { awaitCancellation() }
+                coEvery { importService.importFromSource(other, any()) } returns
+                    ImportResultResponse(sourceSlug = "other", imported = true, eventCount = 1)
+                coEvery { eventSourceRepository.findDueForImport(any()) } returnsMany
+                    listOf(listOf(slow).asFlow(), listOf(slow, other).asFlow())
+                val launcher = ImportJobLauncher(importService, eventSourceRepository, Dispatchers.Unconfined)
+                val scheduler = ScheduledImportService(eventSourceRepository, launcher, fixedClock)
+
+                scheduler.tick()
+                scheduler.tick()
+
+                coVerify(exactly = 1) { importService.importFromSource(slow, any()) }
+                coVerify(exactly = 1) { importService.importFromSource(other, any()) }
+                launcher.destroy()
             }
     }
 }
