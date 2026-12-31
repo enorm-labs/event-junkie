@@ -15,7 +15,8 @@ Needs `gcloud`, signed in as an owner of the property, and the quota project `ev
     gcloud auth application-default login \
       --scopes=https://www.googleapis.com/auth/webmasters.readonly,https://www.googleapis.com/auth/cloud-platform
 A service account does not work: Search Console refuses a new one as "not found". Exit 2 means the token is missing
-or refused, and the login above fixes it.
+or refused, and the login above fixes it. Exit 1 from `inspect` with "no address to sample" names each kind that the
+sitemap gives nothing for; no page is inspected then.
 """
 
 import argparse
@@ -44,6 +45,10 @@ LOC = re.compile(r"<loc>([^<]+)</loc>")
 
 
 class NoToken(Exception):
+    pass
+
+
+class NoSample(Exception):
     pass
 
 
@@ -150,10 +155,16 @@ def summary(token, days):
     return out
 
 
-def sitemap_urls(kind):
-    request = urllib.request.Request(f"{SITE}/sitemap-{kind}.xml", headers={"User-Agent": "event-junkie-seo-check"})
+def sitemap_locs(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "event-junkie-seo-check"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return LOC.findall(response.read().decode())
+
+
+def sitemap_parts(index, kind):
+    """The sitemaps of one kind: `/sitemap-<kind>.xml`, or its parts `/sitemap-<kind>-….xml` when it is split."""
+    paths = ((url, urllib.parse.urlsplit(url).path) for url in index)
+    return [u for u, path in paths if path == f"/sitemap-{kind}.xml" or path.startswith(f"/sitemap-{kind}-")]
 
 
 def pick(urls, kind, per_kind, today):
@@ -165,11 +176,23 @@ def pick(urls, kind, per_kind, today):
     return rng.sample(sorted(urls), min(per_kind, len(urls)))
 
 
+def sample(per_kind, today, locs):
+    """The day's sample of every kind. A kind without an address raises, so a report never lacks one silently."""
+    index = locs(f"{SITE}/sitemap.xml")
+    picked = {}
+    for kind in SITEMAP_KINDS:
+        urls = [url for part in sitemap_parts(index, kind) for url in locs(part)]
+        picked[kind] = pick(urls, kind, per_kind, today)
+    if empty := [kind for kind, urls in picked.items() if not urls]:
+        raise NoSample(f"no address to sample in {SITE}/sitemap.xml for: {', '.join(empty)}")
+    return picked
+
+
 def inspect(token, per_kind):
     today = datetime.date.today()
     rows = []
-    for kind in SITEMAP_KINDS:
-        for url in pick(sitemap_urls(kind), kind, per_kind, today):
+    for kind, urls in sample(per_kind, today, sitemap_locs).items():
+        for url in urls:
             result = call(token, "/v1/urlInspection/index:inspect", {"inspectionUrl": url, "siteUrl": PROPERTY})
             status = result.get("inspectionResult", {}).get("indexStatusResult", {})
             rows.append(
@@ -211,7 +234,7 @@ def main():
     except NoToken as e:
         print(f"search-console: {e}", file=sys.stderr)
         return 2
-    except urllib.error.URLError as e:
+    except (NoSample, urllib.error.URLError) as e:
         print(f"search-console: {e}", file=sys.stderr)
         return 1
     json.dump(out, sys.stdout, indent=2, ensure_ascii=False)
