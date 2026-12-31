@@ -342,6 +342,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.ART_STALKER,
         EventSource.ASTRA,
         EventSource.AUSLAND,
+        EventSource.BLO_KANTINE,
         EventSource.B_FLAT,
         EventSource.BADEHAUS,
         EventSource.BALLHAUS_OST,

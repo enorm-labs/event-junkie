@@ -22,9 +22,9 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   270 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   271 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   169 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   168 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -74,6 +74,7 @@ schema change.
 | Berliner Kriminal Theater         | https://www.kriminaltheater.de/spielplan/                                                 | Theater      | WordPress Spielplan, one page; production pages read once; ship readings out        |
 | Bi Nuu                            | https://binuu.de/                                                                         | Club         | No genre or prices on site; only via ticket link                                    |
 | BKA Theater                       | https://www.bka-theater.de/spielplan/                                                     | Theater      | PHP list a year out; JSON-LD prices for next 30                                     |
+| B.L.O. Kantine                    | https://www.blo-ateliers.de/veranstaltungen/                                              | Concert Hall | WordPress list + event pages; post tags set the scope; free-text times and prices   |
 | BlueMax Theater                   | https://showslot.com/de/staedte/berlin/bluemax-theater/                                   | Theater      | ShowSlot cards; one row per run; no times or prices                                 |
 | Bricks                            | https://www.bricks-berlin.club/events-guestlist                                           | Club         | Squarespace text blocks; weekday, `dd.MM.`, 12-hour time                            |
 | Brotfabrik                        | https://brotfabrik-berlin.de/veranstaltungen/                                             | Other        | The Events Calendar API; `Bühne`, `Literatur` only                                  |
@@ -311,7 +312,7 @@ schema change.
 | Zosch                             | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                        | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-270 importer classes cover 270 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+271 importer classes cover 271 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -348,7 +349,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-98 sources have a second language, 169 have none, and 3 are unknown. Thirty-eight translate the event text on a second page.
+98 sources have a second language, 170 have none, and 3 are unknown. Thirty-eight translate the event text on a second page.
 Fourteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -413,6 +414,7 @@ the upsert stores none.
 | Berliner Kriminal Theater         | No              | —                                                    | —                  |                                                                                                                                    |
 | Bi Nuu                            | Yes             | `/en` path, `hreflang`                               | Not on the listing | https://binuu.de/en                                                                                                                |
 | BKA Theater                       | No              | —                                                    | —                  |                                                                                                                                    |
+| B.L.O. Kantine                    | No              | —                                                    | —                  |                                                                                                                                    |
 | BlueMax Theater                   | Yes             | `/en/` path                                          | Translated         | https://showslot.com/en/cities/berlin/bluemax-theater/                                                                             |
 | Bricks                            | No              | —                                                    | —                  |                                                                                                                                    |
 | Brotfabrik                        | No              | —                                                    | —                  |                                                                                                                                    |
@@ -983,7 +985,6 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Pik As                            | —                                                                | Bar          | No own site (`pikas.dzlm.de` in directories is a maths teaching site); few dated nights, on Instagram, read by ADR-048                                     | Site change / manual entry |
 | Tante Lisbeth                     | https://www.pyonen.de/tantelisbeth/                              | Bar          | No programme page; a few DJ nights a year, on Instagram, read by ADR-048                                                                                   | Site change / manual entry |
 | Zur Fetten Ecke                   | https://www.pyonen.de/zur-fetten-ecke/                           | Bar          | No programme page, its site points to Facebook; rare nights on Instagram, read by ADR-048                                                                  | Site change / manual entry |
-| B.L.O. Kantine                    | https://www.blo-ateliers.de/veranstaltungen/                     | Concert Hall | Dated WordPress programme, easy to parse, but the lease ends on 2027-05-31 with no renewal agreed. Instagram is read by ADR-048                            | Lease renewal              |
 | Archiv Potsdam                    | https://archiv-potsdam.de/event-kalendar/                        | Club         | 3 events; robots blocks `/wp-json/`                                                                                                                        | More events                |
 | Rechenzentrum Potsdam             | https://rz-potsdam.de/termine/                                   | Other        | 82 dates, nearly all courses and exhibitions                                                                                                               | More events                |
 | KuZe Potsdam                      | https://www.kuze-potsdam.de/                                     | Other        | Jimdo; no programme page                                                                                                                                   | Site change                |

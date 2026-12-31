@@ -106,6 +106,9 @@ enum class EventSource {
     /** BKA Theater – the Berliner Kabarett Anstalt, on a fifth floor at Mehringdamm since 1988: queer and political cabaret, drag, improv and concerts. */
     BKA_THEATER,
 
+    /** B.L.O. Kantine – the former canteen of a railway works in Lichtenberg, run by the B.L.O. artist studios around it as a stage for underground bands. */
+    BLO_KANTINE,
+
     /** BlueMax Theater – the house on Marlene-Dietrich-Platz where the Blue Man Group played for years, now a stage for musicals and thrillers. */
     BLUEMAX_THEATER,
 
