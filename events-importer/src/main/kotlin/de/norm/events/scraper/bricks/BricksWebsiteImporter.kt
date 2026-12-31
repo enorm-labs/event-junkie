@@ -33,5 +33,10 @@ val BRICKS_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.END_TIME, "the programme page states no closing time", verified = "2026-12-30"),
         AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the venue's whole programme is one page", verified = "2026-12-30"),
         AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the venue publishes no categories; every night is a DJ party", verified = "2026-12-30"),
+        AcceptedLimitation(
+            LimitedAspect.PROMOTERS,
+            "the programme page names a crew only in a title, and the venue's own series name none",
+            verified = "2026-12-31"
+        ),
         houseGenre = "Hip Hop, R&B"
     )
