@@ -66,7 +66,11 @@ val NEUE_ZUKUNFT_LIMITATIONS =
             "a series night (Jazz After Dark, Future Bash Reloaded) names no act, and a fest bills its line-up only in prose",
             verified = "2026-10-17"
         ),
-        AcceptedLimitation(LimitedAspect.IMAGE, "the calendar widget sets no cover image on upcoming shows", verified = "2026-10-02"),
+        AcceptedLimitation(
+            LimitedAspect.IMAGE,
+            "most upcoming shows have no cover image, and the cover of Jazz After Dark is an expired Facebook link",
+            verified = "2026-12-31"
+        ),
         AcceptedLimitation(
             LimitedAspect.PROMOTERS,
             "a promoter is read only from a credit line of its own in the text, `Presented by …` or `… presents:`; a night without one names none",

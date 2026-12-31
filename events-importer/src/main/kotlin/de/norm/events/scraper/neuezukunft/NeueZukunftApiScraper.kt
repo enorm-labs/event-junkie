@@ -27,6 +27,7 @@ import de.norm.events.scraper.promoterFromCredit
 import de.norm.events.scraper.splitPromoterCredit
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 
 /**
@@ -135,7 +136,7 @@ class NeueZukunftApiScraper(
                 // The cover is unset on almost every show; a gallery image is the fallback (Herbstfest 2026).
                 imageUrl =
                     (listOfNotNull(node.coverImage) + node.images)
-                        .firstNotNullOfOrNull { image -> image.url.blankToNull()?.takeIf { it.startsWith("http") } },
+                        .firstNotNullOfOrNull { image -> image.url.blankToNull()?.takeIf { it.startsWith("http") && !isExpiredMetaLink(it, clock.instant()) } },
                 sourceUrl = NEUE_ZUKUNFT_URL,
                 sourceId = "${EventSource.NEUE_ZUKUNFT.sourceIdPrefix}$id" + if (recurring) "-$eventDate" else "",
                 ticketUrl = elfsightActionUrl(node.actions),
@@ -221,3 +222,27 @@ private val TICKET_TABLE = Regex("""^\s*Preiskategorie\s*Preis\s*Anzahl""", Rege
 private val TICKET_HEADING = Regex("""\s*Tickets\s+[–-]\s+.+""", RegexOption.IGNORE_CASE)
 
 private val INFO_HEADING = Regex("""\s*Informationen\s*:?\s*""", RegexOption.IGNORE_CASE)
+
+/** A Facebook or Instagram CDN link. */
+private val META_CDN_LINK = Regex("""^https?://[^/]+\.(?:fbcdn\.net|cdninstagram\.com)/""", RegexOption.IGNORE_CASE)
+
+/** The expiry of a signed Meta link, as a hexadecimal Unix time. */
+private val META_LINK_EXPIRY = Regex("""[?&]oe=([0-9A-Fa-f]+)""")
+
+/**
+ * Whether [url] is a signed Meta CDN link whose `oe` time is before [now]. The venue pastes such links as covers, and
+ * Jazz After Dark's ended in June 2026 (#7839). A link without a readable expiry counts as live.
+ */
+internal fun isExpiredMetaLink(
+    url: String,
+    now: Instant
+): Boolean {
+    if (!META_CDN_LINK.containsMatchIn(url)) return false
+    val expiry =
+        META_LINK_EXPIRY
+            .find(url)
+            ?.groupValues
+            ?.get(1)
+            ?.toLongOrNull(radix = 16) ?: return false
+    return expiry < now.epochSecond
+}
