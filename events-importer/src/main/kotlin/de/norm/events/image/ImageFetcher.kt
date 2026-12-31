@@ -1,6 +1,7 @@
 package de.norm.events.image
 
 import de.norm.events.scraper.RequestRefusedException
+import de.norm.events.scraper.RobotsDisallowedException
 import de.norm.events.scraper.SCRAPER_WEB_CLIENT
 import de.norm.events.scraper.encodeForUri
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -47,7 +48,7 @@ class ImageFetcher(
         lastModified: String? = null
     ): ImageFetchResult {
         val target = url.encodeForUri()
-        validator.reject(target)?.let { return ImageFetchResult.Rejected(it) }
+        validator.reject(target)?.let { return ImageFetchResult.Rejected(refusalKind(it), it) }
 
         return try {
             webClient
@@ -65,19 +66,23 @@ class ImageFetcher(
                             ImageFetchResult.NotModified
                         }
 
+                        response.statusCode() == HttpStatus.TOO_MANY_REQUESTS -> {
+                            ImageFetchResult.Rejected(ImageFailureKind.THROTTLED, THROTTLED_REASON)
+                        }
+
                         !response.statusCode().is2xxSuccessful -> {
-                            ImageFetchResult.Rejected("HTTP ${response.statusCode().value()}")
+                            ImageFetchResult.Rejected(ImageFailureKind.HTTP_ERROR, "HTTP ${response.statusCode().value()}")
                         }
 
                         // Declared too large: refuse before reading a byte. The header can be wrong, so `describe` still
                         // measures what arrives.
                         response.headers().contentLength().orElse(0) > properties.maxBytes -> {
-                            ImageFetchResult.Rejected("declared larger than ${properties.maxBytes} bytes")
+                            ImageFetchResult.Rejected(ImageFailureKind.TOO_LARGE, "declared larger than ${properties.maxBytes} bytes")
                         }
 
                         else -> {
                             // Alte Kantine links a directory that answers 200 with no bytes (#3708).
-                            val bytes = readBody(response) ?: return@awaitExchange ImageFetchResult.Rejected("empty body")
+                            val bytes = readBody(response) ?: return@awaitExchange ImageFetchResult.Rejected(ImageFailureKind.NOT_AN_IMAGE, "empty body")
                             describe(
                                 bytes = bytes,
                                 etag = response.headers().header(HttpHeaders.ETAG).firstOrNull(),
@@ -94,7 +99,7 @@ class ImageFetcher(
             @Suppress("TooGenericExceptionCaught")
             e: Exception
         ) {
-            // The reason is logged and never reaches a metric tag: unbounded cardinality.
+            // The free text never reaches a metric tag: unbounded cardinality. The kind does.
             logger.debug(e) { "Image fetch failed for $target" }
             rejection(e)
         }
@@ -119,15 +124,29 @@ class ImageFetcher(
         val refused = e.causes().filterIsInstance<RequestRefusedException>().firstOrNull()
         return when {
             // The same refusal as the check in [fetch], one hop later (#5444); not a transport fault.
-            refused != null -> ImageFetchResult.Rejected("redirect refused: ${refused.reason}")
+            refused != null -> {
+                ImageFetchResult.Rejected(refusalKind(refused.reason), "redirect refused: ${refused.reason}")
+            }
+
+            e.causes().any { it is RobotsDisallowedException } -> {
+                ImageFetchResult.Rejected(ImageFailureKind.ROBOTS, "fetch failed: ${e.javaClass.simpleName}")
+            }
 
             // The join's limit fires before `describe` sees the bytes, so without this an oversized image
             // that declared no length is recorded as a transport fault, and an operator chases the network.
-            e.causes().any { it is DataBufferLimitException } -> ImageFetchResult.Rejected("larger than the ${properties.maxBytes} byte buffer limit")
+            e.causes().any { it is DataBufferLimitException } -> {
+                ImageFetchResult.Rejected(ImageFailureKind.TOO_LARGE, "larger than the ${properties.maxBytes} byte buffer limit")
+            }
 
-            else -> ImageFetchResult.Rejected("fetch failed: ${e.javaClass.simpleName}")
+            else -> {
+                ImageFetchResult.Rejected(ImageFailureKind.FETCH_FAILED, "fetch failed: ${e.javaClass.simpleName}")
+            }
         }
     }
+
+    /** The kind of a [ImageUrlValidator] refusal, for the URL itself and for a redirect target. */
+    private fun refusalKind(reason: String): ImageFailureKind =
+        if (reason == ImageUrlValidator.UNRESOLVED_HOST_REASON) ImageFailureKind.FETCH_FAILED else ImageFailureKind.URL_REFUSED
 
     /**
      * Applies the size, type and pixel limits. One guard clause per limit, over the return-count
@@ -138,16 +157,16 @@ class ImageFetcher(
         etag: String?,
         lastModified: String?
     ): ImageFetchResult {
-        if (bytes.size > properties.maxBytes) return ImageFetchResult.Rejected("larger than ${properties.maxBytes} bytes")
+        if (bytes.size > properties.maxBytes) return ImageFetchResult.Rejected(ImageFailureKind.TOO_LARGE, "larger than ${properties.maxBytes} bytes")
 
-        val contentType = sniff(bytes) ?: return ImageFetchResult.Rejected("not an allowed image type")
+        val contentType = sniff(bytes) ?: return ImageFetchResult.Rejected(ImageFailureKind.NOT_AN_IMAGE, "not an allowed image type")
 
         val dimensions = withContext(ioDispatcher) { readDimensions(bytes) }
         // A type this JVM can read, that it then cannot read, is a corrupt file. A type it has no reader
         // for is not evidence of anything.
-        if (dimensions == null && contentType in MEASURABLE_TYPES) return ImageFetchResult.Rejected("unreadable image header")
+        if (dimensions == null && contentType in MEASURABLE_TYPES) return ImageFetchResult.Rejected(ImageFailureKind.NOT_AN_IMAGE, "unreadable image header")
         if (dimensions != null && dimensions.first.toLong() * dimensions.second > properties.maxPixels) {
-            return ImageFetchResult.Rejected("larger than ${properties.maxPixels} pixels")
+            return ImageFetchResult.Rejected(ImageFailureKind.TOO_LARGE, "larger than ${properties.maxPixels} pixels")
         }
 
         return ImageFetchResult.Success(
@@ -257,6 +276,7 @@ sealed interface ImageFetchResult {
      * the caller records both and stops asking for a while.
      */
     data class Rejected(
+        val kind: ImageFailureKind,
         val reason: String
     ) : ImageFetchResult
 

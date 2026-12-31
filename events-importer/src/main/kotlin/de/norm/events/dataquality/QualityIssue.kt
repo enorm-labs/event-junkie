@@ -34,6 +34,20 @@ internal const val MISSING_START_TIME_PREDICATE = "e.start_time IS NULL AND $NOT
 
 private const val FLAGGED_AT_IMPORT_PREDICATE = "EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event_quality_flag f WHERE f.event_id = e.id)"
 
+/** The refused `cached_image` row of `e`'s image. A row with an older copy still serves it, so it is left out. */
+private const val REFUSED_IMAGE_OF_EVENT =
+    "FROM $EVENTS_SCHEMA.cached_image c WHERE c.source_url = e.image_url " +
+        "AND c.deleted_at IS NULL AND c.content_hash IS NULL AND c.failed_at IS NOT NULL"
+
+/** Upcoming events only: nobody repairs the image of a past night. */
+internal const val IMAGE_REFUSED_PREDICATE = "e.event_date >= CURRENT_DATE AND EXISTS (SELECT 1 $REFUSED_IMAGE_OF_EVENT)"
+
+/** The `ImageFailureKind` of `e`'s refused image, or `NULL`. */
+internal const val REFUSED_IMAGE_KIND = "(SELECT COALESCE(c.failure_kind, 'FETCH_FAILED') $REFUSED_IMAGE_OF_EVENT)"
+
+/** The free text of the same refusal, such as `HTTP 404`. */
+internal const val REFUSED_IMAGE_REASON = "(SELECT c.failure_reason $REFUSED_IMAGE_OF_EVENT)"
+
 /** The title-derived acts of `e` with their MusicBrainz verdicts, in a stable order. */
 private const val TITLE_DERIVED_ARTISTS =
     "(SELECT json_agg(json_build_array(a.name, a.musicbrainz_match) ORDER BY a.name, a.id) " +
@@ -148,7 +162,13 @@ enum class QualityIssue(
      * genre that repeats the title, or a genre word that names no genre (#320). The worklist entry
      * carries each flag's kind and value.
      */
-    FLAGGED_AT_IMPORT(Dimension.VALIDITY, FLAGGED_AT_IMPORT_PREDICATE, "json_build_array($IMPORT_FLAGS)");
+    FLAGGED_AT_IMPORT(Dimension.VALIDITY, FLAGGED_AT_IMPORT_PREDICATE, "json_build_array($IMPORT_FLAGS)"),
+
+    /**
+     * Upcoming events that show no image because the image fetch refused the venue's (#7294). A visitor
+     * sees the same card as for a venue that publishes none. The entry carries the cause as a flag.
+     */
+    IMAGE_REFUSED(Dimension.COMPLETENESS, IMAGE_REFUSED_PREDICATE, "json_build_array(e.image_url, $REFUSED_IMAGE_KIND)");
 
     /** The JSON name, and the `?issue=` value: `concertsWithoutArtist`. */
     val key: String =

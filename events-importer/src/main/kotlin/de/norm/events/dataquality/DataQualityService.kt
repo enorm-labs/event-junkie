@@ -177,6 +177,7 @@ class DataQualityService(
             titleDerivedUnmatched = row.titleDerivedUnmatched,
             flaggedAtImport = row.flaggedAtImport,
             flaggedAtImportKeptOut = row.flaggedAtImportKeptOut,
+            imageRefused = row.imageRefused,
             limitationAccepted =
                 DataQualityRegressionCheck.ACCEPTED_ASPECT.keys
                     .filter { it in excused }
@@ -235,6 +236,7 @@ class DataQualityService(
             titleDerivedUnmatched = perSource.sumOf { it.titleDerivedUnmatched },
             flaggedAtImport = perSource.sumOf { it.flaggedAtImport },
             flaggedAtImportKeptOut = perSource.sumOf { it.flaggedAtImportKeptOut },
+            imageRefused = perSource.sumOf { it.imageRefused },
             // The roll-up excuses nothing itself: each source's own excuses are in its unexplained counts.
             limitationAccepted = emptyList(),
             concertsWithoutArtistUnexplained = concertsUnexplained,

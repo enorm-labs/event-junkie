@@ -18,8 +18,8 @@ import org.springframework.test.web.reactive.server.expectBody
  * Two things cannot be tested any other way, and both fail silently — the same pair
  * `PerSourceEventsGaugeIntegrationTest` was written for:
  *
- * 1. **The projection maps by column label.** `countUrlStates` aliases four `FILTER` expressions to
- *    match [ImageUrlCountsRow]'s properties, nothing checks that at compile time, and a mismatch is
+ * 1. **The projection maps by column label.** `countUrlStates` aliases its expressions to
+ *    match [ImageUrlCountRow]'s properties, nothing checks that at compile time, and a mismatch is
  *    a mapping exception or a wrong number at runtime. A mocked repository returns what it was
  *    handed and sees none of it.
  * 2. **The published name is not the meter name.** Micrometer rewrites on the way out, which is how
@@ -54,7 +54,7 @@ class ImageMetricsIntegrationTest : BaseControllerTest() {
             listOf("cached", "failed", "withheld", "fresh", "started").forEach { insertEvent(venueId, it) }
 
             insertImage("cached", contentHash = "'aaa'")
-            insertImage("failed", failedAt = "now()")
+            insertImage("failed", failedAt = "now()", failureKind = "'HTTP_ERROR'")
             insertImage("withheld", contentHash = "'ccc'", deletedAt = "now()")
             insertImage("started")
 
@@ -68,6 +68,26 @@ class ImageMetricsIntegrationTest : BaseControllerTest() {
         gauge("images.urls", "withheld") shouldBe 1.0
         gauge("images.urls", "pending") shouldBe 2.0
     }
+
+    @Test
+    fun `a failed URL is counted under its cause`(): Unit =
+        runBlocking {
+            insertImage("fresh", failedAt = "now()", failureKind = "'TOO_LARGE'")
+            refreshService.refreshGauges()
+
+            failedByReason().filterValues { it > 0 } shouldBe mapOf("http_error" to 1.0, "too_large" to 1.0)
+        }
+
+    /** A retry that failed keeps the old copy, and the site still serves it. */
+    @Test
+    fun `a refused URL with an older copy is cached, and adds to no cause`(): Unit =
+        runBlocking {
+            insertImage("fresh", contentHash = "'ddd'", failedAt = "now()", failureKind = "'HTTP_ERROR'")
+            refreshService.refreshGauges()
+
+            gauge("images.urls", "cached") shouldBe 2.0
+            failedByReason().values.sum() shouldBe 1.0
+        }
 
     /**
      * The property that makes the four safe to stack on one graph, and the one a `FILTER` clause is
@@ -113,8 +133,10 @@ class ImageMetricsIntegrationTest : BaseControllerTest() {
                 .responseBody!!
 
         listOf(
-            """images_urls{state="cached"}""",
-            """images_urls{state="pending"}""",
+            """images_urls{reason="none",state="cached"}""",
+            """images_urls{reason="none",state="pending"}""",
+            """images_urls{reason="http_error",state="failed"}""",
+            """images_urls{reason="too_large",state="failed"}""",
             "images_derivatives_backlog",
             """images_fetch_total{outcome="failed"}"""
         ).forEach {
@@ -129,8 +151,15 @@ class ImageMetricsIntegrationTest : BaseControllerTest() {
         registry
             .find(name)
             .tag("state", state)
-            .gauge()!!
-            .value()
+            .gauges()
+            .sumOf { it.value() }
+
+    private fun failedByReason(): Map<String, Double> =
+        registry
+            .find("images.urls")
+            .tag("state", "failed")
+            .gauges()
+            .associate { it.id.getTag("reason")!! to it.value() }
 
     // seeding
     //
@@ -161,12 +190,13 @@ class ImageMetricsIntegrationTest : BaseControllerTest() {
         contentHash: String = "NULL",
         failedAt: String = "NULL",
         deletedAt: String = "NULL",
-        failureReason: String = "NULL"
+        failureReason: String = "NULL",
+        failureKind: String = "NULL"
     ) = databaseClient
         .sql(
             """
-            INSERT INTO events.cached_image (source_url, content_hash, failed_at, deleted_at, failure_reason)
-            VALUES ('$IMAGE_HOST/$slug.jpg', $contentHash, $failedAt, $deletedAt, $failureReason)
+            INSERT INTO events.cached_image (source_url, content_hash, failed_at, deleted_at, failure_reason, failure_kind)
+            VALUES ('$IMAGE_HOST/$slug.jpg', $contentHash, $failedAt, $deletedAt, $failureReason, $failureKind)
             """.trimIndent()
         ).await()
 

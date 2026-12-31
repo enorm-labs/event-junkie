@@ -52,6 +52,7 @@ class DataQualityWorklistRepository(
         offset: Int
     ): Flow<WorklistRow> {
         val fingerprint = issue.fingerprint?.let { "md5(($it)::text)" } ?: "NULL"
+        val refused = issue == QualityIssue.IMAGE_REFUSED
         val spec =
             template
                 .databaseClient
@@ -64,7 +65,9 @@ class DataQualityWorklistRepository(
                            e.start_time    AS start_time,
                            e.venue_id      AS venue_id,
                            s.slug          AS source_slug,
-                           $fingerprint    AS fingerprint
+                           $fingerprint    AS fingerprint,
+                           ${if (refused) REFUSED_IMAGE_KIND else "NULL"}   AS image_failure_kind,
+                           ${if (refused) REFUSED_IMAGE_REASON else "NULL"} AS image_failure_reason
                     FROM $EVENTS_SCHEMA.event e
                     LEFT JOIN $EVENTS_SCHEMA.event_source s ON s.id = e.event_source_id
                     WHERE (${issue.predicate})
@@ -87,7 +90,9 @@ class DataQualityWorklistRepository(
                     startTime = row.get("start_time", LocalTime::class.java),
                     venueId = row.required("venue_id", Number::class.java).toLong(),
                     sourceSlug = row.get("source_slug", String::class.java) ?: MANUAL_BUCKET,
-                    fingerprint = row.get("fingerprint", String::class.java)
+                    fingerprint = row.get("fingerprint", String::class.java),
+                    imageFailureKind = row.get("image_failure_kind", String::class.java),
+                    imageFailureReason = row.get("image_failure_reason", String::class.java)
                 )
             }.all()
             .asFlow()
@@ -173,5 +178,8 @@ data class WorklistRow(
     val venueId: Long,
     val sourceSlug: String,
     /** Null for an issue no person can dismiss. */
-    val fingerprint: String?
+    val fingerprint: String?,
+    /** The `ImageFailureKind` of a refused image. Set on [QualityIssue.IMAGE_REFUSED] alone. */
+    val imageFailureKind: String? = null,
+    val imageFailureReason: String? = null
 )

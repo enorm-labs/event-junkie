@@ -1,6 +1,7 @@
 package de.norm.events.image
 
 import de.norm.events.scraper.PLAIN_SCRAPER_USER_AGENT
+import de.norm.events.scraper.RobotsDisallowedException
 import de.norm.events.scraper.RobotsRulesCache
 import de.norm.events.scraper.ScraperHttpClientConfig
 import de.norm.events.scraper.ScraperProperties
@@ -19,8 +20,10 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.web.reactive.function.client.WebClient
+import reactor.core.publisher.Mono
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.net.URI
 import java.util.Locale
 import javax.imageio.ImageIO
@@ -127,6 +130,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldBe "redirect refused: resolves to a blocked address"
+            result.kind shouldBe ImageFailureKind.URL_REFUSED
         }
 
     @Test
@@ -141,6 +145,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldContain "not an allowed image type"
+            result.kind shouldBe ImageFailureKind.NOT_AN_IMAGE
         }
 
     @Test
@@ -152,6 +157,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldContain "bytes"
+            result.kind shouldBe ImageFailureKind.TOO_LARGE
         }
 
     @Test
@@ -165,6 +171,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldContain "pixels"
+            result.kind shouldBe ImageFailureKind.TOO_LARGE
         }
 
     @Test
@@ -186,6 +193,43 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldContain "404"
+            result.kind shouldBe ImageFailureKind.HTTP_ERROR
+        }
+
+    @Test
+    fun `tells a 429 apart from every other refused status`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().code(429).build())
+
+            fetcher().fetch(url()) shouldBe ImageFetchResult.Rejected(ImageFailureKind.THROTTLED, THROTTLED_REASON)
+        }
+
+    @Test
+    fun `maps a refusal of the URL guard to its kind, before any request`() =
+        runTest {
+            val kinds =
+                listOf("malformed URL", "scheme is not http or https", "no host", "host does not resolve", "resolves to a blocked address")
+                    .associateWith { reason ->
+                        val validator =
+                            object : ImageUrlValidator() {
+                                override fun reject(url: String): String = reason
+                            }
+                        fetcherOver(WebClient.create(), validator).fetch(url()).shouldBeInstanceOf<ImageFetchResult.Rejected>().kind
+                    }
+
+            kinds.filterValues { it == ImageFailureKind.FETCH_FAILED }.keys shouldBe setOf("host does not resolve")
+            kinds.values.toSet() shouldBe setOf(ImageFailureKind.FETCH_FAILED, ImageFailureKind.URL_REFUSED)
+            server.requestCount shouldBe 0
+        }
+
+    @Test
+    fun `maps a robots refusal to robots, thrown or wrapped, and any other fault to a failed fetch`() =
+        runTest {
+            val robots = RobotsDisallowedException(url(), robotsTxtUrl = null)
+
+            kindOfFault(robots) shouldBe ImageFailureKind.ROBOTS
+            kindOfFault(IllegalStateException(robots)) shouldBe ImageFailureKind.ROBOTS
+            kindOfFault(IOException("Connection reset")) shouldBe ImageFailureKind.FETCH_FAILED
         }
 
     @Test
@@ -218,6 +262,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldContain "unreadable image header"
+            result.kind shouldBe ImageFailureKind.NOT_AN_IMAGE
         }
 
     @Test
@@ -232,6 +277,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldContain "declared larger than"
+            result.kind shouldBe ImageFailureKind.TOO_LARGE
         }
 
     @Test
@@ -291,6 +337,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldContain "buffer limit"
+            result.kind shouldBe ImageFailureKind.TOO_LARGE
         }
 
     @Test
@@ -375,6 +422,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldBe "empty body"
+            result.kind shouldBe ImageFailureKind.NOT_AN_IMAGE
         }
 
     @Test
@@ -387,6 +435,7 @@ class ImageFetcherTest {
 
             result.shouldBeInstanceOf<ImageFetchResult.Rejected>()
             result.reason shouldBe "empty body"
+            result.kind shouldBe ImageFailureKind.NOT_AN_IMAGE
         }
 
     /** A minimal RIFF/WEBP header: enough for the sniffer, not a decodable image. */
@@ -397,6 +446,16 @@ class ImageFetcherTest {
             ByteArray(32)
 
     private fun url() = server.url("/poster.png").toString()
+
+    private suspend fun kindOfFault(fault: Exception): ImageFailureKind {
+        val failing = WebClient.builder().filter { _, _ -> Mono.error(fault) }.build()
+        return fetcherOver(failing, permissiveValidator()).fetch(url()).shouldBeInstanceOf<ImageFetchResult.Rejected>().kind
+    }
+
+    private fun fetcherOver(
+        webClient: WebClient,
+        validator: ImageUrlValidator
+    ) = ImageFetcher(webClient, Dispatchers.IO, validator, ImageProperties(fetchEnabled = true))
 
     private fun imageResponse(
         body: ByteArray,

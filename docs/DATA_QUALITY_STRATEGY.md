@@ -227,6 +227,11 @@ they are excluded rather than counted as unreviewed.
 `?issue=unreviewedLicence` also works on the worklist endpoint, because the predicate lives on the enum. That answers
 "which events am I about to affect" before a review sets a source to `PROHIBITED`.
 
+**`imageRefused` counts only upcoming events, and it reads the image cache.** It lists each event that shows no image
+because the image fetch refused the venue's. An event whose refused URL still has an older copy shows that copy, so it is
+not counted. Each entry names the cause as a flag, such as `IMAGE_TOO_LARGE`, with the text of the refusal
+([#7294](https://github.com/enorm-labs/event-junkie/issues/7294)).
+
 ### Pillar 2 — Prevent (stop regressions) 🟠 medium effort, low risk
 
 - **Golden fixture tests.** Freeze real scraped HTML snippets whose current output is correct (`THE BUTLERS - 40 YEARS … → The Butlers`,
@@ -257,7 +262,7 @@ they are excluded rather than counted as unreviewed.
   to `PROMOTERS`, `concertsWithoutArtist` to `ARTISTS` and `eventsTypedOther` to `EVENT_TYPE`. `missingPrice` maps to
   `PRICE`, or to `PRICE_BOX_OFFICE` and `PRICE_PRESALE` together (#5002). One of the two alone does not count. A partial declaration also counts.
   The report's unexplained shares use the same rule, through `DataQualityRegressionCheck.excuses`. The snapshot and the report keep these series, and the
-  check writes an INFO line instead of the WARN. For `missingPrice`, the check counts only the events that start in the next 30 days, today included. A far-ahead night rarely has a presale yet, so the share of all events moves with the venue's planning horizon. The snapshot stores this count as `missingPriceUpcoming`, and its `totalEvents` holds the events of the window. The ten-event minimum counts these events. The `missingPrice` series keeps every event for the dashboard (#4420). The check never judges `titleDerivedSingletons` and `titleDerivedUnmatched`, because each is a queue for `/musicbrainz-review` and not a defect count (#3314). The snapshot and the worklist keep both. The other metrics are always judged. The table is the baseline, so nobody maintains one. There is no CI
+  check writes an INFO line instead of the WARN. For `missingPrice`, the check counts only the events that start in the next 30 days, today included. A far-ahead night rarely has a presale yet, so the share of all events moves with the venue's planning horizon. The snapshot stores this count as `missingPriceUpcoming`, and its `totalEvents` holds the events of the window. The ten-event minimum counts these events. The `missingPrice` series keeps every event for the dashboard (#4420). The check never judges `titleDerivedSingletons` and `titleDerivedUnmatched`, because each is a queue for `/musicbrainz-review` and not a defect count (#3314). It never judges `imageRefused` either: one dead image URL on a recurring night moves a small venue past the threshold (#7294). The snapshot and the worklist keep all three. The other metrics are always judged. The table is the baseline, so nobody maintains one. There is no CI
   gate on fixtures: the golden tests of each scraper already fail on changed output.
 
 ### Pillar 3 — Fix (recover missing / bad data) 🔴 highest user-visible payoff

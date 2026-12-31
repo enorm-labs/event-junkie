@@ -57,7 +57,8 @@ script always pulls the whole worklist.
 Compare with the newest earlier file of the same environment (`ls -t temp/worklist-*.json`). For each row, name the entries that are new since then and
 the entries that went away. A row that grew overnight is the first to read. The flag kinds are what the import kept out of an event: `SLUGLESS_ARTIST`,
 `NON_ARTIST_NAME`, `HELD_BACK_PROMOTER_NAME`, `GENRE_EQUALS_TITLE`, `NON_GENRE_TOKEN` and `UNCERTAIN_PARTY_FEATURE`. Each entry's flag carries the value
-as the venue published it.
+as the venue published it. An `imageRefused` entry carries `IMAGE_` and the cause instead, such as `IMAGE_TOO_LARGE`, with the refusal's text as the
+value. Entries of one source often share one image, so compare their `imageUrl` in the admin API before you count defects.
 
 ## Step 2 — One verdict per row
 

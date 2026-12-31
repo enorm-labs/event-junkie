@@ -954,10 +954,12 @@ reaches a browser.
 so without them a dead URL is requested every night forever — load on a venue that returns nothing.
 A failed URL is retried after `app.images.retry-failed-after` (7 days). A `HTTP 429` is retried after
 `app.images.retry-throttled-after` (1 hour), because the host asked us to slow down and the URL is not broken.
+`failure_kind` holds the cause as one of a closed set, for the `reason` tag of `images.urls` and the `imageRefused` check.
+`failure_reason` holds the text, such as `HTTP 404`.
 `deleted_at` is set by the takedown route rather than by a `DELETE`. A removed image is therefore
 not fetched again by the next pass, which still sees the URL on the page.
 
-**A `failure_reason` without a `failed_at` marks a blank derivative.** The derivative pass sets it
+**A `failure_reason` without a `failed_at` marks a blank derivative.** Its `failure_kind` is null. The derivative pass sets it
 when the smallest JPEG has almost no luminance spread. The black first frame of an animated GIF is
 an example. The pass then writes no variant, and the site shows no image for that row. A fetch that
 returns new bytes clears the mark.

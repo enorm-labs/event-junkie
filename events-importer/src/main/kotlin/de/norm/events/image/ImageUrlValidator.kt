@@ -62,7 +62,7 @@ open class ImageUrlValidator : RedirectTargetGuard {
             try {
                 resolve(host)
             } catch (_: UnknownHostException) {
-                return "host does not resolve"
+                return UNRESOLVED_HOST_REASON
             }
 
         // Every address, not the first. A host with one public and one private address is otherwise
@@ -92,9 +92,12 @@ open class ImageUrlValidator : RedirectTargetGuard {
     /** IPv6 `fc00::/7`, which `isSiteLocalAddress` does not report. */
     private fun InetAddress.isUniqueLocalAddress(): Boolean = address.size == IPV6_BYTES && (address[0].toInt() and UNIQUE_LOCAL_MASK) == UNIQUE_LOCAL_PREFIX
 
-    private companion object {
-        const val IPV6_BYTES = 16
-        const val UNIQUE_LOCAL_MASK = 0xFE
-        const val UNIQUE_LOCAL_PREFIX = 0xFC
+    companion object {
+        /** The one refusal that is a fault of the host and not a verdict on the URL. */
+        const val UNRESOLVED_HOST_REASON = "host does not resolve"
+
+        private const val IPV6_BYTES = 16
+        private const val UNIQUE_LOCAL_MASK = 0xFE
+        private const val UNIQUE_LOCAL_PREFIX = 0xFC
     }
 }

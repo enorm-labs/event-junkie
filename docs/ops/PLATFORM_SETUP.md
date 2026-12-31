@@ -878,7 +878,7 @@ Free from the framework: JVM memory and GC, HTTP server request rate/latency/sta
 | `importer.data_quality.classification.tokens`    | Gauge                                 | Tokens the classification check used this UTC month, against its budget (#2996)               |
 | `importer.classification.token_budget`           | Gauge                                 | The month's token budget, so `ej-classification-budget` can divide (#3645)                    |
 | `importer.classification.last_success`           | Gauge                                 | Epoch seconds of the last ended nightly pass; the start time first; 0 while off               |
-| `images.urls{state}`                             | Gauge                                 | cached / failed / pending / withheld — the backfill, as a query rather than a grep            |
+| `images.urls{state,reason}`                      | Gauge                                 | cached / failed / pending / withheld. `reason` is the cause of a failed one, else `none`      |
 | `images.derivatives.backlog`                     | Gauge                                 | Stored images still short of their variants. **No alert** — see below                         |
 | `images.fetch{outcome}`                          | Counter                               | fetched / unchanged / failed                                                                  |
 | `images.derivatives{outcome}`                    | Counter                               | written / refused, counted in files rather than images                                        |

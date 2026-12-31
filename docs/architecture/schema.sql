@@ -604,7 +604,9 @@ CREATE TABLE events.cached_image (
     failure_reason text,
     deleted_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    failure_kind text,
+    CONSTRAINT ck_cached_image_failure_kind CHECK ((failure_kind = ANY (ARRAY['TOO_LARGE'::text, 'HTTP_ERROR'::text, 'THROTTLED'::text, 'NOT_AN_IMAGE'::text, 'ROBOTS'::text, 'URL_REFUSED'::text, 'FETCH_FAILED'::text])))
 );
 
 --

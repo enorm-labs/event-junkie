@@ -3,6 +3,8 @@ package de.norm.events.image
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import io.micrometer.prometheusmetrics.PrometheusConfig
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import org.junit.jupiter.api.Test
 
 /**
@@ -31,7 +33,9 @@ class ImageCacheMetricsTest {
 
     @Test
     fun `every gauge exists at zero before anything happens`() {
-        listOf("cached", "failed", "pending", "withheld").forEach { gauge("images.urls", "state", it) shouldBe 0.0 }
+        listOf("cached", "pending", "withheld").forEach { gauge("images.urls", "state", it) shouldBe 0.0 }
+        listOf("too_large", "http_error", "throttled", "not_an_image", "robots", "url_refused", "fetch_failed")
+            .forEach { gauge("images.urls", "reason", it) shouldBe 0.0 }
         listOf("rows", "strays").forEach { gauge("images.sweep.candidates", "kind", it) shouldBe 0.0 }
         registry
             .find("images.derivatives.backlog")
@@ -90,14 +94,49 @@ class ImageCacheMetricsTest {
      */
     @Test
     fun `the url state gauges replace their previous value`() {
-        metrics.updateUrlStates(ImageUrlCountsRow(cached = 10, failed = 2, pending = 40, withheld = 1))
-        metrics.updateUrlStates(ImageUrlCountsRow(cached = 50, failed = 2, pending = 0, withheld = 1))
+        metrics.updateUrlStates(
+            listOf(urls(ImageCacheMetrics.UrlState.CACHED, 10), urls(ImageCacheMetrics.UrlState.PENDING, 40), urls(ImageCacheMetrics.UrlState.WITHHELD, 1))
+        )
+        metrics.updateUrlStates(listOf(urls(ImageCacheMetrics.UrlState.CACHED, 50), urls(ImageCacheMetrics.UrlState.WITHHELD, 1)))
 
         gauge("images.urls", "state", "cached") shouldBe 50.0
+        // Absent from the second refresh, so it is at zero and not at its old value.
         gauge("images.urls", "state", "pending") shouldBe 0.0
-        gauge("images.urls", "state", "failed") shouldBe 2.0
         gauge("images.urls", "state", "withheld") shouldBe 1.0
     }
+
+    @Test
+    fun `the failed gauge splits the refused URLs by cause, and counts one with no cause as a failed fetch`() {
+        metrics.updateUrlStates(
+            listOf(
+                urls(ImageCacheMetrics.UrlState.FAILED, 21, ImageFailureKind.TOO_LARGE),
+                urls(ImageCacheMetrics.UrlState.FAILED, 4, ImageFailureKind.FETCH_FAILED),
+                urls(ImageCacheMetrics.UrlState.FAILED, 1, null)
+            )
+        )
+
+        gauge("images.urls", "reason", "too_large") shouldBe 21.0
+        gauge("images.urls", "reason", "fetch_failed") shouldBe 5.0
+        gauge("images.urls", "reason", "robots") shouldBe 0.0
+    }
+
+    /** Prometheus drops a meter whose tag keys differ from its first namesake's; [SimpleMeterRegistry] accepts it. */
+    @Test
+    fun `every state and cause reaches a Prometheus exposition`() {
+        val prometheus = PrometheusMeterRegistry(PrometheusConfig.DEFAULT)
+        ImageCacheMetrics(prometheus)
+
+        val series = prometheus.scrape().lines().filter { it.startsWith("images_urls{") }
+
+        series.count { "state=\"failed\"" in it } shouldBe ImageFailureKind.entries.size
+        series.count { "reason=\"none\"" in it } shouldBe 3
+    }
+
+    private fun urls(
+        state: ImageCacheMetrics.UrlState,
+        count: Long,
+        kind: ImageFailureKind? = null
+    ) = ImageUrlCountRow(state, kind, count)
 
     @Test
     fun `the derivative backlog is a gauge`() {

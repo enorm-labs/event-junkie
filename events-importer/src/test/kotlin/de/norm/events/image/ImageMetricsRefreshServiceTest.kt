@@ -9,9 +9,12 @@ import io.kotest.matchers.shouldBe
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -38,7 +41,7 @@ class ImageMetricsRefreshServiceTest {
         metrics = ImageCacheMetrics(registry)
         service = ImageMetricsRefreshService(repository, ImgproxyProperties(), metrics)
 
-        coEvery { repository.countUrlStates() } returns ImageUrlCountsRow(0, 0, 0, 0)
+        every { repository.countUrlStates() } returns emptyFlow()
         coEvery { repository.countNeedingDerivatives(any()) } returns 0
     }
 
@@ -51,7 +54,8 @@ class ImageMetricsRefreshServiceTest {
     @Test
     fun `one refresh publishes both gauges`() =
         runTest {
-            coEvery { repository.countUrlStates() } returns ImageUrlCountsRow(cached = 1500, failed = 12, pending = 66, withheld = 3)
+            every { repository.countUrlStates() } returns
+                flowOf(ImageUrlCountRow(ImageCacheMetrics.UrlState.CACHED, null, 1500), ImageUrlCountRow(ImageCacheMetrics.UrlState.PENDING, null, 66))
             coEvery { repository.countNeedingDerivatives(any()) } returns 411
 
             service.refreshGauges()
@@ -84,8 +88,8 @@ class ImageMetricsRefreshServiceTest {
     @Test
     fun `a failing query freezes the gauges rather than propagating`() =
         runTest {
-            metrics.updateUrlStates(ImageUrlCountsRow(cached = 7, failed = 0, pending = 0, withheld = 0))
-            coEvery { repository.countUrlStates() } throws IllegalStateException("database is unwell")
+            metrics.updateUrlStates(listOf(ImageUrlCountRow(ImageCacheMetrics.UrlState.CACHED, null, 7)))
+            every { repository.countUrlStates() } throws IllegalStateException("database is unwell")
 
             service.refreshGauges()
 
@@ -95,8 +99,8 @@ class ImageMetricsRefreshServiceTest {
     @Test
     fun `a stray cancellation from a query is logged here and freezes the gauges`() =
         runTest {
-            metrics.updateUrlStates(ImageUrlCountsRow(cached = 7, failed = 0, pending = 0, withheld = 0))
-            coEvery { repository.countUrlStates() } throws CancellationException("a cancelled future's")
+            metrics.updateUrlStates(listOf(ImageUrlCountRow(ImageCacheMetrics.UrlState.CACHED, null, 7)))
+            every { repository.countUrlStates() } throws CancellationException("a cancelled future's")
 
             service.refreshGauges()
 
@@ -109,7 +113,7 @@ class ImageMetricsRefreshServiceTest {
     @Test
     fun `a cancelled job stops without logging a failure`() =
         runTest {
-            coEvery { repository.countUrlStates() } throws CancellationException("shutdown")
+            every { repository.countUrlStates() } throws CancellationException("shutdown")
             var reachedAfter = false
 
             launch {

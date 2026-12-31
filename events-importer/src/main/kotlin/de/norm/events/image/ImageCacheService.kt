@@ -91,7 +91,7 @@ class ImageCacheService(
             is ImageFetchResult.NotModified -> {
                 // The host confirmed the stored bytes, so a retried failure is a success again. Left
                 // set, `failed_at` kept the row in the retry branch and due on every pass (#2962).
-                repository.save(base.copy(failedAt = null, failureReason = null, lastSeenAt = now, updatedAt = now))
+                repository.save(base.copy(failedAt = null, failureReason = null, failureKind = null, lastSeenAt = now, updatedAt = now))
                 CacheOutcome(unchanged = 1)
             }
 
@@ -99,10 +99,12 @@ class ImageCacheService(
                 // One line per refusal, bounded by the batch. The host says whose image it is; the
                 // path adds nothing an operator acts on, and the row holds the full URL.
                 logger.warn { "Image refused by ${hostOf(url)}: ${result.reason}" }
-                if (result.reason == THROTTLED_REASON) onThrottled()
+                if (result.kind == ImageFailureKind.THROTTLED) onThrottled()
                 // The reason is stored so an operator can see *why* an image is missing. Without it
                 // a blank card is indistinguishable from a venue that published no image at all.
-                repository.save(base.copy(failedAt = now, failureReason = result.reason, lastSeenAt = now, updatedAt = now))
+                repository.save(
+                    base.copy(failedAt = now, failureReason = result.reason, failureKind = result.kind, lastSeenAt = now, updatedAt = now)
+                )
                 CacheOutcome(failed = 1)
             }
 
@@ -137,6 +139,7 @@ class ImageCacheService(
                         // image would otherwise stay in the negative cache until somebody noticed.
                         failedAt = null,
                         failureReason = null,
+                        failureKind = null,
                         updatedAt = now
                     )
                 )

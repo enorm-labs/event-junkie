@@ -106,11 +106,13 @@ object DataQualityRegressionCheck {
     /**
      * The review queues the gate never judges (#3314). A new act MusicBrainz does not know is a name
      * to read in `/musicbrainz-review`, not a defect, and three of them move a small venue past the threshold.
+     * One dead image URL on a recurring night does the same (#7294).
      */
     val NOT_JUDGED: Set<QualityIssue> =
         setOf(
             QualityIssue.TITLE_DERIVED_SINGLETONS,
-            QualityIssue.TITLE_DERIVED_UNMATCHED
+            QualityIssue.TITLE_DERIVED_UNMATCHED,
+            QualityIssue.IMAGE_REFUSED
         )
 
     /** The metric each judged snapshot series is reported as. */

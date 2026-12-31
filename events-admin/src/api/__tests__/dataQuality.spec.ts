@@ -44,7 +44,7 @@ describe('fetchWorklist', () => {
   it('offers every QualityIssue key once', () => {
     const keys = QUALITY_ISSUES.map((i) => i.key)
     expect(new Set(keys).size).toBe(keys.length)
-    expect(keys).toHaveLength(10)
+    expect(keys).toHaveLength(11)
   })
 })
 
