@@ -963,6 +963,14 @@ class FrannzOverviewPageScraperTest {
             djsOn(LocalDate.of(2026, 11, 20)) shouldContainExactly listOf(dj("Sony Straight"), dj("Marc Hype"))
         }
 
+        // Event 21892.
+        @Test
+        fun `an unnamed DJ TBA after An den Decks bills nobody`() {
+            frannzPartyDjs(
+                listOf("🎧 An den Decks: DJs Björn & Wilco (Post-Punk Special // Lounge) & DJ TBA (Indie, Pop & Rock // Main)")
+            ) shouldContainExactly listOf(dj("Björn"), dj("Wilco"))
+        }
+
         @Test
         fun `drops the plural DJs label over the names`() {
             djsOn(LocalDate.of(2026, 12, 11)) shouldContainExactly listOf(dj("BImmel"), dj("Bammel"))

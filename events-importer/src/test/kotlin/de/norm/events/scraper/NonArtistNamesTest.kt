@@ -74,6 +74,27 @@ class NonArtistNamesTest {
         isPlaceholderName("NN.") shouldBe true
     }
 
+    // The importer strips suffixes before it judges a name, and many scrapers do the same (#7841).
+    @Test
+    fun `an unnamed DJ is a placeholder, before and after the suffix strip`() {
+        listOf("DJ TBA", "DJ TBC", "DJ TBD", "DJ N.N.", "DJ ______", "dj tba.", "DJ T.B.A.", "(DJ TBA)").forEach {
+            withClue(it) {
+                isPlaceholderName(it) shouldBe true
+                isPlaceholderName(stripArtistSuffix(it)) shouldBe true
+            }
+        }
+    }
+
+    @Test
+    fun `a name that holds a placeholder word stays an act`() {
+        listOf("LISA TBA", "DJ Tba Something", "DJ Nnamdi", "DJ _underscore_", "___iwana___").forEach {
+            withClue(it) {
+                isNonArtistName(it) shouldBe false
+                stripArtistSuffix(it) shouldBe it
+            }
+        }
+    }
+
     @Test
     fun `isPlaceholderName trims whitespace`() {
         isPlaceholderName("  TBA  ") shouldBe true

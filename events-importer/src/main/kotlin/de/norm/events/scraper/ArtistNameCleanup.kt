@@ -26,7 +26,7 @@ internal const val DASHED_QUOTED_SHOW = """\s+[-–—]\s+"[^"\s][^"]*\s[^"]*[^"
  * because its head is shouted too (#1533), and from #1580 the act's own backing (`Lacrimosa mit
  * Orchester`), which the conjunction split keeps attached, and a dash tail ending in `!`, which
  * is billing prose. A `: <night> 2027` tail is the year-ended tour rule again with a colon
- * (#305), and a `— more TBA` or bare `tba` tail is a placeholder glued to the act (#1564, #1843), except in the DJ name `LISA TBA` (event 22278). A show
+ * (#305), and a `— more TBA` or bare `tba` tail is a placeholder glued to the act (#1564, #1843), except in `LISA TBA` (event 22278) and `DJ TBA`. A show
  * note in brackets (`(Zusatzshow)`, `(Vinyl)`) is a format too (#1761), and so are `(Album Set)` (#2960) and `all nite long`, bracketed or not.
  *
  * From #1841: a compound tour word after a dash (`Die Abschiedstour`), an anniversary without a
@@ -57,7 +57,7 @@ internal val ARTIST_SUFFIX_PATTERN =
             """|(?:\s*[-–—]\s*|\s+(?:[&+]|and|und)\s+)(?:many\s+|viele\s+)?(?:more|mehr)\b(?:\s+(?:tba|tbc|tbd))?\.*$""" +
             """|\s+(?:many|viele)\s+(?:more|mehr)\b(?:\s+(?:tba|tbc|tbd))?\.*$""" +
             """|\s+(?:more|mehr)\s+(?:tba|tbc|tbd)\.*$""" +
-            """|(?<=\S)(?<!\bmore)(?<!\bmehr)(?<!^lisa)\s+(?:(?:w/|with|feat\.?|[+&])\s*)?(?:tba|tbc|tbd)\.*$""" +
+            """|(?<=\S)(?<!\bmore)(?<!\bmehr)(?<!^lisa)(?<!^dj)\s+(?:(?:w/|with|feat\.?|[+&])\s*)?(?:tba|tbc|tbd)\.*$""" +
             """|\s+[-–—]\s*release\s?show\s*$""" +
             """|\s+[-–—]\s+(?:(?:special|xmas|christmas|holiday)\s+){1,2}show\s*$""" +
             """|(?<=\S)\s+alias\s+\S.*$""" +
