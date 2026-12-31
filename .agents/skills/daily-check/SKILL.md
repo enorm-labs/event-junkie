@@ -344,6 +344,19 @@ Information, never ACT: print the lines as they come. A draft is a friendly line
 auto mode. "Stopped early: Meta reports … % of the rate limit used" goes under Not checked, because the next run goes on from there. Any other stop,
 such as a Graph error for an expired token, is ACT.
 
+**The posts that hold a line-up we lack.** The queue is in `~/.local/state/event-junkie/instagram/lineups/`. Unless the tunnel is down, refresh it after the
+comments, because both spend the same rate limit. What the comments leave is about 35 accounts, so each account has its turn about once a week:
+
+```sh
+python3 scripts/instagram-lineups.py refresh --limit 35    # only with the tunnel up
+python3 scripts/instagram-lineups.py next
+```
+
+A line with `acts`, `times` or `unlisted` for one of the next 3 days is ACT: "run [`/set-times`](../set-times/SKILL.md) `<permalink> <event>`". Every other line
+is information. Write nothing to an event here, also not in auto mode, and never run `done` or `skip`: `/set-times` proposes, and the operator names the
+numbers. `unlisted` can also be a night under another title, so look at the venue's page before you call it missing. List the accounts under "Tagged by
+two or more" as candidates for a promoter, not as findings. "Stopped early" is read as for the comments.
+
 **The event gaps.** Needs no tunnel. Run it from the main checkout, because the reports are in its `temp/`:
 
 ```sh

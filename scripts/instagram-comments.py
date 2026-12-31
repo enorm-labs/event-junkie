@@ -88,7 +88,7 @@ COMMON = {
 }  # fmt: skip
 SHORT = 5
 MONTHS = {
-    "jan": 1, "januar": 1, "january": 1, "jänner": 1,
+    "jan": 1, "januar": 1, "january": 1, "jänner": 1, "jän": 1,
     "feb": 2, "februar": 2, "february": 2,
     "mar": 3, "mär": 3, "märz": 3, "march": 3,
     "apr": 4, "april": 4,
@@ -148,8 +148,8 @@ def dated(posted, month, day, year=None):
     return date
 
 
-def caption_dates(text, posted):
-    """The dates a caption names, relative to the Berlin day it was posted."""
+def named_dates(text, posted):
+    """The dates a caption writes out with a day and a month: `02/01`, `2. Januar`, `Jan 2nd`."""
     text = text.casefold()
     found = set()
     for day, month, year in re.findall(r"(?<![\d.:/])(\d{1,2})[./](\d{1,2})(?:[./](20\d\d|\d\d))?(?![\d:/])", text):
@@ -158,6 +158,13 @@ def caption_dates(text, posted):
         found.add(dated(posted, MONTHS[month], int(day)))
     for month, day in re.findall(rf"\b({MONTH_WORD})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?!\d)", text):
         found.add(dated(posted, MONTHS[month], int(day)))
+    return {d for d in found if d}
+
+
+def caption_dates(text, posted):
+    """The dates a caption names, relative to the Berlin day it was posted."""
+    found = named_dates(text, posted)
+    text = text.casefold()
     if any(contains(text, w) for w in ("tonight", "today", "heute", "heute abend")):
         found.add(posted)
     if contains(text, "tomorrow") or re.search(r"(?<!guten )(?<!\w)morgen(?!\w)", text):
@@ -165,7 +172,7 @@ def caption_dates(text, posted):
     for i, names in enumerate(WEEKDAYS):
         if any(contains(text, n) for n in names):
             found.add(posted + datetime.timedelta(days=(i - posted.weekday()) % 7))
-    return {d for d in found if d}
+    return found
 
 
 def date_of(event):

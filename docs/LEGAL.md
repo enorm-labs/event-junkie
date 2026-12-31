@@ -908,6 +908,9 @@ The footer links `@eventjunkie.berlin` (`INSTAGRAM_URL` in `lib/links.ts`).
 - **`scripts/instagram-comments.py` stores no name and no caption.** It keeps the links of matched posts and the business accounts it read, on the
   operator's machine. A post under a hashtag can come from a personal account, so the script deletes a handled link after 30 days (#7291). The notice
   needs no line for it, because nothing leaves the operator's machine.
+- **`scripts/instagram-lineups.py` stores no name and no caption either.** It reads only the business accounts of venues and promoters we list. On the
+  operator's machine it keeps the link of a post, the account and our event. It also keeps how many acts, times and links the event lacks. It deletes a
+  handled link after 30 days. It prints an account that several posts tag, and does not store it.
 
 ## 9. Third-party licences and notices
 
