@@ -322,6 +322,27 @@ class StudioIiiiOverviewPageScraperTest {
     }
 
     @Test
+    fun `a dashed line-up label comes off and a presented party series bills nobody (event 22310)`() {
+        val clock = Clock.fixed(Instant.parse("2026-12-31T10:00:00Z"), BERLIN)
+        val page = StudioIiiiOverviewPageScraper(clock).scrape(fixtureDocument("studioiiii/studioiiii-overview-2026-12-31.html", baseUrl), baseUrl)
+
+        page.single { it.title.startsWith("TOY TONICS ART JAM") }.artists.map { it.name } shouldContainExactly listOf("KAPOTE", "A.TARI")
+    }
+
+    @Test
+    fun `the label comes off before either dash, and a hyphenated name that opens with it stays`() {
+        lineup("LINEUP – ANA", "Line-Up - BEN") shouldContainExactly listOf("ANA", "BEN")
+        lineup("LINEUP -", "ANA, BEN") shouldContainExactly listOf("ANA", "BEN")
+        lineup("LINEUP-KOLLEKTIV") shouldContainExactly listOf("LINEUP-KOLLEKTIV")
+    }
+
+    @Test
+    fun `a presented series ends at the next comma or line, and a name that only opens with presents stays`() {
+        lineup("ANA, CREW PRESENTS NIGHT & DAY, BEN", "Crew presents Night", "CARA") shouldContainExactly listOf("ANA", "BEN", "CARA")
+        lineup("PRESENTS SOUNDSYSTEM") shouldContainExactly listOf("PRESENTS SOUNDSYSTEM")
+    }
+
+    @Test
     fun `prose before the djs bills nobody, a room label bills the acts after it, and a live tail is a live set`() {
         val line =
             "FAMILY, FRIENDS, FREAKS AND FANS - COME ALONG AND CELEBRATE OUR BIRTHDAY WITH US AND DJS CHICO BLANCO, PERRA INMUNDA, " +
@@ -428,8 +449,7 @@ class StudioIiiiOverviewPageScraperTest {
     }
 
     @Test
-    fun `a presenter line without a quoted title and a credit broken after by keep their acts`() {
-        lineup("ANA PRESENTS BEN") shouldContainExactly listOf("ANA PRESENTS BEN")
+    fun `a credit broken after by keeps its acts`() {
         credited("WITH DJ SETS BY", "ANA, BEN").artists.map { it.name } shouldContainExactly listOf("ANA", "BEN")
         credited("CURATED BY", "ANA").artists.shouldBeEmpty()
     }
