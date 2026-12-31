@@ -338,6 +338,8 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "loft" to "Loft Concerts",
         // The strip leaves the bare "Reset" of "Reset Production e.K." (#3996).
         "reset" to "Reset Production",
+        // Admiralspalast credits "Artist Production GmbH", and the strip leaves "Artist" (#7819).
+        "artist" to "Artist Production",
         // The orchestras' company: the trailing "Berlin" shields its legal form from the strip (#3996).
         "rundfunkorchesterundchöreggmbhberlin" to "Rundfunk-Orchester und -Chöre",
         // Heimathafen names the choir before the company: "vom Rundfunkchor Berlin, Rundfunk Orchester und der Chöre gGmbH Berlin".

@@ -501,6 +501,11 @@ class PromoterNormalizerTest {
             canonicalPromoterName("Nxp Veranstaltungsbetriebs") shouldBe "NXP Veranstaltungsbetriebs"
             canonicalPromoterName("Reset Production e.K.") shouldBe "Reset Production"
             canonicalPromoterName("Reset Production") shouldBe "Reset Production"
+            canonicalPromoterName("Artist Production GmbH") shouldBe "Artist Production"
+            canonicalPromoterName("Artist Production") shouldBe "Artist Production"
+            // The word alone is corrected, not a longer name that holds it.
+            canonicalPromoterName("All Artists GmbH") shouldBe "All Artists"
+            canonicalPromoterName("Echo Vision Artist Management") shouldBe "Echo Vision Artist Management"
             canonicalPromoterName("Rundfunk-Orchester und -Chöre gGmbH Berlin") shouldBe "Rundfunk-Orchester und -Chöre"
             canonicalPromoterName("Rundfunk-Orchester und -Chöre gGmbH") shouldBe "Rundfunk-Orchester und -Chöre"
             canonicalPromoterName("Konzertbüro Schonberg") shouldBe "Konzertbüro Schoneberg"
