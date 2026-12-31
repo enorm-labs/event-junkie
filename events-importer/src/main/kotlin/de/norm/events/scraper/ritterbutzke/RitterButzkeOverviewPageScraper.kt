@@ -7,7 +7,6 @@ import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.attrAt
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.extractEventSlug
-import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.parseGermanShortDate
 import de.norm.events.scraper.parseListing
 import de.norm.events.scraper.resolveUrl
@@ -77,7 +76,7 @@ class RitterButzkeOverviewPageScraper(
             // The venue names no style but programmes techno and house, so the venue is the default, as at Tresor.
             // The card's own two-digit-year date — see the class KDoc for why the slug's DDMMYY is ignored.
             eventDate = parseGermanShortDate(card.textAt(DATE_SELECTOR)) ?: UNRESOLVED_EVENT_DATE,
-            imageUrl = card.imgSrcAt("a.event-link img"),
+            imageUrl = card.posterAt("a.event-link img"),
             sourceUrl = sourceUrl,
             sourceId = "${eventSource.sourceIdPrefix}$slug",
             soldOut = cleanedTitle.soldOut

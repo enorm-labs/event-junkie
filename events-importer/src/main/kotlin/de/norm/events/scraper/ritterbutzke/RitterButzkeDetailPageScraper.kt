@@ -14,7 +14,6 @@ import de.norm.events.scraper.extractEventSlug
 import de.norm.events.scraper.hasLiveMark
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.htmlParagraphText
-import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.isOnlyLiveMark
 import de.norm.events.scraper.jsonLdEvents
@@ -82,7 +81,7 @@ class RitterButzkeDetailPageScraper(
             // The header renders the date with a four-digit year here, unlike the listing card.
             eventDate = parseGermanDate(document.textAt(DATE_SELECTOR)) ?: UNRESOLVED_EVENT_DATE,
             startTime = parseStartTime(document.textAt(TIME_SELECTOR)),
-            imageUrl = document.imgSrcAt("img.img-fluid"),
+            imageUrl = document.posterAt("img.img-fluid"),
             sourceUrl = sourceUrl,
             sourceId = "${eventSource.sourceIdPrefix}$slug",
             ticketUrl = parseTicketUrl(document),

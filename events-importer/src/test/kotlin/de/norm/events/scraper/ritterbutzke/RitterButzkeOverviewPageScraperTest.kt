@@ -85,6 +85,16 @@ class RitterButzkeOverviewPageScraperTest {
     }
 
     @Test
+    fun `stores no image for a card whose poster is the image directory`() {
+        val document = fixtureDocument("ritterbutzke/ritterbutzke-overview.html", baseUrl)
+        document.select("a.event-link img").first()!!.attr("src", "https://club.ritterbutzke.com/img/")
+
+        val images = scraper.scrape(document, baseUrl).map { it.imageUrl }
+        images.first().shouldBeNull()
+        images.drop(1) shouldBe events.drop(1).map { it.imageUrl }
+    }
+
+    @Test
     fun `returns an empty list for a page without cards`() {
         val document = Jsoup.parse("<html><body><div class='events-container'></div></body></html>", baseUrl)
         scraper.scrape(document, baseUrl).shouldBeEmpty()

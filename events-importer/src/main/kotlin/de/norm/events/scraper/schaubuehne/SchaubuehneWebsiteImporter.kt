@@ -116,6 +116,7 @@ val SCHAUBUEHNE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "the page of a reading or a book launch often has no text yet", verified = "2026-12-22"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site states one start time per performance", verified = "2026-12-22"),
         AcceptedLimitation(LimitedAspect.END_TIME, "a talk or a reading states its start only", verified = "2026-12-22"),
+        AcceptedLimitation(LimitedAspect.IMAGE, "the page of a new production has no photo yet", verified = "2026-12-31"),
         AcceptedLimitation(LimitedAspect.PRICE, "neither the programme nor the production page prints a price", verified = "2026-12-22"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "a sold-out performance links no shop", verified = "2026-12-22"),
         AcceptedLimitation(

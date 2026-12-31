@@ -186,6 +186,13 @@ class RitterButzkeDetailPageScraperTest {
     }
 
     @Test
+    fun `stores no image for a night whose poster is the image directory (event 21303)`() {
+        val sourceUrl = "https://kreuzwerk.club/event/260227-PowerDanceClub"
+        val html = """<html><body><h1>Power Dance Club</h1><img class="img-fluid" src="https://kreuzwerk.club/img/" alt=""></body></html>"""
+        scraper.scrape(Jsoup.parse(html, sourceUrl), sourceUrl)!!.imageUrl.shouldBeNull()
+    }
+
+    @Test
     fun `returns null for a page without a title`() {
         val sourceUrl = "https://club.ritterbutzke.com/event/070826-Unison"
         val document = Jsoup.parse("<html><body><main></main></body></html>", sourceUrl)
