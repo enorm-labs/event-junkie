@@ -50,11 +50,16 @@ private val MORE_TO_COME_PATTERN =
         RegexOption.IGNORE_CASE
     )
 
+/**
+ * An unnamed DJ: Frannz bills `DJ TBA`, Crack Bellmer `DJ ______`. The whole name must match, so `DJ Tba Something` is an act.
+ */
+private val UNNAMED_DJ = Regex("""dj\s+(?:tb[acd]|nn|_+)""")
+
 /** A name wrapped whole in one pair of brackets: KitKatClub bills `Line up: (tba)` (#3202). */
 private val ENCLOSING_BRACKETS = Regex("""^\((.*)\)$|^\[(.*)]$""")
 
 /**
- * Whether [name] is a placeholder ([PLACEHOLDER_NAMES]) or a continuation
+ * Whether [name] is a placeholder ([PLACEHOLDER_NAMES], [UNNAMED_DJ]) or a continuation
  * ([MORE_TO_COME_PATTERN]). Case-insensitive, dots and one pair of enclosing brackets ignored:
  * "T.B.A.", "(tba)" and "tba".
  */
@@ -63,6 +68,7 @@ fun isPlaceholderName(name: String): Boolean {
     val dotFree = trimmed.replace(".", "")
     return dotFree in PLACEHOLDER_NAMES ||
         trimmed in PLACEHOLDER_NAMES ||
+        UNNAMED_DJ.matches(dotFree) ||
         MORE_TO_COME_PATTERN.containsMatchIn(trimmed)
 }
 
