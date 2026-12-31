@@ -30,7 +30,7 @@ import java.time.LocalTime
  * Repeats the listing's floor-grouped lineup and adds what the listing lacks: a **set time per
  * artist** and a blurb. Each `a.lineup-item` pairs a `.lineup-time` with a `.lineup-name`; the time
  * is written `23:00-02:00`, `04:30 – 07:30` or `07:30-END`, and an unannounced slot still holds its
- * place as `???`. The first slot on the first floor is also the event's start time: the venue
+ * place as `???`. The slot of the floor that opens first is also the event's start time: the venue
  * publishes no doors or start time.
  *
  * Only a page whose `<body>` is `single-event` is an event. Tresor has answered every event URL
@@ -81,14 +81,24 @@ class TresorDetailPageScraper {
             description = parseDescription(content),
             eventType = EventType.PARTY.name,
             eventDate = eventDate ?: UNRESOLVED_EVENT_DATE,
-            // No doors or start time is stated; the night's opening set is the only clock.
-            startTime = parseTime(H_MM_CLOCK.find(content.textAt(".lineup-time").orEmpty())?.value),
+            startTime = parseStartTime(content),
             imageUrl = parsePoster(document),
             ticketUrl = parseTicketUrl(content),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.TRESOR.sourceIdPrefix}$slug",
             artists = parseRunningOrder(content, eventDate)
         )
+    }
+
+    /**
+     * The opening set of the floor that opens first, which need not be the first on the page: Globus
+     * opened New Year's Eve 2026 at `21:00`, below a Tresor floor from `22:00`. A floor that opens
+     * before noon opens the morning after. `null` when the first floor's opening is unannounced,
+     * because another floor's could be later than it.
+     */
+    private fun parseStartTime(content: Element): LocalTime? {
+        val openings = content.select(".floor").map { floor -> H_MM_CLOCK.find(floor.textAt(".lineup-time").orEmpty())?.let { parseTime(it.value) } }
+        return openings.firstOrNull()?.let { openings.filterNotNull().minWith(compareBy({ time -> time < NOON }, { time -> time })) }
     }
 
     /**
