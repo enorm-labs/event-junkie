@@ -40,6 +40,7 @@ import java.time.LocalTime
  * Once one label appears, only labelled sentences are read, because the unlabelled ones are prose
  * (`Disco Bizarre (ab ca. 1 Uhr) im 4. Raum, im Basement, mit …`). A line-up of one act per line is a list.
  * - **A line-up with `▪` lines names a floor on each**, `▪ DRAGON FLOOR`, and bills the `▫` lines under it there (event 394).
+ * `◢◤ DRAGON feat. <crew>` opens a floor in the same way, with bare lines under it, and `◢ Awareness: <team>` bills nobody (event 16385).
  * A `w/:` line that opens such a line-up names the night's hosts, `w/: BOUDICA LONDON & SKIN MADRID`, whose floors follow:
  * they are its promoters, and a host billed under a floor stays an act.
  * - **A room or floor named for a programme item bills nobody**: `Performances: Burlesque Show, Aerial Hoop`,
@@ -164,24 +165,25 @@ class KitKatClubApiScraper {
     ): Int = hour.toInt() + if (unit.equals("pm", ignoreCase = true) && hour.toInt() < NOON) NOON else 0
 
     /**
-     * The acts of a line-up: read floor by floor from its first [FLOOR_MARK] line on, and as one text before it.
-     * A programme floor's lines are skipped.
+     * The acts of a line-up: read floor by floor from its first [FLOOR_HEADING] line on, and as one text before it.
+     * A heading can hold its acts, `◢ <floor>: <acts>`. The lines of a floor that bills nobody are skipped.
      */
     private fun lineup(lines: List<String>): List<ScrapedArtist> {
-        val firstFloor = lines.indexOfFirst { it.startsWith(FLOOR_MARK) }.takeIf { it >= 0 } ?: lines.size
+        val firstFloor = lines.indexOfFirst(::isFloorHeading).takeIf { it >= 0 } ?: lines.size
         var floor: String? = null
-        var programme = false
+        var billsActs = true
         val onFloors =
             lines.drop(firstFloor).flatMap { line ->
-                if (line.startsWith(FLOOR_MARK)) {
-                    floor = line.removePrefix(FLOOR_MARK).trim().let { if (it.any(Char::isLowerCase)) it else deshout(it) }
-                    programme = isProgrammeHeading(line.removePrefix(FLOOR_MARK))
-                    emptyList()
-                } else if (programme) {
-                    emptyList()
-                } else {
-                    splitActs(line.removePrefix(ACT_MARK)).map { it.toArtist(floor) }
+                var acts = line.removePrefix(ACT_MARK)
+                if (isFloorHeading(line)) {
+                    val heading = line.replace(FLOOR_HEADING, "").trimEnd(':')
+                    val labelled = ROOM_LABEL.find(heading)
+                    val label = roomName(labelled?.groupValues?.get(1) ?: heading)
+                    billsActs = !isProgrammeHeading(label) && !AWARENESS.matches(label)
+                    floor = label.takeUnless { it.isEmpty() || GENERIC_ROOM.matches(it) }?.let { if (it.any(Char::isLowerCase)) it else deshout(it) }
+                    acts = labelled?.groupValues?.get(2).orEmpty()
                 }
+                if (billsActs) splitActs(acts).map { it.toArtist(floor) } else emptyList()
             }
         val lead =
             lines
@@ -197,11 +199,16 @@ class KitKatClubApiScraper {
      * long to be a room (`Ebenfalls bereits ab 20 Uhr separate Veranstaltung im Basement`) drops its sentence.
      */
     private fun parseLineup(text: String): List<ScrapedArtist> {
-        val sentences = text.split(KITKAT_SENTENCE_BREAK).map { it.trim() }.filter { it.isNotBlank() }
+        // The awareness team comes off first: as a label it would make the unlabelled acts beside it prose.
+        val sentences =
+            text
+                .split(KITKAT_SENTENCE_BREAK)
+                .map { it.trim() }
+                .filter { sentence -> sentence.isNotBlank() && ROOM_LABEL.find(sentence)?.let { AWARENESS.matches(roomName(it.groupValues[1])) } != true }
         val labelled = sentences.mapNotNull { sentence -> ROOM_LABEL.find(sentence)?.let { it.groupValues[1] to it.groupValues[2] } }
         val segments =
             if (labelled.isEmpty()) {
-                listOf(null to text)
+                listOf(null to sentences.joinToString(". "))
             } else {
                 labelled.mapNotNull { (label, acts) -> roomOf(label)?.let { room -> room.ifEmpty { null } to acts } }
             }
@@ -212,15 +219,11 @@ class KitKatClubApiScraper {
     }
 
     /**
-     * The room a label names, `""` for a label that is only a time, a generic `Weitere Decks` or a bare `w/`, and `null`
-     * for a label that is prose or a programme item. A curator after `feat.` and a time slot come off first.
+     * The room a label names, `""` for a label that is only a time, a generic `Weitere Decks` or `DJs`, or a bare `w/`, and `null`
+     * for a label that is prose or a programme item.
      */
     private fun roomOf(label: String): String? {
-        val room =
-            label
-                .substringBefore(" feat.")
-                .replace(TIME_PHRASE, " ")
-                .collapseWhitespace()
+        val room = roomName(label)
         return when {
             room.split(' ').count { it !in DASHES } > MAX_ROOM_WORDS || isProgrammeHeading(room) -> null
             room.isEmpty() || GENERIC_ROOM.matches(room) -> ""
@@ -287,15 +290,10 @@ class KitKatClubApiScraper {
         /** `<room>: <acts>`, the room before the first colon that is not inside a clock: `Afterhour from [9:00]: …` (#6456). */
         val ROOM_LABEL = Regex("""^((?:[^:]|(?<=\d):(?=\d)){1,60}):\s+(.+)$""")
 
-        /** `20-22 Uhr`, `ab 22 Uhr`, `(ab ca. 1 Uhr)`, and a clock without `Uhr`: `from [9:00]`, `from 9:00`, `(9:00)`. */
-        val TIME_PHRASE =
-            Regex(
-                """\(?\b(?:ab\s+(?:ca\.\s*)?)?\d{1,2}(?:[:.]\d{2})?(?:\s*-\s*\d{1,2}(?:[:.]\d{2})?)?\s*Uhr\)?""" +
-                    """|(?:\b(?:from|ab)\s+)?[\[(]\d{1,2}:\d{2}[\])]|\b(?:from|ab)\s+\d{1,2}:\d{2}\b""",
-                RegexOption.IGNORE_CASE
-            )
+        val GENERIC_ROOM = Regex("""(?:weitere\s+)?decks?|djs?|$LINE_UP_WORD|w/""", RegexOption.IGNORE_CASE)
 
-        val GENERIC_ROOM = Regex("""(?:weitere\s+)?decks?|$LINE_UP_WORD|w/""", RegexOption.IGNORE_CASE)
+        /** The label of the team that looks after the guests, who play no set. */
+        val AWARENESS = Regex("""awareness(?:[\s-]*team)?""", RegexOption.IGNORE_CASE)
 
         const val MAX_ROOM_WORDS = 3
 
@@ -329,17 +327,39 @@ private fun JsonNode.clockTime(field: String): LocalTime? = stringOrNull(field)?
 
 private const val BULLET = "•"
 
-/** The square that opens a floor's heading line, and the hollow one that opens an act's line under it. */
-private const val FLOOR_MARK = "▪"
+/** The square or the triangles that open a floor's heading line. */
+private val FLOOR_HEADING = Regex("""^[▪◢◤]+\s*""")
+
+/** The hollow square that opens an act's line under a floor. */
 private const val ACT_MARK = "▫"
+
+private fun isFloorHeading(line: String): Boolean = FLOOR_HEADING.containsMatchIn(line)
 
 private val HOST_LINE = Regex("""^w/:\s*(.+)$""", RegexOption.IGNORE_CASE)
 
-/** The names after a `w/:` line that opens [lines], when `▪` floors follow it; `null` otherwise. */
+/** The names after a `w/:` line that opens [lines], when floors follow it; `null` otherwise. */
 private fun hostLine(lines: List<String>): String? =
     lines
         .firstOrNull()
         ?.let { line -> HOST_LINE.find(line)?.groupValues?.get(1) }
-        ?.takeIf { lines.any { line -> line.startsWith(FLOOR_MARK) } }
+        ?.takeIf { lines.any(::isFloorHeading) }
 
 private fun hosts(names: String): List<String> = crewNames(names) { name -> KITKATCLUB_NAMES.any { it.equals(name.trim(), ignoreCase = true) } }
+
+/** `20-22 Uhr`, `ab 22 Uhr`, `(ab ca. 1 Uhr)`, and a clock without `Uhr`: `from [9:00]`, `from 9:00`, `(9:00)`. */
+private val TIME_PHRASE =
+    Regex(
+        """\(?\b(?:ab\s+(?:ca\.\s*)?)?\d{1,2}(?:[:.]\d{2})?(?:\s*-\s*\d{1,2}(?:[:.]\d{2})?)?\s*Uhr\)?""" +
+            """|(?:\b(?:from|ab)\s+)?[\[(]\d{1,2}:\d{2}[\])]|\b(?:from|ab)\s+\d{1,2}:\d{2}\b""",
+        RegexOption.IGNORE_CASE
+    )
+
+/** The crew that runs a room for the night: `DRAGON feat. Haus of Audacity`. */
+private val CURATOR_TAIL = Regex("""\s+feat\.\s.*$""", RegexOption.IGNORE_CASE)
+
+/** A label without the crew after `feat.` and without its time slot. */
+private fun roomName(label: String): String =
+    label
+        .replace(CURATOR_TAIL, "")
+        .replace(TIME_PHRASE, " ")
+        .collapseWhitespace()
