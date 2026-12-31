@@ -27,7 +27,7 @@ class BricksWebsiteImporter(
 val BRICKS_LIMITATIONS =
     VenueLimitations(
         EventSource.BRICKS,
-        AcceptedLimitation(LimitedAspect.ARTISTS, "the DJs are named only in the running text, and on most nights not at all", verified = "2026-12-30"),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "most nights name no DJ; the ones the running text names are read", verified = "2026-12-31"),
         AcceptedLimitation(LimitedAspect.PRICE, "the programme page carries no price", verified = "2026-12-30"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site publishes one time per night, the opening", verified = "2026-12-30"),
         AcceptedLimitation(LimitedAspect.END_TIME, "the programme page states no closing time", verified = "2026-12-30"),

@@ -1,5 +1,6 @@
 package de.norm.events.scraper.columbiatheater
 
+import de.norm.events.event.EventType
 import de.norm.events.scraper.DOORS_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
@@ -76,6 +77,7 @@ class ColumbiaTheaterDetailPageScraper {
             subtitle = columbiaTheaterSubtitle(content.textAt(".header-tour-text"), supportRows),
             description = description,
             eventType = eventType,
+            typeIsFallback = eventType == EventType.CONCERT.name,
             eventDate = parseBasicIsoDatePrefix(slug) ?: UNRESOLVED_EVENT_DATE,
             doorsTime = labelledClock(dateLine, DOORS_LABELS),
             startTime = labelledClock(dateLine, START_LABEL),

@@ -7,11 +7,13 @@ import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.fixtureText
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -33,7 +35,30 @@ class GretchenWebsiteImporterTest {
             )
         // A popup that names no shop, unless a test says otherwise.
         coEvery { htmlFetcher.postForm(POPUP_URL, any()) } returns ""
+        coEvery { htmlFetcher.fetchDocument(any()) } answers { Jsoup.parse("<div class='gig_main'><h2>Night</h2><p></p></div>", firstArg<String>()) }
     }
+
+    @Test
+    fun `takes the text of the night's own page, without its credit lines`() =
+        runTest {
+            val page =
+                "<div class='gig_main'><h2>TILAR</h2><span class='lineup'><p>Tilar (D) *live*</p></span>" +
+                    "<p><strong>Glitzerndes Funk-Pop-Jazz Paralleluniversum.</strong><br><br>TILAR ist eine Band.<br><br>Photo: Florian Nielsen</p></div>"
+            coEvery { htmlFetcher.fetchDocument(match { "id=3497" in it }) } answers { Jsoup.parse(page, firstArg<String>()) }
+
+            val events = (importer.importEvents(sourceUrl) as ImportResult.Success).events
+
+            events.single { it.sourceId == "gretchen:3497" }.description shouldBe "Glitzerndes Funk-Pop-Jazz Paralleluniversum.\n\nTILAR ist eine Band."
+            events.first { it.sourceId != "gretchen:3497" }.description.shouldBeNull()
+        }
+
+    @Test
+    fun `a page without its gig block flags the night, so the stored text stays`() =
+        runTest {
+            coEvery { htmlFetcher.fetchDocument(any()) } answers { Jsoup.parse("<p>Wartung</p>", firstArg<String>()) }
+
+            (importer.importEvents(sourceUrl) as ImportResult.Success).events.all { it.detailUnavailable } shouldBe true
+        }
 
     @Test
     fun `takes the ticket shop the TICKETS popup names`() =

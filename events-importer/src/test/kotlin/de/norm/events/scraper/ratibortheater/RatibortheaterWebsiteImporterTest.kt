@@ -46,4 +46,25 @@ class RatibortheaterWebsiteImporterTest {
             oneOff.imageUrl.shouldBeNull()
             oneOff.detailUnavailable shouldBe false
         }
+
+    @Test
+    fun `a row without a text takes the one under Über on its show page, and a row with one keeps it`() =
+        runTest {
+            val listing =
+                """<ul><li class="schedule__item"><time datetime="2027-01-07 20:00"></time><label class="schedule__show-name">Impro Embassy</label>
+                <div class="schedule__show-desc">TEXT<a href="/shows/impro-embassy">Mehr</a></div></li></ul>"""
+            val page =
+                "<article class='panel content'><h2>Über Impro Embassy</h2><p>IMPRO EMBASSY ist die Reihe.</p>" +
+                    "<aside><p>19€: Standard</p></aside></article>"
+            coEvery { htmlFetcher.fetchDocument(any()) } answers { Jsoup.parse(page, firstArg<String>()) }
+
+            suspend fun description(text: String): String? {
+                val document = Jsoup.parse(listing.replace("TEXT", text), sourceUrl)
+                coEvery { htmlFetcher.fetch(sourceUrl, any(), any(), any()) } returns FetchResult.Success(document = document, etag = null, lastModified = null)
+                return (importer.importEvents(sourceUrl) as ImportResult.Success).events.single().description
+            }
+
+            description("") shouldBe "IMPRO EMBASSY ist die Reihe."
+            description("<p>Heute mit Gästen.</p>") shouldBe "Heute mit Gästen."
+        }
 }

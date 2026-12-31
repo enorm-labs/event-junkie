@@ -2,6 +2,7 @@ package de.norm.events.scraper.weltwirtschaft
 
 import de.norm.events.common.stripMarkupOrNull
 import de.norm.events.event.ArtistRole
+import de.norm.events.event.DescriptionLanguage
 import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.LINE_BREAK_TAG
@@ -43,6 +44,7 @@ import java.time.temporal.ChronoUnit
  * - **The image and the ticket link sit in the description**: the featured image is empty on every event.
  * - **The description keeps its headings, bold and italic** (#5983). A DJ night opens with a headline and a lead line
  *   (`Rundlauf unter Lametta`), and the venue bolds a call to reserve. The clock and the closure rules read the plain copy.
+ * - **A line `. . .` parts the German text from the English one** on the few entries that have both (event 22519).
  */
 class WeltwirtschaftApiScraper {
     private val logger = KotlinLogging.logger {}
@@ -72,10 +74,13 @@ class WeltwirtschaftApiScraper {
         val until = end?.takeIf { !allDay && it.isAfter(start) && it.isBefore(start.plusHours(MAX_NIGHT_HOURS)) }
         val body = Jsoup.parseBodyFragment(descriptionHtml, event.path("url").asString(""))
 
+        val (text, textAlt) = halves(description)
+
         return ScrapedEvent(
             title = title,
             subtitle = subtitle,
-            description = description,
+            description = text,
+            descriptionAlt = textAlt,
             eventType = eventType,
             typeIsFallback = eventType == EventType.OTHER.name,
             eventDate = start.toLocalDate(),
@@ -94,6 +99,13 @@ class WeltwirtschaftApiScraper {
             soldOut = cleanedLines.any { it.soldOut },
             artists = djsOf(lines)
         )
+    }
+
+    /** The two languages of [description] around its `. . .` line, or the whole of it where that line parts no two languages. */
+    private fun halves(description: String?): Pair<String?, String?> {
+        val parts = description?.split(LANGUAGE_RULE, limit = 2)?.map { it.trim() }.orEmpty()
+        val languages = parts.mapNotNull { DescriptionLanguage.detect(stripMarkupOrNull(it))?.language }
+        return if (languages.toSet().size == 2) parts[0] to parts[1] else description to null
     }
 
     /** Why the entry announces a closure or a private booking, or is a brunch (out of scope), or null for an event. */
@@ -176,6 +188,8 @@ class WeltwirtschaftApiScraper {
                 """geschlossen|exklusiv|pause|staatsbesuch|(?:ö|oe)ffnungszeiten|fr(?:ü|ue)her.schluss|offene stellen|l(?:ä|ae)nger.auf""",
                 RegexOption.IGNORE_CASE
             )
+
+        val LANGUAGE_RULE = Regex("""(?m)^[ \t]*\.\s\.\s\.[ \t]*$""")
 
         val BRUNCH = Regex("""brunch""", RegexOption.IGNORE_CASE)
 

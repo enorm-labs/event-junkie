@@ -20,7 +20,7 @@ import org.jsoup.nodes.Element
  * format (`Tanz, Performance`, `Diskurs`); the others say `Premiere`, `Eintritt frei` or `Ausverkauft`, or
  * link the shop. The start's `datetime` carries a wrong `+00:00`, so the clock is read from its text.
  *
- * A workshop and a guided tour of the house are out of scope (EVENT_SCOPE.md).
+ * A workshop, a guided tour of the house and a `Warm-up` before a performance are out of scope (EVENT_SCOPE.md).
  */
 class SophiensaeleProgrammScraper {
     private val logger = KotlinLogging.logger {}
@@ -105,7 +105,7 @@ class SophiensaeleProgrammScraper {
         const val FREE = "Eintritt frei"
         const val SOLD_OUT = "Ausverkauft"
         val STATUS_CHIPS = listOf("Ticket", "Premiere", FREE, SOLD_OUT, "Abgesagt", "Entfällt", "Verlegt", "Restkarten", "Warteliste")
-        val OUT_OF_SCOPE = Regex("""(?i)\b(workshop|führung)\b""")
+        val OUT_OF_SCOPE = Regex("""(?i)\b(workshop|führung|warm-up)\b""")
         val TALK = Regex("""(?i)\b(diskurs|gespräch|lesung|vortrag|talk)\b""")
         val GATHERING = Regex("""(?i)\b(meet-up|get together|treffen)\b""")
     }

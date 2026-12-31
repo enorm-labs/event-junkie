@@ -90,6 +90,7 @@ class ColumbiaTheaterOverviewPageScraper {
             title = title,
             subtitle = columbiaTheaterSubtitle(card.textAt(".item-tour-text"), supportRows),
             eventType = eventType,
+            typeIsFallback = eventType == EventType.CONCERT.name,
             // The permalink's YYYYMMDD prefix is the only year-bearing date on the card.
             eventDate = parseBasicIsoDatePrefix(slug) ?: UNRESOLVED_EVENT_DATE,
             imageUrl = card.imgSrcAt(".item-image-wrapper img"),
@@ -185,6 +186,8 @@ private val ACT_SEPARATOR = Regex("""\s+\+\s+""")
 /**
  * The event type [title] names: a `…fest` compound is a festival that bills no act (`Desertfest`, events 18958 to
  * 18960), else the shared concert-venue reading ([inferConcertVenueType]). `Manifest` is a word, not a festival.
+ * The house books a comedian now and then and never says so, so its `CONCERT` is a fallback that a comedian headliner
+ * retypes (ADR-039, event 22309).
  */
 internal fun columbiaTheaterEventType(title: String): String =
     if (FEST_COMPOUND.containsMatchIn(title)) EventType.FESTIVAL.name else inferConcertVenueType(title)

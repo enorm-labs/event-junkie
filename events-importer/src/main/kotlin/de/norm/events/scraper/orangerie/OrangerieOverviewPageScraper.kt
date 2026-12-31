@@ -31,7 +31,8 @@ import tools.jackson.databind.JsonNode
  * A schema.org `ItemList` of `Event`s carries the name, the dated start and the price, so it decides the rows.
  * Each `div.card` with the same `h3.card-title` adds the cover, the style tags and the Rausgegangen ticket link.
  * A `tag-food` tag names a food pop-up and a `Musikbingo` tag a game night, not a style, so neither reaches the genre.
- * A bingo the title names is a game night too (event 21864); its host is a promoter, not an act.
+ * A bingo the title names is a game night too (event 21864). It bills the host after `w/`, who is also its promoter
+ * where the text says so.
  * An `Exhibition Presentation` tag types the night an exhibition and is no style either, and so does a `Vernissage` or a
  * `Finissage` in the name, which the venue also spells `Finnisage` (event 17795).
  */
@@ -85,7 +86,7 @@ class OrangerieOverviewPageScraper {
             genre = tags.filterNot(::namesAFormat).joinToString(", ").ifBlank { null },
             priceBoxOffice = price?.takeIf { it.signum() > 0 },
             free = price?.signum() == 0,
-            artists = if (eventType == EventType.QUIZ) emptyList() else artists(name, eventType, node.stringOrNull("description")),
+            artists = artists(name, eventType, node.stringOrNull("description")),
             promoters = listOfNotNull(hostOf(name, eventType).takeIf { presentsTheNight(it, node.stringOrNull("description")) })
         )
     }
@@ -96,6 +97,7 @@ class OrangerieOverviewPageScraper {
      * `Aloo from Rome x Skyline Sun`). A lone `juan and only` keeps its `and`. An `& Friends` tail is the guests, not a band
      * ([stripFriendsTail]): `Bijon, Saulo & Friends` bills `Saulo`. A night without `w/`
      * names its crew or its series (`Gardens of Disco by Duma, The Collective`, `Nice Tries & Friends Vol. 6`), so nobody.
+     * One exception is `babxi & Unmarried Woman: All Night Long`, two DJs who play the whole night back to back ([allNightActs], event 22515).
      * The venue also writes `/w` (event 16776). A `<host> invites <guest>` night bills each side the description introduces as
      * a DJ or a musician ([invitedActs]). A label after `w/` is no act, so its night bills the acts the description names on a
      * line of their own, `Frinda di Lanco & Hendrik Stein` under `Naked Grapes w/ Avec Plaisir Records` ([labelNightActs], event 20051).
@@ -105,8 +107,10 @@ class OrangerieOverviewPageScraper {
         eventType: EventType,
         description: String?
     ): List<ScrapedArtist> {
-        val role = if (eventType == EventType.CONCERT) ArtistRole.HEADLINER else ArtistRole.DJ
-        val acts = WITH.split(name, limit = 2).getOrNull(1) ?: return invitedActs(name, description).map { ScrapedArtist(name = it, role = role) }
+        val role = if (eventType == EventType.CONCERT || eventType == EventType.QUIZ) ArtistRole.HEADLINER else ArtistRole.DJ
+        val acts =
+            WITH.split(name, limit = 2).getOrNull(1)
+                ?: return invitedActs(name, description).map { ScrapedArtist(name = it, role = role) }.ifEmpty { allNightActs(name, role) }
         val billed =
             (commaListActs(acts) ?: acts.split(','))
                 .flatMap { splitCrossBilled(it.trim()) }
@@ -114,6 +118,20 @@ class OrangerieOverviewPageScraper {
                 .filter { it.isNotBlank() && !isNonArtistName(it) }
         return billed.ifEmpty { labelNightActs(description) }.map { ScrapedArtist(name = it, role = role) }
     }
+
+    /** The DJs before `: All Night Long`, who share the one set back to back. */
+    private fun allNightActs(
+        name: String,
+        role: ArtistRole
+    ): List<ScrapedArtist> =
+        ORANGERIE_ALL_NIGHT_TITLE
+            .find(name)
+            ?.let { name.take(it.range.first) }
+            ?.split(NAME_JOINER)
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() && !isNonArtistName(it) }
+            ?.mapIndexed { index, act -> ScrapedArtist(name = act, role = role, b2bWithPrevious = index > 0) }
+            .orEmpty()
 
     /**
      * The acts of a night named after a label: a description line that holds only names joined by `&`, `and` or `und`, in a
@@ -191,6 +209,7 @@ class OrangerieOverviewPageScraper {
         const val FOOD_TAG = "tag-food"
         const val LIVE_SERIES = "Parkside Sessions"
         val WITH = Regex("""\s+(?:w/|/w)\s+""", RegexOption.IGNORE_CASE)
+        val ORANGERIE_ALL_NIGHT_TITLE = Regex("""\s*:\s*all\s+night\s+long\s*$""", RegexOption.IGNORE_CASE)
         val INVITES = Regex("""\s+invites\s+""", RegexOption.IGNORE_CASE)
 
         /** One name of up to four words, the first capitalised: `Frinda di Lanco`. */

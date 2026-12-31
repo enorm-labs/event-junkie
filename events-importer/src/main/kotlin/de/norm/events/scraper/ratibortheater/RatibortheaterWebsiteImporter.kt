@@ -9,13 +9,15 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.SharedPages
 import de.norm.events.scraper.VenueLimitations
 import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.descriptionText
 import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 
 /**
  * Website importer for the Ratibortheater, a Kirby CMS site. The Spielplan (`/spielplan`) is one
  * page with every performance announced, about five months ahead. A show that links its own page
- * (`/shows/<slug>`) has its photo there, so each such page is read once. The rows of a one-off show
+ * (`/shows/<slug>`) has its photo there, and the text `Über …` that a row without one takes (event 22513), so each such
+ * page is read once. The rows of a one-off show
  * share the Spielplan as their page, so it is read a second time, and its header photo is not used. The English Spielplan repeats the
  * German text. The site answers `robots.txt` with its 404 page.
  *
@@ -30,25 +32,32 @@ class RatibortheaterWebsiteImporter(
 
     override val listsWholeProgramme: Boolean = true
 
-    override val sharedPages: SharedPages<ShowPhoto> =
-        SharedPages(::showPhoto, ShowPhoto::applyTo)
+    override val sharedPages: SharedPages<ShowPage> =
+        SharedPages(::showPage, ShowPage::applyTo)
 
     /** The Spielplan has a header photo of its own, which is not the show's. */
-    private fun showPhoto(document: Document): ShowPhoto =
-        ShowPhoto(
-            document
-                .takeIf { "/shows/" in it.location() }
-                ?.selectFirst("figure.show-photo img[src]")
-                ?.absUrl("src")
-                .blankToNull()
+    private fun showPage(document: Document): ShowPage {
+        val page = document.takeIf { "/shows/" in it.location() }
+        return ShowPage(
+            photoUrl = page?.selectFirst("figure.show-photo img[src]")?.absUrl("src").blankToNull(),
+            about =
+                page
+                    ?.selectFirst("article.panel > h2:matchesOwn(^Über )")
+                    ?.parent()
+                    ?.select("> p")
+                    ?.mapNotNull { it.descriptionText() }
+                    ?.joinToString("\n\n")
+                    .blankToNull()
         )
+    }
 }
 
-/** The photo of a show page. A one-off show links the Spielplan itself, read once more, where no photo is found. */
-class ShowPhoto(
-    private val url: String?
+/** The photo and the text of a show page. A one-off show links the Spielplan itself, read once more, where neither is found. */
+class ShowPage(
+    private val photoUrl: String?,
+    private val about: String?
 ) {
-    fun applyTo(event: ScrapedEvent): ScrapedEvent = url?.let { event.copy(imageUrl = it) } ?: event
+    fun applyTo(event: ScrapedEvent): ScrapedEvent = event.copy(imageUrl = photoUrl ?: event.imageUrl, description = event.description ?: about)
 }
 
 val RATIBORTHEATER_LIMITATIONS =

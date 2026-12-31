@@ -10,7 +10,8 @@ import org.jsoup.nodes.Document
  * the change detection. The JSON counterpart of [AbstractSinglePageWebsiteImporter].
  *
  * [scrape] takes the body and the configured URL. [venueName] is how the log line names the source.
- * A venue whose feed links a page per event reads it through [eventPages]. A feed paged over several
+ * A venue whose feed links a page per event reads it through [eventPages]; rows that share one page set
+ * [sharedPages]. A feed paged over several
  * responses, or one answered only to a POST, overrides [fetchBodies]; [scrape] reads each body.
  */
 abstract class AbstractJsonApiImporter(
@@ -30,8 +31,11 @@ abstract class AbstractJsonApiImporter(
     /** Each event's own page, read into the event after the feed; null for a venue whose feed is the whole record. */
     protected open val eventPages: JsonEventPages? = null
 
+    /** The page that several rows share and the fetch that loads it, as a series' dates do; null for a venue whose rows have none. */
+    protected open val sharedPages: Pair<DocumentFetch, SharedPages<*>>? = null
+
     /** A run that reads event pages cannot be skipped on the feed's validators. */
-    override val fetchesBeyondEntryPage: Boolean get() = eventPages != null
+    override val fetchesBeyondEntryPage: Boolean get() = eventPages != null || sharedPages != null
 
     final override suspend fun importEvents(
         url: String,
@@ -39,7 +43,8 @@ abstract class AbstractJsonApiImporter(
         lastModified: String?
     ): ImportResult {
         val listing = fetchBodies(url).flatMap { body -> scrape(body, url) }
-        val events = eventPages?.let { withEventPages(it.fetch, listing, it.owns, enrich = it.enrich) } ?: listing
+        val enriched = eventPages?.let { withEventPages(it.fetch, listing, it.owns, enrich = it.enrich) } ?: listing
+        val events = sharedPages?.let { (fetch, pages) -> withSharedPages(fetch, enriched, pages) } ?: enriched
         logger.info { "Scraped ${events.size} event(s) from $venueName" }
         return ImportResult.Success(events = events, etag = null, lastModified = null)
     }

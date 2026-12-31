@@ -130,4 +130,26 @@ class WeltwirtschaftApiScraperTest {
         events.mapNotNull { it.tecDescription(keepMarkup = true) }.count { "**" in it } shouldBeGreaterThan 5
         events.forEach { stripMarkupOrNull(it.tecDescription(keepMarkup = true)) shouldBe it.tecDescription() }
     }
+
+    @Test
+    fun `parts the German text from the English one at a line of dots (event 22519)`() {
+        fun night(description: String) =
+            scraper
+                .scrapePage(
+                    """{"events":[{"slug":"pizza-ping-pong","url":"https://weltwirtschaft.berlin/event/pizza-ping-pong/",""" +
+                        """"start_date":"2027-01-15 19:30:00","end_date":"2027-01-15 23:00:00","all_day":false,""" +
+                        """"title":"Pizza & Ping Pong","description":"$description"}]}"""
+                ).events
+                .single()
+        val german = "Freitags drehen wir eine Runde: Tischtennis im Restaurant und ein DJ, der euch ins Wochenende spielt."
+        val english = "On Fridays we go round the table: ping-pong in the restaurant and a DJ playing you into the weekend."
+
+        val both = night("<p>$german</p><p>. . .</p><p>$english</p>")
+        both.description shouldBe german
+        both.descriptionAlt shouldBe english
+
+        val one = night("<p>$german</p><p>. . .</p><p>Wer dazu essen möchte, reserviert am besten einen Tisch.</p>")
+        one.description!! shouldContain ". . ."
+        one.descriptionAlt.shouldBeNull()
+    }
 }

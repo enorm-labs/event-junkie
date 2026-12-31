@@ -41,6 +41,7 @@ class ColumbiaTheaterDetailPageScraperTest {
         soulfly.title shouldBe "Soulfly"
         soulfly.subtitle shouldBe "Tribal Technology Tour 2026 | Support: Botulism"
         soulfly.eventType shouldBe "CONCERT"
+        soulfly.typeIsFallback shouldBe true
         soulfly.eventDate shouldBe LocalDate.of(2026, 8, 3)
         soulfly.startTime shouldBe LocalTime.of(20, 0)
         soulfly.doorsTime shouldBe LocalTime.of(19, 0)

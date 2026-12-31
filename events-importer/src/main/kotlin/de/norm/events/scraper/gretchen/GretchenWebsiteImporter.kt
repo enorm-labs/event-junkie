@@ -7,18 +7,22 @@ import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
 import de.norm.events.scraper.LogFields
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.VenueLimitations
+import de.norm.events.scraper.blankToNull
+import de.norm.events.scraper.descriptionText
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.Level
 import kotlinx.coroutines.CancellationException
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import org.springframework.stereotype.Component
 import java.net.URI
 
 /**
  * Website importer for Gretchen Berlin's hand-coded listing: all upcoming events on one
- * homepage (`/`) as `.gig` blocks with full details inline, so, like Privatclub and Frannz, one
- * conditional fetch via [HtmlFetcher] and one parse via [GretchenOverviewPageScraper].
+ * homepage (`/`) as `.gig` blocks, parsed via [GretchenOverviewPageScraper]. Only the description is
+ * missing there, so each night's own page is read for it ([gretchenDescription], event 22303).
  *
  * The ticket shop is not on the page: the `TICKETS` button opens a popup that a form POST to
  * [TICKET_POPUP_PATH] fills. One POST per night reads it in [afterListing] ([parseTicketPopup]);
@@ -36,6 +40,13 @@ class GretchenWebsiteImporter(
 
     override val eventSource: EventSource = EventSource.GRETCHEN
     override val listsWholeProgramme: Boolean = true
+
+    override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.DESCRIPTION)
+
+    /** A page without its `.gig_main` block is broken; one with the block and no text is a night without a description. */
+    override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = { event, page ->
+        page.selectFirst(GIG_MAIN)?.let { event.copy(description = gretchenDescription(it)) }
+    }
 
     // Logged in afterListing, once the ticket links are known.
     override val listedLine: ((Int) -> String)? = null
@@ -76,16 +87,32 @@ class GretchenWebsiteImporter(
     private companion object {
         /** The endpoint the `TICKETS` button's `get_vvk_popup(<id>)` posts to. */
         const val TICKET_POPUP_PATH = "/funk/get_popup_vvk.php"
+
+        const val GIG_MAIN = ".gig_main"
     }
 }
+
+/** The prose under the line-up, without the credit lines `Photo: …`, `Text: …` and `Artwork: …`. */
+internal fun gretchenDescription(gig: Element): String? =
+    gig
+        .select("> p")
+        .mapNotNull { it.descriptionText() }
+        .joinToString("\n\n")
+        .lines()
+        .filterNot { CREDIT_LINE.containsMatchIn(it) }
+        .joinToString("\n")
+        .trim()
+        .blankToNull()
+
+private val CREDIT_LINE = Regex("""^(?:Photos?|Fotos?|Text|Artwork)\s*:""", RegexOption.IGNORE_CASE)
 
 val GRETCHEN_LIMITATIONS =
     VenueLimitations(
         EventSource.GRETCHEN,
         AcceptedLimitation(
             LimitedAspect.DESCRIPTION,
-            "the text is only on each night's detail page; the import reads the homepage and the ticket popups, not those pages",
-            verified = "2026-09-30"
+            "a club night's page often holds only the line-up and no text",
+            verified = "2026-12-31"
         ),
         AcceptedLimitation(
             LimitedAspect.START_TIME,

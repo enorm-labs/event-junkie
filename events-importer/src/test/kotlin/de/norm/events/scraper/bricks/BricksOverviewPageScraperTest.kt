@@ -1,6 +1,8 @@
 package de.norm.events.scraper.bricks
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -76,5 +78,28 @@ class BricksOverviewPageScraperTest {
         parsed shouldHaveSize 1
         parsed.single().startTime shouldBe LocalTime.of(23, 30)
         parsed.single().description.shouldBeNull()
+    }
+
+    @Test
+    fun `bills the DJs the running text names (events 22480 and 22484)`() {
+        fun djs(title: String) = events.first { it.title == title }.artists
+
+        djs("NEW YEAR’S EVE – RED AFFAIR") shouldContainExactly listOf("REL", "CHOPPA", "SAMZZ").map { ScrapedArtist(it, ArtistRole.DJ) }
+        djs("I LOVE HIP HOP") shouldContainExactly listOf("DJ Mercico", "DJ Luvtime").map { ScrapedArtist(it, ArtistRole.DJ) }
+    }
+
+    @Test
+    fun `a list of styles in capitals bills nobody`() {
+        val html =
+            """
+            <section data-section-id="b"><div class="sqs-html-content"><p><strong>SAMSTAG</strong><br>09.01. 11:30pm</p></div>
+              <div class="sqs-html-content"><h3><strong>URBAN NIGHT</strong></h3><p>Die Nacht mit TRAP, DANCEHALL und AFROBEATS.</p></div></section>
+            """.trimIndent()
+
+        BricksOverviewPageScraper(clock)
+            .scrape(Jsoup.parse(html, baseUrl), baseUrl)
+            .single()
+            .artists
+            .shouldBeEmpty()
     }
 }

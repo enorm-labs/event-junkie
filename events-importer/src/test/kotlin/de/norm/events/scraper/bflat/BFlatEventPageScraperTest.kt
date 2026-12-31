@@ -1,9 +1,9 @@
 package de.norm.events.scraper.bflat
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -75,11 +75,11 @@ class BFlatEventPageScraperTest {
     }
 
     @Test
-    fun `keeps a jam session without a style or an act, with its blurb and its entry`() {
+    fun `bills the host a jam session names in its text (event 22475)`() {
         val jam = enrich("bflat-event-jamsession.html", listed("jam", "Robins Nest - Jamsession"))
 
         jam.genre.shouldBeNull()
-        jam.artists.shouldBeEmpty()
+        jam.artists shouldContainExactly listOf(ScrapedArtist("Robin Draganiç", ArtistRole.HEADLINER))
         jam.description!! shouldStartWith "die legendäre Jam Session mit Robin Draganiç"
         jam.descriptionAlt.shouldBeNull()
         jam.priceBoxOffice shouldBe BigDecimal("3")

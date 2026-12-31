@@ -680,4 +680,9 @@ class PromoterNormalizerTest {
             SlugGenerator.slugify(canonicalPromoterName("Kinderphilharmonie Berlin")) shouldBe "kinderphilharmonie"
         }
     }
+
+    @Test
+    fun `an initialism in a shouted name keeps its capitals`() {
+        canonicalPromoterName("LDO WORLD") shouldBe "LDO World"
+    }
 }

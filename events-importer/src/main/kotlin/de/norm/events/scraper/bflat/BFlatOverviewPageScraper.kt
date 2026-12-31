@@ -28,6 +28,7 @@ import java.time.LocalDate
  * - **The "upcoming" list can still hold the last two nights**, so a past date is dropped here, before its page is read.
  * - **The title's act comes before a programme name**, `Jacqueline Boulanger & Band - “Reach out”`. A jam session or a
  *   tribute names a format or an honoree, so its musicians come from the event page's line-up.
+ * - **A leader's band with a name in capitals is billed by that name**, `Emily Intsiful Band DENIM` as `DENIM` (event 22452).
  */
 class BFlatOverviewPageScraper(
     private val clock: Clock = Clock.system(BERLIN)
@@ -84,22 +85,28 @@ class BFlatOverviewPageScraper(
     /**
      * The act before a programme name, `… & Band - “Reach out”`, without the band's countries or a guest's instrument:
      * `Ilona Damięcka Quartet /PL, F, BR`, `Tight Lines feat. Mette Nadja (voc)`. A possessive names the leader,
-     * `James Crutchfield’s „The Joe Henderson Project“`, and a house band `present`s its guest.
+     * `James Crutchfield’s „The Joe Henderson Project“`, and a house band `present`s its guest. A `Large Ensemble` before
+     * the name says what the act is (`Large Ensemble Big Mama Society`, event 22461).
      */
     private fun actOf(title: String): String {
         val act = title.split(PROGRAMME_SEPARATOR, limit = 2).first()
-        val leader = POSSESSIVE.find(act)?.groupValues?.get(1) ?: act
+        val leader = POSSESSIVE.find(act)?.groupValues?.get(1) ?: NAMED_BAND.matchEntire(act.trim())?.groupValues?.get(1) ?: act
         return leader
             .replace(COUNTRIES, "")
             .replace(INSTRUMENT, "")
             .replace(PRESENTS, " feat. ")
             .replace(QUOTES, "")
+            .replace(ENSEMBLE_LABEL, "")
             .trim()
     }
 
     private companion object {
         val PROGRAMME_SEPARATOR = Regex("""\s+[-–]\s+|[.…]*\s*\bplays\s+""", RegexOption.IGNORE_CASE)
         val POSSESSIVE = Regex("""^(.+?)[’']s\s""")
+
+        /** `Tamara Lukasheva Band ZAKOHANA`: the leader, then the band's own name in capitals. */
+        val NAMED_BAND = Regex("""\p{Lu}\p{Ll}.*\sBand\s+(\p{Lu}{4,})""")
+        val ENSEMBLE_LABEL = Regex("""^Large\s+Ensemble\s+(?=\p{Lu})""")
         val COUNTRIES = Regex("""\s*(?:/\s*\p{Lu}{1,3}(?:\s*,\s*\p{Lu}{1,3})*|\(\p{Lu}{2,3}\))\s*$""")
         val INSTRUMENT = Regex("""\s*\(\p{Ll}[\p{Ll}., ]{0,15}\)""")
         val PRESENTS = Regex("""\s+presents?\s+""", RegexOption.IGNORE_CASE)

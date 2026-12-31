@@ -57,7 +57,7 @@ import java.time.LocalTime
  * href="detail.php?id=…">` headline, one or more `.lineup` lists (one per stage, separated by
  * `.box` markers), a trailing pricing `<em>` (`*Vorverkauf … * Abendkasse …*`), an image, an
  * optional Resident Advisor link in `.social`, and a `.promoter` line. Every essential field is
- * on the overview, so no detail fetch.
+ * on the overview, so the importer reads the detail page for the description alone.
  *
  * Two quirks: times use a dot separator (`Doors: 19.30`, `Show: 20.30`), rebuilt to `HH:mm`
  * for [parseTime]; status is signalled two ways, a rotated overlay badge (`.rotated`, "Abgesagt"

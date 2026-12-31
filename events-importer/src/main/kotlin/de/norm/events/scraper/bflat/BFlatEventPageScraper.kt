@@ -19,7 +19,8 @@ import org.jsoup.nodes.Element
  *
  * - **The doors line in the text is the night's own.** The page's tag repeats the usual `20:00`, also on New Year's Eve.
  * - **The first price is the full one**, the second the reduced one, which has no field.
- * - **The line-up bills only a night whose title names no act**: `Name (instrument), …`.
+ * - **The line-up bills only a night whose title names no act**: `Name (instrument), …`. A jam session names its host in
+ *   that place instead: `die legendäre Jam Session mit Robin Draganiç` (event 22475).
  *
  * A page without an `article.eventitem` yields null, so the run keeps what the page stored last time.
  */
@@ -40,7 +41,7 @@ class BFlatEventPageScraper {
             body
                 .firstOrNull()
                 ?.text()
-                ?.let(::lineup)
+                ?.let { line -> lineup(line).ifEmpty { jamHost(line) } }
                 .orEmpty()
         val (original, alt) = blurbs(body.filterNot { it.text() == priceLine })
         return event.copy(
@@ -100,6 +101,9 @@ class BFlatEventPageScraper {
         return names.distinct().map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) }
     }
 
+    private fun jamHost(line: String): List<ScrapedArtist> =
+        listOfNotNull(JAM_HOST.find(line)?.let { ScrapedArtist(name = it.groupValues[1], role = ArtistRole.HEADLINER) })
+
     private companion object {
         const val SHORT_LINE = 60
         const val MAX_NAME_WORDS = 4
@@ -108,6 +112,9 @@ class BFlatEventPageScraper {
         val STYLE = Regex("""[\p{L} ,/&+.…-]{3,60}""")
         val ELLIPSIS = Regex("""\s*(?:…|\.{2,})\s*""")
         val JAM_SESSION = Regex("""jam\s*session""", RegexOption.IGNORE_CASE)
+
+        /** The first and last name after `Jam Session mit`, two or three capitalised words. */
+        val JAM_HOST = Regex("""(?i:jam\s*session\s+mit)\s+(\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){1,2})""")
 
         /** `30/25 €`, `Eintritt: 3 €`. */
         val PRICE_LINE = Regex("""(?i)(?:eintritt\s*:?\s*)?\d+(?:[.,]\d{1,2})?(?:\s*/\s*\d+(?:[.,]\d{1,2})?)*\s*(?:€|eur|euro)""")

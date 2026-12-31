@@ -85,4 +85,9 @@ class SpeakeazyOverviewPageScraperTest {
     fun `returns no events for a page without a listing`() {
         scraper.scrape(Jsoup.parse("<html><body></body></html>", sourceUrl), sourceUrl).shouldBeEmpty()
     }
+
+    @Test
+    fun `bills no act for a tea dance, whose title names a format (event 22520)`() {
+        listing("tanztee-swing-jump-n-jive", "Tanztee Swing, Jump ´n´ Jive").single().artists.shouldBeEmpty()
+    }
 }
