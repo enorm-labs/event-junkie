@@ -3,6 +3,7 @@ package de.norm.events.scraper.schaubuehne
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.descriptionText
+import de.norm.events.scraper.ogImageUrl
 import org.jsoup.nodes.Document
 
 /** What a Schaubühne production page adds to its performances: the text and the image. */
@@ -19,12 +20,14 @@ data class SchaubuehneProduction(
  * credits list below it (`Bühne:` in `span.text-uppercase`) and the press quotes are not read. The
  * page names no `hreflang`: its language switch (`a.sprachswitchlink`) links the English page, which
  * has the same shape.
+ *
+ * A production without a photo yet has an empty `og:image` (#7838), and a new one can lack its text too. Such a page
+ * still counts as read, so the import clears what an earlier run stored. Only a page without an `h1` yields nothing.
  */
 class SchaubuehneProductionPageScraper {
     fun scrape(document: Document): SchaubuehneProduction? {
-        val description = description(document)
-        val image = document.selectFirst("meta[property=og:image]")?.absUrl("content").blankToNull()
-        return SchaubuehneProduction(description, image).takeIf { description != null || image != null }
+        if (document.selectFirst("h1") == null) return null
+        return SchaubuehneProduction(description(document), document.ogImageUrl())
     }
 
     fun description(document: Document): String? =

@@ -6,6 +6,7 @@ import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.descriptionText
+import de.norm.events.scraper.ogImageUrl
 import de.norm.events.scraper.textAt
 import org.jsoup.nodes.Document
 import java.net.URI
@@ -64,7 +65,7 @@ class BerlinerEnsembleProductionPageScraper {
      * A page without an `og:image`, as Inter Alia's, gets its first gallery photo's rendition (#7256).
      */
     fun image(document: Document): String? {
-        val original = document.selectFirst("meta[property=og:image]")?.absUrl("content").blankToNull() ?: return galleryImage(document)
+        val original = document.ogImageUrl() ?: return galleryImage(document)
         val path = original.substringAfter(FILES_PATH, missingDelimiterValue = "").ifEmpty { return original }
         val rendition = "$FILES_PATH$RENDITION_STYLE$path"
         return srcsetUrls(document, "source[srcset], img[srcset]")

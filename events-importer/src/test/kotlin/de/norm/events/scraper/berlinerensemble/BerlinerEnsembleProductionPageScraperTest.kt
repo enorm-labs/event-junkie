@@ -114,6 +114,13 @@ class BerlinerEnsembleProductionPageScraperTest {
     }
 
     @Test
+    fun `reads no image from an empty og image and no gallery`() {
+        val page = """<meta property="og:image" content="" />"""
+
+        scraper.image(Jsoup.parse(page, "https://www.berliner-ensemble.de/inszenierung/x")) shouldBe null
+    }
+
+    @Test
     fun `takes the first gallery photo's rendition from a page without an og image (event 20631)`() {
         val url = "https://www.berliner-ensemble.de/inszenierung/inter-alia"
 

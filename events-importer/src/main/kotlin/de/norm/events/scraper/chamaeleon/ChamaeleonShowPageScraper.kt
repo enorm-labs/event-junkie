@@ -3,6 +3,7 @@ package de.norm.events.scraper.chamaeleon
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.descriptionText
+import de.norm.events.scraper.ogImageUrl
 import org.jsoup.nodes.Document
 
 /** What a Chamäleon show page adds: the opening text and the key visual. */
@@ -18,8 +19,7 @@ data class ChamaeleonShow(
  * show's own text; the blocks after it are ticket notes and the company's credits.
  */
 class ChamaeleonShowPageScraper {
-    fun scrape(document: Document): ChamaeleonShow =
-        ChamaeleonShow(description(document), document.selectFirst("meta[property=og:image]")?.absUrl("content").blankToNull())
+    fun scrape(document: Document): ChamaeleonShow = ChamaeleonShow(description(document), document.ogImageUrl())
 
     fun description(document: Document): String? =
         document
