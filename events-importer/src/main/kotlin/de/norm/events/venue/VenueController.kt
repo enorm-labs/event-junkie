@@ -21,12 +21,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-/**
- * Admin REST controller for managing venues.
- *
- * All endpoints live under `/api/admin/venues` and use coroutine suspend
- * functions for non-blocking request handling.
- */
 @RestController
 @RequestMapping("/api/admin/venues")
 @Tag(name = "Admin: Venues", description = "Admin CRUD endpoints for managing venues")
@@ -34,7 +28,6 @@ class VenueController(
     private val venueService: VenueService,
     private val venuePatchService: VenuePatchService
 ) {
-    /** Lists venues with pagination and sorting. */
     @GetMapping
     @Operation(summary = "List all venues with pagination")
     suspend fun findAll(
@@ -59,7 +52,6 @@ class VenueController(
         @PathVariable id: Long
     ): VenueResponse = venueService.markProgrammeChecked(id)
 
-    /** Retrieves a single venue by its database ID. */
     @GetMapping("/{id}")
     @Operation(summary = "Get a single venue by ID")
     suspend fun findById(
@@ -74,7 +66,6 @@ class VenueController(
         @Valid @RequestBody request: VenueRequest
     ): VenueResponse = venueService.create(request)
 
-    /** Replaces an existing venue identified by [id]. */
     @PutMapping("/{id}")
     @Operation(summary = "Update an existing venue")
     suspend fun update(
@@ -94,7 +85,6 @@ class VenueController(
         @RequestParam(defaultValue = "false") dryRun: Boolean
     ): VenueResponse = venuePatchService.patch(id, patch, dryRun)
 
-    /** Deletes a venue by its database ID. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a venue by ID")

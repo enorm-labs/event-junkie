@@ -121,7 +121,6 @@ class PromoterControllerTest : BaseControllerTest() {
             .consumeWith { result ->
                 val promoter = result.responseBody!!
                 promoter.name shouldBe "36 Concerts"
-                // Both descriptions round-trip through create → persist → read.
                 promoter.description shouldBe "The in-house agency of Lido, Astra and Bi Nuu."
                 promoter.descriptionLanguage shouldBe "en"
                 promoter.descriptionAlt shouldBe "Die Hausagentur von Lido, Astra und Bi Nuu."
@@ -247,7 +246,6 @@ class PromoterControllerTest : BaseControllerTest() {
     fun `POST promoter with duplicate name returns 409 with descriptive message`() {
         createPromoter(PromoterRequestFixtures.concerts36())
 
-        // Second promoter with the same name should conflict on slug
         webTestClient
             .post()
             .uri("/api/admin/promoters")
@@ -265,7 +263,6 @@ class PromoterControllerTest : BaseControllerTest() {
         val first = createPromoter(PromoterRequestFixtures.create(name = "Über Promoter"))
         val second = createPromoter(PromoterRequestFixtures.create(name = "Unique Promoter"))
 
-        // Renaming second promoter to a name whose slug collides with the first
         webTestClient
             .put()
             .uri("/api/admin/promoters/${second.id}")
@@ -277,7 +274,6 @@ class PromoterControllerTest : BaseControllerTest() {
             .jsonPath("$.detail")
             .isEqualTo("A promoter with slug 'uber-promoter' already exists (generated from name 'Uber Promoter')")
 
-        // Clean up
         deletePromoter(first.id)
         deletePromoter(second.id)
     }

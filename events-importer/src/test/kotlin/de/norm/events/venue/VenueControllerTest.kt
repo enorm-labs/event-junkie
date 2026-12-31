@@ -45,9 +45,7 @@ class VenueControllerTest : BaseControllerTest() {
             .consumeWith { result ->
                 val venue = result.responseBody!!
                 venue.name shouldBe "Astra Kulturhaus"
-                // District round-trips through create → persist → read.
                 venue.district shouldBe "friedrichshain"
-                // Description round-trips through create → persist → read.
                 venue.description shouldBe "A large concert hall on the RAW-Gelände in Friedrichshain."
                 venue.venueTypes shouldBe listOf("live-venue", "club")
                 venue.capacity shouldBe 1500
@@ -90,10 +88,7 @@ class VenueControllerTest : BaseControllerTest() {
 
     @Test
     fun `GET venue by non-numeric ID returns 400, not 500`() {
-        // Passing a slug where the API takes a numeric id is a client error. WebFlux raises a
-        // ServerWebInputException carrying 400, but its cause chain ends in a NumberFormatException;
-        // before GlobalExceptionHandler.handleInvalidInput existed, the cause-chain fallback let the
-        // IllegalArgumentException handler answer 500 with the raw converter message instead.
+        // A slug where the API takes an id is a client error. See GlobalExceptionHandler.handleInvalidInput.
         webTestClient
             .get()
             .uri("/api/admin/venues/bar-jeder-vernunft")
@@ -107,7 +102,7 @@ class VenueControllerTest : BaseControllerTest() {
 
     @Test
     fun `DELETE venue by non-numeric ID returns 400, not 500`() {
-        // The handler is global, so every /{id} endpoint and verb is covered by the same fix.
+        // The handler is global, so one more verb stands for the rest.
         webTestClient
             .delete()
             .uri("/api/admin/venues/bar-jeder-vernunft")
@@ -188,7 +183,6 @@ class VenueControllerTest : BaseControllerTest() {
     fun `POST venue with duplicate name returns 409 with descriptive message`() {
         createVenue(VenueRequestFixtures.astra())
 
-        // Second venue with the same name should conflict on slug
         webTestClient
             .post()
             .uri("/api/admin/venues")
@@ -206,7 +200,6 @@ class VenueControllerTest : BaseControllerTest() {
         val first = createVenue("Über Club")
         val second = createVenue("Unique Venue")
 
-        // Renaming second venue to a name whose slug collides with the first
         webTestClient
             .put()
             .uri("/api/admin/venues/${second.id}")
@@ -218,7 +211,6 @@ class VenueControllerTest : BaseControllerTest() {
             .jsonPath("$.detail")
             .isEqualTo("A venue with slug 'uber-club' already exists (generated from name 'Uber Club')")
 
-        // Clean up
         deleteVenue(first.id)
         deleteVenue(second.id)
     }

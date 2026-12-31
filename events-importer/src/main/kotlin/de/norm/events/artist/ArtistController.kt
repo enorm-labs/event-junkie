@@ -22,9 +22,6 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ServerWebInputException
 
-/**
- * Admin REST controller for managing artists.
- */
 @RestController
 @RequestMapping("/api/admin/artists")
 @Tag(name = "Admin: Artists", description = "Admin CRUD endpoints for managing artists")
