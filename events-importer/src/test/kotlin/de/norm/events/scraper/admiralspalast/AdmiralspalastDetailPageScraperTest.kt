@@ -205,6 +205,29 @@ class AdmiralspalastDetailPageScraperTest {
         billedNames(title, category) shouldBe expected
     }
 
+    @ParameterizedTest(name = "{0} ({1})")
+    @MethodSource("stagedFormats")
+    fun `types a musical or biopical as a show without an act, whatever its category (#7818)`(
+        title: String,
+        category: String
+    ) {
+        val event = scrapeTitle(title, category)
+        event.eventType shouldBe EventType.SHOW.name
+        event.artists.shouldBeEmpty()
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(
+        strings = [
+            "This is THE GREATEST SHOW! - Die größten Musical Hits aller Zeiten - Tour 2027",
+            "Jane Doe - A Musical Journey",
+            "Musical Dreams on Ice"
+        ]
+    )
+    fun `leaves the category of a title that names no musical as its format`(title: String) {
+        scrapeTitle(title, "Konzert").eventType shouldBe EventType.CONCERT.name
+    }
+
     @Test
     fun `bills a guest the title names after a support label as support`() {
         val event = scrapeTitle("Chelsea Wolfe + Support: A.A. Williams - THE DARK World Tour", "Konzert")
@@ -275,6 +298,18 @@ class AdmiralspalastDetailPageScraperTest {
             listOf(
                 Arguments.of("admiralspalast-detail-matinee.html", "Die Magie von MAMMA MIA! Live!"),
                 Arguments.of("admiralspalast-detail-sold-out.html", "Der preisgekrönte Künstler")
+            )
+
+        /** Titles with a staged format after the dash, and the category the house files or could file them under. */
+        @JvmStatic
+        fun stagedFormats(): List<Arguments> =
+            listOf(
+                Arguments.of("Rocket Man - Das Elton John Biopical", "Konzert"),
+                Arguments.of("Rocket Man - Das Elton John Biopical", "Show"),
+                Arguments.of("HELLO! AGAIN? - Das Musical mit den Songs von Howard Carpendale", "Konzert"),
+                Arguments.of("MAMMA MIA! - Das Original-Musical", "Musical"),
+                Arguments.of("Conni - Das Musical!", "Comedy"),
+                Arguments.of("Aladin – Das Musical", "Konzert")
             )
 
         /** A credit as the venue prints it, and the promoter stored. */
