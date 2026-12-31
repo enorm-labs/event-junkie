@@ -133,6 +133,59 @@ class ImportJobLauncherTest {
             recorded shouldBe true
         }
 
+    @Test
+    fun `a scheduled source starts again only after its run ended`() =
+        runTest {
+            val source = scheduledSource(1L)
+            val gate = CompletableDeferred<ImportResultResponse>()
+            coEvery { eventImportService.importFromSource(source, any()) } coAnswers { gate.await() }
+
+            launcher.launchScheduled(listOf(source)) shouldBe listOf(source)
+            launcher.launchScheduled(listOf(source)) shouldBe emptyList()
+            gate.complete(ImportResultResponse(sourceSlug = source.slug, imported = true, eventCount = 1))
+
+            launcher.launchScheduled(listOf(source)) shouldBe listOf(source)
+        }
+
+    @Test
+    fun `a scheduled source starts again after its run failed or was cancelled`() =
+        runTest {
+            val source = scheduledSource(1L)
+            coEvery { eventImportService.importFromSource(source, any()) } throws IllegalStateException("broken") andThenThrows
+                CancellationException("a cancelled future")
+
+            repeat(3) { launcher.launchScheduled(listOf(source)) shouldBe listOf(source) }
+        }
+
+    @Test
+    fun `destroy waits for a cancelled scheduled run to record its status`() =
+        runTest {
+            val source = scheduledSource(1L)
+            val importing = CompletableDeferred<Unit>()
+            var recorded = false
+            coEvery { eventImportService.importFromSource(source, any()) } coAnswers {
+                try {
+                    importing.complete(Unit)
+                    awaitCancellation()
+                } finally {
+                    withContext(NonCancellable) {
+                        delay(CLOSING_WRITE_MS)
+                        recorded = true
+                    }
+                }
+            }
+            val launcher = ImportJobLauncher(eventImportService, eventSourceRepository, Dispatchers.Default)
+
+            launcher.launchScheduled(listOf(source))
+            importing.await()
+            launcher.destroy()
+
+            recorded shouldBe true
+        }
+
+    private fun scheduledSource(id: Long) =
+        EventSourceEntity(id = id, venueId = 1L, name = "Source", slug = "source-$id", url = "https://example.com", sourceType = "CASSIOPEIA")
+
     private companion object {
         private const val CLOSING_WRITE_MS = 200L
 

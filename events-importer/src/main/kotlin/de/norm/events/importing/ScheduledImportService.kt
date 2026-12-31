@@ -15,7 +15,7 @@ import kotlin.math.pow
 
 /**
  * Periodic scheduler: a tick every 60 seconds finds due sources and delegates each to
- * [EventImportService.importFromSource]. Per-source `importIntervalMinutes`; retry with capped
+ * [ImportJobLauncher], without waiting for it (#7845). Per-source `importIntervalMinutes`; retry with capped
  * exponential backoff, never exceeding six hours, and a source past its budget returns to its
  * normal interval rather than leaving the schedule; a source RUNNING past the staleness timeout, or past
  * its importer's [EventImporter.maxRunDuration] when that is longer, resets to FAILED; RUNNING and
@@ -29,7 +29,7 @@ import kotlin.math.pow
 @ConditionalOnProperty(name = ["app.scheduling.enabled"], havingValue = "true", matchIfMissing = true)
 class ScheduledImportService(
     private val eventSourceRepository: EventSourceRepository,
-    private val eventImportService: EventImportService,
+    private val importJobLauncher: ImportJobLauncher,
     private val clock: Clock = Clock.systemUTC(),
     /** Configurable staleness timeout — sources stuck in RUNNING longer than this are reset to FAILED. */
     @Value($$"${app.scheduling.staleness-timeout:30m}")
@@ -52,7 +52,7 @@ class ScheduledImportService(
     }
 
     /**
-     * Imports all sources that are due: `lastImportAt` + `importIntervalMinutes` in the past, with
+     * Starts every source that is due: `lastImportAt` + `importIntervalMinutes` in the past, with
      * exponential backoff for failed ones.
      */
     private suspend fun importDueSources() {
@@ -63,11 +63,10 @@ class ScheduledImportService(
 
         if (dueSources.isEmpty()) return
 
-        logger.info { "Scheduler tick: ${dueSources.size} source(s) due for import" }
-
-        // Concurrent execution is safe: per-host politeness is PerHostThrottlingFilter's, the artist
-        // cache is per call, each source has its own transaction.
-        eventImportService.importConcurrently(dueSources)
+        // The tick does not wait for the runs. The launcher leaves out a source an earlier tick started, so a
+        // tick with nothing new stays silent.
+        val started = importJobLauncher.launchScheduled(dueSources)
+        if (started.isNotEmpty()) logger.info { "Scheduler tick: started ${started.size} due source(s)" }
     }
 
     /**

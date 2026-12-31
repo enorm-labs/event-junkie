@@ -102,13 +102,15 @@ without any new dependencies — PostgreSQL handles it natively. This is a natur
 
 ### Concurrency Model
 
-Due sources within a tick are imported **concurrently**, bounded by a configurable concurrency limit (`app.import.max-concurrency`, default: 4) enforced via a
+Due sources are imported **concurrently**, bounded by a configurable concurrency limit (`app.import.max-concurrency`, default: 4) enforced via a
 coroutine `Semaphore`:
 
-- `fixedDelay` (not `fixedRate`) ensures the next tick starts 60 seconds **after** the previous tick completes, so ticks never overlap.
-- Inside each tick, `EventImportService.importConcurrently()` launches one coroutine per due source using
-  `coroutineScope { sources.map { async { semaphore.withPermit { importFromSource(it) } } }.awaitAll() }`. The semaphore limits how many sources execute
-  simultaneously to avoid excessive database and network pressure.
+- A tick **starts** the due sources and returns. It does not wait for them, so a source with a long crawl delay does not hold the others (#7845). `fixedDelay`
+  starts the next tick 60 seconds after the previous one returned, so ticks never overlap.
+- `ImportJobLauncher.launchScheduled()` launches one coroutine per due source. It leaves out a source that an earlier tick started and that still runs or waits for a permit. A
+  source that waits for a permit still looks due in its row, so the launcher keeps the ids in memory.
+- `importFromSource()` holds one permit of the semaphore for its whole run. All import paths share the semaphore, so it limits scheduled and manual imports
+  together. This avoids excessive database and network pressure.
 - Per-host HTTP politeness is enforced by `PerHostThrottlingFilter` (ADR-007), which serializes requests to the same host while allowing different hosts to
   proceed concurrently.
 
@@ -129,8 +131,8 @@ Concurrent execution is safe because:
   source another run holds, or that another run imported since this one read it. It does not fail it. See ADR-009 for
   why optimistic locking cannot serve this purpose on its own.
 
-The manual "import all" endpoint (`POST /api/admin/event-sources/import`) uses the same
-`importConcurrently()` method, benefiting from the same bounded concurrency.
+The manual "import all" endpoint (`POST /api/admin/event-sources/import`) uses `EventImportService.importConcurrently()`. It goes through the
+same semaphore.
 
 ### Manual Triggers Run Fire-and-Forget
 
@@ -153,9 +155,8 @@ the `event_source` row (`RUNNING → SUCCESS/FAILED`) as usual. Clients **poll**
 `GET /api/admin/event-sources[/{slug}]` to observe them, instead of reading a synchronous result that is no longer
 there. This is a natural fit for a future imports-status dashboard.
 
-The **scheduled** path (`ScheduledImportService.tick()`) was already request-independent. It runs on the `@Scheduled`
-executor and is bounded only by the `staleness-timeout`, so this failure mode never reached it. The change brings the
-manual path in line with it.
+The **scheduled** path (`ScheduledImportService.tick()`) uses the same scope, so shutdown also cancels a scheduled run and
+waits for it to record its status.
 
 **Known edge case — REST trigger during a scheduled tick.** A manual `POST /api/admin/event-sources/{slug}/import`
 could overlap with the scheduler processing the same source. Both would read the source as IDLE, set it to RUNNING, and

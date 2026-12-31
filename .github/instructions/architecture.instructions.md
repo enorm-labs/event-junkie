@@ -152,8 +152,8 @@ which helper lives where — is not repeated; `grep` answers that.
     - **JSON inside a `<script>` assignment is read with a parser, not `readTree`.** Jackson 3's `readTree` fails on the text after the value
       (`var filme = {…}; var wallpaper = …`), so `createParser(…).use { it.readValueAsTree<JsonNode>() }` reads one value and stops
       (`CapitolKwSeriesPageScraper.seriesJson`, #6808). Never cut the text at `;`: a string inside the object can hold one.
-- **Scheduled imports** (ADR-008): one `@Scheduled(fixedDelay = 60s)` tick finds due sources (`import_interval_minutes`, default 1440) and imports them
-  concurrently. Retries back off exponentially **capped at six hours** — doubling a daily interval produced a retry slower than the healthy cadence (#659) —
+- **Scheduled imports** (ADR-008): one `@Scheduled(fixedDelay = 60s)` tick starts the due sources (`import_interval_minutes`, default 1440) in
+  `ImportJobLauncher` and does not wait for them (#7845). Retries back off exponentially **capped at six hours** — doubling a daily interval produced a retry slower than the healthy cadence (#659) —
   and a source that spends its budget returns to its interval, never dropped, because a source not attempted is indistinguishable from one with nothing to
   import. RUNNING for >30 min resets to FAILED. `app.scheduling.enabled: false` in tests.
 - **OWASP Dependency-Check** (`dependencyCheckAggregate`, fails on CVSS ≥ 7, suppressions in `owasp-suppressions.xml`):

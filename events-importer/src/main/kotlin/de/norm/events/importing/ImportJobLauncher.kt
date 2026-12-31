@@ -4,6 +4,7 @@ import de.norm.events.common.rethrowIfCancelled
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.job
@@ -13,6 +14,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.springframework.beans.factory.DisposableBean
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -31,6 +33,9 @@ import kotlin.time.Duration.Companion.seconds
  * the [EventSourceEntity] by [EventImportService] (RUNNING → SUCCESS/FAILED), so callers
  * poll `GET /api/admin/event-sources/{slug}` to observe them.
  *
+ * The scheduler starts its due sources here too ([launchScheduled]), so one slow source does not hold
+ * the next tick (#7845).
+ *
  * The scope is cancelled on application shutdown via [DisposableBean.destroy], which waits for
  * each cancelled run to record its FAILED status.
  */
@@ -44,6 +49,12 @@ class ImportJobLauncher(
 
     /** Application-scoped supervisor scope: a failing import never cancels the scope or siblings. */
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
+
+    /**
+     * Ids of the sources a tick started whose run has not ended. A source that waits for a permit still
+     * looks due in its row, so without this every tick would queue it once more.
+     */
+    private val scheduledInFlight: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
     /** Launches a background import of all enabled sources. Returns immediately. */
     fun triggerImportAll() = launch("all enabled sources") { eventImportService.importAll() }
@@ -65,11 +76,27 @@ class ImportJobLauncher(
         launch(description) { eventImportService.importFromSource(source, force) }
     }
 
+    /**
+     * Launches one import per source and returns immediately. A source an earlier call started and that has
+     * not ended is left out. Returns the sources it started.
+     */
+    fun launchScheduled(sources: List<EventSourceEntity>): List<EventSourceEntity> =
+        sources.filter { source ->
+            val id = requireNotNull(source.id) { "Event source must be persisted (have a non-null id) before importing" }
+            val isNew = scheduledInFlight.add(id)
+            if (isNew) {
+                launch("due source '${source.slug}' (interval=${source.importIntervalMinutes}min, retries=${source.retryCount})") {
+                    eventImportService.importFromSource(source)
+                }.invokeOnCompletion { scheduledInFlight.remove(id) } // Not a `finally`: a job cancelled before it starts runs no body.
+            }
+            isNew
+        }
+
     @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation") // Fire-and-forget: never let a background failure escape unlogged
     private fun launch(
         description: String,
         block: suspend () -> Unit
-    ) {
+    ): Job =
         scope.launch {
             try {
                 logger.info { "Background import for $description started" }
@@ -80,7 +107,6 @@ class ImportJobLauncher(
                 logger.error(e) { "Background import for $description failed" }
             }
         }
-    }
 
     /**
      * Cancels the running imports and waits, bounded, while each one writes its FAILED status (#2286).
