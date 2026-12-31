@@ -60,7 +60,7 @@
   },
   "//overrides": "The same glob and minimatch overrides as events-frontend/package.json, for the same build tooling; that file's note says when to drop them.",
   "overrides": {
-    "glob": "^14.0.3",
+    "glob": "^15.0.14",
     "minimatch": "^11.0.3"
   },
   "engines": {
