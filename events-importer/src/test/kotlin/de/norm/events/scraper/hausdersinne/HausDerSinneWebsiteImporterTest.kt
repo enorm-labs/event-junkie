@@ -31,7 +31,7 @@ class HausDerSinneWebsiteImporterTest {
             val result = importer.importEvents(sourceUrl)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 16
+            result.events shouldHaveSize 17
             result.complete shouldBe true
             result.etag.shouldBeNull()
             result.lastModified.shouldBeNull()
