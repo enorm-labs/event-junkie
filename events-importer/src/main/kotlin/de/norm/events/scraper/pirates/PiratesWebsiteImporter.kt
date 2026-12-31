@@ -62,5 +62,10 @@ val PIRATES_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.ARTISTS, "most nights bill no act, and the DJs are never named", verified = "2026-12-30"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "most nights sell at the door only", verified = "2026-12-30"),
         AcceptedLimitation(LimitedAspect.PRICE_PRESALE, "a presale price is printed only for a night sold through a ticket shop", verified = "2026-12-30"),
-        AcceptedLimitation(LimitedAspect.PROMOTERS, "the club runs its own nights", verified = "2026-12-30")
+        AcceptedLimitation(LimitedAspect.PROMOTERS, "the club runs its own nights", verified = "2026-12-30"),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "the page describes each floor's music in words, which give derived genre tags and no genre text",
+            verified = "2026-12-31"
+        )
     )
