@@ -113,8 +113,8 @@ private val FLOOR_LABEL = Regex("""\b((?:\d+(?:st|nd|rd|th)\s+)?\p{L}*floor|Salo
 /** A description line that is one floor and its bill: `Loungefloor: DJ Danetic (00er R'n'B HipHop)`. */
 private val FLOOR_LIST_LINE = Regex("""^${FLOOR_LABEL.pattern}\s*[^()]{1,40}?\s*(?:\([^)]*\))?$""", RegexOption.IGNORE_CASE)
 
-/** `DJ Lamboo reist …`: one to three capitalised words after a case-sensitive `DJ`, then a lower-case word. */
-private val PROSE_DJ = Regex("""\bDJ\s+(\p{Lu}[\p{L}\p{N}.'’-]*(?:\s+\p{Lu}[\p{L}\p{N}.'’-]*){0,2})(?=\s+\p{Ll})""")
+/** `DJ Lamboo reist …`: one to three capitalised words after a case-sensitive `DJ`, then a lower-case word. An `of` may join two (`Cup of Jazz`). */
+private val PROSE_DJ = Regex("""\bDJ\s+(\p{Lu}[\p{L}\p{N}.'’-]*(?:\s+(?:of\s+)?\p{Lu}[\p{L}\p{N}.'’-]*){0,2})(?=\s+\p{Ll})""")
 
 /** `auf 1 Floor: mit DJ …` names no floor, so the act gets no stage. */
 private const val BARE_FLOOR = "floor"
