@@ -1267,6 +1267,10 @@ window.EJ_LINKS = {
           "note": "the Instagram post of the day, if there is one"
         },
         {
+          "command": "python3 scripts/instagram-lineups.py next",
+          "note": "Instagram posts that hold a line-up or set times our event lacks"
+        },
+        {
           "command": "python3 scripts/post-publish.py comments --days 1",
           "note": "the new comments on our posts without a reply from us"
         }

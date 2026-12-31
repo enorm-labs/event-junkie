@@ -47,6 +47,7 @@ scripts/counters.sh production | jq -r '.events[:3][] | [.views, .ticketClicks, 
 python3 scripts/search-console.py summary | jq -c '.weeks[], .sitemaps[]'  # Google Search clicks and impressions per week, and the sitemap status
 python3 scripts/search-console.py inspect | jq -c '.indexed, .by_kind'      # how many of a sample of 20 detail pages Google has indexed
 python3 scripts/post-slides.py due                 # the Instagram post of the day, if there is one
+python3 scripts/instagram-lineups.py next           # Instagram posts that hold a line-up or set times our event lacks
 python3 scripts/post-publish.py comments --days 1  # the new comments on our posts without a reply from us
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: set-times
-description: "A running order from a flyer screenshot, a text file or a venue's Instagram post, onto the event: acts matched or created, floors, the lineup and set times; a numbered proposal, written only on the operator's word"
+description: "A running order from a flyer screenshot, a text file or a venue's or promoter's Instagram post, onto the event: acts matched or created, floors, the lineup, set times and the acts' own links; a numbered proposal, written only on the operator's word"
 argument-hint: "<file or post URL> [<event>] [<env>]"
 ---
 
@@ -86,8 +86,17 @@ artist's spelling in Step 3 before choosing.
 
 Do Step 2 first: the venue gives the handle. Then:
 
-1. Take the handle from the venue's stored link: `curl -sf localhost:28080/api/venues/<slug> | jq -r .instagramUrl`. When a promoter posted it, ask for
-   the handle. The post URL does not hold it.
+1. Find the account that posted it, because the post URL does not name it. `scripts/instagram-lineups.py next` prints it for a post from its queue.
+   Otherwise try in this order, and stop at the first account whose posts hold the shortcode:
+    1. the venue's stored link: `curl -sf localhost:28080/api/venues/<slug> | jq -r .instagramUrl`;
+    2. the stored link of each promoter on the event: `curl -sf localhost:28080/api/promoters/<slug> | jq -r .instagramUrl`;
+    3. the promoter that the event's Resident Advisor page names, read once in the operator's Chrome (see Important). A club night's page
+       often names the promoter's account, its floors and its full line-up;
+    4. the accounts of the acts on the line-up, when the post announces one act.
+
+    A newer post of the same account can be missing from the answer. Then use the account's other posts about the night, say so in the
+    proposal, and ask the operator for a screenshot of the post.
+
 2. Read the posts, and pick the one whose `permalink` holds the shortcode of the URL (`/p/<shortcode>/`):
 
     ```sh
@@ -102,7 +111,14 @@ Do Step 2 first: the venue gives the handle. Then:
 5. **The slide wins for names, days and end times.** A caption often holds only handles and `ENDE`, where the slide prints the act and the hour. Match a
    handle to a name by its slot, and say so in the proposal when nothing else links the two.
 6. **A start or a changeover on which the caption and the slide disagree is a question**, with both values.
-7. Delete the downloaded files when the times are set.
+7. **Keep each tagged account beside its act.** Business Discovery mostly drops the `@`: `ell.i.on` on a line of its own is a tag. Match it to an act by
+   the act's name inside it, by the name beside it on the slide, or by the profile's `name`. An account with no act is a question, not a new
+   act. Steps 3 to 5 take the matched ones.
+8. **A post with a line-up and no hours is still worth entering.** Leave the timetable out of the proposal.
+9. Delete the downloaded files when the lineup is set.
+
+**Read only the fields that `instagram-posts.sh` and `artist-instagram.py` read.** Never ask the Graph API for a `biography`: it often holds a booking
+address (#7716).
 
 Error 110 (a personal account or a wrong handle), or no post with that shortcode in the answer: ask the operator for a screenshot.
 
@@ -136,6 +152,9 @@ For each act on the running order, in this order:
 A joined slot (`LAURINE & CECILIO`) is two artist rows when the lineup or the artist table already holds the two names apart, or when the flyer tags
 two people. It is one row when a stored artist carries the joined name, or the act performs as a duo under it. When unsure, ask.
 
+**Check a generic name against the act's other events** (`Routine`, `Warlord`). A stored row of that name can be another act. Search the web for the name
+with the tagged account's name or the promoter. When nothing links the two, bill the act and leave its links out.
+
 Then the other way round: **an act on the lineup that the running order does not name** stays on the lineup, without times. List it in the proposal.
 It may be a mistake in the stored lineup, which is the operator's call, not a removal this command makes.
 
@@ -159,9 +178,17 @@ lineup is not pinned yet: these writes pin it, and the importer keeps this lineu
      Ethereal Logic  Sat 23:00 – open end    (ALL NIGHT)
      …
 
+4. Instagram accounts the post tags (only into an empty field):
+     Rafon           rafon.music         the post tags it beside the name
+     Ethereal Logic  ethereal_logic_     the name is inside the account
+5. Promoter: create "Slow Life", @slowlife, and credit it    no promoter stored (searched "slow life")
+
 Not on the running order, kept without times: none
 Questions: none
 ```
+
+Item 4 leaves out an act that holds an `instagramUrl`. Item 5 is there only when the poster is a promoter that the event does not credit. A stored
+promoter needs only the credit. The credit pins `promoters`.
 
 **Acts that share a set share a `slot` number.** Number the joined sets from 1 in billing order, and write the number on both lineup lines (`slot 1`). An act
 that plays alone has none. A pair the lineup already links stays linked, unless the running order gives the two acts separate sets.
@@ -201,6 +228,14 @@ this order, one call each:
    `{"slots": [{"artistId", "day": 0, "start": "HH:mm", "end": "HH:mm" | null}, …]}`. It replaces every act's times, so a slot left out clears that
    act's times. `day` is the night from Step 4; left out, it is 0.
 
+5. **Instagram accounts**: `scripts/artist-instagram.py <artist id> <handle> --env production --apply`, after the lineup, because the script checks the
+   account against the act's events. On `CONFIRMED` it writes the account and the profile's own website into empty fields. On `LIKELY` or
+   `UNREADABLE`, the operator's number is the confirmation: write the account with `scripts/admin-write.py artist <id>
+   --set instagramUrl='"https://www.instagram.com/<handle>/"' --expect null --env production --apply`. On `NO MATCH`, write nothing and report it.
+6. **Promoter**: `POST localhost:28081/api/admin/promoters` with `{"name", "instagramUrl"}`, then
+   `scripts/admin-write.py event <id> --set promoterIds='[<ids>]' --expect '<the stored ids>' --env production --apply`. The list replaces every
+   promoter, so it carries the stored ids too. Credit a new promoter in the same step: `OrphanPromoterSweep` deletes one that no event credits.
+
 A 400 names what it refused: read it, fix the body, and send that call again. A 404 on the timetable route means it is not deployed (see Arguments).
 
 ## Step 6 — Check what the site shows
@@ -209,3 +244,20 @@ Read the event back from the importer and compare each act's `stage`, `setStart`
 `slotJoin: "B2B"`. Then read the public answer after the BFF cache has expired (60 s): `curl -sf localhost:28080/api/events/<slug> | jq '.lineup'`. Report the public URL,
 `https://event-junkie.de/de/events/<slug>` (staging: `https://staging.event-junkie.de/…`), one line per act with its times, and that `lineup` is now
 pinned.
+
+When the post came from the queue, mark it: `python3 scripts/instagram-lineups.py done <permalink> --night <YYYY-MM-DD>`. Mark a post that added nothing
+with `skip`.
+
+## Step 7 — More links of the acts
+
+For each act that got an account in Step 5, look at the links the script did not write, and propose them as a second numbered list:
+
+- **A `MANUAL` link-in-bio page** (`linktr.ee` and the like) is never fetched by a script or `curl`, and never guessed from a name: its robots.txt
+  disallows every agent. On the operator's word, read it once in the operator's Chrome, as [`/admin-review`](../admin-review/SKILL.md) Step 8 says.
+- **A SoundCloud short link or a track** (`on.soundcloud.com/…`) names no profile. Search the web for the act's name with `soundcloud`. Take a profile only when
+  it names the act and one more fact agrees: the city, the party, a mix from the profile, or the Instagram account.
+- **A name that matches and nothing else is not evidence.** List it as a question.
+
+Write each number the operator names with `scripts/admin-write.py artist <id> --set <field>='"<url>"' --expect null --env production --apply`. The
+fields are `soundcloudUrl`, `bandcampUrl`, `spotifyUrl`, `youtubeUrl`, `websiteUrl` and `residentAdvisorUrl`. A profile URL carries no query
+string and no language. Never copy a booking address or a phone number from a profile.
