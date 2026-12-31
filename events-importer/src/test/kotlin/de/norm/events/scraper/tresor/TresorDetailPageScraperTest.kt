@@ -43,6 +43,28 @@ class TresorDetailPageScraperTest {
     }
 
     @Test
+    fun `starts with the floor that opens first, not the first floor on the page`() {
+        // New Year's Eve 2026: Globus opened an hour before the Tresor floor, and OHM the morning after.
+        startTimeOf("22:00-01:00", "21:00-00:30", "00:30-04:30", "10:00-12:00") shouldBe LocalTime.of(21, 0)
+        startTimeOf("23:00-02:00", "00:00-03:00") shouldBe LocalTime.of(23, 0)
+        startTimeOf("23:00-02:00", "???") shouldBe LocalTime.of(23, 0)
+        startTimeOf("???", "23:30-02:00").shouldBeNull()
+    }
+
+    /** The start time of a night whose floors open with [openings], in page order. */
+    private fun startTimeOf(vararg openings: String): LocalTime? {
+        val url = "https://tresorberlin.com/event/20261231-night/"
+        val floors =
+            openings.joinToString("") {
+                """<div class="floor"><div class="floor-name">Floor</div><a class="lineup-item"><div class="lineup-time">$it</div>""" +
+                    """<div class="lineup-name">Act</div></a></div>"""
+            }
+        val html =
+            """<html><head><title>Night | Tresor Berlin</title></head><body class="single-event"><main class="main-content">$floors</main></body></html>"""
+        return scraper.scrape(Jsoup.parse(html, url), url).shouldNotBeNull().startTime
+    }
+
+    @Test
     fun `reads the poster at the size og-image names, falling back to the page's own image`() {
         scrape("tresor-detail-klubnacht.html", "20260801-tresor-klubnacht").shouldNotBeNull().imageUrl shouldBe
             "https://tresorberlin.com/wp-content/uploads/2026/06/aspiration-180x140-oil-on-canvas-2024-ch-e1782818421888-1536x1536.jpg"
