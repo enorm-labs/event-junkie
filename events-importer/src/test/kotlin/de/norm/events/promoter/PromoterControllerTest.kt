@@ -260,7 +260,7 @@ class PromoterControllerTest : BaseControllerTest() {
 
     @Test
     fun `PUT promoter with name that collides with existing slug returns 409`() {
-        val first = createPromoter(PromoterRequestFixtures.create(name = "Über Promoter"))
+        createPromoter(PromoterRequestFixtures.create(name = "Über Promoter"))
         val second = createPromoter(PromoterRequestFixtures.create(name = "Unique Promoter"))
 
         webTestClient
@@ -273,9 +273,6 @@ class PromoterControllerTest : BaseControllerTest() {
             .expectBody()
             .jsonPath("$.detail")
             .isEqualTo("A promoter with slug 'uber-promoter' already exists (generated from name 'Uber Promoter')")
-
-        deletePromoter(first.id)
-        deletePromoter(second.id)
     }
 
     @Test
