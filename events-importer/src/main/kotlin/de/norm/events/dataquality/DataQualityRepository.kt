@@ -65,7 +65,8 @@ interface DataQualityRepository : CoroutineCrudRepository<EventEntity, Long> {
                 WHERE f.event_id = e.id))                                  AS flagged_at_import,
             COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM $EVENTS_SCHEMA.event_quality_flag f
                 WHERE f.event_id = e.id AND f.kind NOT IN ($REVIEW_KINDS_SQL)))
-                                                                           AS flagged_at_import_kept_out
+                                                                           AS flagged_at_import_kept_out,
+            COUNT(*) FILTER (WHERE $IMAGE_REFUSED_PREDICATE)               AS image_refused
         FROM $EVENTS_SCHEMA.event e
         GROUP BY e.event_source_id
         """
@@ -133,7 +134,8 @@ data class SourceQualityRow(
     val titleDerivedSingletons: Long,
     val titleDerivedUnmatched: Long,
     val flaggedAtImport: Long,
-    val flaggedAtImportKeptOut: Long
+    val flaggedAtImportKeptOut: Long,
+    val imageRefused: Long
 )
 
 /** One row of [DataQualityRepository.upcomingPricePerSource]. `eventSourceId` null means the `manual` bucket. */

@@ -248,6 +248,7 @@ class DataQualityReportLogger(
             QualityIssue.TITLE_DERIVED_UNMATCHED.key to source.titleDerivedUnmatched,
             QualityIssue.FLAGGED_AT_IMPORT.key to source.flaggedAtImport,
             DataQualityRegressionCheck.FLAGGED_AT_IMPORT_KEPT_OUT to source.flaggedAtImportKeptOut,
+            QualityIssue.IMAGE_REFUSED.key to source.imageRefused,
             SUSPECT_NON_ARTIST_TITLES to source.suspectNonArtistTitles
         )
 
@@ -291,6 +292,7 @@ private fun summaryLine(
         "${overall.titleDerivedSingletons} title-named one-event headliners " +
         "(${overall.titleDerivedUnmatched} unknown to MusicBrainz), " +
         "${overall.flaggedAtImport} flagged at import, " +
+        "${overall.imageRefused} upcoming with a refused image, " +
         "${overall.unreviewedLicence} from unreviewed sources (${overall.unreviewedLicencePct}%) — " +
         "$rowCount snapshot rows for $today across ${report.perSource.size} source(s)"
 }

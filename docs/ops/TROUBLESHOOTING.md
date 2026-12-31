@@ -410,13 +410,14 @@ HelmRelease is in `flux-system`, not `event-junkie`.
 
 ## The image was refused
 
-**Check:** `curl -sI` the stored `imageUrl` with the project's `USER_AGENT`, and compare `Content-Length` with `app.images.max-bytes`. The
-refusal log line names only the host, so a log search for the URL finds nothing. Then read `cached_image.failure_reason` on the cluster.
+**Check:** `scripts/worklist.sh <env> --summary | grep imageRefused` lists the sources and the causes. The admin app's worklist shows the events under
+"Image refused", each with the text of its refusal. The log line names only the host, so a log search for the URL finds nothing. For a size refusal,
+`curl -sI` the stored `imageUrl` with the project's `USER_AGENT`, and compare `Content-Length` with `app.images.max-bytes`.
 
 **Fix:** An image that is too large usually has a smaller copy on the venue's page. Examples are a Drupal style, a Wix `/v1/fit/` or a PocketBase
 `?thumb=`. Read that URL from the page. Do not build it.
 
-**Why:** the importer's `ImageFetcher` and the BFF's `CachedImageGate` (#7263, #7292).
+**Why:** the importer's `ImageFetcher` and the BFF's `CachedImageGate` (#7263, #7292, #7294).
 
 ## Gradle loses classes
 

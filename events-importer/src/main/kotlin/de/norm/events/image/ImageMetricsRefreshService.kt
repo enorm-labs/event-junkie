@@ -3,6 +3,7 @@ package de.norm.events.image
 import de.norm.events.common.runScheduled
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.Level
+import kotlinx.coroutines.flow.toList
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 
@@ -42,7 +43,7 @@ class ImageMetricsRefreshService(
     @Scheduled(fixedDelayString = $$"${app.metrics.refresh-interval-ms:60000}")
     suspend fun refreshGauges() {
         runScheduled(logger, "Could not refresh the image cache gauges; they keep their previous values", Level.WARN) {
-            metrics.updateUrlStates(repository.countUrlStates())
+            metrics.updateUrlStates(repository.countUrlStates().toList())
             metrics.updateDerivativeBacklog(repository.countNeedingDerivatives(imgproxyProperties.expectedVariants))
         }
     }

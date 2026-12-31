@@ -33,6 +33,8 @@ data class CachedImageEntity(
     val failedAt: Instant? = null,
     /** With [failedAt] null, the derivative was blank and the site shows no image (see #2669). */
     val failureReason: String? = null,
+    /** The cause as one of a closed set. Null unless [failedAt] is set. */
+    val failureKind: ImageFailureKind? = null,
     /** Set by the takedown route, so a removed image is not re-fetched by the next pass. */
     val deletedAt: Instant? = null,
     val createdAt: Instant? = null,

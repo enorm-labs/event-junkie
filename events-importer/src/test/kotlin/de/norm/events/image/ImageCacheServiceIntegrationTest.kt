@@ -186,6 +186,7 @@ class ImageCacheServiceIntegrationTest : BaseControllerTest() {
                 it.failedAt.shouldNotBeNull()
                 // The reason is stored so a blank card can be explained without re-running anything.
                 it.failureReason.shouldNotBeNull()
+                it.failureKind.shouldNotBeNull()
                 it.contentHash shouldBe null
             }
         }
@@ -471,7 +472,8 @@ class ImageCacheServiceIntegrationTest : BaseControllerTest() {
                     fetchedAt = failedAt.minus(Duration.ofDays(30)),
                     lastSeenAt = failedAt,
                     failedAt = failedAt,
-                    failureReason = "HTTP 503"
+                    failureReason = "HTTP 503",
+                    failureKind = ImageFailureKind.HTTP_ERROR
                 )
             )
             dueNow().map { it.sourceUrl } shouldContain url
@@ -481,6 +483,7 @@ class ImageCacheServiceIntegrationTest : BaseControllerTest() {
             val row = rowOf(url)
             row.failedAt.shouldBeNull()
             row.failureReason.shouldBeNull()
+            row.failureKind.shouldBeNull()
             row.contentHash shouldBe "kept"
             dueNow().map { it.sourceUrl } shouldNotContain url
         }

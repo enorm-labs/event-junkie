@@ -16,6 +16,7 @@ export const QUALITY_ISSUES = [
   { key: 'titleDerivedSingletons', label: 'Title-derived singletons' },
   { key: 'titleDerivedUnmatched', label: 'Title-derived, no MusicBrainz match' },
   { key: 'flaggedAtImport', label: 'Flagged at import' },
+  { key: 'imageRefused', label: 'Image refused' },
 ] as const
 
 export type QualityIssueKey = (typeof QUALITY_ISSUES)[number]['key']

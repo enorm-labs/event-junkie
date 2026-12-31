@@ -70,7 +70,8 @@ class DataQualityServiceTest {
         titleDerivedSingletons = titleDerived,
         titleDerivedUnmatched = 0,
         flaggedAtImport = 0,
-        flaggedAtImportKeptOut = 0
+        flaggedAtImportKeptOut = 0,
+        imageRefused = 0
     )
 
     /**

@@ -28,12 +28,20 @@ import java.util.concurrent.atomic.AtomicLong
 class ImageCacheMetrics(
     private val registry: MeterRegistry
 ) {
-    /** One holder per URL state, all four registered at construction so none can be absent. */
-    private val urlStates = UrlState.entries.associateWith { state -> gauge(URLS, TAG_STATE, state.tag) }
+    /**
+     * One holder per URL state, `failed` aside, all registered at construction so none can be absent.
+     * Prometheus refuses one name with two sets of tag keys, so these carry a `reason` too.
+     */
+    private val urlStates =
+        (UrlState.entries - UrlState.FAILED).associateWith { state -> gauge(URLS, Tags.of(TAG_STATE, state.tag, TAG_REASON, NO_REASON)) }
 
-    private val derivativeBacklog = gauge(DERIVATIVE_BACKLOG, null, null)
+    /** The `failed` state, one holder per cause. */
+    private val failedUrls =
+        ImageFailureKind.entries.associateWith { kind -> gauge(URLS, Tags.of(TAG_STATE, UrlState.FAILED.tag, TAG_REASON, kind.tag)) }
 
-    private val sweepCandidates = SweepKind.entries.associateWith { kind -> gauge(SWEEP_CANDIDATES, TAG_KIND, kind.tag) }
+    private val derivativeBacklog = gauge(DERIVATIVE_BACKLOG, Tags.empty())
+
+    private val sweepCandidates = SweepKind.entries.associateWith { kind -> gauge(SWEEP_CANDIDATES, Tags.of(TAG_KIND, kind.tag)) }
 
     /**
      * Every counter, created at construction rather than on first increment.
@@ -85,22 +93,23 @@ class ImageCacheMetrics(
         sweepDeletions.getValue(SweepKind.STRAYS).increment(outcome.strays.toDouble())
     }
 
-    fun updateUrlStates(counts: ImageUrlCountsRow) {
-        urlStates.getValue(UrlState.CACHED).set(counts.cached)
-        urlStates.getValue(UrlState.FAILED).set(counts.failed)
-        urlStates.getValue(UrlState.PENDING).set(counts.pending)
-        urlStates.getValue(UrlState.WITHHELD).set(counts.withheld)
+    /**
+     * A state or a cause that [counts] does not name is at zero. A failed row with no cause counts as
+     * [ImageFailureKind.FETCH_FAILED], so the causes always sum to the failed URLs.
+     */
+    fun updateUrlStates(counts: List<ImageUrlCountRow>) {
+        val (failed, others) = counts.partition { it.state == UrlState.FAILED }
+        urlStates.forEach { (state, holder) -> holder.set(others.filter { it.state == state }.sumOf { it.urls }) }
+        failedUrls.forEach { (kind, holder) -> holder.set(failed.filter { (it.failureKind ?: ImageFailureKind.FETCH_FAILED) == kind }.sumOf { it.urls }) }
     }
 
     fun updateDerivativeBacklog(images: Long) = derivativeBacklog.set(images)
 
     private fun gauge(
         name: String,
-        tagKey: String?,
-        tagValue: String?
+        tags: Tags
     ): AtomicLong {
         val holder = AtomicLong(0)
-        val tags = if (tagKey == null || tagValue == null) Tags.empty() else Tags.of(tagKey, tagValue)
         registry.gauge(name, tags, holder) { it.get().toDouble() }
         return holder
     }
@@ -124,7 +133,7 @@ class ImageCacheMetrics(
         /** A live row holding a content hash — the bytes are in the bucket. */
         CACHED("cached"),
 
-        /** Tried and refused, and inside its cooldown. `failure_reason` on the row says why. */
+        /** Tried and refused, and inside its cooldown. The `reason` tag says why, and `failure_reason` on the row holds the text. */
         FAILED("failed"),
 
         /** No row, or a row that has neither succeeded nor failed. This is the backfill's queue. */
@@ -146,9 +155,8 @@ class ImageCacheMetrics(
         /**
          * The URL was refused, or the bucket would not take the bytes.
          *
-         * **No `reason` tag**, and that is [ImageFetcher]'s existing decision rather than a new one:
-         * a rejection reason is built from an exception class or a size, so it is unbounded. It is
-         * stored on the row, where an operator reads it per image.
+         * **No `reason` tag**: a bucket that would not take the bytes is not an [ImageFailureKind], and
+         * leaves no row. The `images.urls` gauge splits the refused URLs by cause.
          */
         FAILED("failed")
     }
@@ -180,7 +188,7 @@ class ImageCacheMetrics(
 
     companion object {
         /**
-         * `images.urls{state}` — the backfill seen from the database.
+         * `images.urls{state,reason}` — the backfill seen from the database.
          *
          * **Not `images.urls.total`.** `_total` is Prometheus' reserved counter suffix and Micrometer
          * strips it silently, which is how `db.events.total` became `db_events` and broke every rule
@@ -199,7 +207,11 @@ class ImageCacheMetrics(
         private const val SWEEP_DELETED = "images.sweep.deleted"
 
         const val TAG_STATE = "state"
+        const val TAG_REASON = "reason"
         const val TAG_OUTCOME = "outcome"
         const val TAG_KIND = "kind"
+
+        /** The `reason` of every state but `failed`. */
+        private const val NO_REASON = "none"
     }
 }

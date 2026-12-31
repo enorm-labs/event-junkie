@@ -185,35 +185,40 @@ interface CachedImageRepository : CoroutineCrudRepository<CachedImageEntity, Lon
     ): Long
 
     /**
-     * Every referenced image URL, split into the four states one can be in.
+     * Every referenced image URL, counted per state, and per [ImageFailureKind] for a failed one.
      *
-     * One query rather than four: the universe is the same four-table `UNION` the fetcher walks, and
-     * the gauges behind this refresh every minute. **The counts are disjoint and sum to every image
-     * URL the site references**, which is what makes them safe to stack on a graph.
+     * One query rather than one per state: the universe is the same four-table `UNION` the fetcher walks,
+     * and the gauges behind this refresh every minute. **The counts are disjoint and sum to every image
+     * URL the site references**, which is what makes them safe to stack on a graph. A state with no URL has no row.
      *
      * A tombstoned row is `withheld` rather than `pending`, and the difference is not cosmetic — a
      * taken-down URL is never fetched again ([findUncachedImageUrls] excludes any URL with a row),
      * so counting it as outstanding work would show a backlog that can never drain.
      *
-     * `FILTER` rather than four queries or four `CASE` sums, and `LEFT JOIN` rather than `EXISTS`
-     * because `cached_image.source_url` is unique: at most one row joins, so nothing is counted
-     * twice.
+     * `LEFT JOIN` rather than `EXISTS` because `cached_image.source_url` is unique: at most one row
+     * joins, so nothing is counted twice.
      *
      * **The column aliases are the contract** — R2DBC maps a projection by label, nothing checks it
      * at compile time, and `ImageMetricsIntegrationTest` is what runs this against a real database.
      */
     @Query(
         """
-        SELECT
-            count(*) FILTER (WHERE c.deleted_at IS NULL AND c.content_hash IS NOT NULL) AS cached,
-            count(*) FILTER (WHERE c.deleted_at IS NULL AND c.content_hash IS NULL AND c.failed_at IS NOT NULL) AS failed,
-            count(*) FILTER (WHERE c.id IS NULL OR (c.deleted_at IS NULL AND c.content_hash IS NULL AND c.failed_at IS NULL)) AS pending,
-            count(*) FILTER (WHERE c.deleted_at IS NOT NULL) AS withheld
-        FROM ($IMAGE_URL_SOURCES) u
-        LEFT JOIN $EVENTS_SCHEMA.cached_image c ON c.source_url = u.image_url
+        SELECT s.state AS state, CASE WHEN s.state = 'FAILED' THEN s.failure_kind END AS failure_kind, count(*) AS urls
+        FROM (
+            SELECT c.failure_kind,
+                   CASE
+                       WHEN c.deleted_at IS NOT NULL THEN 'WITHHELD'
+                       WHEN c.content_hash IS NOT NULL THEN 'CACHED'
+                       WHEN c.failed_at IS NOT NULL THEN 'FAILED'
+                       ELSE 'PENDING'
+                   END AS state
+            FROM ($IMAGE_URL_SOURCES) u
+            LEFT JOIN $EVENTS_SCHEMA.cached_image c ON c.source_url = u.image_url
+        ) s
+        GROUP BY 1, 2
         """
     )
-    suspend fun countUrlStates(): ImageUrlCountsRow
+    fun countUrlStates(): Flow<ImageUrlCountRow>
 
     /**
      * Stored images still short of their derivatives — [findNeedingDerivatives] asked as a number.
@@ -239,17 +244,12 @@ interface CachedImageRepository : CoroutineCrudRepository<CachedImageEntity, Lon
     suspend fun deleteVariants(cachedImageId: Long): Long
 }
 
-/**
- * The four states a referenced image URL can be in, as one row.
- *
- * Field names are the query's column aliases. Renaming one here without renaming it there compiles
- * and returns zeros.
- */
-data class ImageUrlCountsRow(
-    val cached: Long,
-    val failed: Long,
-    val pending: Long,
-    val withheld: Long
+/** One row of [CachedImageRepository.countUrlStates]. Property names are the query's column aliases. */
+data class ImageUrlCountRow(
+    val state: ImageCacheMetrics.UrlState,
+    /** Null unless [state] is `FAILED`. */
+    val failureKind: ImageFailureKind?,
+    val urls: Long
 )
 
 @Repository

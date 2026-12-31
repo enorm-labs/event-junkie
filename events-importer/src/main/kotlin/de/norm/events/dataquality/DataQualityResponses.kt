@@ -119,6 +119,13 @@ data class SourceQualityMetrics(
     val flaggedAtImportKeptOut: Long,
     @Schema(
         description =
+            "Upcoming events that show no image because the image fetch refused the venue's. " +
+                "The worklist entry names the cause",
+        example = "2"
+    )
+    val imageRefused: Long,
+    @Schema(
+        description =
             "The metrics an accepted limitation of this source excuses: the venue does not publish the field (#5002). " +
                 "Always empty for 'manual' and for the overall roll-up",
         example = "[\"missingPrice\", \"missingPromoter\"]"
@@ -167,7 +174,7 @@ data class WorklistEntryResponse(
     val venueId: Long,
     @Schema(description = "Source slug, or 'manual'", example = "badehaus")
     val sourceSlug: String,
-    @Schema(description = "What the latest import kept out of this event. Empty for most events")
+    @Schema(description = "What the latest import kept out of this event, and on imageRefused why its image was refused. Empty for most events")
     val flags: List<WorklistFlagResponse>,
     @Schema(
         description = "The md5 of the values the check flagged. Send it to POST .../worklist/dismissals. Null when the issue cannot be dismissed",
@@ -189,21 +196,29 @@ data class WorklistEntryResponse(
                 startTime = row.startTime,
                 venueId = row.venueId,
                 sourceSlug = row.sourceSlug,
-                flags = flags.map { WorklistFlagResponse(kind = it.kind.name, value = it.value) },
+                flags = flags.map { WorklistFlagResponse(kind = it.kind.name, value = it.value) } + listOfNotNull(imageFlag(row)),
                 fingerprint = row.fingerprint
             )
+
+        private fun imageFlag(row: WorklistRow): WorklistFlagResponse? =
+            row.imageFailureKind?.let { WorklistFlagResponse(kind = "IMAGE_$it", value = row.imageFailureReason ?: it) }
     }
 }
 
-@Schema(description = "A value the import's sync gate kept out of the event")
+@Schema(description = "A value the import's sync gate kept out of the event, or the cause its image was refused")
 data class WorklistFlagResponse(
     @Schema(
-        description = "Why: SLUGLESS_ARTIST, NON_ARTIST_NAME, HELD_BACK_PROMOTER_NAME, GENRE_EQUALS_TITLE, NON_GENRE_TOKEN or UNCERTAIN_PARTY_FEATURE",
+        description =
+            "Why: SLUGLESS_ARTIST, NON_ARTIST_NAME, HELD_BACK_PROMOTER_NAME, GENRE_EQUALS_TITLE, NON_GENRE_TOKEN or UNCERTAIN_PARTY_FEATURE. " +
+                "On imageRefused: IMAGE_TOO_LARGE, IMAGE_HTTP_ERROR, IMAGE_THROTTLED, IMAGE_NOT_AN_IMAGE, IMAGE_ROBOTS, IMAGE_URL_REFUSED " +
+                "or IMAGE_FETCH_FAILED",
         example = "NON_ARTIST_NAME"
     )
     val kind: String,
     @Schema(
-        description = "The value as the venue published it. For UNCERTAIN_PARTY_FEATURE, the feature slug, a colon and the cue in its words",
+        description =
+            "The value as the venue published it. For UNCERTAIN_PARTY_FEATURE, the feature slug, a colon and the cue in its words. " +
+                "For a refused image, the refusal's text, such as HTTP 404",
         example = "Special Guest"
     )
     val value: String

@@ -4025,6 +4025,12 @@ export interface components {
              */
             flaggedAtImportKeptOut: number;
             /**
+             * Format: int64
+             * @description Upcoming events that show no image because the image fetch refused the venue's. The worklist entry names the cause
+             * @example 2
+             */
+            imageRefused: number;
+            /**
              * @description The metrics an accepted limitation of this source excuses: the venue does not publish the field (#5002). Always empty for 'manual' and for the overall roll-up
              * @example [
              *       "missingPrice",
@@ -4146,7 +4152,7 @@ export interface components {
              * @example badehaus
              */
             sourceSlug: string;
-            /** @description What the latest import kept out of this event. Empty for most events */
+            /** @description What the latest import kept out of this event, and on imageRefused why its image was refused. Empty for most events */
             flags: components["schemas"]["WorklistFlagResponse"][];
             /**
              * @description The md5 of the values the check flagged. Send it to POST .../worklist/dismissals. Null when the issue cannot be dismissed
@@ -4154,15 +4160,15 @@ export interface components {
              */
             fingerprint?: string | null;
         };
-        /** @description A value the import's sync gate kept out of the event */
+        /** @description A value the import's sync gate kept out of the event, or the cause its image was refused */
         WorklistFlagResponse: {
             /**
-             * @description Why: SLUGLESS_ARTIST, NON_ARTIST_NAME, HELD_BACK_PROMOTER_NAME, GENRE_EQUALS_TITLE, NON_GENRE_TOKEN or UNCERTAIN_PARTY_FEATURE
+             * @description Why: SLUGLESS_ARTIST, NON_ARTIST_NAME, HELD_BACK_PROMOTER_NAME, GENRE_EQUALS_TITLE, NON_GENRE_TOKEN or UNCERTAIN_PARTY_FEATURE. On imageRefused: IMAGE_TOO_LARGE, IMAGE_HTTP_ERROR, IMAGE_THROTTLED, IMAGE_NOT_AN_IMAGE, IMAGE_ROBOTS, IMAGE_URL_REFUSED or IMAGE_FETCH_FAILED
              * @example NON_ARTIST_NAME
              */
             kind: string;
             /**
-             * @description The value as the venue published it. For UNCERTAIN_PARTY_FEATURE, the feature slug, a colon and the cue in its words
+             * @description The value as the venue published it. For UNCERTAIN_PARTY_FEATURE, the feature slug, a colon and the cue in its words. For a refused image, the refusal's text, such as HTTP 404
              * @example Special Guest
              */
             value: string;
