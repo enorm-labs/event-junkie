@@ -235,6 +235,25 @@ class CosmicComedyApiScraperTest {
     }
 
     @Test
+    fun `leaves a sold-out marker at the front of the title out of the performer's name (#7814)`() {
+        fun special(title: String): ScrapedEvent =
+            scraper
+                .scrapePage(
+                    """{"events":[{"slug":"killian-sundermann-killian-dollar-baby","start_date":"2027-03-14 20:00:00",""" +
+                        """"title":"$title","categories":[{"name":"Comedy Special"}]}]}"""
+                ).events
+                .single()
+        val onSale = special("Killian Sundermann &#8211; Killian Dollar Baby")
+        listOf("SOLD OUT! ", "SOLD OUT &#8211; ", "(SOLD OUT) ").forEach { marker ->
+            val soldOut = special("${marker}Killian Sundermann &#8211; Killian Dollar Baby")
+            soldOut.artists.map { it.name } shouldBe listOf("Killian Sundermann")
+            soldOut.soldOut shouldBe true
+            soldOut.storedTitle() shouldBe "Killian Sundermann – Killian Dollar Baby"
+            soldOut.sourceId shouldBe onSale.sourceId
+        }
+    }
+
+    @Test
     fun `takes the ticket link from the event's website before the embedded widget`() {
         // One event links its promoter's own shop; the rest fall back to the Universe listing.
         event("cosmic_comedy:turbopaolo-il-poliziotto-del-formaggio-2026").ticketUrl shouldBe
