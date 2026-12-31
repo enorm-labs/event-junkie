@@ -217,6 +217,10 @@ jq --arg cut "$(date -u -v-14d +%FT%TZ 2>/dev/null || date -u -d '14 days ago' +
   [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
   The agent reads the club page of each such venue of today's 8 under that rule, without asking. RA lists every night of a club, and a venue's
   Instagram flyer often lists only some. Without `claude-in-chrome`, such a venue stays MANUAL ONLY, with the link.
+- **A programme on Eventbrite** (`eventbrite.com`, `eventbrite.de`): never by script or subagent, because its terms forbid automated access
+  ([`/add-venue`](../add-venue/SKILL.md)). The agent reads the organiser page of each such venue of today's 8 once in the operator's Chrome, without
+  asking: one page view, no login. Read `document.body.innerText`, because `get_page_text` returns only a fragment, and take each show's own
+  `/e/` link as its `ticketUrl`. A show marked `Cancelled` is not MISSING. Without `claude-in-chrome`, such a venue stays MANUAL ONLY, with the link.
 - **A programme on Facebook only**: ACT, the link for the operator.
 - **Every other venue**: one subagent for the 8 reads each programme once, with the `USER_AGENT` of `scripts/musicbrainz-match.py`, after its
   `robots.txt`. It compares the dated events in scope ([EVENT_SCOPE.md](../../../docs/EVENT_SCOPE.md)) with the held ones,
