@@ -34,6 +34,7 @@ import tools.jackson.databind.JsonNode
  * Pure JSON parser for Haus der Sinne's **The Events Calendar** REST API; the page shape and the field readers are [parseTecPage]'s.
  *
  * - **The type comes from the house's categories** ([typeOf]). A milonga files only `Tango` and `Tanz`, and is a `PARTY`.
+ * - **The monthly open mic files only `Open Mic`**, so its title makes it a `CONCERT` with no act (EVENT_SCOPE.md §2).
  * - **Classes and prácticas are dropped** (EVENT_SCOPE.md §3.2): `Workshop/Tanzunterricht` or `Tango Práctica`. The
  * Tuesday `Sentidos` night files both, because its milonga follows the class.
  * - **An entry with no category is a closure notice** (`Heute tanzt das Haus mal nicht – Neujahrspause!`).
@@ -65,7 +66,7 @@ class HausDerSinneApiScraper {
             logger.debug { "Skipping Haus der Sinne event '$title': a class or a práctica" }
             return null
         }
-        val eventType = typeOf(categories)
+        val eventType = typeOf(categories) ?: EventType.CONCERT.name.takeIf { OPEN_STAGE.containsMatchIn(title) }
         val description = event.tecDescription()
         val end = event.tecDateTime("end_date")?.takeIf { it.isAfter(start) }
         val prices = event.tecCostAmounts()
@@ -102,13 +103,14 @@ class HausDerSinneApiScraper {
     /**
      * The acts the title bills. A milonga bills its DJs after `mit den DJs`, or else in the prose as `DJ Juliana begleitet …`.
      * A live milonga bills its band, then its DJ. A concert bills its acts after `mit`, or else its head before a colon or a
-     * dash. A reading's acts are [readingActs].
+     * dash. An open stage bills nobody. A reading's acts are [readingActs].
      */
     private fun actsOf(
         title: String,
         eventType: String?,
         description: String?
     ): List<ScrapedArtist> {
+        if (eventType == EventType.CONCERT.name && OPEN_STAGE.containsMatchIn(title)) return emptyList()
         val billing = title.replace(STYLE_NOTE, "")
         return when (eventType) {
             EventType.PARTY.name -> {
@@ -201,6 +203,9 @@ class HausDerSinneApiScraper {
                 "Swing" to EventType.PARTY.name,
                 "Tanz" to EventType.PARTY.name
             )
+
+        /** `Open Mic – die offene Bühne`. */
+        val OPEN_STAGE = Regex("""\bopen\s+mic\b|\boffene\s+bühne\b""", RegexOption.IGNORE_CASE)
 
         /** `mit den DJs Juliana und Maria August`, `mit DJ UW`. */
         val DJ_FRAME = Regex("""\bmit\s+(?:den\s+)?DJs?\s+(.+)$""")

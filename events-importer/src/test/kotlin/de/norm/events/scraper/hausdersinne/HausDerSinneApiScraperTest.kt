@@ -29,20 +29,23 @@ class HausDerSinneApiScraperTest {
 
     private fun acts(slug: String) = event(slug).artists.map { it.name to it.role }
 
-    /** The fixture's About Aphrodite concert alone, with [categories] in place of its own. */
-    private fun aphroditeAs(vararg categories: String) =
-        JsonMapper().let { mapper ->
-            val root = mapper.readTree(fixture) as ObjectNode
-            val events = root.withArray("events")
-            val night = events.first { it.path("slug").asString() == "about-aphrodite" } as ObjectNode
-            night.withArray("categories").apply {
-                removeAll()
-                categories.forEach { addObject().put("name", it) }
-            }
-            events.removeAll()
-            events.add(night)
-            scraper.scrapePage(mapper.writeValueAsString(root)).events
+    /** The fixture's About Aphrodite concert alone, with [categories], and [title] when given, in place of its own. */
+    private fun aphroditeAs(
+        vararg categories: String,
+        title: String? = null
+    ) = JsonMapper().let { mapper ->
+        val root = mapper.readTree(fixture) as ObjectNode
+        val events = root.withArray("events")
+        val night = events.first { it.path("slug").asString() == "about-aphrodite" } as ObjectNode
+        title?.let { night.put("title", it) }
+        night.withArray("categories").apply {
+            removeAll()
+            categories.forEach { addObject().put("name", it) }
         }
+        events.removeAll()
+        events.add(night)
+        scraper.scrapePage(mapper.writeValueAsString(root)).events
+    }
 
     /** The fixture's vernissage alone, with [description] and [cost] in place of its own. A [cost] fills `cost_details` with its amounts. */
     private fun vernissageWith(
@@ -64,13 +67,13 @@ class HausDerSinneApiScraperTest {
 
     @Test
     fun `keeps the stage and the milongas, and drops the classes, the prácticas and the closure notice`() {
-        page.events shouldHaveSize 16
+        page.events shouldHaveSize 17
         page.nextPageUrl.shouldBeNull()
         page.events
             .map { it.eventType }
             .groupingBy { it }
             .eachCount() shouldBe
-            mapOf("PARTY" to 5, "CONCERT" to 6, "READING" to 4, "EXHIBITION" to 1)
+            mapOf("PARTY" to 5, "CONCERT" to 7, "READING" to 4, "EXHIBITION" to 1)
         page.events.filter { it.title.contains("Unterricht") || it.title.startsWith("Sentidos") || it.title.contains("Neujahrspause") }.shouldBeEmpty()
     }
 
@@ -114,6 +117,30 @@ class HausDerSinneApiScraperTest {
         acts("about-aphrodite").map { it.first } shouldContainExactly listOf("About Aphrodite")
         acts("bernardo-monk-tango-cuarteto-meisterwerke-zwischen-tango-jazz-konzert-25-jahre-tango-passion").map { it.first } shouldContainExactly
             listOf("Bernardo Monk Tango Cuarteto")
+    }
+
+    @Test
+    fun `types the open mic a concert by its title, with no act and free entry`() {
+        event("open-mic-die-offene-buehne-58").run {
+            title shouldBe "Open Mic – die offene Bühne"
+            eventType shouldBe "CONCERT"
+            typeIsFallback shouldBe false
+            artists.shouldBeEmpty()
+            eventDate shouldBe LocalDate.of(2027, 1, 31)
+            startTime shouldBe LocalTime.of(19, 0)
+            free shouldBe true
+        }
+    }
+
+    @Test
+    fun `reads an open stage from the title only where no category gives a type, and bills nobody as a concert`() {
+        aphroditeAs("Show", title = "Die OFFENE BÜHNE im Haus").single().run {
+            eventType shouldBe "CONCERT"
+            artists.shouldBeEmpty()
+        }
+        aphroditeAs("Konzert", title = "Open Mic – die offene Bühne").single().artists.shouldBeEmpty()
+        aphroditeAs("Lesung", title = "Open Mic – die offene Bühne").single().eventType shouldBe "READING"
+        aphroditeAs("Show", title = "Open Air").single().eventType shouldBe "OTHER"
     }
 
     @Test

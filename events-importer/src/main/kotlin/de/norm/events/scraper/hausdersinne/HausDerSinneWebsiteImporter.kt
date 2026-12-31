@@ -33,6 +33,7 @@ class HausDerSinneWebsiteImporter(
 val HAUS_DER_SINNE_LIMITATIONS =
     VenueLimitations(
         EventSource.HAUS_DER_SINNE,
+        AcceptedLimitation(LimitedAspect.ARTISTS, "the monthly open mic names no act", verified = "2026-12-31"),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the api carries one start time per event and no doors time", verified = "2026-12-29"),
         AcceptedLimitation(LimitedAspect.GENRE, "the house files its nights by format, and tango is the only style it names", verified = "2026-12-29"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the house sells at the door and through one shop page, with no link per event", verified = "2026-12-29"),
