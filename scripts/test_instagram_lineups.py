@@ -167,6 +167,18 @@ def main():
     tags = m.tagged_acts("with el.i.on and _marasommer, klick", full)
     expect("the accounts of billed acts", tags, {"mara-sommer": "_marasommer", "eli.on": "el.i.on"})
 
+    prose = "hypnotic techno, acid and dark sounds. The nova ensemble plays"
+    expect("a word of a name is no account", m.tagged_acts(prose, lineup("Mara on Acid", "nova ensemble Berlin")), {})
+    beside = m.tagged_acts(f"{prose}\nMara on Acid – mara.on.acid", lineup("Mara on Acid"))
+    expect("the account beside the prose", beside, {"mara-on-acid": "mara.on.acid"})
+    expect(
+        "a name in lower case is no account",
+        m.tagged_acts("with itsklick and klick", lineup("Klick")),
+        {"klick": "itsklick"},
+    )
+    expect("a name without its space", m.tagged_acts("maraklick", lineup("Mara Klick")), {"mara-klick": "maraklick"})
+    expect("a respelled article", m.tagged_acts("thee_novas (uk)", lineup("The Novas")), {"the-novas": "thee_novas"})
+
     # Rows, end to end.
     account = {
         "kind": "venue",
@@ -193,6 +205,9 @@ def main():
     expect("house rules below a complete line-up", rows(rules), [])
     austrian = "SA 26. DEZ\nMara, Nova, Tina\nSO 03. JÄN\nRosa, Lena, Kira"
     expect("January as `JÄN`", rows(austrian, lineup())[0], ("night", "2026-12-26", "acts:3"))
+    one_line = "fr 25.12. club: acidtanten\nsa 26.12. club: thee_novas (uk) + klickband (glam, bln)"
+    held = lineup("The Novas", "Klick")
+    expect("accounts on the date's own line", rows(one_line, held)[-1:], [("night", "2026-12-26", "links:2")])
     expect("a day we do not hold", rows("28.12.\nNova, Klick, Mara"), [("", "2026-12-28", "unlisted:3")])
     expect("a post from before", rows("26.12.\nNova, Klick, Mara", lineup(), days_ago=30), [])
     expect("a night too far ahead", rows("26.02.\nNova, Klick, Mara"), [])

@@ -96,6 +96,7 @@ DATED = re.compile(
     r"\d[./:]\d|\b\d{1,2}\.?\s*(?:jan|jän|feb|mär|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec)|\b20\d\d\b",
     re.IGNORECASE,
 )
+ARTICLE = re.compile(r"^(?:the|die|das|der)\s+(?=\S{4})", re.IGNORECASE)
 INSTRUMENT = r"(?:bass|cello|clarinet|drums|flute|guitar|gitarre|keys|percussion|piano|sax(?:ophone)?|trumpet|vocals)"
 PLAYS = re.compile(rf"(?:^|\s+[–—-]\s+){INSTRUMENT}$", re.IGNORECASE)
 # A floor's name on a line of its own stands between two lists of acts and ends neither.
@@ -272,15 +273,25 @@ def is_night(event, detail, heading, acts):
     return squash(event["title"]) in squash(heading) or any(same_act(n, o) for n, _ in acts for o in ours)
 
 
+def is_account_of(tag, name):
+    """Whether [tag] is an account of [name]. A plain word is one only when it holds the whole name
+    and is not the name itself: `maraklick` is an account of Mara Klick, `mara` is not.
+
+    `techno, acid and dark sounds` tags neither Acid nor Omi on Acid.
+    """
+    whole = squash(name) in squash(tag) and tag != name.casefold()
+    return same_act(tag, name) and (handle_shaped(tag) or whole)
+
+
 def tagged_acts(caption, detail):
     """The billed acts whose account the caption tags, as {artist slug: account}."""
     words = {w.strip(",;:()[]!?“”\"'").lstrip("@") for w in caption.split()}
     tags = [w for w in words if re.fullmatch(r"[a-z0-9._]{4,30}", w) and not SITE.search(w)]
     found = {}
     for x in detail.get("lineup") or []:
-        name = x["artist"]["name"]
-        # A lower-case name in prose is a name, not a tag, unless it is spelled as no name is.
-        held = [t for t in tags if same_act(t, name) and (t != name.casefold() or handle_shaped(t))]
+        # An account often drops or respells the article: `thee_sires` is The Sires.
+        name = ARTICLE.sub("", x["artist"]["name"])
+        held = [t for t in tags if is_account_of(t, name)]
         if held:
             found[x["artist"]["slug"]] = min(held, key=len)
     return found
@@ -315,7 +326,8 @@ def rows_of(account, media, now, detail_of, artist_of):
                 if day in shared and not is_night(event, detail, heading, acts):
                     continue
                 found = gains(acts, m["media_type"], event, detail, [account["handle"]])
-                text = "\n".join(lines)
+                # A programme can write the night and its acts on one line, the date's.
+                text = "\n".join([heading, *lines])
                 missing = [s for s in tagged_acts(text, detail) if not artist_of(s).get("instagramUrl")]
                 if missing:
                     found["links"] = len(missing)
