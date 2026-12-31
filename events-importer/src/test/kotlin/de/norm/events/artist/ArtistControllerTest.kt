@@ -180,7 +180,6 @@ class ArtistControllerTest : BaseControllerTest() {
     fun `POST artist with duplicate name returns 409 with descriptive message`() {
         createArtist(ArtistRequestFixtures.adicts())
 
-        // Second artist with the same name should conflict on slug
         webTestClient
             .post()
             .uri("/api/admin/artists")
@@ -198,7 +197,6 @@ class ArtistControllerTest : BaseControllerTest() {
         val first = createArtist("Motörhead")
         val second = createArtist("Unique Artist")
 
-        // Renaming second artist to a name whose slug collides with the first
         webTestClient
             .put()
             .uri("/api/admin/artists/${second.id}")
@@ -210,7 +208,6 @@ class ArtistControllerTest : BaseControllerTest() {
             .jsonPath("$.detail")
             .isEqualTo("An artist with slug 'motorhead' already exists (generated from name 'Motorhead')")
 
-        // Clean up
         deleteArtist(first.id)
         deleteArtist(second.id)
     }

@@ -21,9 +21,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-/**
- * Admin REST controller for managing promoters.
- */
 @RestController
 @RequestMapping("/api/admin/promoters")
 @Tag(name = "Admin: Promoters", description = "Admin CRUD endpoints for managing promoters")
