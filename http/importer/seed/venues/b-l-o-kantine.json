@@ -1,0 +1,22 @@
+{
+    "venue": {
+        "name": "B.L.O. Kantine",
+        "address": "Kaskelstraße 55",
+        "city": "Berlin",
+        "postalCode": "10317",
+        "district": "lichtenberg",
+        "latitude": 52.504725,
+        "longitude": 13.483459,
+        "websiteUrl": "https://www.blo-ateliers.de/",
+        "instagramUrl": "https://www.instagram.com/bloateliers/",
+        "facebookUrl": "https://www.facebook.com/blo.ateliers.de/",
+        "description": "The former canteen of a railway depot in Lichtenberg, run by a collective on the grounds of the B.L.O. Ateliers, with concerts, DJ nights, film screenings and exhibitions.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Die ehemalige Kantine eines Bahnbetriebswerks in Lichtenberg, von einem Kollektiv auf dem Gelände der B.L.O. Ateliers betrieben, mit Konzerten, DJ-Nächten, Filmabenden und Ausstellungen.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": ["live-venue", "cultural-centre"],
+        "programmeUrl": "https://www.blo-ateliers.de/veranstaltungen/",
+        "reviewedAt": "2026-12-31T11:41:00Z"
+    },
+    "sources": []
+}
