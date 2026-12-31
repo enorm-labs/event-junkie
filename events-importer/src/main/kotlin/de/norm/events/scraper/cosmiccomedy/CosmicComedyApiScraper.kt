@@ -11,6 +11,7 @@ import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.parseClock
 import de.norm.events.scraper.parseTecPage
 import de.norm.events.scraper.stringOrNull
+import de.norm.events.scraper.stripSoldOutMarker
 import de.norm.events.scraper.tecDateTime
 import de.norm.events.scraper.tecDescription
 import de.norm.events.scraper.tecImageUrl
@@ -102,13 +103,15 @@ class CosmicComedyApiScraper {
      * part before the dash was stored as an act, so a night's name became an artist (#1789). Across
      * the live programme every other special names a real comedian and carries no showcase
      * category, so the pair is the signal and nothing about the string has to be guessed at.
+     *
+     * The title still carries a leading `SOLD OUT!`, which would become part of the name (#7814).
      */
     private fun headlinerOf(
         title: String,
         categories: List<String>
     ): List<ScrapedArtist> {
         val performer =
-            title
+            stripSoldOutMarker(title)
                 .takeIf { namesAPerformer(categories) }
                 ?.split(TITLE_DASHES)
                 ?.takeIf { it.size > 1 }
