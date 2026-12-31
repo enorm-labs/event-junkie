@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Asserts how search-console.py sums days into weeks and which detail pages it samples.
+"""Asserts how search-console.py sums days into weeks and which detail pages it samples from the sitemaps.
 
 Usage:
     python3 scripts/test_search_console.py
@@ -9,8 +9,10 @@ validate-python.yml runs it. Reaches no network and writes nothing.
 """
 
 import argparse
+import contextlib
 import datetime
 import importlib.util
+import io
 import pathlib
 import sys
 
@@ -28,6 +30,16 @@ def load():
 
 def day(date, clicks, impressions, position):
     return {"keys": [date], "clicks": clicks, "impressions": impressions, "position": position}
+
+
+def site(events, **kinds):
+    """The addresses each sitemap lists, keyed by its own address. `events` maps the name of a part to its addresses."""
+    base = "https://event-junkie.de"
+    files = {f"{base}/sitemap-{name}.xml": urls for name, urls in events.items()}
+    for kind in ("venues", "artists", "promoters"):
+        files[f"{base}/sitemap-{kind}.xml"] = kinds.get(kind, [f"{base}/de/{kind}/{n}" for n in range(9)])
+    index = [f"{base}/sitemap-pages.xml", f"{base}/sitemap-weeks.xml", *files]
+    return {f"{base}/sitemap.xml": index, **files}
 
 
 def main():
@@ -69,6 +81,47 @@ def main():
     assert first != sc.pick(venues, "venues", 5, TODAY + datetime.timedelta(days=1))
     checks += 1
     assert len(sc.pick(venues[:2], "venues", 5, TODAY)) == 2
+    checks += 1
+
+    december = [f"https://event-junkie.de/de/events/2026-12-{d}-dec" for d in range(23, 26)]
+    january = [f"https://event-junkie.de/de/events/2027-01-0{d}-jan" for d in range(1, 9)]
+    split = site({"events-12": december, "events-01": january, "events-later": [events[4]]})
+    single = site({"events": december + january})
+    for files in (split, single):
+        everything = sc.sample(50, TODAY, files.__getitem__)
+        assert everything["events"] and set(everything["events"]) == set(december + january[:6]), everything["events"]
+        checks += 1
+        assert {k: len(v) for k, v in sc.sample(5, TODAY, files.__getitem__).items()} == {
+            "events": 5,
+            "venues": 5,
+            "artists": 5,
+            "promoters": 5,
+        }
+        checks += 1
+
+    for files, missing in (
+        (site({}), "events"),
+        (site({"events-later": [events[4]]}), "events"),
+        (site({"events": december}, artists=[]), "artists"),
+        (site({}, promoters=[]), "events, promoters"),
+    ):
+        try:
+            sc.sample(5, TODAY, files.__getitem__)
+        except sc.NoSample as e:
+            assert str(e).endswith(f"for: {missing}"), e
+        else:
+            raise AssertionError(f"no failure for a sitemap without {missing}")
+        checks += 1
+
+    # The run itself: exit 1, the kind on stderr, and no inspection spent.
+    sc.access_token = lambda: "token"
+    sc.sitemap_locs = site({}).__getitem__
+    sc.call = lambda *_: (_ for _ in ()).throw(AssertionError("inspected a page"))
+    sys.argv = ["search-console.py", "inspect"]
+    stderr = io.StringIO()
+    with contextlib.redirect_stderr(stderr):
+        code = sc.main()
+    assert code == 1 and "for: events" in stderr.getvalue(), (code, stderr.getvalue())
     checks += 1
 
     print(f"test_search_console: {checks} checks passed")

@@ -54,7 +54,9 @@ jq -r '.rows[] | select(.verdict != "PASS") | [.kind, .coverage, .url] | @tsv' t
 ```
 
 It takes a few minutes, because it reads every sitemap. The events in the sample start in the next 14 days, so a page that is not indexed now is indexed
-late: the event is over before Google shows it. The sample is the same all day and changes every day. `coverage` is Google's wording:
+late: the event is over before Google shows it. The sample is the same all day and changes every day. Exit 1 with "no address to sample" names each kind
+that the sitemap gives nothing for, and inspects no page. That is a defect in the sitemap or in the script: draft a 🐛 Bug, and count no sample for the day.
+`coverage` is Google's wording:
 
 | `coverage`                                 | What it says                                                                                      |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
