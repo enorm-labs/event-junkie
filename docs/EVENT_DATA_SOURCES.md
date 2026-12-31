@@ -24,7 +24,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
 | ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   270 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
-| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   168 |
+| ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   169 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
 | ❓ [Unanalyzed](#-not-analyzed-yet) | URL recorded, but the website still needs a first look                               |     4 |
 
@@ -983,6 +983,7 @@ Rough Trade to let the scraper `User-Agent` through Cloudflare.
 | Pik As                            | —                                                                | Bar          | No own site (`pikas.dzlm.de` in directories is a maths teaching site); few dated nights, on Instagram, read by ADR-048                                     | Site change / manual entry |
 | Tante Lisbeth                     | https://www.pyonen.de/tantelisbeth/                              | Bar          | No programme page; a few DJ nights a year, on Instagram, read by ADR-048                                                                                   | Site change / manual entry |
 | Zur Fetten Ecke                   | https://www.pyonen.de/zur-fetten-ecke/                           | Bar          | No programme page, its site points to Facebook; rare nights on Instagram, read by ADR-048                                                                  | Site change / manual entry |
+| B.L.O. Kantine                    | https://www.blo-ateliers.de/veranstaltungen/                     | Concert Hall | Dated WordPress programme, easy to parse, but the lease ends on 2027-05-31 with no renewal agreed. Instagram is read by ADR-048                            | Lease renewal              |
 | Archiv Potsdam                    | https://archiv-potsdam.de/event-kalendar/                        | Club         | 3 events; robots blocks `/wp-json/`                                                                                                                        | More events                |
 | Rechenzentrum Potsdam             | https://rz-potsdam.de/termine/                                   | Other        | 82 dates, nearly all courses and exhibitions                                                                                                               | More events                |
 | KuZe Potsdam                      | https://www.kuze-potsdam.de/                                     | Other        | Jimdo; no programme page                                                                                                                                   | Site change                |
@@ -1186,7 +1187,7 @@ Where candidates come from, and what is deliberately left out:
   sites render their dates in JavaScript or give only a city, so they named no venue. These places were left out as
   out of scope: a cinema (Kino International) and the classical halls (Philharmonie, Kammermusiksaal, UdK
   Konzertsaal). Also a hotel, two radio studios and the event grounds at the Olympiapark. Some Philharmonie guest nights are not classical. Its calendar sends a bot challenge, and its data endpoint needs a search key from the page script. A media
-  calendar with one event was not enough for a row: BLO Kantine and OGH (one each). The sweep also named two venues
+  calendar with one event was not enough for a row: OGH. The sweep also named two venues
   for young audiences, FEZ and Theater an der Parkaue. They are in scope (`docs/EVENT_SCOPE.md` §3.5), and
   #5077 and #5078 import them.
   Milchsalon's "Audimax" date is one children's show, which is not enough for a row.
