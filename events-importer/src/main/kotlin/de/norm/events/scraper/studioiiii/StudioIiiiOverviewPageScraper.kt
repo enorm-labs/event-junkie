@@ -33,7 +33,7 @@ import java.time.MonthDay
  * blocks (`t001`). Each block holds a year-less `FRI 23 OCTOBER 9PM` line, a title of one or two
  * lines and a line-up text. The year comes from the English weekday, or the nearest date without one.
  *
- * Line-up lines are split into DJs, without a leading `LINE UP:` label or the prose before `… AND DJS`. A line
+ * Line-up lines are split into DJs, without a leading `LINE UP:` or `LINEUP -` label or the prose before `… AND DJS`. A line
  * with "by" credits an installation or a curator, a ticket line is a notice, a `PRESENTS „…“` line names the programme, and a sentence introduces
  * the night: all become the description.
  * A credit line still bills the names after `DJ SETS BY`, `LIVE SETS BY`, `LIVE PERFORMANCES BY`, `DJ PERFORMANCES WITH`
@@ -44,6 +44,9 @@ import java.time.MonthDay
  *
  * Accepted limitation: `and` always splits a set list, so an act named with one (`Sun and Moon`)
  * bills as two unless it is a known single act. The venue joins its acts with `AND` in prose.
+ *
+ * Accepted limitation: `UNS KOLLEKTIV PRESENTS ATZIG & F*TZIG SELIMA ANYCADDY CHANELLA` (event 22310) names a party series and bills nobody up to
+ * the next comma or line. Nothing separates the series from the acts after it, so those acts are not billed.
  */
 class StudioIiiiOverviewPageScraper(
     private val clock: Clock = Clock.system(BERLIN)
@@ -167,6 +170,7 @@ class StudioIiiiOverviewPageScraper(
         ).flatMap { (labelRoom, text) ->
             text
                 .split(ACT_SEPARATOR)
+                .filterNot { PRESENTED_SERIES.containsMatchIn(it) }
                 .map {
                     it
                         .replace(MORE_TBA, "")
@@ -279,7 +283,7 @@ class StudioIiiiOverviewPageScraper(
 
         val MORE_TBA = Regex("""\s*(?:&|\+|and)\s*more(?:\s+tba)?\.*$""", RegexOption.IGNORE_CASE)
         val SERIAL_CONJUNCTION = Regex("""^\s*(?:and|&)\s+""", RegexOption.IGNORE_CASE)
-        val LINE_UP_LABEL = Regex("""^$LINE_UP_WORD\s*:\s*""", RegexOption.IGNORE_CASE)
+        val LINE_UP_LABEL = Regex("""^$LINE_UP_WORD\s*(?::|[-–](?=\s|$))\s*""", RegexOption.IGNORE_CASE)
 
         /** A leading `JINGLE DANCE:` of up to three words; a `CLUBROOM:` label is left to [roomSections]. */
         val SEGMENT_LABEL = Regex("""^(?!\p{L}*room\s*:)\p{L}+(?:\s+\p{L}+){0,2}\s*:\s*""", RegexOption.IGNORE_CASE)
@@ -289,6 +293,9 @@ class StudioIiiiOverviewPageScraper(
 
         /** A presenter's line with a quoted title, `GMBH PRESENTS „HARD COPY“ FILM SCREENING` (event 16286): the programme, not an act. */
         val PROGRAMME = Regex("""\bPRESENTS\b.*(?:„[^“”]+[“”]|"[^"]+")""", RegexOption.IGNORE_CASE)
+
+        /** `<crew> PRESENTS <night>` inside a line-up: a party series, not an act. */
+        val PRESENTED_SERIES = Regex("""\S\s+PRESENTS\s+\S""", RegexOption.IGNORE_CASE)
     }
 }
 
