@@ -77,7 +77,7 @@ class KitKatClubApiScraperTest {
 
     @Test
     fun `reads a night without times or text`() {
-        val night = night(65)
+        val night = scrapeOne("""{"id":65,"date":"2027-01-08","title":"Red Light Tisco","series":"Red Light Tisco","lineup":null}""")
 
         night.title shouldBe "Red Light Tisco"
         night.startTime.shouldBeNull()
@@ -233,8 +233,8 @@ class KitKatClubApiScraperTest {
 
         night.artists.map { it.stage to it.name } shouldContainExactly
             listOf(
-                "DJs" to "Kacy",
-                "DJs" to "Listorio",
+                null to "Kacy",
+                null to "Listorio",
                 "Prisma Bar - Afterhour" to "Ron Squirt",
                 "Prisma Bar - Afterhour" to "Alina Matini",
                 "Prisma Bar - Afterhour" to "Kalimanda"
@@ -313,10 +313,13 @@ class KitKatClubApiScraperTest {
                 "Fixie Fate",
                 "Kacy",
                 "Paula Hilton",
-                "Listorio"
+                "Listorio",
+                "Enzio Etchaberri",
+                "Sven Weisemann",
+                "Kinky String"
             ) + afterhour
         fourPlay.artists.filter { it.name in afterhour }.all { it.stage == "Prisma Bar - Afterhour" } shouldBe true
-        fourPlay.artists.filterNot { it.name in afterhour }.all { it.stage == "DJs" } shouldBe true
+        fourPlay.artists.filterNot { it.name in afterhour }.all { it.stage == null } shouldBe true
         fourPlay.artists.all { it.role == ArtistRole.DJ } shouldBe true
     }
 
@@ -331,7 +334,57 @@ class KitKatClubApiScraperTest {
                 )
             )
 
-        night.artists.map { it.stage to it.name } shouldContainExactly listOf("Djs" to "Kacy", "Performance Floor" to "Annie O")
+        night.artists.map { it.stage to it.name } shouldContainExactly listOf(null to "Kacy", "Performance Floor" to "Annie O")
+    }
+
+    // #7813: event 16385 billed the awareness team alone; the API on 2026-12-31.
+    @Test
+    fun `reads the floors of a line-up with triangle headings`() {
+        val tisco = night(65)
+
+        tisco.artists.map { it.stage to it.name } shouldContainExactly
+            listOf(
+                "Main" to "Alex Friday",
+                "Main" to "BOBAZ",
+                "Main" to "CatMint",
+                "Main" to "FINYA",
+                "Dragon" to "CLEO",
+                "Dragon" to "Lucia Lu",
+                "Dragon" to "RAGE",
+                "Séparée" to "DOLTER",
+                "Séparée" to "La Dolce Vici",
+                "Séparée" to "High Protocol",
+                "Séparée" to "StimoLant",
+                "Séparée" to "Roter Baron",
+                "Prisma Bar" to "FILLE DE JWA",
+                "Prisma Bar" to "KVKN",
+                "Prisma Bar" to "SIBAST"
+            )
+        tisco.artists.filter { it.b2bWithPrevious }.map { it.name } shouldContainExactly listOf("La Dolce Vici", "StimoLant", "Roter Baron")
+        tisco.artists.all { it.role == ArtistRole.DJ } shouldBe true
+        tisco.doorsTime shouldBe LocalTime.of(20, 0)
+        tisco.endDate shouldBe LocalDate.of(2027, 1, 9)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "◢◤ MAIN;Kacy;◢ Awareness: Section 8 Berlin | Main",
+            "◢◤ MAIN;Kacy;◢◤ AWARENESS TEAM;Section 8 Berlin | Main",
+            "◢ MAIN: Kacy;◢ Awareness: Section 8 Berlin | Main",
+            "◢◤ MAIN FEAT. A Crew With a Very Long Name:;Kacy | Main",
+            "◢◤ DJS;Kacy |",
+            "◢◤;Kacy |",
+            "Main: Kacy. Awareness Team: Section 8 Berlin | Main",
+            "Kacy;Awareness: Section 8 Berlin |"
+        ]
+    )
+    fun `bills the acts beside an awareness team, and no team`(
+        lineup: String,
+        floor: String?
+    ) {
+        scrapeOne(entry(lineup = lineup.replace(";", "\r\n"))).artists.map { it.stage to it.name } shouldContainExactly listOf(floor to "Kacy")
     }
 
     @Test
@@ -367,7 +420,7 @@ class KitKatClubApiScraperTest {
         night.promoters.shouldBeEmpty()
     }
 
-    // `Floorplan` is Robert Hood's act: a name with `floor` in it is billed, and only a `▪` line is a heading.
+    // `Floorplan` is Robert Hood's act: a name with `floor` in it is billed, and only a marked line is a heading.
     @Test
     fun `bills an act named for a floor on a line of its own`() {
         scrapeOne(entry(lineup = "Floorplan\r\nSkin Floor\r\nGloria Viagra")).artists.map { it.name } shouldContainExactly
