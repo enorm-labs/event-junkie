@@ -175,6 +175,42 @@ class NeueZukunftApiScraperTest {
         scraper.scrape("not json at all").shouldBeEmpty()
     }
 
+    private fun imageOf(
+        cover: String,
+        gallery: String? = null
+    ): String? {
+        val images = gallery?.let { """{"url":"$it"}""" }.orEmpty()
+        val json =
+            """
+            {"data":{"widgets":{"w":{"data":{"settings":{"events":[{
+              "id":"0e0d296d-710e-4dc4-9b0e-809fec5d5f02","name":"Jazz After Dark",
+              "start":{"type":"datetime","date":"2026-10-07","time":"20:00"},
+              "coverImage":{"url":"$cover"},"images":[$images]
+            }]}}}}}}
+            """.trimIndent()
+        return scraper.scrape(json).single().imageUrl
+    }
+
+    @Test
+    fun `skips an expired Facebook cover and takes the gallery image, or none`() {
+        // The cover of Jazz After Dark, trimmed: `oe` is 2026-06-21, before this class's clock (#7839).
+        val expired = "https://scontent-fra5-2.xx.fbcdn.net/v/t39.30808-6/461494895_n.jpg?_nc_cat=109&oe=6A3865F4"
+        val gallery = "https://files.elfsightcdn.com/eafe4a4d/jazz.jpg"
+
+        imageOf(expired).shouldBeNull()
+        imageOf(expired, gallery) shouldBe gallery
+    }
+
+    @Test
+    fun `keeps a Facebook cover that has not expired or names no expiry, and another host's oe parameter`() {
+        // 0x6B000000 is 2026-11-20.
+        listOf(
+            "https://scontent-fra5-2.xx.fbcdn.net/v/461494895_n.jpg?_nc_cat=109&oe=6B000000",
+            "https://scontent-fra5-2.xx.fbcdn.net/v/461494895_n.jpg?_nc_cat=109",
+            "https://dice-media.imgix.net/attachments/poster.jpg?oe=6A3865F4"
+        ).forEach { imageOf(it) shouldBe it }
+    }
+
     @Test
     fun `reads a free-entry button as the price note and a gallery image as the fallback poster`() {
         // The Herbstfest node from the widget on 2026-09-30, trimmed to the fields the scraper reads.
