@@ -1342,7 +1342,7 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
-# B.L.O. Kantine — not imported
+# B.L.O. Kantine
 # ————————————————————————————————————————————————————————————
 
 ### --- Create B.L.O. Kantine venue ---
@@ -1365,13 +1365,43 @@ Content-Type: application/json
     "descriptionAlt": "Die ehemalige Kantine eines Bahnbetriebswerks in Lichtenberg, von einem Kollektiv auf dem Gelände der B.L.O. Ateliers betrieben, mit Konzerten, DJ-Nächten, Filmabenden und Ausstellungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "cultural-centre"],
-    "programmeUrl": "https://www.blo-ateliers.de/veranstaltungen/",
     "reviewedAt": "2026-12-31T11:41:00Z"
 }
 
 > {%
+    client.global.set("venue_id_b_l_o_kantine", response.body.id);
     client.test("B.L.O. Kantine venue created", function () {
         client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Create B.L.O. Kantine event source ---
+POST {{importer-host}}/api/admin/event-sources
+Content-Type: application/json
+
+{
+    "venueId": {{venue_id_b_l_o_kantine}},
+    "name": "B.L.O. Kantine",
+    "url": "https://www.blo-ateliers.de/veranstaltungen/",
+    "sourceType": "BLO_KANTINE",
+    "enabled": true,
+    "importIntervalMinutes": 1440,
+    "maxRetries": 3
+}
+
+> {%
+    client.test("B.L.O. Kantine event source created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+### --- Trigger initial B.L.O. Kantine import ---
+POST {{importer-host}}/api/admin/event-sources/b-l-o-kantine/import
+Accept: application/json
+
+> {%
+    client.test("B.L.O. Kantine import triggered", function () {
+        client.assert(response.status === 202, "Expected 202 but got " + response.status);
     });
 %}
 

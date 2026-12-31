@@ -38,6 +38,7 @@ import de.norm.events.scraper.bflat.B_FLAT_LIMITATIONS
 import de.norm.events.scraper.bigfeeling.BIGFEELING_LIMITATIONS
 import de.norm.events.scraper.binuu.BINUU_LIMITATIONS
 import de.norm.events.scraper.bkatheater.BKA_THEATER_LIMITATIONS
+import de.norm.events.scraper.blokantine.BLO_KANTINE_LIMITATIONS
 import de.norm.events.scraper.bluemaxtheater.BLUEMAX_THEATER_LIMITATIONS
 import de.norm.events.scraper.bogen47.FITZROY_LIMITATIONS
 import de.norm.events.scraper.bogen47.LARK_LIMITATIONS
@@ -302,6 +303,7 @@ object AcceptedLimitations {
             BERLINER_KRIMINAL_THEATER_LIMITATIONS,
             BIGFEELING_LIMITATIONS,
             BKA_THEATER_LIMITATIONS,
+            BLO_KANTINE_LIMITATIONS,
             BLUEMAX_THEATER_LIMITATIONS,
             CAFE_KOEPENICK_LIMITATIONS,
             CAPITOL_KOENIGS_WUSTERHAUSEN_LIMITATIONS,
