@@ -1052,6 +1052,17 @@ class FrannzOverviewPageScraperTest {
             frannzDescriptionDjs(lines) shouldContainExactly listOf(dj("Sony Straight"), dj("Lamboo"), dj("Jupp"))
         }
 
+        // Event 18765, as the page wrote it on 2026-12-31.
+        @Test
+        fun `keeps an of between two capitalised words in a prose DJ's name`() {
+            frannzDescriptionDjs(listOf("Und im Salon lässt DJ Cup of Jazz mit Electro Swing")) shouldContainExactly listOf(dj("Cup of Jazz"))
+        }
+
+        @Test
+        fun `an of with no capitalised word after it is not part of a prose DJ's name`() {
+            frannzDescriptionDjs(listOf("DJ Lamboo of course reist durch die 90er")) shouldContainExactly listOf(dj("Lamboo"))
+        }
+
         @Test
         fun `a description with only DJ plurals and lower-case cues bills nobody`() {
             frannzDescriptionDjs(listOf("Mit wöchentlich wechselnden Live Swing Bands und/oder DJ´s.", "(Dj Reaf)", "° Top Dj`s✨")).shouldBeEmpty()
