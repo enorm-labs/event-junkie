@@ -225,6 +225,28 @@ class HeimathafenApiScraperTest {
         infoEvening("FOO FIGHTERS", "<p>Ein Konzert mit Chor.</p>").single().eventType shouldBe "CONCERT"
     }
 
+    // Event 22583 is the meeting; GOSSIP CITY is the show whose text still names the meeting that recruited its cast.
+    @Test
+    fun `drops an open call's info meeting and keeps the production that names one in its text`() {
+        fun kiezklub(
+            title: String,
+            subtitle: String
+        ): List<ScrapedEvent> =
+            scraper
+                .scrape(
+                    """
+                    [{"id":96,"link":"https://heimathafen-neukoelln.de/events/k/","title":{"rendered":"$title"},
+                      "excerpt":{"rendered":"<p>$subtitle</p>"},
+                      "content":{"rendered":"<p>Komm zum <strong>Infotreffen</strong> um 18:30 in den Heimathafen.</p>"},
+                      "class_list":["events_cat-theater","events_cat-kiezklub"],
+                      "featured_images":{},"acf":{"event_performances":[{"performance_date_time":"02/16/2027 6:30 p.m."}]}}]
+                    """.trimIndent()
+                ).events
+
+        kiezklub("KIEZKLUB. OPEN CALL", "Infotreffen für neue Runde ENDOPHORIA").shouldBeEmpty()
+        kiezklub("GOSSIP CITY", "Wem gehört die Stadt? Die neue KIEZKLUB Produktion").single().eventType shouldBe "SHOW"
+    }
+
     @Test
     fun `reports the page's post count so the caller can page`() {
         page.postCount shouldBe 100
