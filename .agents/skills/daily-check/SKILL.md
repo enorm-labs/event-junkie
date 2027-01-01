@@ -329,7 +329,7 @@ marked post, so an unmarked one puts the next cover on the wrong ground.
 python3 scripts/instagram-follow.py next
 ```
 
-Information, never ACT: print the lines as they come. The operator presses Follow in the app, then runs `followed --today`. Never run `followed` here,
+ACT, every day it names an account: "follow these accounts", with every link. The operator presses Follow in the app, then runs `followed --today`. Never run `followed` here,
 also not in auto mode. "No queue yet" or "run refresh" is the operator's step, over `scripts/ej.sh up production`.
 
 **The posts to comment on.** The queue is in `~/.local/state/event-junkie/instagram/comments/`. Unless the tunnel is down, refresh it first. It reads
@@ -340,7 +340,7 @@ python3 scripts/instagram-comments.py refresh    # only with the tunnel up
 python3 scripts/instagram-comments.py next
 ```
 
-Information, never ACT: print the lines as they come. A draft is a friendly line to be seen by, never an ad: propose a better one in that voice where it helps, with no site and no price, and an emoji that fits the post. A comment can be helpful too, with the row's fact said the same way: `Doors at 20:00, have fun!`. Before posting, the operator reads the comments already under the post, and fits ours to their tone and language without repeating one. The operator comments in the app, then runs `done` or `skip`. Never run either here, also not in
+ACT, every day it names a post: "comment on these posts", with every link and its draft. A draft is a friendly line to be seen by, never an ad: propose a better one in that voice where it helps, with no site and no price, and an emoji that fits the post. A comment can be helpful too, with the row's fact said the same way: `Doors at 20:00, have fun!`. Before posting, the operator reads the comments already under the post, and fits ours to their tone and language without repeating one. The operator comments in the app, then runs `done` or `skip`. Never run either here, also not in
 auto mode. "Stopped early: Meta reports … % of the rate limit used" goes under Not checked, because the next run goes on from there. Any other stop,
 such as a Graph error for an expired token, is ACT.
 
@@ -408,12 +408,13 @@ and cluster of a line already there adds its time to that line, raises its count
 
 Write `temp/daily-check-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/daily-check-<YYYY-MM-DD>.md`. Use this shape:
 
-1. **Action list**, most urgent first: every BLOCKER and ACT, one line each, with the link and the one thing to do.
+1. **Action list**, most urgent first: every BLOCKER and ACT, one line each, with the link and the one thing to do. The accounts to follow and the posts to comment on
+   are one item each, at the end, with their links below it. Run both `next` commands again right before you print the list: a post leaves the queue as it ages.
 2. **State**: the tunnel, both clusters' versions, `release_main`, the unreleased commits, the retirable migration tests, the alerts that fired, one line per rule and cluster, and
    the `/traffic` and `/seo-check` lines.
 3. **Merged**: each pull request merged in Step 6, with its subject.
 4. **Data**: the flagged new artists and promoters with their verdicts, the `/admin-review` lines with the link to its report, the manual venues: the overdue
-   line and one line per checked venue with its verdict and the link to its file, the open problem reports line, one line per failed source with its verdict, the two coverage lines, the Instagram line, the comments line, the follow line, the event gaps' lines and the knowledge notes line.
+   line and one line per checked venue with its verdict and the link to its file, the open problem reports line, one line per failed source with its verdict, the two coverage lines, the Instagram line, the comments line, the event gaps' lines and the knowledge notes line.
 5. **Drafts**: each new issue, in the house style of [`/new-issue`](../new-issue/SKILL.md): title, body, type, labels from its step 4 list, milestone, and the `afk-ok` verdict
    by `/new-issue` step 4 — `afk-ok: yes`, or `afk-ok: no — <the condition that fails>`. Each draft's heading ends in its state, `(unfiled)`; filing
    one rewrites it to `(filed #N)`. [`/maintain`](../maintain/SKILL.md) reads that marker.
@@ -467,7 +468,7 @@ runs says "only on the operator's number", auto mode is that number. Work throug
 - The auto-mode guard asks for a `/permissions` approval at the first write to production. That approval is one per session, not one per item.
 
 Then read the alerts again as Step 7 does, because auto mode runs for another hour, and rewrite the report. The **Action list** keeps only what is
-left for the operator: the never-list items, the `UNSURE` verdicts and **Not applied**. When the body of any draft filed in item 2 says
+left for the operator: the never-list items, the `UNSURE` verdicts, **Not applied**, and the accounts to follow and the posts to comment on. When the body of any draft filed in item 2 says
 `afk-ok: yes`, the list gets one line that names those issues, because only the operator adds the label:
 
 ```text
