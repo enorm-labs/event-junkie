@@ -207,6 +207,10 @@ only the event `PUT` changes it. Show `day` beside each slot that is not 0.
 the BFF's `assumedStartTime`, which the API never reads. With neither stored, the day break is 06:00, and a 07:00 closing set lands on the morning
 before the night. Then make the first write a start time: `PATCH` `{"startTime": "<the earliest set's start>"}`, which pins `startTime`.
 
+**An act with two sets keeps the first.** The lineup holds one floor and one set time per act, and the timetable call refuses an act that appears twice.
+Enter the earlier set. Name the act and its second set, with floor and times, under `Questions` in the proposal and again in the Step 6 report. Point to
+#7855, which the operator reopens when such cases add up.
+
 Skip a write that changes nothing: no item 2 when the acts, roles, order, floors and slots already match. Then stop and wait.
 
 ## Step 5 — Apply the numbers the operator names
