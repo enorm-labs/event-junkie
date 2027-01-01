@@ -12,11 +12,13 @@ import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.crewNames
 import de.norm.events.scraper.dateTitleId
+import de.norm.events.scraper.endAfterTitleLength
 import de.norm.events.scraper.hostedActsFromTitle
 import de.norm.events.scraper.hostingCrewsFromTitle
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.lastDayOfParty
 import de.norm.events.scraper.parseActSlot
 import de.norm.events.scraper.parseEnglishWeekdayAbbreviation
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
@@ -35,6 +37,7 @@ import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.MonthDay
 
 /**
  * Pure HTML parser for Renate's homepage programme.
@@ -100,7 +103,8 @@ class RenateOverviewPageScraper(
             logger.warn { "No parseable date for Renate event '$title', skipping" }
             return null
         }
-        val lines = row.selectFirst(".prog-text")?.let(::lineupLines).orEmpty()
+        val text = row.selectFirst(".prog-text")
+        val lines = text?.let { lineupLines(it.select("p")) }.orEmpty()
         val artists =
             parseLineup(row, lines)
                 .ifEmpty { hostedActsFromTitle(title, role = ArtistRole.DJ) }
@@ -110,6 +114,12 @@ class RenateOverviewPageScraper(
             return null
         }
 
+        val openingLines = text?.let { lineupLines(openingDayOf(it)) }.orEmpty()
+        val startTime = startTimeOf(openingLines) ?: fallbackStartTimeOf(row, eventDate, openingLines)
+        val lengthEnd = endAfterTitleLength(title, eventDate, startTime)
+        // The heading outranks the length for the day, and the length adds its time only when both name one day.
+        val endDate = text?.let { lastDayOf(it, eventDate) } ?: lengthEnd?.toLocalDate()
+
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle.soldOut,
@@ -118,13 +128,15 @@ class RenateOverviewPageScraper(
             eventType = EventType.PARTY.name,
             // The venue names no style but programmes techno and house, so the venue is the default, as at Tresor.
             eventDate = eventDate,
-            startTime = startTimeOf(lines) ?: fallbackStartTimeOf(row, eventDate, lines),
+            startTime = startTime,
+            endDate = endDate,
+            endTime = lengthEnd?.takeIf { it.toLocalDate() == endDate }?.toLocalTime(),
             // No per-event page, so every night points at the programme and takes its identity from date
             // plus slugified title.
             sourceUrl = baseUrl,
             sourceId = EventSource.RENATE.dateTitleId(eventDate, title),
             ticketUrl = row.hrefAt(".ticket-link"),
-            description = row.selectFirst(".prog-text")?.let(::proseOf),
+            description = text?.let(::proseOf),
             artists = artists
         ).withTitleCrews(RENATE_NAMES, klubnachtCrews(title).ifEmpty { hostingCrewsFromTitle(title, RENATE_NAMES) })
     }
@@ -209,9 +221,8 @@ class RenateOverviewPageScraper(
      * the act-line guard. Every other paragraph contributes its `<br>`-split lines, which makes
      * one-paragraph nights parse like paragraph-per-act ones.
      */
-    private fun lineupLines(text: Element): List<String> =
-        text
-            .select("p")
+    private fun lineupLines(paragraphs: List<Element>): List<String> =
+        paragraphs
             .filter { it.closest(".info-text") == null }
             .flatMap { paragraph ->
                 val whole = paragraph.text().trim()
@@ -351,6 +362,32 @@ private fun fallbackStartTimeOf(
             .firstOrNull { DayOfWeek.valueOf(it.groupValues[1].uppercase()) == eventDate.dayOfWeek }
             ?.let { timeOf(it, firstGroup = 2) }
         ?: lines.mapNotNull { RUNNING_ORDER_SLOT.find(it)?.let(::timeOf) }.minByOrNull(::nightOrder)
+}
+
+private const val HEADING_DAY = """(?:mon|tue|wed|thu|fri|sat|sun)\p{L}*\.?\s+(\d{1,2})\.(\d{1,2})\.?"""
+
+/**
+ * The one or two days over a part of the running order: `FRI 01.01`, `SAT 02.01 – SUN 03.01 END`. Groups 1 and 2 are the
+ * first of two days, 3 and 4 the last day, 5 the `END`.
+ */
+private val DAY_HEADING = Regex("""^(?:$HEADING_DAY\s*[-–—]\s*)?$HEADING_DAY(\s+END)?$""", RegexOption.IGNORE_CASE)
+
+/** The paragraphs before the second day heading, because a later day's `12:00` slot is not the party's start. */
+private fun openingDayOf(text: Element): List<Element> {
+    val blocks = text.select("h2, p")
+    val secondDay = blocks.filter { DAY_HEADING.matches(it.text().trim()) }.getOrNull(1)
+    return blocks.takeWhile { it !== secondDay }.filter { it.normalName() == "p" }
+}
+
+/** The day that the last day heading of the running order closes with `END`, or `null` when it does not. */
+private fun lastDayOf(
+    text: Element,
+    eventDate: LocalDate
+): LocalDate? {
+    val heading = text.select("h2, p").mapNotNull { DAY_HEADING.find(it.text().trim()) }.lastOrNull() ?: return null
+    val (_, _, day, month, end) = heading.destructured
+    if (end.isEmpty()) return null
+    return runCatching { MonthDay.of(month.toInt(), day.toInt()) }.getOrNull()?.let { lastDayOfParty(eventDate, it) }
 }
 
 /** The `HH`/`MM` pair starting at [firstGroup] as a time, or `null` for an impossible one such as `25:00`. */
