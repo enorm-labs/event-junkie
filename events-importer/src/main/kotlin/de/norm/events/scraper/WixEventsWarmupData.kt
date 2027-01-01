@@ -38,7 +38,7 @@ internal object WixEventsWarmupData {
     private val logger = KotlinLogging.logger {}
 
     /** The Wix Events app definition id — a global Wix constant shared by every Wix site. */
-    private const val WIX_EVENTS_APP_DEF_ID = "140603ad-af8d-84a5-2c80-a0f60cb47351"
+    const val WIX_EVENTS_APP_DEF_ID = "140603ad-af8d-84a5-2c80-a0f60cb47351"
 
     /** Id of the `<script>` element Wix injects its server-side warmup state into. */
     private const val WARMUP_SCRIPT_ID = "wix-warmup-data"

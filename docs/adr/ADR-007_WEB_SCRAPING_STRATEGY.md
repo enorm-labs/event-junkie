@@ -581,6 +581,7 @@ in a `<script type="application/json" id="wix-warmup-data">` block, so that payl
 rather than the rendered cards. Only the payload location and the two readers every Wix venue needs live here. The
 venue's field mapping stays in its own scraper. The payload can stop early, at a calendar's month or a list's page size.
 `WixProgrammeReader` then reads the later months from the calendar's own endpoint.
+When Wix refuses the page's visitor token there, the reader asks the site's token endpoint for a fresh one, once.
 
 | Extension / Function                      | Purpose                                                                                        |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |

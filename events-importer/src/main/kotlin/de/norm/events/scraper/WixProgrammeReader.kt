@@ -12,8 +12,8 @@ import java.time.YearMonth
  * The rest comes from the calendar's month endpoint ([WixEventsCalendar]), one request per month, until [QUIET_MONTHS] in a
  * row add no event.
  *
- * A month that fails ends the walk, and the result is not [ReadEach.complete], so the stale cleanup leaves what the run did
- * not reach.
+ * Wix can refuse the page's visitor token, which is then replaced once. Any other month that fails ends the walk, and the
+ * result is not [ReadEach.complete], so the stale cleanup leaves what the run did not reach.
  */
 internal class WixProgrammeReader(
     private val apiClient: ApiClient,
@@ -50,11 +50,12 @@ internal class WixProgrammeReader(
         first: YearMonth,
         listed: List<JsonNode>
     ): ReadEach<JsonNode> {
+        val months = MonthRequests(calendar, pageUrl)
         val seen = listed.mapNotNullTo(mutableSetOf()) { it.stringOrNull("id") }
         val later = mutableListOf<JsonNode>()
         var quiet = 0
         for (offset in 0L..<MAX_MONTHS) {
-            val events = readMonth(calendar, pageUrl, first.plusMonths(offset)) ?: return ReadEach(later, complete = false)
+            val events = readMonth(months, first.plusMonths(offset)) ?: return ReadEach(later, complete = false)
             val added = events.filter { event -> event.stringOrNull("id")?.let(seen::add) == true }
             later += added
             quiet = if (added.isEmpty()) quiet + 1 else 0
@@ -67,21 +68,19 @@ internal class WixProgrammeReader(
     /** One month's events, or null with a warning when the request fails or the answer is not that month. */
     @Suppress("TooGenericExceptionCaught") // Intentional: a failed month must not cost the ones already read
     private suspend fun readMonth(
-        calendar: WixEventsCalendar,
-        pageUrl: String,
+        months: MonthRequests,
         month: YearMonth
     ): List<JsonNode>? {
-        val monthUrl = calendar.monthUrl(pageUrl, month)
         val body =
             try {
-                apiClient.fetchJson(monthUrl, calendar.token)
+                months.fetch(month)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 logger.at(Level.WARN) {
                     message = "Failed to fetch the Wix Events calendar of $source for $month; later months were not read"
                     cause = e
-                    payload = mapOf(LogFields.URL to monthUrl)
+                    payload = mapOf(LogFields.URL to months.urlOf(month))
                 }
                 return null
             }
@@ -107,7 +106,44 @@ internal class WixProgrammeReader(
         return (schedule.endDate ?: schedule.date)?.isBefore(month.atDay(1)) == true
     }
 
+    /** The requests of one walk, which replace a refused visitor token once. */
+    private inner class MonthRequests(
+        private var calendar: WixEventsCalendar,
+        private val pageUrl: String
+    ) {
+        private var tokenReplaced = false
+
+        fun urlOf(month: YearMonth): String = calendar.monthUrl(pageUrl, month)
+
+        suspend fun fetch(month: YearMonth): String =
+            try {
+                ask(month)
+            } catch (e: HttpFetchException) {
+                if (tokenReplaced || e.statusCode !in REFUSALS) throw e
+                tokenReplaced = true
+                logger.info { "The Wix Events calendar of $source refused the page's visitor token with ${e.statusCode}; asking for a fresh one" }
+                calendar = calendar.withToken(freshToken() ?: throw e)
+                ask(month)
+            }
+
+        private suspend fun ask(month: YearMonth): String = apiClient.fetchJson(urlOf(month), calendar.token)
+
+        /** The answer also holds the visitor's session ids, so no part of it is logged. */
+        private suspend fun freshToken(): String? {
+            val answer = apiClient.fetchJson(calendar.tokenUrl(pageUrl))
+            val token =
+                SCRAPER_JSON
+                    .readTreeOrNull(answer, logger) { "Failed to parse the visitor tokens of $source" }
+                    ?.let(::wixEventsTokenOf)
+            if (token == null) logger.warn { "The visitor tokens of $source name none for Wix Events" }
+            return token
+        }
+    }
+
     private companion object {
+        /** Wix has answered 401 for an old token (#7914) and 403 for none. */
+        val REFUSALS = setOf(401, 403)
+
         /** Two, so that a summer break of a month does not end the walk. */
         const val QUIET_MONTHS = 2
 

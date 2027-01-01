@@ -89,7 +89,7 @@ class ShowfensterWebsiteImporterTest {
         runTest {
             serve(fixtureText("showfenster/showfenster-overview.html"))
             serveMonth(NOVEMBER, monthOf(night("nov", "2026-11-28T18:30:00.000Z")))
-            coEvery { apiClient.fetchJson(match { DECEMBER in it }, any()) } throws HttpFetchException(403, sourceUrl)
+            coEvery { apiClient.fetchJson(match { DECEMBER in it }, any()) } throws HttpFetchException(500, sourceUrl)
 
             val result = import()
 
