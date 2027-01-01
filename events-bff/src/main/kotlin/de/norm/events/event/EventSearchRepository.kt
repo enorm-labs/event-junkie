@@ -5,6 +5,7 @@ import de.norm.events.common.AssumedStartTime
 import de.norm.events.common.TextSearch
 import de.norm.events.common.bindAll
 import de.norm.events.common.countQuery
+import de.norm.events.venue.SizeClass
 import de.norm.events.venue.VenueFilter
 import io.r2dbc.spi.Readable
 import kotlinx.coroutines.reactive.awaitSingle
@@ -55,6 +56,8 @@ data class EventFilter(
     val venueSlugs: List<String> = emptyList(),
     val districts: List<String> = emptyList(),
     val venueTypes: List<String> = emptyList(),
+    /** [SizeClass] slugs (#7789), matched against the venue's effective class. */
+    val sizeClasses: List<String> = emptyList(),
     val artistSlug: String? = null,
     val promoterSlug: String? = null,
     val genreSlugs: List<String> = emptyList(),
@@ -350,6 +353,11 @@ class EventSearchRepository(
             conditions += "e.venue_id IN (SELECT id FROM $EVENTS_SCHEMA.venue WHERE venue_types && :venueTypes)"
             params["venueTypes"] = filter.venueTypes.toTypedArray()
         }
+        // A venue with neither a capacity nor a class gives NULL, so it drops out.
+        if (filter.sizeClasses.isNotEmpty()) {
+            conditions += "e.venue_id IN (SELECT id FROM $EVENTS_SCHEMA.venue WHERE $EFFECTIVE_SIZE_CLASS IN (:sizeClasses))"
+            params["sizeClasses"] = filter.sizeClasses
+        }
         if (filter.excludeSoldOut) {
             conditions += "e.sold_out = FALSE"
         }
@@ -575,6 +583,13 @@ class EventSearchRepository(
          * takes ([AssumedStartTime], #1384). Never null, so a timeless club night lands among the nights.
          */
         private val EFFECTIVE_START = AssumedStartTime.SQL_EFFECTIVE_START
+
+        /** A venue's class as [SizeClass.effective] reads it: its capacity decides, else the curated class. */
+        private val EFFECTIVE_SIZE_CLASS =
+            "CASE WHEN capacity IS NULL THEN size_class " +
+                "WHEN capacity <= ${SizeClass.SMALL_MAX} THEN '${SizeClass.SMALL.slug}' " +
+                "WHEN capacity < ${SizeClass.LARGE_MIN} THEN '${SizeClass.MEDIUM.slug}' " +
+                "ELSE '${SizeClass.LARGE.slug}' END"
 
         private val SORT_COLUMNS =
             mapOf(

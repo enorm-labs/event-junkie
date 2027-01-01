@@ -165,6 +165,18 @@ class EventFeedControllerTest : BaseControllerTest() {
         }
 
     @Test
+    fun `takes the size filter of the list`(): Unit =
+        runBlocking {
+            val lido = insertVenue("Lido", "lido")
+            val astra = insertVenue("Astra", "astra")
+            databaseClient.sql("UPDATE events.venue SET capacity = 200 WHERE id = :id").bind("id", lido).await()
+            insertEvent(lido, "Lido Night", "lido-night", friday)
+            insertEvent(astra, "Astra Night", "astra-night", friday)
+
+            feed("?sizeClass=small").items().map { it.text("title") } shouldContainExactly listOf("Lido Night")
+        }
+
+    @Test
     fun `names the filtered type and the venue's display name in its title, and every filter in its description`(): Unit =
         runBlocking {
             insertVenue("Lido Berlin", "lido")

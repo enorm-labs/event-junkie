@@ -163,6 +163,39 @@ describe('EventFilterBar time of night', () => {
   })
 })
 
+describe('EventFilterBar room size (#7789)', () => {
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = undefined
+  })
+
+  function sizeFilter() {
+    const found = wrapper!
+      .findAllComponents(MultiSelectFilter)
+      .find((candidate) => candidate.props('label') === 'Filter by room size')
+    if (!found) throw new Error('no room-size filter')
+    return found
+  }
+
+  it('offers the three sizes with their figures, reads the URL and counts once under More filters', async () => {
+    await mountAt('/events?sizeClass=small&sizeClass=large')
+    expect(sizeFilter().props('options')).toEqual([
+      { value: 'small', label: 'Small rooms, up to 250' },
+      { value: 'medium', label: 'Medium, 251 to 999' },
+      { value: 'large', label: 'Large, 1,000 and more' },
+    ])
+    expect(sizeFilter().props('selected')).toEqual(['small', 'large'])
+    expect(button('More filters (1)').attributes('aria-expanded')).toBe('true')
+  })
+
+  it('writes the chosen sizes to the URL', async () => {
+    await mountAt('/events')
+    sizeFilter().vm.$emit('change', ['small', 'medium'])
+    await flushPromises()
+    expect(router.currentRoute.value.query.sizeClass).toEqual(['small', 'medium'])
+  })
+})
+
 describe('EventFilterBar spoken language', () => {
   afterEach(() => {
     wrapper?.unmount()

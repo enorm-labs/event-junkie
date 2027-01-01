@@ -19,6 +19,7 @@ export function useEventFilters() {
     const districts = queryList('district')
     const venues = queryList('venue')
     const venueTypes = queryList('venueType')
+    const sizeClasses = queryList('sizeClass')
     const timesOfDay = queryList('timeOfDay')
     const features = queryList('feature')
     const access = queryList('access')
@@ -32,6 +33,7 @@ export function useEventFilters() {
       venue: venues.length ? venues : undefined,
       district: districts.length ? districts : undefined,
       venueType: venueTypes.length ? venueTypes : undefined,
+      sizeClass: sizeClasses.length ? sizeClasses : undefined,
       genre: genres.length ? genres : undefined,
       family: families.length ? families : undefined,
       minPrice: queryString('minPrice') ? Number(queryString('minPrice')) : undefined,

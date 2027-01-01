@@ -50,6 +50,13 @@ describe('listQuery and searchParams', () => {
     })
   })
 
+  it('keeps the room sizes a list', () => {
+    expect(listQuery('sizeClass=small&sizeClass=medium')).toEqual({
+      sizeClass: ['small', 'medium'],
+    })
+    expect(listQuery('sizeClass=small')).toEqual({ sizeClass: ['small'] })
+  })
+
   it('type the values for the API, and keep a running night in', () => {
     at('2026-11-06')
     expect(searchParams('free=true&maxPrice=10&district=neukoelln&when=today')).toEqual({

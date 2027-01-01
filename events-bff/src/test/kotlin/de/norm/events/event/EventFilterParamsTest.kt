@@ -98,4 +98,12 @@ class EventFilterParamsTest {
         EventFilterParams(wheelchair = "full").toFilter() shouldNotBe EventFilterParams(wheelchair = "partial").toFilter()
         EventFilterParams(wheelchair = " ").toFilter().wheelchair shouldBe null
     }
+
+    @Test
+    fun `two orders and cases of the same sizes are one filter`() {
+        val first = EventFilterParams(sizeClass = listOf("Medium", " small", "SMALL", "")).toFilter()
+
+        first.sizeClasses shouldBe listOf("medium", "small")
+        first shouldBe EventFilterParams(sizeClass = listOf("small", "medium")).toFilter()
+    }
 }

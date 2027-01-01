@@ -85,6 +85,17 @@ describe('useEventFilters', () => {
     expect(filters.value.access).toEqual(['lift', 'hearing-loop'])
   })
 
+  it('reads the room sizes as a list', () => {
+    const { filters } = useEventFilters()
+    expect(filters.value.sizeClass).toBeUndefined()
+
+    route.query = { sizeClass: 'small' }
+    expect(filters.value.sizeClass).toEqual(['small'])
+
+    route.query = { sizeClass: ['small', '', 'large'] }
+    expect(filters.value.sizeClass).toEqual(['small', 'large'])
+  })
+
   it('reads one venue type or a repeated one as a list', () => {
     const { filters } = useEventFilters()
     expect(filters.value.venueType).toBeUndefined()

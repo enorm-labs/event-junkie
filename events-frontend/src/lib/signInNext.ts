@@ -17,6 +17,7 @@ const FILTER_KEYS = [
   'venue',
   'district',
   'venueType',
+  'sizeClass',
   'genre',
   'family',
   'minPrice',

@@ -17,6 +17,7 @@ internal object SignInNext {
             "venue",
             "district",
             "venueType",
+            "sizeClass",
             "genre",
             "family",
             "minPrice",

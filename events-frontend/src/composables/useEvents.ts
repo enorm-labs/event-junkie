@@ -22,6 +22,8 @@ export interface EventSearchParams {
   district?: string[]
   /** Any of these venue types (`VENUE_TYPES`); sent as a repeated parameter. */
   venueType?: string[]
+  /** The venue's room size (`SIZE_CLASSES`): its capacity decides, else its curated class. */
+  sizeClass?: string[]
   artist?: string
   promoter?: string
   /** Any of these styles (genre tags); sent as a repeated parameter. */
@@ -69,6 +71,7 @@ export type EventFilterValues = Pick<
   | 'venue'
   | 'district'
   | 'venueType'
+  | 'sizeClass'
   | 'genre'
   | 'family'
   | 'minPrice'

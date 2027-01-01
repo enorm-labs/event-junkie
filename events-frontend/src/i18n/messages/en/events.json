@@ -27,6 +27,15 @@
     "venueTypesSelected": "{n} venue types",
     "clearVenueTypes": "Clear venue types",
     "byVenueType": "Filter by venue type",
+    "allSizes": "All room sizes",
+    "sizesSelected": "{n} room sizes",
+    "clearSizes": "Clear room sizes",
+    "bySize": "Filter by room size",
+    "sizeClass": {
+      "small": "Small rooms, up to 250",
+      "medium": "Medium, 251 to 999",
+      "large": "Large, 1,000 and more"
+    },
     "allTimes": "Any time",
     "timesSelected": "{n} times",
     "clearTimes": "Clear times",
