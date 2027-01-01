@@ -65,6 +65,14 @@ nuclei_templates() {
     grep -oE 'Templates loaded for current scan: [0-9]+' "$1" | tail -1 | grep -oE '[0-9]+$' || true
 }
 
+# A template that fails to load still counts as loaded. Upstream ships a few broken ones; more than this
+# means the templates are not in the directory nuclei resolves relative paths against.
+NUCLEI_MAX_BROKEN=25
+
+nuclei_broken() {
+    { grep -oE 'Found [0-9]+ templates with runtime error' "$1" || true; } | tail -1 | grep -oE '[0-9]+' || echo 0
+}
+
 # flux-schema builds every kustomize overlay (0.15.0), so its Summary counts overlays, not files. Each
 # resource line names the manifest it came from as `(origin: <path>)`; the distinct paths are the files.
 # Prints nothing when no line carries an origin, so a changed format is an error and not a zero.
@@ -93,7 +101,7 @@ baseline_of() {
 }
 
 cmd_baseline() {
-    local key="${1:?key}" file="${2:?file}" actual floor
+    local key="${1:?key}" file="${2:?file}" actual floor broken
     [[ -f "$file" ]] || die "$file does not exist"
 
     actual="$(extract "$key" "$file")"
@@ -104,6 +112,11 @@ cmd_baseline() {
 
     if ((actual < floor)); then
         fail "$key dropped from $floor to $actual. Something was scanned before and is not now. If that is meant, take it in this commit: scripts/scan-coverage.sh update $key $file"
+    fi
+    if [[ "$key" == nuclei-*-templates ]]; then
+        broken="$(nuclei_broken "$file")"
+        ((broken <= NUCLEI_MAX_BROKEN)) ||
+            fail "$key: $broken templates failed to load (at most $NUCLEI_MAX_BROKEN). Check that the templates are in nuclei's default directory"
     fi
     # A spider's URL count moves from run to run, and Nuclei's floor has headroom on purpose; a rise
     # there is not a floor to raise.
