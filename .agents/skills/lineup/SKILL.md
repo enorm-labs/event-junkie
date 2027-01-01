@@ -106,8 +106,18 @@ Do Step 2 first: the venue gives the handle. Then:
 
 3. Save the `caption` as a text file and run it through `scripts/timetable-parse.py`.
 4. Download the images into the scratchpad in the same session, because the links expire: each `children.data[].media_url` of a carousel, `media_url` of a
-   single image, `thumbnail_url` of a reel. Read each one with the Read tool. Do not use `timetable-ocr.sh` here: it misreads superscript minutes (`00³⁰`)
+   single image or a reel. Read each image with the Read tool. Do not use `timetable-ocr.sh` here: it misreads superscript minutes (`00³⁰`)
    and merges two floors printed side by side.
+
+    The `media_url` of a reel is a video, and its cover often shows no act. Turn the video into contact sheets, one frame every 2 seconds and 15 frames a
+    sheet, and read every sheet:
+
+    ```sh
+    ffmpeg -v error -y -i <scratchpad>/reel.mp4 -vf "fps=1/2,scale=480:-1,tile=5x3" <scratchpad>/reel-%02d.jpg
+    ```
+
+    Meta can withhold the `media_url` of a reel. Then read its `thumbnail_url`, the cover, and say in the proposal that you read only the cover.
+
 5. **The slide wins for names, days and end times.** A caption often holds only handles and `ENDE`, where the slide prints the act and the hour. Match a
    handle to a name by its slot, and say so in the proposal when nothing else links the two.
 6. **A start or a changeover on which the caption and the slide disagree is a question**, with both values.
@@ -115,7 +125,7 @@ Do Step 2 first: the venue gives the handle. Then:
    the act's name inside it, by the name beside it on the slide, or by the profile's `name`. An account with no act is a question, not a new
    act. Steps 3 to 5 take the matched ones.
 8. **A post with a line-up and no hours is still worth entering.** Leave the timetable out of the proposal.
-9. Delete the downloaded files when the lineup is set.
+9. Delete the downloaded files, a reel's video and its sheets included, when the lineup is set.
 
 **Read only the fields that `instagram-posts.sh` and `artist-instagram.py` read.** Never ask the Graph API for a `biography`: it often holds a booking
 address (#7716).
