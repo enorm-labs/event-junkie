@@ -579,7 +579,8 @@ cohesive responsibility, keeping the codebase organized as the number of utiliti
 today). The widget renders on the client, but Wix injects the full event data on the server. It arrives as strict JSON
 in a `<script type="application/json" id="wix-warmup-data">` block, so that payload is the source (priority 1 below)
 rather than the rendered cards. Only the payload location and the two readers every Wix venue needs live here. The
-venue's field mapping stays in its own scraper.
+venue's field mapping stays in its own scraper. The payload can stop early, at a calendar's month or a list's page size.
+`WixProgrammeReader` then reads the later months from the calendar's own endpoint.
 
 | Extension / Function                      | Purpose                                                                                        |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |

@@ -1,0 +1,292 @@
+{
+  "events": [
+    {
+      "id": "272883ad-0f4d-4140-9712-25c7ae750c80",
+      "location": {
+        "name": "MAXXIM Club Berlin",
+        "type": 0,
+        "tbd": true
+      },
+      "scheduling": {
+        "config": {
+          "scheduleTbd": false,
+          "startDate": "2027-02-16T18:00:00.000Z",
+          "endDate": "2027-02-17T03:00:00.000Z",
+          "timeZoneId": "Europe/Berlin",
+          "endDateHidden": false,
+          "showTimeZone": false,
+          "recurrences": {
+            "occurrences": [],
+            "status": 0
+          }
+        },
+        "formatted": "16. Februar 2027 um 19:00 – 17. Februar 2027 um 04:00",
+        "startDateFormatted": "16. Februar 2027",
+        "startTimeFormatted": "19:00",
+        "endDateFormatted": "17. Februar 2027",
+        "endTimeFormatted": "04:00"
+      },
+      "title": "FAR OUT FOREVER YOUNG",
+      "description": "Der Dienstag am Ku'damm heißt jetzt FAR OUT FOREVER YOUNG. Ab 19:00 Uhr Finest House Music mit DJ Tiefton, ab 21:00 Uhr Dance Classics, House und aktuelle Charts mit DJ DeeNoeRee, DJ Punyesh, DJ Bat und DJ ONE F.",
+      "about": "",
+      "mainImage": {
+        "id": "8948df_17107f6960234a39bc4a104303ec638d~mv2.jpg",
+        "url": "https://static.wixstatic.com/media/8948df_17107f6960234a39bc4a104303ec638d~mv2.jpg",
+        "height": 752,
+        "width": 1344
+      },
+      "slug": "far-out-forever-young-1",
+      "language": "de",
+      "created": "2026-12-18T12:37:06.249Z",
+      "modified": "2026-12-18T12:37:07.000Z",
+      "status": 0,
+      "registration": {
+        "type": 2,
+        "status": 5,
+        "rsvpCollection": {
+          "config": {
+            "rsvpStatusOptions": 0,
+            "waitlist": false,
+            "confirmationMessages": {
+              "positiveConfirmation": {
+                "title": "Vielen Dank!",
+                "message": "Wir haben die Veranstaltungsdetails per E-Mail gesendet.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "waitlistMessages": {
+                "title": "Danke! Du wurdest auf die Warteliste gesetzt.",
+                "message": "Wir informieren dich, wenn Plätze frei werden.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "negativeMessages": {
+                "title": "Schade, dass du nicht kommen kannst",
+                "shareActionLabel": "Teilen"
+              }
+            }
+          }
+        },
+        "ticketing": {
+          "lowestPrice": "€8",
+          "highestPrice": "€8",
+          "currency": "EUR",
+          "config": {
+            "guestAssignedTickets": false,
+            "ticketLimitPerOrder": 50,
+            "reservationDurationInMinutes": 20,
+            "gracePeriodInMinutes": 120,
+            "confirmationMessages": {
+              "title": "Thank you, {Guest Name}",
+              "message": "Es ist alles bereit für „{Event}“. Eine E-Mail-Bestätigung wurde an {Guest} gesendet.",
+              "downloadTicketsLabel": "Download Tickets",
+              "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+              "shareActionLabel": "Teilen"
+            },
+            "buyerFormId": "5d1a0c5d-04df-47b6-be01-7f3ced217542",
+            "checkoutType": 1,
+            "inactiveBuyerFormId": "33fbf471-cf73-41c3-83f9-0b2971e0d6ea",
+            "additionalFees": []
+          },
+          "lowestTicketPrice": {
+            "amount": "8.00",
+            "currency": "EUR",
+            "value": "8.00"
+          },
+          "highestTicketPrice": {
+            "amount": "8.00",
+            "currency": "EUR",
+            "value": "8.00"
+          },
+          "lowestTicketPriceFormatted": "€8",
+          "highestTicketPriceFormatted": "€8",
+          "soldOut": false
+        },
+        "restrictedTo": 0,
+        "initialType": 2
+      },
+      "calendarLinks": {
+        "google": "http://calendar.google.com/calendar/render?action=TEMPLATE&text=FAR+OUT+FOREVER+YOUNG&dates=20270216T180000Z%2F20270217T030000Z&location=&details=Der+Dienstag+am+Ku%27damm+hei%C3%9Ft+jetzt+FAR+OUT+FOREVER+YOUNG.+Ab+19%3A00+Uhr+Finest+House+Music+mit+DJ+Tiefton%2C+ab+21%3A00+Uhr+Dance+Classics%2C+House+und+aktuelle+Charts+mit+DJ+DeeNoeRee%2C+DJ+Punyesh%2C+DJ+Bat+und+DJ+ONE+F.%3Cbr%3E%3Cbr%3EFAR+OUT+FOREVER+YOUNG%0A16.+Februar+2027+um+19%3A00+%E2%80%93+17.+Februar+2027+um+04%3A00%0AMAXXIM+Club+Berlin",
+        "ics": "https://www.wixevents.com/media/v2/calendar?token=JWS.eyJraWQiOiJpb21iOUJ0eSIsImFsZyI6IkhTMjU2In0.eyJkYXRhIjoie1wiaW5zdGFuY2VJZFwiOlwiNWY3MTE1ZTUtYzhjMi00YzlmLTliNjUtYzA2MmFiNTI5ZjE5XCIsXCJldmVudElkXCI6e1widmFsdWVcIjpcIjI3Mjg4M2FkLTBmNGQtNDE0MC05NzEyLTI1YzdhZTc1MGM4MFwifSxcIm9jTGlua1wiOm51bGx9IiwiaWF0IjoxNzk4ODEwMDExfQ.ZBJHEzI6qBjSRs4iB8UQ7BR0N__FDuEKbbIVqlvxSCo"
+      },
+      "instanceId": "5f7115e5-c8c2-4c9f-9b65-c062ab529f19",
+      "guestListConfig": {
+        "publicGuestList": true
+      },
+      "userId": "8948df56-2c50-4866-abdc-c76d3ca3e476",
+      "onlineConferencing": {
+        "providerName": ""
+      },
+      "categories": [],
+      "eventDisplaySettings": {},
+      "labellingSettings": {
+        "assignedContactsLabelDeleted": false
+      },
+      "publishedDate": "2026-12-18T12:37:07.200Z",
+      "badges": []
+    },
+    {
+      "id": "ebc660fe-0fe1-4c0f-8039-69bd92221a46",
+      "location": {
+        "name": "MAXXIM Club Berlin",
+        "type": 0,
+        "tbd": true
+      },
+      "scheduling": {
+        "config": {
+          "scheduleTbd": false,
+          "startDate": "2027-02-17T21:30:00.000Z",
+          "endDate": "2027-02-18T04:00:00.000Z",
+          "timeZoneId": "Europe/Berlin",
+          "endDateHidden": false,
+          "showTimeZone": false,
+          "recurrences": {
+            "occurrences": [],
+            "status": 0
+          }
+        },
+        "formatted": "17. Februar 2027 um 22:30 – 18. Februar 2027 um 05:00",
+        "startDateFormatted": "17. Februar 2027",
+        "startTimeFormatted": "22:30",
+        "endDateFormatted": "18. Februar 2027",
+        "endTimeFormatted": "05:00"
+      },
+      "title": "QUEENS NIGHT - BERLIN LOVE",
+      "description": "QUEENS NIGHT - BERLIN LOVE ist eine Liebeserklärung an die Stadt, die nie schläft. DJ ONE F & Friends spielen Hip Hop und R&B für alle, die Berlin und den Mittwoch lieben.",
+      "about": "",
+      "mainImage": {
+        "id": "8948df_c5515fdb446848b49af04a95bc60a445~mv2.jpg",
+        "url": "https://static.wixstatic.com/media/8948df_c5515fdb446848b49af04a95bc60a445~mv2.jpg",
+        "height": 1086,
+        "width": 1920
+      },
+      "slug": "queens-night-berlin-love",
+      "language": "de",
+      "created": "2026-12-18T12:38:19.030Z",
+      "modified": "2026-12-18T12:38:20.000Z",
+      "status": 0,
+      "registration": {
+        "type": 2,
+        "status": 5,
+        "rsvpCollection": {
+          "config": {
+            "rsvpStatusOptions": 0,
+            "waitlist": false,
+            "confirmationMessages": {
+              "positiveConfirmation": {
+                "title": "Vielen Dank!",
+                "message": "Wir haben die Veranstaltungsdetails per E-Mail gesendet.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "waitlistMessages": {
+                "title": "Danke! Du wurdest auf die Warteliste gesetzt.",
+                "message": "Wir informieren dich, wenn Plätze frei werden.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "negativeMessages": {
+                "title": "Schade, dass du nicht kommen kannst",
+                "shareActionLabel": "Teilen"
+              }
+            }
+          }
+        },
+        "ticketing": {
+          "lowestPrice": "€10",
+          "highestPrice": "€10",
+          "currency": "EUR",
+          "config": {
+            "guestAssignedTickets": false,
+            "ticketLimitPerOrder": 50,
+            "reservationDurationInMinutes": 20,
+            "gracePeriodInMinutes": 120,
+            "confirmationMessages": {
+              "title": "Thank you, {Guest Name}",
+              "message": "Es ist alles bereit für „{Event}“. Eine E-Mail-Bestätigung wurde an {Guest} gesendet.",
+              "downloadTicketsLabel": "Download Tickets",
+              "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+              "shareActionLabel": "Teilen"
+            },
+            "buyerFormId": "8ed337b6-d9ee-4e2d-aafa-a6d1abf54c5b",
+            "checkoutType": 1,
+            "inactiveBuyerFormId": "33fbf471-cf73-41c3-83f9-0b2971e0d6ea",
+            "additionalFees": []
+          },
+          "lowestTicketPrice": {
+            "amount": "10.00",
+            "currency": "EUR",
+            "value": "10.00"
+          },
+          "highestTicketPrice": {
+            "amount": "10.00",
+            "currency": "EUR",
+            "value": "10.00"
+          },
+          "lowestTicketPriceFormatted": "€10",
+          "highestTicketPriceFormatted": "€10",
+          "soldOut": false
+        },
+        "restrictedTo": 0,
+        "initialType": 2
+      },
+      "calendarLinks": {
+        "google": "http://calendar.google.com/calendar/render?action=TEMPLATE&text=QUEENS+NIGHT+-+BERLIN+LOVE&dates=20270217T213000Z%2F20270218T040000Z&location=&details=QUEENS+NIGHT+-+BERLIN+LOVE+ist+eine+Liebeserkl%C3%A4rung+an+die+Stadt%2C+die+nie+schl%C3%A4ft.+DJ+ONE+F+%26+Friends+spielen+Hip+Hop+und+R%26B+f%C3%BCr+alle%2C+die+Berlin+und+den+Mittwoch+lieben.%3Cbr%3E%3Cbr%3EQUEENS+NIGHT+-+BERLIN+LOVE%0A17.+Februar+2027+um+22%3A30+%E2%80%93+18.+Februar+2027+um+05%3A00%0AMAXXIM+Club+Berlin",
+        "ics": "https://www.wixevents.com/media/v2/calendar?token=JWS.eyJraWQiOiJpb21iOUJ0eSIsImFsZyI6IkhTMjU2In0.eyJkYXRhIjoie1wiaW5zdGFuY2VJZFwiOlwiNWY3MTE1ZTUtYzhjMi00YzlmLTliNjUtYzA2MmFiNTI5ZjE5XCIsXCJldmVudElkXCI6e1widmFsdWVcIjpcImViYzY2MGZlLTBmZTEtNGMwZi04MDM5LTY5YmQ5MjIyMWE0NlwifSxcIm9jTGlua1wiOm51bGx9IiwiaWF0IjoxNzk4ODEwMDExfQ.a2H28rxyoEGXRsx67N3W9VMXcZ6tqHeSg9BIDeqfUxM"
+      },
+      "instanceId": "5f7115e5-c8c2-4c9f-9b65-c062ab529f19",
+      "guestListConfig": {
+        "publicGuestList": true
+      },
+      "userId": "8948df56-2c50-4866-abdc-c76d3ca3e476",
+      "onlineConferencing": {
+        "providerName": ""
+      },
+      "categories": [],
+      "eventDisplaySettings": {},
+      "labellingSettings": {
+        "assignedContactsLabelDeleted": false
+      },
+      "publishedDate": "2026-12-18T12:38:20.015Z",
+      "badges": []
+    }
+  ],
+  "dates": {
+    "events": {
+      "272883ad-0f4d-4140-9712-25c7ae750c80": {
+        "utcOffset": 60,
+        "startDateISOFormatNotUTC": "2027-02-16T19:00:00+01:00",
+        "endDateISOFormatNotUTC": "2027-02-17T04:00:00+01:00",
+        "monthDay": "16",
+        "weekDay": "Tue",
+        "month": "Feb",
+        "fullDate": "Feb 16, 2027, 7:00 PM – Feb 17, 2027, 4:00 AM",
+        "shortStartDate": "Tue, Feb 16",
+        "shortStartDateTime": "Tue, Feb 16, 7:00 PM",
+        "startDate": "Feb 16, 2027, 7:00 PM",
+        "startTime": "7:00 PM",
+        "daysLeft": 46,
+        "day": "16",
+        "year": "2027",
+        "yearMonth": "Feb 2027"
+      },
+      "ebc660fe-0fe1-4c0f-8039-69bd92221a46": {
+        "utcOffset": 60,
+        "startDateISOFormatNotUTC": "2027-02-17T22:30:00+01:00",
+        "endDateISOFormatNotUTC": "2027-02-18T05:00:00+01:00",
+        "monthDay": "17",
+        "weekDay": "Wed",
+        "month": "Feb",
+        "fullDate": "Feb 17, 2027, 10:30 PM – Feb 18, 2027, 5:00 AM",
+        "shortStartDate": "Wed, Feb 17",
+        "shortStartDateTime": "Wed, Feb 17, 10:30 PM",
+        "startDate": "Feb 17, 2027, 10:30 PM",
+        "startTime": "10:30 PM",
+        "daysLeft": 47,
+        "day": "17",
+        "year": "2027",
+        "yearMonth": "Feb 2027"
+      }
+    }
+  }
+}

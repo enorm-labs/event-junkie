@@ -9,15 +9,16 @@ import java.time.Instant
 import java.time.YearMonth
 
 /**
- * A Wix Events widget laid out as a calendar. Its page carries one [month] with about two weeks on each side, and the
- * widget asks [monthUrl] for another month when a visitor picks it.
+ * The calendar behind a Wix Events widget. A widget laid out as a calendar carries one [month] with about two weeks on each
+ * side, and asks [monthUrl] for another month when a visitor picks it. The endpoint answers for a list widget too, which names
+ * no [month].
  *
  * The endpoint answers 403 without [token], the anonymous visitor token the page gives to every reader. It is sent as the
  * `Authorization` header and is not logged, which is why this is not a data class.
  */
 internal class WixEventsCalendar(
     private val componentId: String,
-    val month: YearMonth,
+    val month: YearMonth?,
     val token: String
 ) {
     /** The endpoint's URL for [month], on the site of [pageUrl]. Without `tz` it ignores `referenceDate` and answers the current month. */
@@ -39,10 +40,10 @@ internal class WixEventsCalendar(
     }
 }
 
-/** The calendar of [widget] ([WixEventsWarmupData.eventsWidget]), or null when it names no component, no month or no token. */
+/** The calendar of [widget] ([WixEventsWarmupData.eventsWidget]), or null when it names no component or no token. */
 internal fun wixCalendarOf(widget: JsonNode): WixEventsCalendar? {
     val componentId = widget.path("component").stringOrNull("id") ?: return null
-    val month = widget.path("calendarLayout").stringOrNull("referenceDate")?.let(::berlinMonthOf) ?: return null
+    val month = widget.path("calendarLayout").stringOrNull("referenceDate")?.let(::berlinMonthOf)
     val token = widget.path("instance").stringOrNull("instance") ?: return null
     return WixEventsCalendar(componentId, month, token)
 }
