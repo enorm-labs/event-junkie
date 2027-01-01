@@ -180,6 +180,7 @@ abstract class EventImportServiceTestBase {
                         artistRepository = artistRepository,
                         artistSlugAliasStore = mockk { coEvery { artistIdsBySlug(any()) } returns emptyMap() }
                     ),
+                artistLinkSync = ArtistLinkSync(mockk(relaxed = true)),
                 promoterSync = PromoterAssociationSync(eventPromoterRepository = eventPromoterRepository, promoterRepository = promoterRepository),
                 genreTagSync = GenreTagAssociationSync(eventGenreTagRepository = eventGenreTagRepository, genreTagRepository = genreTagRepository),
                 qualityFlagRepository = mockk(relaxed = true),

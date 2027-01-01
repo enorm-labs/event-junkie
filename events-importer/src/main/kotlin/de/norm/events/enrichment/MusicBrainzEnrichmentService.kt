@@ -2,6 +2,7 @@ package de.norm.events.enrichment
 
 import de.norm.events.artist.ArtistEnrichmentStore
 import de.norm.events.artist.ArtistEntity
+import de.norm.events.artist.ArtistLinkStore
 import de.norm.events.artist.ArtistRepository
 import de.norm.events.musicbrainz.MusicBrainzArtist
 import de.norm.events.musicbrainz.MusicBrainzClient
@@ -32,9 +33,11 @@ import kotlin.time.TimeMark
  * verdict changes or the read is stale. A re-read fills empty columns only, so a hand-set value stays.
  */
 @Service
+@Suppress("LongParameterList") // The two stores, the two clients and their settings; each is used once.
 class MusicBrainzEnrichmentService(
     private val artistRepository: ArtistRepository,
     private val store: ArtistEnrichmentStore,
+    private val linkStore: ArtistLinkStore,
     private val musicBrainz: MusicBrainzClient,
     private val wikimedia: WikimediaClient,
     private val properties: MusicBrainzProperties,
@@ -92,7 +95,15 @@ class MusicBrainzEnrichmentService(
             val image = if (artist.imageUrl == null) pictureOf(entity) else null
             val languages = leadLanguagesOf(artist, entity)
             val extracts = if (languages.isEmpty()) emptyList() else extractsOf(entity, languages)
-            val filled = ArtistEnrichment.fill(artist, entity, image, wikimedia.maxBytes, extracts)
+            val filled =
+                ArtistEnrichment
+                    .fill(
+                        artist,
+                        entity,
+                        image,
+                        wikimedia.maxBytes,
+                        extracts
+                    ).withoutLinks(linkStore.refusedKinds(listOf(id))[id].orEmpty())
             store.store(id, filled.columns)
             filled.fields.forEach(metrics::recordMusicBrainzEnriched)
             filled.pinnedNameKept?.let { spelling ->

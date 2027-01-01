@@ -564,6 +564,17 @@ ALTER TABLE events.artist ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
 );
 
 --
+-- Name: artist_link_refusal; Type: TABLE; Schema: events; Owner: -
+--
+
+CREATE TABLE events.artist_link_refusal (
+    artist_id bigint NOT NULL,
+    kind text NOT NULL,
+    refused_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT artist_link_refusal_kind CHECK ((kind = ANY (ARRAY['website'::text, 'facebook'::text, 'instagram'::text, 'youtube'::text, 'bandcamp'::text, 'soundcloud'::text, 'discogs'::text, 'wikidata'::text, 'resident_advisor'::text, 'spotify'::text, 'deezer'::text])))
+);
+
+--
 -- Name: artist_musicbrainz_rejection; Type: TABLE; Schema: events; Owner: -
 --
 
@@ -1428,6 +1439,13 @@ ALTER TABLE ONLY counters.shop_monthly
     ADD CONSTRAINT shop_monthly_pkey PRIMARY KEY (month, shop_host);
 
 --
+-- Name: artist_link_refusal artist_link_refusal_pkey; Type: CONSTRAINT; Schema: events; Owner: -
+--
+
+ALTER TABLE ONLY events.artist_link_refusal
+    ADD CONSTRAINT artist_link_refusal_pkey PRIMARY KEY (artist_id, kind);
+
+--
 -- Name: artist_musicbrainz_rejection artist_musicbrainz_rejection_pkey; Type: CONSTRAINT; Schema: events; Owner: -
 --
 
@@ -2263,6 +2281,13 @@ ALTER TABLE ONLY accounts.rsvp
 
 ALTER TABLE ONLY accounts.session
     ADD CONSTRAINT session_account_id_fkey FOREIGN KEY (account_id) REFERENCES accounts.account(id) ON DELETE CASCADE;
+
+--
+-- Name: artist_link_refusal artist_link_refusal_artist_id_fkey; Type: FK CONSTRAINT; Schema: events; Owner: -
+--
+
+ALTER TABLE ONLY events.artist_link_refusal
+    ADD CONSTRAINT artist_link_refusal_artist_id_fkey FOREIGN KEY (artist_id) REFERENCES events.artist(id) ON DELETE CASCADE;
 
 --
 -- Name: artist_musicbrainz_rejection artist_musicbrainz_rejection_artist_id_fkey; Type: FK CONSTRAINT; Schema: events; Owner: -

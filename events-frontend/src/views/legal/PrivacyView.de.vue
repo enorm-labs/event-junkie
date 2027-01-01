@@ -256,17 +256,18 @@ const { t } = useI18n()
       <p>
         Künstlerprofile werden mit MusicBrainz abgeglichen, einer offenen Musikdatenbank. Wo sie
         übereinstimmen, stammen die offiziellen Links und das Bild von dort und aus Wikidata.
-        Übermittelt wird nur der Künstlername. Für Bands, Orchester und Chöre stammt die
-        Kurzbeschreibung aus der Wikipedia. Aus Wikidata stammt auch die Angabe, ob jemand als
-        Comedian oder Kabarettist auftritt. Danach wird ein Abend, dem die Spielstätte keine
-        Kategorie gibt, als Comedy geführt. Hat ein Act keinen Treffer bei MusicBrainz, sucht der
-        Importer seinen Namen in Wikidata und speichert nur, ob er dort als Comedian geführt wird.
-        Ebenso stammen aus Wikidata die Genres eines Acts. Sie geben einem Abend ein Genre, wenn die
-        Spielstätte keines nennt. Kennt MusicBrainz einen Namen nicht, fragt der Importer Discogs
-        (Zink Media, LLC, USA) und speichert bei einem Treffer nur den Link zur Discogs-Seite; auch
-        dabei wird nur der Künstlername übermittelt. Diese Website nutzt die Discogs-API, ist aber
-        nicht mit Discogs verbunden und wird von Discogs weder gesponsert noch empfohlen. „Discogs“
-        ist eine Marke der Zink Media, LLC.
+        Übermittelt wird nur der Künstlername. Nennt eine Location neben einem Act dessen eigene
+        Profile, etwa bei Instagram, SoundCloud oder Bandcamp, kann der Link auch von ihrer Website
+        stammen. Für Bands, Orchester und Chöre stammt die Kurzbeschreibung aus der Wikipedia. Aus
+        Wikidata stammt auch die Angabe, ob jemand als Comedian oder Kabarettist auftritt. Danach
+        wird ein Abend, dem die Spielstätte keine Kategorie gibt, als Comedy geführt. Hat ein Act
+        keinen Treffer bei MusicBrainz, sucht der Importer seinen Namen in Wikidata und speichert
+        nur, ob er dort als Comedian geführt wird. Ebenso stammen aus Wikidata die Genres eines
+        Acts. Sie geben einem Abend ein Genre, wenn die Spielstätte keines nennt. Kennt MusicBrainz
+        einen Namen nicht, fragt der Importer Discogs (Zink Media, LLC, USA) und speichert bei einem
+        Treffer nur den Link zur Discogs-Seite; auch dabei wird nur der Künstlername übermittelt.
+        Diese Website nutzt die Discogs-API, ist aber nicht mit Discogs verbunden und wird von
+        Discogs weder gesponsert noch empfohlen. „Discogs“ ist eine Marke der Zink Media, LLC.
       </p>
       <p>
         Für die Acts der nächsten 30 Tage liest der Importer einmal pro Woche, wie viele Menschen
@@ -342,11 +343,11 @@ const { t } = useI18n()
         Abs. 1 lit. f DSGVO. Das berechtigte Interesse sind richtige Angaben zu den Veranstaltungen.
       </p>
       <p>
-        <strong>Wenn du Künstler*in bist</strong> und möchtest, dass dein Name oder eine
-        Beschreibung, die dich nennt, entfernt oder korrigiert wird, schreib an
-        <a :href="`mailto:${CONTROLLER.email}`">{{ CONTROLLER.email }}</a>. Ich kümmere mich
-        umgehend darum. Eine Begründung brauchst du nicht, und du musst das Thema nicht öffentlich
-        ansprechen.
+        <strong>Wenn du Künstler*in bist</strong> und möchtest, dass dein Name, ein Link zu einem
+        deiner Profile oder eine Beschreibung, die dich nennt, entfernt oder korrigiert wird,
+        schreib an <a :href="`mailto:${CONTROLLER.email}`">{{ CONTROLLER.email }}</a>. Ich kümmere
+        mich umgehend darum. Eine Begründung brauchst du nicht, und du musst das Thema nicht
+        öffentlich ansprechen.
       </p>
     </section>
 

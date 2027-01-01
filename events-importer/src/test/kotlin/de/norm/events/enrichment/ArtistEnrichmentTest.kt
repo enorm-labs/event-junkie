@@ -1,6 +1,7 @@
 package de.norm.events.enrichment
 
 import de.norm.events.artist.ArtistEntity
+import de.norm.events.common.ArtistLinkKind
 import de.norm.events.musicbrainz.MusicBrainzArtist
 import de.norm.events.musicbrainz.MusicBrainzUrl
 import de.norm.events.musicbrainz.MusicBrainzUrlRelation
@@ -92,6 +93,15 @@ class ArtistEnrichmentTest {
         filled.fields shouldContainExactly
             listOf("website", "facebook", "instagram", "youtube", "bandcamp", "discogs", "wikidata", "spotify", "deezer", "type", "country")
         filled.imageRefusal.shouldBeNull()
+    }
+
+    @Test
+    fun `a link an operator removed is not filled again`() {
+        val filled = ArtistEnrichment.fill(row(), entity("hausswolff"), image = null, maxBytes = maxBytes).withoutLinks(setOf(ArtistLinkKind.INSTAGRAM))
+
+        filled.columns.keys.contains("instagram_url") shouldBe false
+        filled.fields.contains("instagram") shouldBe false
+        filled.columns["bandcamp_url"] shouldBe "https://annavonhausswolff.bandcamp.com/"
     }
 
     @Test

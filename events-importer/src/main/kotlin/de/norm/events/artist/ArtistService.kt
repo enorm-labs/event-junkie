@@ -26,6 +26,7 @@ class ArtistService(
     private val upcomingArtistStore: UpcomingArtistStore,
     private val slugAliasStore: ArtistSlugAliasStore,
     private val rejectionStore: MusicBrainzRejectionStore,
+    private val linkStore: ArtistLinkStore,
     private val template: R2dbcEntityTemplate
 ) {
     private val logger = KotlinLogging.logger {}
@@ -104,6 +105,7 @@ class ArtistService(
      * Replaces all mutable fields of an existing artist. A changed name is pinned, so the MusicBrainz
      * enrichment keeps it (ADR-042). A changed slug keeps the old one as an alias, through which the
      * import still finds this artist under its old name (#3289); a rename back to an alias takes it back.
+     * A removed link stays removed: no import and no lookup fills it again until an edit sets it (#5564).
      *
      * @throws ArtistNotFoundException if no artist with the given [id] exists.
      */
@@ -137,6 +139,7 @@ class ArtistService(
         val saved = artistRepository.save(updated)
         logger.change { "Updated artist '${saved.name}' (id=${saved.id})" }
         if (slug != existing.slug) keepOldSlug(id, existing.slug, slug)
+        linkStore.recordEdit(id, before = existing.links().keys, after = saved.links().keys)
         if (pinsName) logger.change { "Pinned the name of artist $id: the MusicBrainz enrichment keeps it" }
         return ArtistResponse.fromDomain(storeHandSetMusicBrainzId(saved, request.musicbrainzId).toDomain())
     }

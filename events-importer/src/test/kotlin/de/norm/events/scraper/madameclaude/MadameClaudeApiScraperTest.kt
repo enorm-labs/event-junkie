@@ -27,6 +27,9 @@ class MadameClaudeApiScraperTest {
 
     private fun event(sourceId: String): ScrapedEvent = events.first { it.sourceId == sourceId }
 
+    /** The acts without their links, which [MadameClaudeActLinksTest] asserts. */
+    private fun lineup(event: ScrapedEvent): List<ScrapedArtist> = event.artists.map { it.copy(links = emptyMap()) }
+
     @Test
     fun `parses every event in the API response`() {
         events shouldHaveSize 10
@@ -50,7 +53,7 @@ class MadameClaudeApiScraperTest {
 
     @Test
     fun `splits a concert co-bill from the title into headliners and bills a DJ-named act as DJ`() {
-        event("madame_claude:sam-therapy-jonathan-bergen-dj-lichene").artists shouldContainExactly
+        lineup(event("madame_claude:sam-therapy-jonathan-bergen-dj-lichene")) shouldContainExactly
             listOf(
                 ScrapedArtist("SAM THERAPY", ArtistRole.HEADLINER, titleDerived = true),
                 ScrapedArtist("Jonathan Bergen", ArtistRole.HEADLINER, titleDerived = true),
@@ -83,7 +86,7 @@ class MadameClaudeApiScraperTest {
     fun `types a DJ-Set night as PARTY and names its DJ from the title`() {
         val djSet = event("madame_claude:keikee-dj-set-2")
         djSet.eventType shouldBe "PARTY"
-        djSet.artists shouldContainExactly listOf(ScrapedArtist("Keikee", ArtistRole.DJ))
+        lineup(djSet) shouldContainExactly listOf(ScrapedArtist("Keikee", ArtistRole.DJ))
     }
 
     @Test
@@ -99,7 +102,7 @@ class MadameClaudeApiScraperTest {
         // "Open Mic L. J. Fox + M Love (DJ-Set)" — the recurring series name is not an artist.
         val openMic = event("madame_claude:open-mic-l-j-fox-m-love-dj-set")
         openMic.eventType shouldBe "CONCERT"
-        openMic.artists shouldContainExactly listOf(ScrapedArtist("M Love", ArtistRole.DJ, titleDerived = true))
+        lineup(openMic) shouldContainExactly listOf(ScrapedArtist("M Love", ArtistRole.DJ, titleDerived = true))
     }
 
     @Test

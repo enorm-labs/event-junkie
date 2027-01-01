@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service
  * Resolves artists, promoters and genre tags by slug, auto-creating unknown ones, and
  * synchronizes the join-table associations for upserted events by diff: insert new, update
  * changed (artist role/billing order), delete stale. Called within the caller's transaction.
- * Each kind is its own step ([ArtistAssociationSync], [PromoterAssociationSync], [GenreTagAssociationSync]);
+ * Each kind is its own step ([ArtistAssociationSync] with [ArtistLinkSync], [PromoterAssociationSync], [GenreTagAssociationSync]);
  * this class decides which events each step sees, and keeps a pinned join table (ADR-042).
  *
  * It is also the gate: a value it keeps out of an event is recorded as an [EventQualityFlag], which
@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service
 @Service
 class AssociationSyncService(
     private val artistSync: ArtistAssociationSync,
+    private val artistLinkSync: ArtistLinkSync,
     private val promoterSync: PromoterAssociationSync,
     private val genreTagSync: GenreTagAssociationSync,
     private val qualityFlagRepository: EventQualityFlagRepository,
@@ -64,6 +65,7 @@ class AssociationSyncService(
         val billed = allBilled.filterKeys { it !in lineupPinned }
         val artistCache = artistSync.resolveAllArtists(billedAndHeldBack(billed, heldBack))
         artistSync.syncArtistAssociations(synced(PinnedField.LINEUP), billed, artistCache, detailless)
+        artistLinkSync.fillLinks(billed, artistCache)
 
         val promoterEvents = events.map { if (it.sourceId in promotersPinned) it.copy(promoters = emptyList()) else it }
         val promoterCache = promoterSync.resolveAllPromoters(promoterEvents)
@@ -113,6 +115,7 @@ class AssociationSyncService(
         val artistCache = artistSync.resolveAllArtists(billedAndHeldBack(billed, heldBack))
         val lineupFilled = lineupEvents.filter { (stored, _) -> billed[stored.sourceId].orEmpty().isNotEmpty() }.map { it.first }
         artistSync.syncArtistAssociations(lineupFilled, billed, artistCache, emptySet())
+        artistLinkSync.fillLinks(billed, artistCache)
 
         val promoterEvents = open(PinnedField.PROMOTERS, withPromoters).filter { (_, scraped) -> scraped.promoterSlugs().isNotEmpty() }
         val promoterCache = promoterSync.resolveAllPromoters(promoterEvents.map { it.second })
