@@ -139,6 +139,10 @@ private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
         // Crack Bellmer bills the DJ `The Kiss` of Der Weiße Hase as `Kiss`, beside the same two acts (V322). The band
         // Kiss at any other venue keeps `kiss`.
         "crack_bellmer:" to mapOf("kiss" to "the-kiss"),
+        // Frannz Club bills DJ Bensh also as `BENSH`, the name of a Berlin singer, and Ritter Butzke bills DJ Zugzwang as
+        // `ZUGZWANG`, the name of a Florence neofolk group (V415). Each at any other venue keeps the bare slug.
+        "frannz:" to mapOf("bensh" to "dj-bensh"),
+        "ritter_butzke:" to mapOf("zugzwang" to "dj-zugzwang"),
         // Four DJs billed as `Boris`, a row per club until one proves to be another (V351, V365, #6530). The Japanese
         // band Boris, billed by Bi Nuu, keeps `boris` and its links.
         "berghain:" to mapOf("boris" to "boris-berghain"),
@@ -209,6 +213,10 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "neobeo" to "NeoBeo",
         "bonjourben" to "Bonjour Ben",
         "fatlip" to "fatlip",
+        // The same, decided by the operator (V415): Yorckschlösschen adds `The` to the swing band, and KitKatClub spaces the
+        // psytrance DJ that [119] bills as one word.
+        "thetimeragdepartment" to "Time Rag Department",
+        "futuremoon" to "Futuremoon",
         // One act, spaced two ways by two venues.
         "bluesky" to "Blue Sky",
         "plattenpia" to "Platten Pia",

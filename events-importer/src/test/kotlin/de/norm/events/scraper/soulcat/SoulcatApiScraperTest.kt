@@ -117,6 +117,14 @@ class SoulcatApiScraperTest {
         page.events.single().artists shouldContainExactly listOf(ScrapedArtist(name = "DJ Kassettendeck", role = ArtistRole.DJ))
     }
 
+    @Test
+    fun `keeps the DJ in Blow-Up's alias, and no other DJ of the bar takes it`() {
+        val (blowUp, krawallisch) = scrapeTitles("DJ Blow-Up – Soul, Funk & RnB", "DJ Krawallisch – Soul")
+
+        blowUp.artists.map { it.name } shouldContainExactly listOf("DJ Blow-Up")
+        krawallisch.artists.map { it.name } shouldContainExactly listOf("Krawallisch")
+    }
+
     private fun scrapeTitles(vararg titles: String) =
         SoulcatApiScraper()
             .scrapePage(
