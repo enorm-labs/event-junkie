@@ -99,17 +99,45 @@ class KuehlspotOverviewPageScraperTest {
         acts("2026-10-19") shouldContainExactly listOf("Ulrich Gumpert", "Chris Pitsiokos", "Jan Roder", "Willi Kellers")
     }
 
-    // Events 13818, 13820, 13822 and 13824: the show's own credit line names who runs it.
+    // Events 13818, 13820, 13822 and 13824: the show's own credit line names one of its two acts.
     @Test
-    fun `an organized-and-produced-by credit is the promoter and leaves the description`() {
+    fun `an organized-and-produced-by credit to a billed act is no promoter and leaves the description`() {
         val shows = november.filter { it.title == "DIE COOLEN 20 ER" }
 
         shows.map { it.eventDate.toString() } shouldContainExactly listOf("2026-11-14", "2026-11-15", "2026-11-20", "2026-11-22")
         shows.forEach { show ->
-            show.promoters shouldContainExactly listOf("Rachel D Clarke")
+            show.promoters.shouldBeEmpty()
             show.description shouldBe "Includes live music, storytelling, live collage, spoken word, and dance"
             show.artists.map { it.name } shouldContainExactly listOf("Rachel D Clarke", "Christoph Kühl")
         }
+    }
+
+    @Test
+    fun `an organized-and-produced-by credit to someone off the bill is the promoter`() {
+        val event = scraper.scrape(Jsoup.parse(organisedNight("Event organized and produced by Jazzkeller 69 e.V."), baseUrl), baseUrl).single()
+
+        event.promoters shouldContainExactly listOf("Jazzkeller 69")
+        event.description.shouldBeNull()
+    }
+
+    // #7865: the drummer of 9 January 2027 runs the night.
+    @Test
+    fun `an organiser who is billed is an act and no promoter`() {
+        listOf("Event organized by Dejan Terzic", "Event organized by DEJAN TERZIC").forEach { credit ->
+            val event = scraper.scrape(Jsoup.parse(organisedNight(credit), baseUrl), baseUrl).single()
+
+            event.promoters.shouldBeEmpty()
+            event.artists.map { it.name } shouldContainExactly listOf("Chris Speed", "Dejan Terzic")
+            event.description.shouldBeNull()
+        }
+    }
+
+    @Test
+    fun `an organiser who is not billed stays the promoter`() {
+        val event = scraper.scrape(Jsoup.parse(organisedNight("Event organized by Jazzkeller 69 e.V."), baseUrl), baseUrl).single()
+
+        event.promoters shouldContainExactly listOf("Jazzkeller 69")
+        event.artists.map { it.name } shouldContainExactly listOf("Chris Speed", "Dejan Terzic")
     }
 
     // Event 13823: the `+TBA` under the line-up was its whole description.
@@ -382,6 +410,19 @@ class KuehlspotOverviewPageScraperTest {
     fun `a page without an events section yields nothing`() {
         scraper.scrape(Jsoup.parse("<html><body><p>Closed</p></body></html>", baseUrl), baseUrl).shouldBeEmpty()
     }
+
+    private fun organisedNight(credit: String) =
+        """
+        <div id="events">
+          <div class="e-con e-child">
+            <h2 class="elementor-heading-title">Saturday, 9 January 2027</h2>
+            <h2 class="elementor-heading-title">ADEJAN TERZIC AXIOM</h2>
+            <div class="elementor-widget-text-editor">
+              <p>Chris Speed &#8211; saxophone<br />Dejan Terzic &#8211; drums, compositions</p><p>$credit</p>
+            </div>
+          </div>
+        </div>
+        """.trimIndent()
 
     private fun oneNight(dateLine: String) =
         """

@@ -88,7 +88,7 @@ class KuehlspotOverviewPageScraper {
         val paragraphs = block.ownSelect(".elementor-widget-text-editor p").map(::lines)
         val lines = paragraphs.flatten()
         val musicians = lines.mapNotNull(::billedPlayer) + lines.flatMap(::featured)
-        val promoter = lines.firstNotNullOfOrNull { PROMOTER.find(it)?.groupValues?.get(1) }
+        val artists = if (musicians.isNotEmpty()) musicians.distinct().map { ScrapedArtist(name = it) } else headlinersFromTitle(title)
         val description =
             paragraphs
                 .map { paragraph -> paragraph.filterNot(::isBillingLine).joinToString("\n") }
@@ -107,8 +107,8 @@ class KuehlspotOverviewPageScraper {
             sourceUrl = baseUrl,
             sourceId = EventSource.KUEHLSPOT.dateTitleId(date, title),
             priceNote = house.admission,
-            artists = if (musicians.isNotEmpty()) musicians.distinct().map { ScrapedArtist(name = it) } else headlinersFromTitle(title),
-            promoters = listOfNotNull(promoter)
+            artists = artists,
+            promoters = listOfNotNull(promoter(lines, artists, title))
         )
     }
 
@@ -117,6 +117,18 @@ class KuehlspotOverviewPageScraper {
      * and 13822), and a plain select would read its title and text as this night's.
      */
     private fun Element.ownSelect(query: String): List<Element> = select(query).filter { it.closest(NIGHT) == this }
+
+    /** The organiser a night's credit line names, or null when it is a billed act, which runs its own night (#7865). */
+    private fun promoter(
+        lines: List<String>,
+        artists: List<ScrapedArtist>,
+        title: String
+    ): String? {
+        val organiser = lines.firstNotNullOfOrNull { PROMOTER.find(it)?.groupValues?.get(1) } ?: return null
+        if (artists.none { it.name.equals(organiser, ignoreCase = true) }) return organiser
+        logger.debug { "Dropping organiser '$organiser' of '$title': a billed act" }
+        return null
+    }
 
     /** A line the billing or the promoter reads, so not part of the description. */
     private fun isBillingLine(line: String): Boolean =
@@ -145,19 +157,6 @@ class KuehlspotOverviewPageScraper {
     private fun plausibleName(raw: String?): String? {
         val name = raw?.replace(HOME_TOWN, "")?.trim() ?: return null
         return name.takeIf { it.isNotEmpty() && ':' !in it && it.none(Char::isDigit) && it.split(' ').size <= MAX_NAME_WORDS }
-    }
-
-    /** The lines of a paragraph, which the editor breaks with `<br>`. */
-    private fun lines(paragraph: Element): List<String> {
-        val lines = mutableListOf(StringBuilder())
-        paragraph.childNodes().forEach { node ->
-            when {
-                node is Element && node.tagName() == "br" -> lines += StringBuilder()
-                node is TextNode -> lines.last().append(node.text())
-                node is Element -> lines.last().append(node.text())
-            }
-        }
-        return lines.map { it.toString().collapseWhitespace() }.filter { it.isNotEmpty() }
     }
 
     /** The printed day, month and year; a weekday that disagrees is logged, never used to move the date. */
@@ -197,7 +196,7 @@ class KuehlspotOverviewPageScraper {
 
         /**
          * `Eigenveranstaltung vom Jazzkeller 69 e.V.`, `Event organized by Jazzkeller 69 e.V.` or `Event organized and produced by Rachel D Clarke`:
-         * a night someone other than the club runs.
+         * a night someone other than the club runs, which can be an act on its own bill.
          */
         val PROMOTER = Regex("""(?:Eigenveranstaltung (?:vom|von|der|des)|Event organi[sz]ed(?: and produced)? by)\s+(.+?)(?:\s+e\.\s?V\.)?\s*$""")
 
@@ -219,6 +218,19 @@ class KuehlspotOverviewPageScraper {
         val HOUSE_START = Regex("""music starts at (\d{1,2}:\d{2})""", RegexOption.IGNORE_CASE)
         val HOUSE_ADMISSION = Regex("""Admission:\s*(.+?)\s+or as otherwise noted""", RegexOption.IGNORE_CASE)
     }
+}
+
+/** The lines of a paragraph, which the editor breaks with `<br>`. */
+private fun lines(paragraph: Element): List<String> {
+    val lines = mutableListOf(StringBuilder())
+    paragraph.childNodes().forEach { node ->
+        when {
+            node is Element && node.tagName() == "br" -> lines += StringBuilder()
+            node is TextNode -> lines.last().append(node.text())
+            node is Element -> lines.last().append(node.text())
+        }
+    }
+    return lines.map { it.toString().collapseWhitespace() }.filter { it.isNotEmpty() }
 }
 
 /** The first heading after the date line that is no status notice (#6250), or the second heading when every one is. */
