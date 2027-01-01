@@ -2,6 +2,7 @@ package de.norm.events.scraper.liquidrom
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -78,6 +79,35 @@ class LiquidromOverviewPageScraperTest {
     }
 
     @Test
+    fun `scrape reads a special's time range as one show with an end`() {
+        val show = special("LAST FLOAT. FIRST PARTY. | 31. Dezember | 18:00 – 21:00 Uhr").single()
+
+        show.eventDate shouldBe LocalDate.of(2026, 12, 31)
+        show.startTime shouldBe LocalTime.of(18, 0)
+        show.endDate shouldBe LocalDate.of(2026, 12, 31)
+        show.endTime shouldBe LocalTime.of(21, 0)
+        show.sourceId shouldBe "liquidrom:last-float-2026-12-31-1800"
+    }
+
+    @Test
+    fun `scrape ends a special's range after midnight on the next day`() {
+        val show = special("31. Dezember | 22:00 - 02:00 Uhr").single()
+
+        show.startTime shouldBe LocalTime.of(22, 0)
+        show.endDate shouldBe LocalDate.of(2027, 1, 1)
+        show.endTime shouldBe LocalTime.of(2, 0)
+    }
+
+    @Test
+    fun `scrape leaves the end open for a special that lists its show times`() {
+        val shows = special("Mi, 20. Januar | Live-Performances 19:30 & 21:30 Uhr")
+
+        shows.map { it.sourceId } shouldContainExactly listOf("liquidrom:last-float-2027-01-20-1930", "liquidrom:last-float-2027-01-20-2130")
+        shows.mapNotNull { it.endTime }.shouldBeEmpty()
+        shows.mapNotNull { it.endDate }.shouldBeEmpty()
+    }
+
+    @Test
     fun `scrape credits the presenter a special names`() {
         val illumina = specials.filter { it.title == "ILLUMINA · A Live Light Experience" }
 
@@ -102,5 +132,10 @@ class LiquidromOverviewPageScraperTest {
     @Test
     fun `scrape returns nothing for a page without a programme`() {
         scraper.scrape(Jsoup.parse("<html><body></body></html>", baseUrl), baseUrl).shouldBeEmpty()
+    }
+
+    private fun special(dateLine: String): List<ScrapedEvent> {
+        val html = """<ul class="saunaslider"><li><div id="last-float"><h2>Last Float</h2><h5>$dateLine</h5></div></li></ul>"""
+        return scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl)
     }
 }

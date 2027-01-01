@@ -6,7 +6,6 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.FOUR_DIGIT_CLOCK
 import de.norm.events.scraper.GERMAN_MONTH_NAMES
-import de.norm.events.scraper.H_MM_CLOCK
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.blankToNull
 import de.norm.events.scraper.cleanEventTitle
@@ -29,7 +28,8 @@ import java.time.MonthDay
  * Pure parser for Liquidrom's `events.php`, which holds two programmes. The Sound Sessions are DJ nights in the pool,
  * generated rows under a `Oktober 2026` month heading, each `DI, 27.10. · 19 – 23 UHR`, `Sound Session mit <DJ>` and a
  * genre line. The DOME 36 specials are hand-written blocks with a year-less `18. November | 19:30 & 21:30 Uhr` line,
- * one show per time, so each time is its own event; the year is the nearest occurrence.
+ * one show per time, so each time is its own event; a `18:00 – 21:00 Uhr` is one show with its end. The year is the
+ * nearest occurrence.
  */
 class LiquidromOverviewPageScraper(
     private val clock: Clock = Clock.system(BERLIN)
@@ -123,15 +123,8 @@ class LiquidromOverviewPageScraper(
         val title = cleanedTitle?.text.blankToNull()
         val dateLine = block.selectFirst("h5")?.text().orEmpty()
         val date = SPECIAL_DATE.find(dateLine)?.let { yearless(it.groupValues[1].toInt(), it.groupValues[2]) }
-        val times =
-            date?.let {
-                H_MM_CLOCK
-                    .findAll(dateLine.substringAfter(it.dayOfMonth.toString()))
-                    .mapNotNull { m ->
-                        clock(m.groupValues[1], m.groupValues[2])
-                    }.toList()
-            }
-        if (title == null || date == null || times.isNullOrEmpty()) {
+        val shows = showTimes(dateLine)
+        if (title == null || date == null || shows.isEmpty()) {
             logger.warn { "Liquidrom special '$title' on '$dateLine' has no title, date or show time, skipping" }
             return emptyList()
         }
@@ -144,7 +137,7 @@ class LiquidromOverviewPageScraper(
                     ?.get(1)
                     ?.trim()
             }
-        return times.map { time ->
+        return shows.map { (start, end) ->
             ScrapedEvent(
                 title = title,
                 soldOut = cleanedTitle?.soldOut == true,
@@ -152,14 +145,26 @@ class LiquidromOverviewPageScraper(
                 description = paragraphs.firstOrNull()?.descriptionText(),
                 eventType = EventType.SHOW.name,
                 eventDate = date,
-                startTime = time,
+                startTime = start,
+                endDate = end?.let { endOn(date, start, it) },
+                endTime = end,
                 imageUrl = block.selectFirst("img[src]")?.absUrl("src").blankToNull(),
                 sourceUrl = "$baseUrl#${block.id()}",
-                sourceId = "${EventSource.LIQUIDROM.sourceIdPrefix}${block.id()}-$date-${time.format(FOUR_DIGIT_CLOCK)}",
+                sourceId = "${EventSource.LIQUIDROM.sourceIdPrefix}${block.id()}-$date-${start.format(FOUR_DIGIT_CLOCK)}",
                 promoters = listOfNotNull(presenter)
             )
         }
     }
+
+    /** The start of every show on [dateLine], with the end where the venue prints a range. */
+    private fun showTimes(dateLine: String): List<Pair<LocalTime, LocalTime?>> =
+        SHOW_TIME
+            .findAll(dateLine)
+            .mapNotNull { match ->
+                val part = match.groupValues
+                val end = part[3].blankToNull()?.let { clock(it, part[4]) }
+                clock(part[1], part[2])?.let { start -> start to end }
+            }.toList()
 
     private fun yearless(
         day: Int,
@@ -182,6 +187,9 @@ class LiquidromOverviewPageScraper(
         /** `DI, 27.10. · 19 – 23 UHR`; a minute is printed only where it is not `00`. */
         val SESSION_DATE = Regex("""(\d{1,2})\.(\d{1,2})\.\s*·\s*(\d{1,2})(?::(\d{2}))?\s*[–-]\s*(\d{1,2})(?::(\d{2}))?""")
         val SPECIAL_DATE = Regex("""(\d{1,2})\.\s*(${GERMAN_MONTH_NAMES.joinToString("|")})""", RegexOption.IGNORE_CASE)
+
+        /** `19:30`, or `18:00 – 21:00` with the end in groups 3 and 4. */
+        val SHOW_TIME = Regex("""(\d{1,2}):(\d{2})(?:\s*[–-]\s*(\d{1,2}):(\d{2}))?""")
         val PRESENTER = Regex("""Präsentiert von\s+(.+)""", RegexOption.IGNORE_CASE)
     }
 }
