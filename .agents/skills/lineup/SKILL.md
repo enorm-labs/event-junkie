@@ -90,8 +90,7 @@ Do Step 2 first: the venue gives the handle. Then:
    Otherwise try in this order, and stop at the first account whose posts hold the shortcode:
     1. the venue's stored link: `curl -sf localhost:28080/api/venues/<slug> | jq -r .instagramUrl`;
     2. the stored link of each promoter on the event: `curl -sf localhost:28080/api/promoters/<slug> | jq -r .instagramUrl`;
-    3. the promoter that the event's Resident Advisor page names, read once in the operator's Chrome (see Important). A club night's page
-       often names the promoter's account, its floors and its full line-up;
+    3. the promoter that the event's Resident Advisor page names, from the one view of Step 2;
     4. the accounts of the acts on the line-up, when the post announces one act.
 
     A newer post of the same account can be missing from the answer. Then use the account's other posts about the night, say so in the
@@ -147,6 +146,24 @@ The flyer's date is the night's date: a set at 02:00 belongs to the evening befo
 Then read the event from the importer (`/api/admin/events/<id>`): `artists` (each with `artistId`, `role`, `billingOrder`, `stage`, `setStart`,
 `setEnd`, `slot`, `slotJoin`), `pinnedFields`, `doorsTime`, `startTime`. Resolve each `artistId` to a name with `curl -sf localhost:28081/api/admin/artists/<id>`.
 
+### Read the event's Resident Advisor page
+
+One view of this page gives the start time and the exact profile of each act, so read it before the acts are matched. It is a read in the operator's
+Chrome, inside the rule that Important links: the operator present, one view of each page, at most 10 RA pages for the whole task, no search.
+
+Find the page without a search. Take the first of these, and skip this section when there is none or Chrome is not connected. Say in the proposal that you
+skipped it:
+
+1. the link the operator gave;
+2. the event's own `sourceUrl` or `ticketUrl`, when it is an `ra.co/events/…` page. A club page (`ra.co/clubs/…`) is not the event's page;
+3. the RA profile of an act on the line-up that holds a `residentAdvisorUrl`. It lists the act's next events. This view counts as a page too.
+
+Check the date and the venue on the page, then take:
+
+- **The start time.** When it differs from the flyer's or the stored one, that is a question with each value.
+- **The `ra.co/dj/…` link of each act** in its line-up. Step 3 compares it, and Step 4 proposes it.
+- **The promoter, the floors and the acts** as leads. A club night's page often names all three. The venue's or promoter's own post wins where they differ.
+
 ## Step 3 — Match the acts
 
 For each act on the running order, in this order:
@@ -161,6 +178,10 @@ For each act on the running order, in this order:
 
 A joined slot (`LAURINE & CECILIO`) is two artist rows when the lineup or the artist table already holds the two names apart, or when the flyer tags
 two people. It is one row when a stored artist carries the joined name, or the act performs as a duo under it. When unsure, ask.
+
+**Compare the RA link of each act with the stored one.** When the stored row holds another `residentAdvisorUrl`, the row can be a namesake, or its links can
+be: an EXACT MusicBrainz match has put a namesake's links on a row before. Name both links under `Questions`, and never overwrite the stored one without
+the operator's word.
 
 **Check a generic name against the act's other events** (`Routine`, `Warlord`). A stored row of that name can be another act. Search the web for the name
 with the tagged account's name or the promoter. When nothing links the two, bill the act and leave its links out.
@@ -192,13 +213,18 @@ lineup is not pinned yet: these writes pin it, and the importer keeps this lineu
      Rafon           rafon.music         the post tags it beside the name
      Ethereal Logic  ethereal_logic_     the name is inside the account
 5. Promoter: create "Slow Life", @slowlife, and credit it    no promoter stored (searched "slow life")
+6. RA profiles from the event's RA page (only into an empty field):
+     Rafon           ra.co/dj/rafon
+     Ethereal Logic  ra.co/dj/ethereallogic
 
 Not on the running order, kept without times: none
-Questions: none
+RA pages read: 1 (ra.co/events/<id>)
+Questions:
+  - Laurine: the row holds ra.co/dj/laurine-uk, the event's RA page links ra.co/dj/laurine. Is the stored act a namesake?
 ```
 
 Item 4 leaves out an act that holds an `instagramUrl`. Item 5 is there only when the poster is a promoter that the event does not credit. A stored
-promoter needs only the credit. The credit pins `promoters`.
+promoter needs only the credit. The credit pins `promoters`. Item 6 leaves out an act that holds a `residentAdvisorUrl`.
 
 **Acts that share a set share a `slot` number.** Number the joined sets from 1 in billing order, and write the number on both lineup lines (`slot 1`). An act
 that plays alone has none. A pair the lineup already links stays linked, unless the running order gives the two acts separate sets.
@@ -215,7 +241,8 @@ only the event `PUT` changes it. Show `day` beside each slot that is not 0.
 
 **Check the stored start before you trust the rule.** The importer's `startTime` and `doorsTime` can both be empty while the site shows a start: that is
 the BFF's `assumedStartTime`, which the API never reads. With neither stored, the day break is 06:00, and a 07:00 closing set lands on the morning
-before the night. Then make the first write a start time: `PATCH` `{"startTime": "<the earliest set's start>"}`, which pins `startTime`.
+before the night. Then make the first write a start time: `PATCH` `{"startTime": "HH:mm"}`, which pins `startTime`. Take the start that the flyer or the
+event's RA page prints, else the earliest set's start, and name the source in the proposal. An RA start is worth this write without a timetable too.
 
 **An act with two sets keeps the first.** The lineup holds one floor and one set time per act, and the timetable call refuses an act that appears twice.
 Enter the earlier set. Name the act and its second set, with floor and times, under `Questions` in the proposal and again in the Step 6 report. Point to
@@ -249,6 +276,8 @@ this order, one call each:
 6. **Promoter**: `POST localhost:28081/api/admin/promoters` with `{"name", "instagramUrl"}`, then
    `scripts/admin-write.py event <id> --set promoterIds='[<ids>]' --expect '<the stored ids>' --env production --apply`. The list replaces every
    promoter, so it carries the stored ids too. Credit a new promoter in the same step: `OrphanPromoterSweep` deletes one that no event credits.
+7. **RA profiles**: `scripts/admin-write.py artist <id> --set residentAdvisorUrl='"https://ra.co/dj/<slug>"' --expect null --env production --apply` for
+   each act of item 6.
 
 A 400 names what it refused: read it, fix the body, and send that call again. A 404 on the timetable route means it is not deployed (see Arguments).
 
@@ -256,16 +285,19 @@ A 400 names what it refused: read it, fix the body, and send that call again. A 
 
 Read the event back from the importer and compare each act's `stage`, `setStart`, `setEnd` and `slot` with the proposal. A joined set reads
 `slotJoin: "B2B"`. Then read the public answer after the BFF cache has expired (60 s): `curl -sf localhost:28080/api/events/<slug> | jq '.lineup'`. Report the public URL,
-`https://event-junkie.de/de/events/<slug>` (staging: `https://staging.event-junkie.de/…`), one line per act with its times, and that `lineup` is now
-pinned.
+`https://event-junkie.de/de/events/<slug>` (staging: `https://staging.event-junkie.de/…`), one line per act with its times, that `lineup` is now
+pinned, and every RA page you read.
 
 When the post came from the queue, mark it: `python3 scripts/instagram-lineups.py done <permalink> --night <YYYY-MM-DD>`. Mark a post that added nothing
 with `skip`.
 
 ## Step 7 — More links of the acts
 
-For each act that got an account in Step 5, look at the links the script did not write, and propose them as a second numbered list:
+For each act that got an account or an RA profile in Step 5, look at the links that are still missing, and propose them as a second numbered list:
 
+- **An act's RA profile** lists the act's own links. Read it for an act that has a `residentAdvisorUrl` and no `soundcloudUrl`, generic names first. The limit
+  is the 10 RA pages for the whole task, so count the pages of Step 2. Name the acts that the limit left out, and ask before you read more. A link on the
+  profile that disagrees with a stored one is a question, also for the Instagram account of Step 5.
 - **A `MANUAL` link-in-bio page** (`linktr.ee` and the like) is never fetched by a script or `curl`, and never guessed from a name: its robots.txt
   disallows every agent. On the operator's word, read it once in the operator's Chrome, as [`/admin-review`](../admin-review/SKILL.md) Step 8 says.
 - **A SoundCloud short link or a track** (`on.soundcloud.com/…`) names no profile. Search the web for the act's name with `soundcloud`. Take a profile only when
