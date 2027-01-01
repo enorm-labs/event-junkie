@@ -9,8 +9,8 @@ export interface RunningOrderSet {
   entries: LineupEntry[]
   start: string | null
   end: string | null
-  /** The night's date (`YYYY-MM-DD`) when this set opens a new night on a multi-night bill. */
-  opensNight: string | null
+  /** The calendar day (`YYYY-MM-DD`) the set starts on, only on a bill that runs across several nights. */
+  day: string | null
 }
 
 export interface RunningOrderFloor {
@@ -57,8 +57,9 @@ function nightOf(iso: string): string {
  * each floor's sets by start time, the untimed ones last in billing order. `null` when no entry
  * has a time, which is every venue but a few, and the page shows the plain lineup instead.
  *
- * A bill that runs across several nights, like a Klubnacht from Saturday to Monday, marks the
- * first set of each night on each floor, so a reader can tell Sunday's 20:30 from Saturday's.
+ * A bill that runs across several nights, like a Klubnacht from Saturday to Monday, gives each set
+ * its day, so a reader can tell Sunday's 20:30 from Saturday's. The day is the calendar's: a party
+ * that opens on Friday at 01:00 says Friday (#7951).
  *
  * The DJs of one `b2b` slot are one set, timed by the first of them with a time.
  */
@@ -96,19 +97,13 @@ export function runningOrder(lineup: readonly LineupEntry[]): RunningOrderFloor[
       .filter(({ entry }) => entry.setStart)
       .sort((a, b) => Date.parse(a.entry.setStart!) - Date.parse(b.entry.setStart!))
     const untimed = withTimes.filter(({ entry }) => !entry.setStart)
-    let night: string | null = null
-    const sets = [...timed, ...untimed].map(({ entry, entries: members }): RunningOrderSet => {
-      const setNight = entry.setStart ? nightOf(entry.setStart) : null
-      const opensNight = multiNight && setNight && setNight !== night ? setNight : null
-      if (setNight) night = setNight
-      return {
-        entry,
-        entries: members,
-        start: entry.setStart ? clockPart(entry.setStart) : null,
-        end: entry.setEnd ? clockPart(entry.setEnd) : null,
-        opensNight,
-      }
-    })
+    const sets = [...timed, ...untimed].map(({ entry, entries: members }): RunningOrderSet => ({
+      entry,
+      entries: members,
+      start: entry.setStart ? clockPart(entry.setStart) : null,
+      end: entry.setEnd ? clockPart(entry.setEnd) : null,
+      day: multiNight && entry.setStart ? datePart(entry.setStart) : null,
+    }))
     return { stage, sets }
   })
 }
@@ -138,4 +133,34 @@ export function setStates(
     })
   }
   return states
+}
+
+/**
+ * The running order cut to `size` sets, dealt one at a time round the floors so that none vanishes
+ * (#7951). Every floor keeps at least one set, and a short floor leaves its share to the others.
+ *
+ * With `states`, a floor starts at its first set that is not over, and one near its end fills up
+ * with the sets before it. The sets stay the same objects, because `states` is keyed by them.
+ */
+export function foldFloors(
+  floors: readonly RunningOrderFloor[],
+  size: number,
+  states: ReadonlyMap<RunningOrderSet, SetState> | null,
+): RunningOrderFloor[] {
+  const shares = floors.map((floor) => Math.min(1, floor.sets.length))
+  let left = size - shares.reduce((sum, share) => sum + share, 0)
+  while (left > 0 && floors.some((floor, index) => shares[index]! < floor.sets.length)) {
+    floors.forEach((floor, index) => {
+      if (left <= 0 || shares[index]! >= floor.sets.length) return
+      shares[index]!++
+      left--
+    })
+  }
+  return floors.map(({ stage, sets }, index) => {
+    const share = shares[index]!
+    const current = states ? sets.findIndex((set) => states.get(set) !== 'past') : 0
+    const lastStart = sets.length - share
+    const from = current === -1 ? lastStart : Math.min(current, lastStart)
+    return { stage, sets: sets.slice(from, from + share) }
+  })
 }

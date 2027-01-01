@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { LineupEntry } from '@/api/types'
-import { runningOrder, setStates, slotRows } from '@/lib/runningOrder'
+import { foldFloors, runningOrder, setStates, slotRows } from '@/lib/runningOrder'
 import { artistSummary, lineupEntry } from '@/test/fixtures'
 
 function entry(
@@ -48,26 +48,103 @@ describe('runningOrder', () => {
     expect(floors[0]!.sets[0]!.start).toBe('23:00')
   })
 
-  it('marks nothing on a one-night bill, even past midnight', () => {
+  it('gives no day on a one-night bill, even past midnight', () => {
     const floors = runningOrder([
       entry('A', null, '2026-09-24T22:00:00+02:00'),
       entry('B', null, '2026-09-25T02:30:00+02:00'),
     ])!
-    expect(floors[0]!.sets.map((set) => set.opensNight)).toEqual([null, null])
+    expect(floors[0]!.sets.map((set) => set.day)).toEqual([null, null])
   })
 
-  it('marks the first set of each night on a bill that runs for days', () => {
+  it('gives each set its calendar day on a bill that runs for days', () => {
     const floors = runningOrder([
       entry('Sat', 'Berghain', '2026-09-26T23:59:00+02:00'),
       entry('Sat late', 'Berghain', '2026-09-27T04:30:00+02:00'),
       entry('Sun', 'Berghain', '2026-09-27T08:30:00+02:00'),
       entry('Sun late', 'Berghain', '2026-09-28T00:30:00+02:00'),
     ])!
-    expect(floors[0]!.sets.map((set) => set.opensNight)).toEqual([
+    expect(floors[0]!.sets.map((set) => set.day)).toEqual([
       '2026-09-26',
-      null,
       '2026-09-27',
+      '2026-09-27',
+      '2026-09-28',
+    ])
+  })
+
+  it('gives a 01:00 opening its own day, not the day before', () => {
+    const floors = runningOrder([
+      entry('Opener', 'Main', '2027-01-01T01:00:00+01:00'),
+      entry('Noon', 'Main', '2027-01-01T12:00:00+01:00'),
+      entry('Late', 'Main', '2027-01-02T02:30:00+01:00'),
+      entry('Untimed', 'Main'),
+    ])!
+    expect(floors[0]!.sets.map((set) => set.day)).toEqual([
+      '2027-01-01',
+      '2027-01-01',
+      '2027-01-02',
       null,
+    ])
+  })
+})
+
+describe('foldFloors', () => {
+  /** One floor per size, a set an hour from 12:00, named `<floor><number>`. */
+  const bill = (...sizes: number[]) =>
+    runningOrder(
+      sizes.flatMap((size, floor) =>
+        Array.from({ length: size }, (_, index) =>
+          entry(`${floor}-${index}`, `Floor ${floor}`, `2026-09-26T${12 + index}:00:00+02:00`),
+        ),
+      ),
+    )!
+  const shown = (floors: ReturnType<typeof bill>, time?: string) =>
+    foldFloors(
+      floors,
+      8,
+      time ? setStates(floors, Date.parse(`2026-09-26T${time}:00+02:00`)) : null,
+    ).map((floor) => floor.sets.map((set) => set.entry.artist?.name))
+
+  it('deals the sets round the floors', () => {
+    expect(shown(bill(5, 5, 5, 5))).toEqual([
+      ['0-0', '0-1'],
+      ['1-0', '1-1'],
+      ['2-0', '2-1'],
+      ['3-0', '3-1'],
+    ])
+  })
+
+  it("gives a short floor's share to the longer ones, and one floor all of them", () => {
+    expect(shown(bill(10, 1, 10)).map((sets) => sets.length)).toEqual([4, 1, 3])
+    expect(shown(bill(11)).map((sets) => sets.length)).toEqual([8])
+  })
+
+  it('shows one set of each floor when there are more floors than sets to deal', () => {
+    expect(shown(bill(2, 2, 2, 2, 2, 2, 2, 2, 2)).map((sets) => sets.length)).toEqual(
+      Array(9).fill(1),
+    )
+  })
+
+  it('starts a floor at the set playing now, and fills up from before near its end', () => {
+    expect(shown(bill(8, 4, 2, 8), '15:30')).toEqual([
+      ['0-3', '0-4'],
+      ['1-2', '1-3'],
+      ['2-0', '2-1'],
+      ['3-3', '3-4'],
+    ])
+  })
+
+  it('shows the last sets of a floor that is over', () => {
+    const floors = runningOrder([
+      entry('A', 'Bar', '2026-09-26T12:00:00+02:00', '2026-09-26T13:00:00+02:00'),
+      entry('B', 'Bar', '2026-09-26T13:00:00+02:00', '2026-09-26T14:00:00+02:00'),
+      ...Array.from({ length: 9 }, (_, index) =>
+        entry(`M${index}`, 'Main', `2026-09-26T${12 + index}:00:00+02:00`),
+      ),
+    ])!
+    const folded = foldFloors(floors, 3, setStates(floors, Date.parse('2026-09-26T16:30:00+02:00')))
+    expect(folded.map((floor) => floor.sets.map((set) => set.entry.artist?.name))).toEqual([
+      ['A', 'B'],
+      ['M4'],
     ])
   })
 })

@@ -8,7 +8,13 @@ import ReportLine from '@/components/ReportLine.vue'
 import PageSection from '@/components/PageSection.vue'
 import type { EventDetail } from '@/api/types'
 import { hasStarted, isPastEvent } from '@/lib/format'
-import { runningOrder, setStates, slotRows, type RunningOrderSet } from '@/lib/runningOrder'
+import {
+  foldFloors,
+  runningOrder,
+  setStates,
+  slotRows,
+  type RunningOrderFloor,
+} from '@/lib/runningOrder'
 import { CARD_LIST_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
 import { useFormat } from '@/composables/useFormat'
 
@@ -93,16 +99,11 @@ const shownRows = computed(() => {
   const rows = slotRows(lineup.value)
   return lineupFolded.value ? rows.slice(0, LINEUP_FOLDED_SIZE) : rows
 })
-/** The running order cut to the folded size across its floors, in the order they print. */
-const shownFloors = computed(() => {
-  if (!floors.value || !lineupFolded.value) return floors.value
-  let left = LINEUP_FOLDED_SIZE
-  return floors.value.flatMap((floor) => {
-    const sets = floor.sets.slice(0, left)
-    left -= sets.length
-    return sets.length ? [{ ...floor, sets }] : []
-  })
-})
+const shownFloors = computed(() =>
+  floors.value && lineupFolded.value
+    ? foldFloors(floors.value, LINEUP_FOLDED_SIZE, setState.value)
+    : floors.value,
+)
 
 /** The host of the page the lineup came from when it is not the venue's, credited under it (ADR-036). */
 const lineupCredit = computed(() => {
@@ -115,9 +116,10 @@ const lineupCredit = computed(() => {
   }
 })
 
-/** `Sun 08:30–12:30`: the weekday only where a new night begins, the end only where it is known. */
-function setTimeLabel(set: RunningOrderSet): string {
-  const day = set.opensNight ? `${formatWeekday(set.opensNight)} ` : ''
+/** `Sun 08:30–12:30`: the weekday on a floor's first row and where a new day begins, the end only where it is known. */
+function setTimeLabel(sets: RunningOrderFloor['sets'], index: number): string {
+  const set = sets[index]!
+  const day = set.day && set.day !== sets[index - 1]?.day ? `${formatWeekday(set.day)} ` : ''
   const span = set.start ? `${set.start}${set.end ? `–${set.end}` : ''}` : ''
   return `${day}${span}`
 }
@@ -141,7 +143,7 @@ function enumLabel(namespace: string, value: string): string {
       </h3>
       <ul :class="CARD_LIST_CLASS">
         <li
-          v-for="set in floor.sets"
+          v-for="(set, index) in floor.sets"
           :key="set.entry.artist?.slug ?? set.entry.artist?.name"
           :class="[
             'flex items-baseline gap-3 py-3',
@@ -154,7 +156,7 @@ function enumLabel(namespace: string, value: string): string {
             <LiveDot v-if="setState?.get(set) === 'live'" :label="t('events.detail.playingNow')" />
             <!-- The dot's room on every other timed row, so the times stay in one column. -->
             <span v-else-if="setState?.has(set)" class="size-2 shrink-0" aria-hidden="true" />
-            {{ setTimeLabel(set) }}
+            {{ setTimeLabel(floor.sets, index) }}
           </span>
           <span
             :class="[
