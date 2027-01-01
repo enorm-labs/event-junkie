@@ -87,6 +87,26 @@ class ApiClientTest {
         }
 
     @Test
+    fun `fetchJson sends an Authorization header only when the caller gives one`() =
+        runTest {
+            repeat(2) {
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .body("{}")
+                        .build()
+                )
+            }
+
+            apiClient.fetchJson(baseUrl() + "/api", authorization = "visitor-token")
+            apiClient.fetchJson(baseUrl() + "/api")
+
+            server.takeRequest().headers["Authorization"] shouldBe "visitor-token"
+            server.takeRequest().headers["Authorization"] shouldBe null
+        }
+
+    @Test
     fun `fetchJson throws HttpFetchException on a 404`() =
         runTest {
             server.enqueue(MockResponse.Builder().code(404).build())

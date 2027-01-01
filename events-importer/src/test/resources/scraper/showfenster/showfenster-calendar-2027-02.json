@@ -1,0 +1,544 @@
+{
+  "events": [
+    {
+      "id": "7d7922bf-b4a9-4ac9-916b-4d19a3140532",
+      "location": {
+        "name": "Showfenster Theater",
+        "coordinates": {
+          "lat": 52.5634281,
+          "lng": 13.377549
+        },
+        "address": "Letteallee 94, 13409 Berlin, Deutschland",
+        "type": 0,
+        "fullAddress": {
+          "country": "DE",
+          "subdivision": "BE",
+          "city": "Berlin",
+          "postalCode": "13409",
+          "streetAddress": {
+            "number": "94",
+            "name": "Letteallee",
+            "apt": ""
+          },
+          "formattedAddress": "Letteallee 94, 13409 Berlin, Deutschland",
+          "geocode": {
+            "latitude": 52.5634281,
+            "longitude": 13.377549
+          },
+          "countryFullname": "Deutschland",
+          "subdivisions": [
+            {
+              "code": "BE",
+              "name": "Berlin",
+              "type": 1
+            },
+            {
+              "code": "Berlin",
+              "name": "Berlin",
+              "type": 3
+            },
+            {
+              "code": "DE",
+              "name": "Deutschland",
+              "type": 6
+            }
+          ]
+        },
+        "tbd": false
+      },
+      "scheduling": {
+        "config": {
+          "scheduleTbd": false,
+          "startDate": "2027-01-14T18:30:00.000Z",
+          "endDate": "2027-01-14T21:10:00.000Z",
+          "timeZoneId": "Europe/Berlin",
+          "endDateHidden": false,
+          "showTimeZone": false,
+          "recurrences": {
+            "occurrences": [],
+            "status": 0
+          }
+        },
+        "formatted": "14. Januar 2027, 19:30–22:10 Uhr",
+        "startDateFormatted": "14. Januar 2027",
+        "startTimeFormatted": "19:30",
+        "endDateFormatted": "14. Januar 2027",
+        "endTimeFormatted": "22:10"
+      },
+      "title": "Das Kneipenquiz",
+      "description": "Das Showfenster Kneipenquiz mit den Symphatischen Klugscheißern. Teilnahmegebühr 5 €",
+      "about": "",
+      "mainImage": {
+        "id": "e0ac65_f15100a874b74b808385140b1b206a15~mv2.jpg",
+        "url": "https://static.wixstatic.com/media/e0ac65_f15100a874b74b808385140b1b206a15~mv2.jpg",
+        "height": 1254,
+        "width": 1254
+      },
+      "slug": "das-kneipenquiz-18",
+      "language": "de",
+      "created": "2026-10-05T17:04:06.519Z",
+      "modified": "2026-12-22T20:51:16.000Z",
+      "status": 0,
+      "registration": {
+        "type": 3,
+        "status": 6,
+        "rsvpCollection": {
+          "config": {
+            "rsvpStatusOptions": 0,
+            "waitlist": false,
+            "confirmationMessages": {
+              "positiveConfirmation": {
+                "title": "Vielen Dank!",
+                "message": "Wir haben die Veranstaltungsdetails per E-Mail gesendet.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "waitlistMessages": {
+                "title": "Danke! Du wurdest auf die Warteliste gesetzt.",
+                "message": "Wir informieren dich, wenn Plätze frei werden.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "negativeMessages": {
+                "title": "Schade, dass du nicht kommen kannst",
+                "shareActionLabel": "Teilen"
+              }
+            }
+          }
+        },
+        "ticketing": {
+          "config": {
+            "guestAssignedTickets": false,
+            "ticketLimitPerOrder": 50,
+            "reservationDurationInMinutes": 20,
+            "gracePeriodInMinutes": 120,
+            "confirmationMessages": {
+              "title": "Thank you, {Guest Name}",
+              "message": "Es ist alles bereit für „{Event}“. Eine E-Mail-Bestätigung wurde an {Guest} gesendet.",
+              "downloadTicketsLabel": "Download Tickets",
+              "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+              "shareActionLabel": "Teilen"
+            },
+            "buyerFormId": "f89bb2b6-2524-4b83-b944-2070b2fa937e",
+            "checkoutType": 1,
+            "inactiveBuyerFormId": "9c03a212-40ad-4421-b042-fdf56394a34c",
+            "additionalFees": []
+          },
+          "soldOut": true
+        },
+        "external": {
+          "registration": "https://eventfrog.de/de/p/freizeit-ausfluege/brauchtum/kneipenquiz-7512920861998903349.html"
+        },
+        "restrictedTo": 0,
+        "initialType": 2
+      },
+      "calendarLinks": {
+        "google": "http://calendar.google.com/calendar/render?action=TEMPLATE&text=Das+Kneipenquiz&dates=20270114T183000Z%2F20270114T211000Z&location=Letteallee+94%2C+13409+Berlin%2C+Deutschland",
+        "ics": "https://www.wixevents.com/media/v2/calendar?token=JWS.eyJraWQiOiJpb21iOUJ0eSIsImFsZyI6IkhTMjU2In0.eyJkYXRhIjoie1wiaW5zdGFuY2VJZFwiOlwiYjFkZWY3MjItM2U3NC00ZTc0LWIyMTUtMTA4ZGY1MmY5ZjQ5XCIsXCJldmVudElkXCI6e1widmFsdWVcIjpcIjdkNzkyMmJmLWI0YTktNGFjOS05MTZiLTRkMTlhMzE0MDUzMlwifSxcIm9jTGlua1wiOm51bGx9IiwiaWF0IjoxNzk4ODA3ODQzfQ.aXJSVUvrYhVvkOvzOBxOcUdm_Gq_dwtfkHtQWd0_jW4"
+      },
+      "instanceId": "b1def722-3e74-4e74-b215-108df52f9f49",
+      "guestListConfig": {
+        "publicGuestList": true
+      },
+      "userId": "e0ac6597-4d84-46eb-82ca-74f38e195539",
+      "onlineConferencing": {
+        "providerName": ""
+      },
+      "categories": [],
+      "eventDisplaySettings": {
+        "hideEventDetailsButton": false,
+        "hideEventDetailsPage": false
+      },
+      "labellingSettings": {
+        "assignedContactsLabelDeleted": false
+      },
+      "publishedDate": "2026-10-05T17:04:31.844Z",
+      "badges": [],
+      "members": []
+    },
+    {
+      "id": "9824f90f-f7f2-4a3c-8f51-9f91d777300e",
+      "location": {
+        "name": "Showfenster Theater",
+        "coordinates": {
+          "lat": 52.5634281,
+          "lng": 13.377549
+        },
+        "address": "Letteallee 94, 13409 Berlin, Deutschland",
+        "type": 0,
+        "fullAddress": {
+          "country": "DE",
+          "subdivision": "BE",
+          "city": "Berlin",
+          "postalCode": "13409",
+          "streetAddress": {
+            "number": "94",
+            "name": "Letteallee",
+            "apt": ""
+          },
+          "formattedAddress": "Letteallee 94, 13409 Berlin, Deutschland",
+          "geocode": {
+            "latitude": 52.5634281,
+            "longitude": 13.377549
+          },
+          "countryFullname": "Deutschland",
+          "subdivisions": [
+            {
+              "code": "BE",
+              "name": "Berlin",
+              "type": 1
+            },
+            {
+              "code": "Berlin",
+              "name": "Berlin",
+              "type": 3
+            },
+            {
+              "code": "DE",
+              "name": "Deutschland",
+              "type": 6
+            }
+          ]
+        },
+        "tbd": false
+      },
+      "scheduling": {
+        "config": {
+          "scheduleTbd": false,
+          "startDate": "2027-02-19T18:30:00.000Z",
+          "endDate": "2027-02-19T20:30:00.000Z",
+          "timeZoneId": "Europe/Berlin",
+          "endDateHidden": false,
+          "showTimeZone": false,
+          "recurrences": {
+            "occurrences": [],
+            "status": 0
+          }
+        },
+        "formatted": "19. Februar 2027, 19:30–21:30 Uhr",
+        "startDateFormatted": "19. Februar 2027",
+        "startTimeFormatted": "19:30",
+        "endDateFormatted": "19. Februar 2027",
+        "endTimeFormatted": "21:30"
+      },
+      "title": "Nils Heinrich - Brückentage in Übergangsjacke",
+      "description": "Nils Heinrich „Brückentage in Übergangsjacke“!",
+      "about": "",
+      "mainImage": {
+        "id": "e0ac65_a13fec974ce54dfaa95e6ba346307c2c~mv2.jpg",
+        "url": "https://static.wixstatic.com/media/e0ac65_a13fec974ce54dfaa95e6ba346307c2c~mv2.jpg",
+        "height": 909,
+        "width": 1161
+      },
+      "slug": "nils-heinrich-bruckentage-in-ubergangsjacke-3",
+      "language": "de",
+      "created": "2026-07-21T18:57:58.587Z",
+      "modified": "2026-12-23T23:33:11.000Z",
+      "status": 0,
+      "registration": {
+        "type": 3,
+        "status": 6,
+        "rsvpCollection": {
+          "config": {
+            "rsvpStatusOptions": 0,
+            "waitlist": false,
+            "confirmationMessages": {
+              "positiveConfirmation": {
+                "title": "Vielen Dank!",
+                "message": "Wir haben die Veranstaltungsdetails per E-Mail gesendet.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "waitlistMessages": {
+                "title": "Danke! Du wurdest auf die Warteliste gesetzt.",
+                "message": "Wir informieren dich, wenn Plätze frei werden.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "negativeMessages": {
+                "title": "Schade, dass du nicht kommen kannst",
+                "shareActionLabel": "Teilen"
+              }
+            }
+          }
+        },
+        "ticketing": {
+          "config": {
+            "guestAssignedTickets": false,
+            "ticketLimitPerOrder": 50,
+            "reservationDurationInMinutes": 20,
+            "gracePeriodInMinutes": 120,
+            "confirmationMessages": {
+              "title": "Thank you, {Guest Name}",
+              "message": "Es ist alles bereit für „{Event}“. Eine E-Mail-Bestätigung wurde an {Guest} gesendet.",
+              "downloadTicketsLabel": "Download Tickets",
+              "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+              "shareActionLabel": "Teilen"
+            },
+            "buyerFormId": "38c5e8a3-49c4-436f-852a-f9757827f8c9",
+            "checkoutType": 1,
+            "inactiveBuyerFormId": "ee18b410-9b1a-4fc9-9d1c-49e9199bfc6b",
+            "additionalFees": []
+          },
+          "soldOut": true
+        },
+        "external": {
+          "registration": "https://eventfrog.de/de/p/theater-buehne/comedy-kabarett/nils-heinrich-brueckentage-in-uebergangsjacke-7485410644365206557.html"
+        },
+        "restrictedTo": 0,
+        "initialType": 2
+      },
+      "calendarLinks": {
+        "google": "http://calendar.google.com/calendar/render?action=TEMPLATE&text=Nils+Heinrich+-+Br%C3%BCckentage+in+%C3%9Cbergangsjacke&dates=20270219T183000Z%2F20270219T203000Z&location=Letteallee+94%2C+13409+Berlin%2C+Deutschland",
+        "ics": "https://www.wixevents.com/media/v2/calendar?token=JWS.eyJraWQiOiJpb21iOUJ0eSIsImFsZyI6IkhTMjU2In0.eyJkYXRhIjoie1wiaW5zdGFuY2VJZFwiOlwiYjFkZWY3MjItM2U3NC00ZTc0LWIyMTUtMTA4ZGY1MmY5ZjQ5XCIsXCJldmVudElkXCI6e1widmFsdWVcIjpcIjk4MjRmOTBmLWY3ZjItNGEzYy04ZjUxLTlmOTFkNzc3MzAwZVwifSxcIm9jTGlua1wiOm51bGx9IiwiaWF0IjoxNzk4ODA3ODQzfQ.St8yG6EQdzj8LR73uNOfjEPljuGexBNRFWI5Df3Fz1Q"
+      },
+      "instanceId": "b1def722-3e74-4e74-b215-108df52f9f49",
+      "guestListConfig": {
+        "publicGuestList": true
+      },
+      "userId": "e0ac6597-4d84-46eb-82ca-74f38e195539",
+      "onlineConferencing": {
+        "providerName": ""
+      },
+      "categories": [],
+      "eventDisplaySettings": {
+        "hideEventDetailsButton": false,
+        "hideEventDetailsPage": false
+      },
+      "labellingSettings": {
+        "assignedContactsLabelDeleted": false
+      },
+      "publishedDate": "2026-07-21T19:28:06.635Z",
+      "badges": [],
+      "members": []
+    },
+    {
+      "id": "0383a91c-8c67-481e-97e4-4980befa7faa",
+      "location": {
+        "name": "Showfenster Theater",
+        "coordinates": {
+          "lat": 52.5634281,
+          "lng": 13.377549
+        },
+        "address": "Letteallee 94, 13409 Berlin, Deutschland",
+        "type": 0,
+        "fullAddress": {
+          "country": "DE",
+          "subdivision": "BE",
+          "city": "Berlin",
+          "postalCode": "13409",
+          "streetAddress": {
+            "number": "94",
+            "name": "Letteallee",
+            "apt": ""
+          },
+          "formattedAddress": "Letteallee 94, 13409 Berlin, Deutschland",
+          "geocode": {
+            "latitude": 52.5634281,
+            "longitude": 13.377549
+          },
+          "countryFullname": "Deutschland",
+          "subdivisions": [
+            {
+              "code": "BE",
+              "name": "Berlin",
+              "type": 1
+            },
+            {
+              "code": "Berlin",
+              "name": "Berlin",
+              "type": 3
+            },
+            {
+              "code": "DE",
+              "name": "Deutschland",
+              "type": 6
+            }
+          ]
+        },
+        "tbd": false
+      },
+      "scheduling": {
+        "config": {
+          "scheduleTbd": false,
+          "startDate": "2027-02-26T18:30:00.000Z",
+          "endDate": "2027-02-26T21:00:00.000Z",
+          "timeZoneId": "Europe/Berlin",
+          "endDateHidden": false,
+          "showTimeZone": false,
+          "recurrences": {
+            "occurrences": [],
+            "status": 0
+          }
+        },
+        "formatted": "26. Februar 2027, 19:30–22:00 Uhr",
+        "startDateFormatted": "26. Februar 2027",
+        "startTimeFormatted": "19:30",
+        "endDateFormatted": "26. Februar 2027",
+        "endTimeFormatted": "22:00"
+      },
+      "title": "Wunschkonzert mit Rian Es",
+      "description": "Rian Es, die lebende Jukebox, spielt auf Zuruf alles was das Herz begehrt. Von Blues, Soul, Pop, Gospel bis Schlager.",
+      "about": "",
+      "mainImage": {
+        "id": "e0ac65_9076f0288a3d4eae8da647e6833336fa~mv2.jpg",
+        "url": "https://static.wixstatic.com/media/e0ac65_9076f0288a3d4eae8da647e6833336fa~mv2.jpg",
+        "height": 1440,
+        "width": 960
+      },
+      "slug": "wunschkonzert-mit-rian-es-3",
+      "language": "de",
+      "created": "2026-11-30T18:31:37.513Z",
+      "modified": "2026-11-30T18:36:50.000Z",
+      "status": 0,
+      "registration": {
+        "type": 3,
+        "status": 6,
+        "rsvpCollection": {
+          "config": {
+            "rsvpStatusOptions": 0,
+            "waitlist": false,
+            "confirmationMessages": {
+              "positiveConfirmation": {
+                "title": "Vielen Dank!",
+                "message": "Wir haben die Veranstaltungsdetails per E-Mail gesendet.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "waitlistMessages": {
+                "title": "Danke! Du wurdest auf die Warteliste gesetzt.",
+                "message": "Wir informieren dich, wenn Plätze frei werden.",
+                "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+                "shareActionLabel": "Teilen"
+              },
+              "negativeMessages": {
+                "title": "Schade, dass du nicht kommen kannst",
+                "shareActionLabel": "Teilen"
+              }
+            }
+          }
+        },
+        "ticketing": {
+          "config": {
+            "guestAssignedTickets": false,
+            "ticketLimitPerOrder": 50,
+            "reservationDurationInMinutes": 20,
+            "gracePeriodInMinutes": 120,
+            "confirmationMessages": {
+              "title": "Thank you, {Guest Name}",
+              "message": "Es ist alles bereit für „{Event}“. Eine E-Mail-Bestätigung wurde an {Guest} gesendet.",
+              "downloadTicketsLabel": "Download Tickets",
+              "addToCalendarActionLabel": "Zum Kalender hinzufügen",
+              "shareActionLabel": "Teilen"
+            },
+            "buyerFormId": "7e986531-586d-43cd-876c-c907f7382f61",
+            "checkoutType": 1,
+            "inactiveBuyerFormId": "9664514e-42d6-481f-84c2-6e2e87764fc3",
+            "additionalFees": []
+          },
+          "soldOut": true
+        },
+        "external": {
+          "registration": "https://eventfrog.de/de/p/konzerte/pop-rock/rian-es-wunschkonzert-berlin-7533236641860709169.html"
+        },
+        "restrictedTo": 0,
+        "initialType": 2
+      },
+      "calendarLinks": {
+        "google": "http://calendar.google.com/calendar/render?action=TEMPLATE&text=Wunschkonzert+mit+Rian+Es&dates=20270226T183000Z%2F20270226T210000Z&location=Letteallee+94%2C+13409+Berlin%2C+Deutschland",
+        "ics": "https://www.wixevents.com/media/v2/calendar?token=JWS.eyJraWQiOiJpb21iOUJ0eSIsImFsZyI6IkhTMjU2In0.eyJkYXRhIjoie1wiaW5zdGFuY2VJZFwiOlwiYjFkZWY3MjItM2U3NC00ZTc0LWIyMTUtMTA4ZGY1MmY5ZjQ5XCIsXCJldmVudElkXCI6e1widmFsdWVcIjpcIjAzODNhOTFjLThjNjctNDgxZS05N2U0LTQ5ODBiZWZhN2ZhYVwifSxcIm9jTGlua1wiOm51bGx9IiwiaWF0IjoxNzk4ODA3ODQzfQ.ZD2SWtn1NyF_z68sS1jSaSf8IE_rnyPekG4dZHhZgcw"
+      },
+      "instanceId": "b1def722-3e74-4e74-b215-108df52f9f49",
+      "guestListConfig": {
+        "publicGuestList": true
+      },
+      "userId": "e0ac6597-4d84-46eb-82ca-74f38e195539",
+      "onlineConferencing": {
+        "providerName": ""
+      },
+      "categories": [],
+      "eventDisplaySettings": {
+        "hideEventDetailsButton": false,
+        "hideEventDetailsPage": false
+      },
+      "labellingSettings": {
+        "assignedContactsLabelDeleted": false
+      },
+      "publishedDate": "2026-11-30T18:36:50.857Z",
+      "badges": [],
+      "members": []
+    }
+  ],
+  "dates": {
+    "events": {
+      "7d7922bf-b4a9-4ac9-916b-4d19a3140532": {
+        "utcOffset": 60,
+        "startDateISOFormatNotUTC": "2027-01-14T19:30:00+01:00",
+        "endDateISOFormatNotUTC": "2027-01-14T22:10:00+01:00",
+        "monthDay": "14",
+        "weekDay": "Do",
+        "month": "Jan",
+        "fullDate": "14. Jan. 2027, 19:30 – 22:10",
+        "shortStartDate": "Do., 14. Jan.",
+        "shortStartDateTime": "Do., 14. Jan., 19:30",
+        "startDate": "14. Jan. 2027, 19:30",
+        "startTime": "19:30",
+        "daysLeft": 13,
+        "day": "14",
+        "year": "2027",
+        "yearMonth": "Jan. 2027"
+      },
+      "33d16fc1-5a5e-4adf-8cbf-0298711e2b15": {
+        "utcOffset": 60,
+        "startDateISOFormatNotUTC": "2027-02-11T19:30:00+01:00",
+        "endDateISOFormatNotUTC": "2027-02-11T22:10:00+01:00",
+        "monthDay": "11",
+        "weekDay": "Do",
+        "month": "Feb",
+        "fullDate": "11. Feb. 2027, 19:30 – 22:10",
+        "shortStartDate": "Do., 11. Feb.",
+        "shortStartDateTime": "Do., 11. Feb., 19:30",
+        "startDate": "11. Feb. 2027, 19:30",
+        "startTime": "19:30",
+        "daysLeft": 41,
+        "day": "11",
+        "year": "2027",
+        "yearMonth": "Feb. 2027"
+      },
+      "9824f90f-f7f2-4a3c-8f51-9f91d777300e": {
+        "utcOffset": 60,
+        "startDateISOFormatNotUTC": "2027-02-19T19:30:00+01:00",
+        "endDateISOFormatNotUTC": "2027-02-19T21:30:00+01:00",
+        "monthDay": "19",
+        "weekDay": "Fr",
+        "month": "Feb",
+        "fullDate": "19. Feb. 2027, 19:30 – 21:30",
+        "shortStartDate": "Fr., 19. Feb.",
+        "shortStartDateTime": "Fr., 19. Feb., 19:30",
+        "startDate": "19. Feb. 2027, 19:30",
+        "startTime": "19:30",
+        "daysLeft": 49,
+        "day": "19",
+        "year": "2027",
+        "yearMonth": "Feb. 2027"
+      },
+      "0383a91c-8c67-481e-97e4-4980befa7faa": {
+        "utcOffset": 60,
+        "startDateISOFormatNotUTC": "2027-02-26T19:30:00+01:00",
+        "endDateISOFormatNotUTC": "2027-02-26T22:00:00+01:00",
+        "monthDay": "26",
+        "weekDay": "Fr",
+        "month": "Feb",
+        "fullDate": "26. Feb. 2027, 19:30 – 22:00",
+        "shortStartDate": "Fr., 26. Feb.",
+        "shortStartDateTime": "Fr., 26. Feb., 19:30",
+        "startDate": "26. Feb. 2027, 19:30",
+        "startTime": "19:30",
+        "daysLeft": 56,
+        "day": "26",
+        "year": "2027",
+        "yearMonth": "Feb. 2027"
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ package de.norm.events.scraper
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.WebClient
@@ -40,14 +41,20 @@ class ApiClient(
      *
      * Returns the body verbatim so the caller's pure parser can deserialize it. Fails fast
      * with [HttpFetchException] on any 4xx/5xx so error payloads are never mistaken for data.
+     *
+     * @param authorization the `Authorization` header an endpoint asks for; never logged.
      */
-    suspend fun fetchJson(url: String): String {
+    suspend fun fetchJson(
+        url: String,
+        authorization: String? = null
+    ): String {
         logger.debug { "Fetching JSON body: $url" }
         return webClient
             .get()
             // Pass a pre-built URI so WebClient uses the (already percent-encoded) URL verbatim
             // instead of re-encoding '%' and double-encoding query parameters.
             .uri(URI.create(url))
+            .headers { headers -> authorization?.let { headers.set(HttpHeaders.AUTHORIZATION, it) } }
             .awaitExchange { response ->
                 // Fail fast on HTTP errors to avoid returning error pages as valid data.
                 if (response.statusCode().isError) {
