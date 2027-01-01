@@ -18,6 +18,11 @@ export interface RunningOrderFloor {
   sets: RunningOrderSet[]
 }
 
+/** Names a set by its floor, start and act. It outlives the set's object, which is made again with every reading of the lineup. */
+export function setKey({ entry }: RunningOrderSet): string {
+  return [entry.stage, entry.setStart, entry.artist?.slug ?? entry.artist?.name].join('|')
+}
+
 /**
  * The lineup as rows: an entry alone, or the consecutive entries of one `b2b` slot together (#5745).
  * The importer stores a slot only for two acts or more on one stage.

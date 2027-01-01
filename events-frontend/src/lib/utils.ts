@@ -35,6 +35,9 @@ export const FIELD_CLASS =
 export const CHECKBOX_CLASS =
   'size-4 shrink-0 rounded border-border accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
+/** A checkbox's label that takes the click on its whole row. The row is `relative`, and nothing else in it is interactive. */
+export const WHOLE_ROW_LABEL_CLASS = 'cursor-pointer after:absolute after:inset-0'
+
 /**
  * A link inside a line of text, in the accent colour. It matches the `link` variant of `Button`,
  * which also adds the button's box, so a plain anchor takes this instead.

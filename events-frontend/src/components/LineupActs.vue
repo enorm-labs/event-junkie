@@ -16,10 +16,14 @@ const props = defineProps<{
   followed: ReadonlySet<string>
   /** Leaves out the listen links, and lets a long name wrap, for a narrow timetable column. */
   namesOnly?: boolean
+  /** Shows the names without their links, for a row that is one control by itself (#7965). */
+  plain?: boolean
 }>()
 
 const { formatActJoin } = useFormat()
 const localePath = useLocalePath()
+
+const isFollowed = ({ artist }: LineupEntry) => !!artist?.slug && props.followed.has(artist.slug)
 
 /** A joined name stays on one line. With its tick it can outgrow a phone, so a followed one may wrap inside itself. */
 function joinedNameClass(slug: string): string {
@@ -31,13 +35,15 @@ function joinedNameClass(slug: string): string {
 <template>
   <template v-if="entries.length === 1">
     <RouterLink
-      v-if="entries[0]!.artist?.slug"
+      v-if="entries[0]!.artist?.slug && !plain"
       :to="localePath(`/artists/${entries[0]!.artist.slug}`)"
       class="hover:text-primary"
     >
-      {{ entries[0]!.artist.name }}<FollowedMark v-if="followed.has(entries[0]!.artist.slug)" />
+      {{ entries[0]!.artist.name }}<FollowedMark v-if="isFollowed(entries[0]!)" />
     </RouterLink>
-    <template v-else>{{ entries[0]!.artist?.name }}</template>
+    <template v-else
+      >{{ entries[0]!.artist?.name }}<FollowedMark v-if="isFollowed(entries[0]!)"
+    /></template>
     <ListenLinks v-if="!namesOnly" :artist="entries[0]!.artist" :role="entries[0]!.role" />
   </template>
   <template v-else>
@@ -48,12 +54,13 @@ function joinedNameClass(slug: string): string {
           {{ ` ${formatActJoin(entries, index)} ` }}
         </span>
         <RouterLink
-          v-if="entry.artist?.slug"
+          v-if="entry.artist?.slug && !plain"
           :to="localePath(`/artists/${entry.artist.slug}`)"
           :class="['hover:text-primary', joinedNameClass(entry.artist.slug)]"
-          >{{ entry.artist.name
-          }}<FollowedMark v-if="followed.has(entry.artist.slug)" /></RouterLink
-        ><span v-else :class="!namesOnly && 'whitespace-nowrap'">{{ entry.artist?.name }}</span>
+          >{{ entry.artist.name }}<FollowedMark v-if="isFollowed(entry)" /></RouterLink
+        ><span v-else :class="!namesOnly && 'whitespace-nowrap'"
+          >{{ entry.artist?.name }}<FollowedMark v-if="isFollowed(entry)"
+        /></span>
       </template>
     </span>
     <span v-if="!namesOnly" class="flex flex-wrap gap-x-5">

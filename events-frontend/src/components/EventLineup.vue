@@ -1,22 +1,29 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ImageDown } from '@lucide/vue'
+import { ImageDown, ListChecks } from '@lucide/vue'
 import ActionStatusLine from '@/components/ActionStatusLine.vue'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import EventTimetable from '@/components/EventTimetable.vue'
 import LineupActs from '@/components/LineupActs.vue'
 import LiveDot from '@/components/LiveDot.vue'
 import ReportLine from '@/components/ReportLine.vue'
 import PageSection from '@/components/PageSection.vue'
+import SetCheckbox from '@/components/SetCheckbox.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import type { EventDetail } from '@/api/types'
 import { hasStarted, isPastEvent } from '@/lib/format'
 import { lineupCredit } from '@/lib/lineupCredit'
-import { foldFloors, runningOrder, setStates, slotRows } from '@/lib/runningOrder'
+import { foldFloors, runningOrder, setKey, setStates, slotRows } from '@/lib/runningOrder'
 import { hasTimetableGrid } from '@/lib/timetableGrid'
-import { CARD_LIST_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
+import { CARD_LIST_CLASS, UNDERLINED_LINK_CLASS, WHOLE_ROW_LABEL_CLASS } from '@/lib/utils'
 import { useFollowedActs } from '@/composables/useFollowedActs'
 import { useFormat } from '@/composables/useFormat'
 import { useTimetableImage } from '@/composables/useTimetableImage'
@@ -97,6 +104,10 @@ const asksForSetTimes = computed(() => {
   )
 })
 
+/** The keys of the picked sets while the visitor picks, else null (#7965). They live in this component only. */
+const picks = shallowRef<ReadonlySet<string> | null>(null)
+const pickId = useId()
+
 // The lineup sits above the tickets and the venue, so a festival bill opens folded to keep them near.
 const LINEUP_FOLD_ABOVE = 10
 const LINEUP_FOLDED_SIZE = 8
@@ -110,7 +121,7 @@ const shownRows = computed(() => {
   return lineupFolded.value ? rows.slice(0, LINEUP_FOLDED_SIZE) : rows
 })
 const shownFloors = computed(() =>
-  floors.value && lineupFolded.value
+  floors.value && lineupFolded.value && !picks.value
     ? foldFloors(floors.value, LINEUP_FOLDED_SIZE, setState.value)
     : floors.value,
 )
@@ -118,9 +129,47 @@ const shownFloors = computed(() =>
 // The same picture as in the Share menu, where the reader of a timetable would not look for it.
 const { save } = useTimetableImage(() => props.event)
 const saveButton = useTemplateRef<{ $el: HTMLElement }>('saveButton')
+const savePicksButton = useTemplateRef<{ $el: HTMLElement }>('savePicksButton')
 const saveStatus = ref('')
 async function saveTimetable(): Promise<void> {
-  saveStatus.value = await save()
+  saveStatus.value = await save(picks.value)
+}
+
+const runningOrderSection = useTemplateRef<{ $el: HTMLElement }>('runningOrderSection')
+function startPicking(): void {
+  saveStatus.value = ''
+  picks.value = new Set()
+}
+
+/** The menu's button is hidden while picking, so the focus it would get back goes to the first set instead. */
+function focusAfterMenu(event: Event): void {
+  if (!picks.value) return
+  event.preventDefault()
+  const boxes = runningOrderSection.value!.$el.querySelectorAll<HTMLElement>('input[type=checkbox]')
+  // A box on a floor that a phone hides does not take the focus.
+  for (const box of boxes) {
+    box.focus()
+    if (document.activeElement === box) return
+  }
+}
+
+async function cancelPicking(): Promise<void> {
+  saveStatus.value = ''
+  picks.value = null
+  await nextTick()
+  saveButton.value?.$el.focus()
+}
+
+const followedSets = computed(() =>
+  (floors.value ?? [])
+    .flatMap(({ sets }) => sets)
+    .filter(({ entries }) =>
+      entries.some(({ artist }) => followedActs.value.has(artist?.slug ?? '')),
+    )
+    .map(setKey),
+)
+function pickFollowed(): void {
+  picks.value = new Set([...picks.value!, ...followedSets.value])
 }
 
 /** Credited under the lineup, where it came from another page than the venue's. */
@@ -138,7 +187,7 @@ function enumLabel(namespace: string, value: string): string {
 </script>
 
 <template>
-  <PageSection v-if="floors" :title="t('events.detail.runningOrder')">
+  <PageSection v-if="floors" ref="runningOrderSection" :title="t('events.detail.runningOrder')">
     <template #actions>
       <div class="flex items-center gap-1 sm:gap-2">
         <ButtonGroup v-if="offersGrid" :aria-label="t('events.detail.timetable.view')">
@@ -149,30 +198,56 @@ function enumLabel(namespace: string, value: string): string {
             {{ t('events.detail.timetable.grid') }}
           </ToggleButton>
         </ButtonGroup>
-        <Button
-          ref="saveButton"
-          data-testid="timetable-save"
-          size="sm"
-          type="button"
-          variant="outline"
-          @click="saveTimetable"
-        >
-          <ImageDown aria-hidden="true" />
-          <!-- Beside the switch a phone has room for the icon only. -->
-          <span :class="offersGrid && 'sr-only sm:not-sr-only'">{{
-            t('events.detail.timetable.saveShort')
-          }}</span>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              ref="saveButton"
+              :class="picks && 'hidden'"
+              data-testid="timetable-save"
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <ImageDown aria-hidden="true" />
+              <!-- Beside the switch a phone has room for the icon only. -->
+              <span :class="offersGrid && 'sr-only sm:not-sr-only'">{{
+                t('events.detail.timetable.saveShort')
+              }}</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" @close-auto-focus="focusAfterMenu">
+            <DropdownMenuItem @select="saveTimetable">
+              <ImageDown aria-hidden="true" />
+              {{ t('events.detail.timetable.whole') }}
+            </DropdownMenuItem>
+            <DropdownMenuItem @select="startPicking">
+              <ListChecks aria-hidden="true" />
+              {{ t('events.detail.timetable.pick') }}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </template>
     <!-- Always there for a screen reader; empty, it adds no gap. -->
     <ActionStatusLine
+      v-if="!picks"
       v-model="saveStatus"
       :class="!saveStatus && 'mb-0'"
       @close="saveButton?.$el.focus()"
     />
-    <EventTimetable v-if="gridShown" :floors="floors" :followed="followedActs" :states="setState" />
-    <div v-for="floor in shownFloors" v-else :key="floor.stage ?? ''" class="space-y-1">
+    <EventTimetable
+      v-if="gridShown"
+      v-model:picks="picks"
+      :floors="floors"
+      :followed="followedActs"
+      :states="setState"
+    />
+    <div
+      v-for="(floor, floorIndex) in shownFloors"
+      v-else
+      :key="floor.stage ?? ''"
+      class="space-y-1"
+    >
       <h3 v-if="floor.stage" class="pt-2 text-body font-medium text-muted-foreground">
         {{ floor.stage }}
       </h3>
@@ -183,9 +258,19 @@ function enumLabel(namespace: string, value: string): string {
           :class="[
             'flex items-baseline gap-3 py-3',
             setState?.get(set) === 'past' && 'text-muted-foreground',
+            picks && 'relative',
           ]"
         >
+          <SetCheckbox
+            v-if="picks"
+            :id="`${pickId}-${floorIndex}-${index}`"
+            v-model="picks"
+            :aria-describedby="`${pickId}-${floorIndex}-${index}-time`"
+            :value="setKey(set)"
+            class="top-0.5"
+          />
           <span
+            :id="picks ? `${pickId}-${floorIndex}-${index}-time` : undefined"
             class="flex w-28 shrink-0 items-center gap-2 text-meta text-muted-foreground tabular-nums"
           >
             <LiveDot v-if="setState?.get(set) === 'live'" :label="t('events.detail.playingNow')" />
@@ -193,19 +278,61 @@ function enumLabel(namespace: string, value: string): string {
             <span v-else-if="setState?.has(set)" class="size-2 shrink-0" aria-hidden="true" />
             {{ formatSetTime(floor.sets, index) }}
           </span>
-          <span
+          <component
+            :is="picks ? 'label' : 'span'"
             :class="[
               'min-w-0 flex-1 text-card-title font-medium wrap-break-word',
               setState?.get(set) === 'live' && 'text-primary',
+              picks && WHOLE_ROW_LABEL_CLASS,
             ]"
+            :for="picks ? `${pickId}-${floorIndex}-${index}` : undefined"
           >
-            <LineupActs :entries="set.entries" :followed="followedActs" />
-          </span>
+            <LineupActs
+              :entries="set.entries"
+              :followed="followedActs"
+              :names-only="!!picks"
+              :plain="!!picks"
+            />
+          </component>
           <span v-if="shownRole(set.entry.role)" class="shrink-0 text-meta text-muted-foreground">
             {{ shownRole(set.entry.role) }}
           </span>
         </li>
       </ul>
+    </div>
+    <div
+      v-if="picks"
+      :aria-label="t('events.detail.timetable.pick')"
+      class="sticky bottom-0 z-10 space-y-2 border-t border-border bg-background py-3"
+      data-testid="set-picks"
+      role="group"
+    >
+      <ActionStatusLine
+        v-model="saveStatus"
+        :class="!saveStatus && 'mb-0'"
+        @close="savePicksButton?.$el.focus()"
+      />
+      <div class="flex flex-wrap items-center gap-2">
+        <p class="mr-auto text-body" role="status">
+          {{ t('events.detail.timetable.picked', picks.size) }}
+        </p>
+        <Button v-if="followedSets.length" type="button" variant="outline" @click="pickFollowed">
+          {{ t('events.detail.timetable.pickFollowed') }}
+        </Button>
+        <div class="flex gap-2">
+          <Button
+            ref="savePicksButton"
+            :disabled="!picks.size"
+            type="button"
+            @click="saveTimetable"
+          >
+            {{ t('events.detail.timetable.savePicks') }}
+          </Button>
+          <Button type="button" variant="outline" @click="cancelPicking">
+            {{ t('events.detail.timetable.cancel') }}
+          </Button>
+        </div>
+      </div>
     </div>
   </PageSection>
 
@@ -231,7 +358,7 @@ function enumLabel(namespace: string, value: string): string {
   </PageSection>
 
   <Button
-    v-if="lineupFolded && !gridShown"
+    v-if="lineupFolded && !gridShown && !picks"
     data-testid="lineup-show-all"
     type="button"
     variant="outline"

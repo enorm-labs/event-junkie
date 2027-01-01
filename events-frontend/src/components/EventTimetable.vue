@@ -3,13 +3,20 @@
  * The running order with its floors side by side on one time axis (#7952). Below `md` there is no
  * room for columns, so one floor shows at a time and a row of buttons picks it.
  */
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LineupActs from '@/components/LineupActs.vue'
+import SetCheckbox from '@/components/SetCheckbox.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import { useFormat } from '@/composables/useFormat'
-import type { RunningOrderFloor, RunningOrderSet, SetState } from '@/lib/runningOrder'
+import {
+  setKey,
+  type RunningOrderFloor,
+  type RunningOrderSet,
+  type SetState,
+} from '@/lib/runningOrder'
 import { timetableGrid } from '@/lib/timetableGrid'
+import { WHOLE_ROW_LABEL_CLASS } from '@/lib/utils'
 
 const props = defineProps<{
   floors: RunningOrderFloor[]
@@ -17,6 +24,9 @@ const props = defineProps<{
   /** The slugs of the acts the visitor follows. */
   followed: ReadonlySet<string>
 }>()
+/** The keys of the picked sets while the visitor picks, else null (#7965). */
+const picks = defineModel<ReadonlySet<string> | null>('picks', { required: true })
+const id = useId()
 
 const { t } = useI18n()
 const { formatSetTime, formatWeekday } = useFormat()
@@ -104,23 +114,43 @@ const columns = computed(() =>
                 states?.get(set) === 'past' && 'text-muted-foreground',
                 states?.get(set) === 'live' &&
                   'border-l-2 border-l-primary pl-2 md:self-start md:pl-1.5',
+                picks && 'relative',
               ]"
               :style="{ '--set-rows': `${from + 1} / ${to + 1}` }"
             >
-              <span class="block text-meta text-muted-foreground tabular-nums">
+              <span
+                :id="picks ? `${id}-${index}-${row}-time` : undefined"
+                class="block text-meta text-muted-foreground tabular-nums"
+              >
+                <SetCheckbox
+                  v-if="picks"
+                  :id="`${id}-${index}-${row}`"
+                  v-model="picks"
+                  :aria-describedby="`${id}-${index}-${row}-time`"
+                  :value="setKey(set)"
+                  class="mr-1 align-middle"
+                />
                 <span v-if="states?.get(set) === 'live'" class="font-medium text-primary">
                   {{ t('events.detail.timetable.now') }} ·
                 </span>
                 {{ formatSetTime(floor.sets, row) }}
               </span>
-              <span
+              <component
+                :is="picks ? 'label' : 'span'"
                 :class="[
                   'block text-body font-medium wrap-break-word',
                   states?.get(set) === 'live' && 'text-primary',
+                  picks && WHOLE_ROW_LABEL_CLASS,
                 ]"
+                :for="picks ? `${id}-${index}-${row}` : undefined"
               >
-                <LineupActs :entries="set.entries" :followed="followed" names-only />
-              </span>
+                <LineupActs
+                  :entries="set.entries"
+                  :followed="followed"
+                  :plain="!!picks"
+                  names-only
+                />
+              </component>
             </li>
           </ul>
         </div>

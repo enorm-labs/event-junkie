@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, type Route, test } from './test'
 import { outlastRetries } from './retry'
+import { buildScan, expectNoViolations, transitionsSettled } from './axe'
 
 /**
  * Detail-route e2e tests with a fully mocked BFF: Playwright's request routing intercepts it, so
@@ -530,8 +531,9 @@ test.describe('a past event', () => {
     expect(foreign).toEqual([])
 
     // The button above the running order saves the same picture and says so beside itself.
-    const again = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Save as image' }).click()
+    const again = page.waitForEvent('download')
+    await page.getByRole('menuitem', { name: 'Whole timetable' }).click()
     expect((await again).suggestedFilename()).toBe('mock-event-timetable.png')
     await expect(page.getByText('Timetable saved as an image.')).toHaveCount(2)
   })
@@ -543,6 +545,60 @@ test.describe('a past event', () => {
     await expect(page.getByRole('menuitem', { name: 'Copy link' })).toBeVisible()
     await expect(page.getByRole('menuitem', { name: 'Save timetable as image' })).toHaveCount(0)
     await expect(page.getByTestId('timetable-save')).toHaveCount(0)
+  })
+
+  test('sets picked in the list and in the timetable are saved as one image, and stored nowhere', async ({ page }) => {
+    // A phone's share sheet never closes here; without file sharing, every browser downloads.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }))
+    const set = (name: string, stage: string, hour: string, slot?: number) => ({
+      artist: { slug: name.toLowerCase(), name },
+      role: 'DJ',
+      stage,
+      setStart: `2026-09-26T${hour}:00:00+02:00`,
+      slot,
+    })
+    const lineup = [set('Opener', 'Berghain', '20'), set('Kid', 'Berghain', '22', 1), set('Broc', 'Berghain', '22', 1), set('Barkeeper', 'Panorama Bar', '21')]
+    await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, { ...eventBody, lineup }))
+    await page.goto('/en/events/mock-event')
+    const stored = () => page.evaluate(() => JSON.stringify([{ ...localStorage }, document.cookie, location.href]))
+    const before = await stored()
+    const sent: string[] = []
+    page.on('request', (request) => {
+      if (request.method() !== 'GET') sent.push(new URL(request.url()).pathname)
+    })
+
+    const menuButton = page.getByRole('button', { name: 'Save as image' })
+    await menuButton.click()
+    await page.getByRole('menuitem', { name: 'Pick my sets' }).click()
+    // The mode opens with the focus on the first set, which the keyboard picks.
+    await expect(page.getByRole('checkbox', { name: 'Opener' })).toBeFocused()
+    const save = page.getByRole('button', { name: 'Save image' })
+    await expect(save).toBeDisabled()
+    await page.keyboard.press('Space')
+    await expect(page.getByText('1 set picked')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Timetable', exact: true }).click()
+    await expect(page.getByRole('checkbox', { name: 'Opener' })).toBeChecked()
+    await page.getByRole('checkbox', { name: 'Kid b2b Broc' }).check()
+    const floor = page.getByRole('button', { name: 'Panorama Bar' })
+    if (await floor.isVisible()) await floor.click()
+    await page.getByRole('checkbox', { name: 'Barkeeper' }).check()
+    await expect(page.getByText('3 sets picked')).toBeVisible()
+    await transitionsSettled(page)
+    expectNoViolations(await buildScan(page).analyze())
+
+    const download = page.waitForEvent('download')
+    await save.click()
+    expect((await download).suggestedFilename()).toBe('mock-event-timetable.png')
+    await expect(page.getByText('Timetable saved as an image.')).toBeVisible()
+    expect(await stored()).toBe(before)
+    // The router keeps its scroll positions here, so only the picks are ruled out.
+    expect(await page.evaluate(() => JSON.stringify({ ...sessionStorage }))).not.toMatch(/opener|barkeeper/i)
+    expect(sent.filter((path) => path !== '/api/counters/features')).toEqual([])
+
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByRole('checkbox')).toHaveCount(0)
+    await expect(menuButton).toBeFocused()
   })
 
   test('a lineup from a fan-run timetable credits it as a plain link', async ({ page }) => {
