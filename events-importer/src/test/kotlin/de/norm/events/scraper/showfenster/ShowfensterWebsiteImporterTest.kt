@@ -61,8 +61,8 @@ class ShowfensterWebsiteImporterTest {
             val result = importer.importEvents(sourceUrl)
 
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 53
-            result.events.filterNot { it.isForChildren } shouldHaveSize 46
+            result.events shouldHaveSize 56
+            result.events.filterNot { it.isForChildren } shouldHaveSize 49
             result.etag shouldBe "\"e1\""
             result.complete shouldBe true
         }
@@ -76,7 +76,7 @@ class ShowfensterWebsiteImporterTest {
             val result = import()
 
             result.complete shouldBe true
-            result.events shouldHaveSize 53 + 3
+            result.events shouldHaveSize 56 + 3
             val night = result.events.single { it.eventDate == LocalDate.of(2027, 2, 19) }
             night.title shouldBe "Nils Heinrich - Brückentage in Übergangsjacke"
             night.eventType shouldBe "COMEDY"
@@ -110,7 +110,7 @@ class ShowfensterWebsiteImporterTest {
             val result = import()
 
             result.complete shouldBe false
-            result.events shouldHaveSize 53 + 1
+            result.events shouldHaveSize 56 + 1
             coVerify(exactly = 2) { apiClient.fetchJson(any(), any()) }
         }
 
@@ -124,7 +124,7 @@ class ShowfensterWebsiteImporterTest {
                 val result = import()
 
                 result.complete shouldBe false
-                result.events shouldHaveSize 53
+                result.events shouldHaveSize 56
             }
         }
 

@@ -33,8 +33,9 @@ import java.math.BigDecimal
  *
  * The payload names no category, but every event sold elsewhere links its Eventfrog page, whose path is the venue's own
  * filing (`/p/konzerte/jazz-blues/…`, `/p/theater-buehne/comedy-kabarett/…`). That path gives the type and a concert's
- * genre. Children's shows (`kinderveranstaltungen`, EVENT_SCOPE.md §3.5) are marked `for-children`, and the swing course
- * (`kurse-seminare`, §3.2) and a `geschlossene Gesellschaft` (a private party) are dropped. A cancellation or a sold-out
+ * genre. Children's shows (`kinderveranstaltungen`, EVENT_SCOPE.md §3.5) are marked `for-children`. A course
+ * (`kurse-seminare`, §3.2) and a `geschlossene Gesellschaft` (a private party) are dropped. The swing night files as a
+ * course on Eventfrog and under no category elsewhere, and is a `PARTY` by its text (#7888). A cancellation or a sold-out
  * night is a note in the title, read and then cut from it. A note after the sold-out marker points at another date
  * (`Das Kneipenquiz AUSVERKAUFT - nächstes Quiz am 14.1.`), so it is cut with the marker (#5933).
  */
@@ -76,8 +77,8 @@ class ShowfensterOverviewPageScraper {
         val uncancelled = rawTitle.removeRange(cancellation?.range ?: IntRange.EMPTY)
         val soldOutNote = SOLD_OUT_NOTE.find(uncancelled)
         val title = stripSoldOutMarker(uncancelled.removeRange(soldOutNote?.range ?: IntRange.EMPTY)).replace(WHITESPACE, " ")
-        val eventType = eventTypeOf(category, title)
         val description = node.stringOrNull("description")
+        val eventType = eventTypeOf(category, title, description)
         // The phrase only: the description is prose, where a bare "frei" is "frei nach dem Märchen".
         val free = hasFreeEntryPhrase(description)
         val price = if (free) TextPrice() else textPrice(description)
@@ -113,9 +114,10 @@ class ShowfensterOverviewPageScraper {
         description: String?
     ): String? = CHILDRENS_CATEGORY.takeIf { category?.main == it } ?: childrensShowPhrase(title, description)
 
-    private fun isOutOfScope(node: JsonNode): Boolean =
-        eventfrogCategory(ticketUrlOf(node))?.main in OUT_OF_SCOPE_CATEGORIES ||
-            PRIVATE_PARTY.containsMatchIn(node.stringOrNull("title").orEmpty())
+    private fun isOutOfScope(node: JsonNode): Boolean {
+        val course = eventfrogCategory(ticketUrlOf(node))?.main in OUT_OF_SCOPE_CATEGORIES && !isDanceForAll(node.stringOrNull("description"))
+        return course || PRIVATE_PARTY.containsMatchIn(node.stringOrNull("title").orEmpty())
+    }
 
     private fun ticketUrlOf(node: JsonNode): String? = node.path("registration").path("external").stringOrNull("registration")
 
@@ -173,7 +175,8 @@ private fun eventfrogCategory(ticketUrl: String?): EventfrogCategory? =
 
 private fun eventTypeOf(
     category: EventfrogCategory?,
-    title: String
+    title: String,
+    description: String?
 ): EventType =
     when (category?.main) {
         "konzerte" -> EventType.CONCERT
@@ -181,8 +184,11 @@ private fun eventTypeOf(
         "musicals-shows" -> EventType.SHOW
         "kunst-ausstellungen" -> EventType.EXHIBITION
         CHILDRENS_CATEGORY -> titleType(title).takeUnless { it == EventType.OTHER } ?: EventType.SHOW
-        else -> titleType(title)
+        else -> titleType(title).takeUnless { it == EventType.OTHER && isDanceForAll(description) } ?: EventType.PARTY
     }
+
+/** A class that opens into a dance for everyone is a dance night, as a milonga is (EVENT_SCOPE.md §2). */
+private fun isDanceForAll(description: String?): Boolean = DANCE_FOR_ALL.containsMatchIn(description.orEmpty())
 
 /**
  * The quiz files under `freizeit-ausfluege`, and the open stage, the show with food and the house's parties
@@ -201,8 +207,11 @@ private val CONCESSION = Regex("""(?<!\p{L})(?:$CONCESSION_LABELS)(?!\p{L})""", 
 
 private val EVENTFROG_PATH = Regex("""eventfrog\.[a-z]+/[a-z]{2}/p/([^/]+)/([^/]+)/""")
 
-/** The swing course, a participation format (EVENT_SCOPE.md §3.2). */
+/** Courses, a participation format (EVENT_SCOPE.md §3.2), unless [DANCE_FOR_ALL] says otherwise. */
 private val OUT_OF_SCOPE_CATEGORIES = setOf("kurse-seminare")
+
+/** `Ab 19.30 Uhr tanzen für alle (5€)`, after the class at 18:30. */
+private val DANCE_FOR_ALL = Regex("""tanzen\s+für\s+alle""", RegexOption.IGNORE_CASE)
 
 /** `Gönnerparty (geschlossene Gesellschaft)`: a private party for the theatre's patrons, closed to the public. */
 private val PRIVATE_PARTY = Regex("""geschlossene\s+(?:gesellschaft|veranstaltung)""", RegexOption.IGNORE_CASE)
