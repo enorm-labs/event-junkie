@@ -109,6 +109,39 @@ one, which `enabledPlugins` sets to `false`. The official plugin starts the serv
 has no `tsserver.js`, so that server does not start. Our plugin sets `tsserver.path` to `events-frontend/node_modules/typescript/lib/tsserver.js`. Run
 `npm ci` in `events-frontend/` before the first session in a checkout, or the server does not start.
 
+**Several sessions in one checkout need a wrapper for the Kotlin server.** Only one server at a time can hold the index of a checkout. The official plugin
+starts one server for each session. In the second session, the `LSP` tool then fails with `Another process holds the database … LOCK`. The session can
+also report that the language server `couldn't start`.
+
+`lsp-router` ships with the Kotlin server and solves this. Each session starts its own router, and the routers share one server for the checkout. The
+server stops 10 seconds after the last session leaves. Each worktree still gets a server of its own.
+
+1. Save this script as `~/.local/bin/kotlin-lsp`. That directory must come before Homebrew's on `PATH`.
+
+    ```bash
+    #!/usr/bin/env bash
+    # Lets several Claude Code sessions share one Kotlin server per checkout.
+    set -euo pipefail
+
+    brew_link=/opt/homebrew/bin/kotlin-lsp
+    bin="$(dirname "$(readlink -f "$brew_link")")/bin"
+
+    if [[ "${1:-}" == "--stdio" && -x "$bin/lsp-router" ]]; then
+      shift
+      exec "$bin/lsp-router" --server-launcher "$bin/intellij-server" -- "$@"
+    fi
+    exec "$brew_link" "$@"
+    ```
+
+2. Run `chmod +x ~/.local/bin/kotlin-lsp`. Then `which kotlin-lsp` must print that path.
+3. Run `"$(dirname "$(readlink -f /opt/homebrew/bin/kotlin-lsp)")/bin/lsp-router" --help`. macOS can block the first start. If it does, click
+   **Open Anyway** in **System Settings → Privacy & Security** and run the command again. An upgrade of the cask can bring the block back.
+4. In each open session, restart `kotlin-lsp` in `/plugin`.
+
+The README of `kotlin-lsp` does not describe the router, so a later version can change it. JetBrains' own VS Code extension uses it in
+[`lspRouter.ts`](https://github.com/Kotlin/kotlin-lsp/blob/main/vscode-extension-core/src/lspRouter.ts). To go back to one server for each session,
+delete the wrapper.
+
 A plugin for yourself alone, such as a writing style, goes in at user scope: `claude plugin install <name>@<marketplace> --scope user`. Do not add it to
 `.claude/settings.json`. Every plugin there loads into every contributor's sessions.
 
