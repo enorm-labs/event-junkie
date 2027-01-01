@@ -11,6 +11,7 @@ Production is the default, so the committed `alerts.json` must equal a run witho
 
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -66,6 +67,19 @@ check(
     "every other rule mails and is recorded",
     all(r["destinations"] == ["record-only", "email"] for n, r in rules.items() if n != "ej-heartbeat"),
 )
+MINUTES = {"m": 1, "h": 60, "d": 24 * 60}
+
+
+def reaches_back_twice(rule):
+    """Whether the rule's own window is 30 minutes or more and its period is longer than its frequency (trap 9)."""
+    windows = re.findall(r"\[(\d+)([mhd])\]", rule["query_condition"]["promql"])
+    trigger = rule["trigger_condition"]
+    longest = max((int(n) * MINUTES[unit] for n, unit in windows), default=0)
+    return longest >= 30 and trigger["period"] > trigger["frequency"]
+
+
+twice = sorted({r["name"] for r in production + staging if reaches_back_twice(r)})
+check("no rule mails about a problem long over (#7941)%s" % "".join(" <-- " + name for name in twice), not twice)
 robots_query = rules["ej-robots-disallowed"]["query_condition"]["promql"]
 check(
     "ej-robots-disallowed reads the FAILED-sources gauge, not the counter (#7455)",
