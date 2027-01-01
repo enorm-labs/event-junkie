@@ -16,10 +16,6 @@ import java.net.URISyntaxException
 
 private val logger = KotlinLogging.logger {}
 
-/**
- * Presale dearer than the door is a misread price (#1583); named so the nightly log says which
- * source, stored as read because the fix is per parser.
- */
 private fun ScrapedEvent.warnIfPresaleAboveDoor() {
     if (presaleAboveDoor(pricePresale, priceBoxOffice)) {
         logger.at(Level.WARN) {
@@ -39,8 +35,6 @@ internal fun ScrapedEvent.buildEventEntity(
     slugDiscriminator: String?,
     licences: SourceLicences
 ): EventEntity {
-    // Doors ≤ start: a source listing them the wrong way round (SO36's "Einlass: 19:30, Beginn:
-    // 19:00") has transposed the labels.
     val (doors, start) = orderDoorsBeforeStart(doorsTime, startTime)
     val badgeStatus = statedStatus()
     // A "verlegt" badge sits on both ends of a move; which end this row is, only this boundary knows
@@ -59,7 +53,7 @@ internal fun ScrapedEvent.buildEventEntity(
     val detected = DescriptionLanguage.classify(storedDescription)
     // priceCurrency omitted: every scraped venue is in Berlin, and EventEntity defaults to "EUR".
     return EventEntity(
-        // `sourceId` is the immutable identity key matching scraped events to persisted rows.
+        // A re-keyed row arrives with its new `sourceId` already on `existing` (`EventSlugResolution.resolveBySlug`).
         id = existing?.id,
         sourceId = existing?.sourceId ?: sourceId,
         createdAt = existing?.createdAt,
@@ -82,9 +76,6 @@ internal fun ScrapedEvent.buildEventEntity(
         // The page tells a reader and a crawler which language the text is in (ADR-026).
         descriptionLanguage = detected?.language?.code,
         descriptionLanguageConfidence = detected?.confidence,
-        // OTHER, not CONCERT, when the source provided no category; then promote an under-classified
-        // festival title to FESTIVAL, or recover a reading/exhibition/screening filed under the genre
-        // field.
         eventType = resolvedEventType().name,
         typeIsFallback = storedTypeIsFallback(),
         status = storedStatus,
@@ -110,7 +101,6 @@ internal fun ScrapedEvent.buildEventEntity(
         priceBoxOffice = priceBoxOffice?.normalizeMoneyScale(),
         priceNote = priceNote,
         soldOut = storedSoldOut(storedStatus),
-        // Honour an explicit scraper flag, otherwise derive from prices/note/title.
         free = free || detectFree(pricePresale, priceBoxOffice, priceNote, storedTitle)
     ).withSpokenLanguages(spokenLanguages(storedTitle))
         .withSecondLanguage(publisherAlt(storedDescription, detected), existing)

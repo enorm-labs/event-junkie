@@ -34,10 +34,6 @@ class ArtistService(
     /**
      * Lists artists with pagination and sorting.
      *
-     * Pagination and sorting are controlled by the [pageable] parameter, which Spring
-     * resolves from `page`, `size`, and `sort` query parameters
-     * (e.g. `?page=0&size=20&sort=name,asc`).
-     *
      * The total comes from a separate count over the same filter, so a caller can tell one page
      * from the whole table (#810). [name] narrows to the rows whose name contains it, ignoring
      * case (#2988); null or blank is the whole table. [musicbrainzMatch] narrows to one verdict, and
@@ -84,14 +80,8 @@ class ArtistService(
 
     suspend fun findById(id: Long): ArtistResponse = ArtistResponse.fromDomain(artistRepository.findById(id)?.toDomain() ?: throw ArtistNotFoundException(id))
 
-    /**
-     * The slug is auto-generated from the artist name
-     * (e.g. `"The Adicts"` → `"the-adicts"`).
-     */
     suspend fun create(request: ArtistRequest): ArtistResponse {
         val slug = artistSlugFor(request.name)
-        // Pre-check for slug uniqueness to provide a clear error message instead of
-        // relying on the DB constraint, which would produce a generic 409 response.
         ensureSlugAvailable(request.name, slug)
 
         val artist = request.applyTo(Artist(name = request.name, slug = slug), slug)
@@ -121,8 +111,7 @@ class ArtistService(
         // The same name, recased, keeps the stored slug: a source-scoped homonym's `-2` slug is not the one its name gives (#2954).
         val sameName = canonicalArtistName(request.name).equals(canonicalArtistName(existing.name), ignoreCase = true)
         val slug = if (sameName) existing.slug else artistSlugFor(request.name)
-        // Only check for conflicts if the slug actually changed — renaming to the same
-        // effective slug (e.g. fixing capitalization) should not trigger a false positive.
+        // A rename that keeps the slug (a case fix) would conflict with this row itself.
         if (slug != existing.slug) {
             ensureSlugAvailable(request.name, slug, renamedId = id)
         }

@@ -25,10 +25,6 @@ class PromoterService(
     /**
      * Lists promoters with pagination and sorting.
      *
-     * Pagination and sorting are controlled by the [pageable] parameter, which Spring
-     * resolves from `page`, `size`, and `sort` query parameters
-     * (e.g. `?page=0&size=20&sort=name,asc`).
-     *
      * The total comes from a separate count over the same filter, so a caller can tell one page
      * from the whole table (#810). [reviewed] narrows to the rows a person reviewed, or to the
      * rows nobody looked at yet (#1336); null is the whole table. [name] narrows further to the rows
@@ -60,14 +56,8 @@ class PromoterService(
     suspend fun findById(id: Long): PromoterResponse =
         PromoterResponse.fromDomain(promoterRepository.findById(id)?.toDomain() ?: throw PromoterNotFoundException(id))
 
-    /**
-     * The slug is auto-generated from the promoter name
-     * (e.g. `"36 Concerts"` → `"36-concerts"`).
-     */
     suspend fun create(request: PromoterRequest): PromoterResponse {
         val slug = SlugGenerator.slugify(request.name)
-        // Pre-check for slug uniqueness to provide a clear error message instead of
-        // relying on the DB constraint, which would produce a generic 409 response.
         ensureSlugAvailable(request.name, slug)
 
         val promoter = request.applyTo(Promoter(name = request.name, slug = slug), slug)
@@ -91,8 +81,7 @@ class PromoterService(
                 ?: throw PromoterNotFoundException(id)
 
         val slug = SlugGenerator.slugify(request.name)
-        // Only check for conflicts if the slug actually changed — renaming to the same
-        // effective slug (e.g. fixing capitalization) should not trigger a false positive.
+        // A rename that keeps the slug (a case fix) would conflict with this row itself.
         if (slug != existing.slug) {
             ensureSlugAvailable(request.name, slug)
         }
@@ -110,11 +99,7 @@ class PromoterService(
         logger.info { "Deleted promoter with id $id" }
     }
 
-    /**
-     * Checks whether the given [slug] is already taken by another promoter and throws
-     * [DuplicatePromoterSlugException] if so. This provides a clear, domain-specific error
-     * message to the API consumer instead of relying on the DB's generic constraint violation.
-     */
+    /** Refuses a taken [slug] with a message that names it, which the DB constraint's error does not. */
     private suspend fun ensureSlugAvailable(
         name: String,
         slug: String

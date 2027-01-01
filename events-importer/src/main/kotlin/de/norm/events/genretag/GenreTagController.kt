@@ -28,10 +28,7 @@ class GenreTagController(
     @GetMapping
     @Operation(summary = "List all genre tags with pagination")
     suspend fun findAll(
-        // 100 rather than the 20 the other admin lists default to, and deliberately so: genre tags
-        // are a small bounded table read to fill a dropdown, so one request usually returns all of
-        // them. The envelope reports the total either way, which is what makes the difference a
-        // convenience rather than a trap (#810).
+        // Genre tags are a small bounded table that fills a dropdown, so one page usually holds them all.
         @ParameterObject
         @PageableDefault(size = 100, sort = ["name"]) pageable: Pageable
     ): PageResponse<GenreTagResponse> = genreTagService.findAll(pageable)

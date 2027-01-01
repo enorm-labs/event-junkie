@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service
 /**
  * Service encapsulating venue business logic.
  *
- * All methods are suspending to align with the reactive R2DBC stack.
  * Slugs are always auto-generated from the venue name using [SlugGenerator].
  */
 @Service
@@ -24,10 +23,6 @@ class VenueService(
 
     /**
      * Lists venues with pagination and sorting.
-     *
-     * Pagination and sorting are controlled by the [pageable] parameter, which Spring
-     * resolves from `page`, `size`, and `sort` query parameters
-     * (e.g. `?page=0&size=20&sort=name,asc`).
      *
      * The total comes from a separate `count()`, which is exact because this listing takes no
      * filter. It is what lets a caller tell one page from the whole table (#810).
@@ -44,14 +39,8 @@ class VenueService(
      */
     suspend fun findById(id: Long): VenueResponse = VenueResponse.fromDomain(venueRepository.findById(id)?.toDomain() ?: throw VenueNotFoundException(id))
 
-    /**
-     * The slug is auto-generated from the venue name
-     * (e.g. `"Astra Kulturhaus"` → `"astra-kulturhaus"`).
-     */
     suspend fun create(request: VenueRequest): VenueResponse {
         val slug = SlugGenerator.slugify(request.name)
-        // Pre-check for slug uniqueness to provide a clear error message instead of
-        // relying on the DB constraint, which would produce a generic 409 response.
         ensureSlugAvailable(request.name, slug)
 
         val venue = request.applyTo(Venue(name = request.name, slug = slug), slug)
@@ -75,8 +64,7 @@ class VenueService(
                 ?: throw VenueNotFoundException(id)
 
         val slug = SlugGenerator.slugify(request.name)
-        // Only check for conflicts if the slug actually changed — renaming to the same
-        // effective slug (e.g. fixing capitalization) should not trigger a false positive.
+        // A rename that keeps the slug (a case fix) would conflict with this row itself.
         if (slug != existing.slug) {
             ensureSlugAvailable(request.name, slug)
         }
@@ -103,8 +91,6 @@ class VenueService(
     }
 
     /**
-     * Deletes a venue by [id].
-     *
      * @throws VenueNotFoundException if no venue with the given [id] exists.
      */
     suspend fun delete(id: Long) {
@@ -113,11 +99,7 @@ class VenueService(
         logger.info { "Deleted venue with id $id" }
     }
 
-    /**
-     * Checks whether the given [slug] is already taken by another venue and throws
-     * [DuplicateVenueSlugException] if so. This provides a clear, domain-specific error
-     * message to the API consumer instead of relying on the DB's generic constraint violation.
-     */
+    /** Refuses a taken [slug] with a message that names it, which the DB constraint's error does not. */
     private suspend fun ensureSlugAvailable(
         name: String,
         slug: String
