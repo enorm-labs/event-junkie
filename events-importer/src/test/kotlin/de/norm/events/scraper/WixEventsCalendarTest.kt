@@ -24,11 +24,15 @@ class WixEventsCalendarTest {
     }
 
     @Test
-    fun `is null without a component, a readable month or a token`() {
+    fun `is null without a component or a token, and names no month for a list widget`() {
         val month = """"calendarLayout": {"referenceDate": "2026-12-31T23:00:00.000Z"}"""
         calendar("""{$month, "instance": {"instance": "token"}}""").shouldBeNull()
         calendar("""{"component": {"id": "comp-1"}, $month}""").shouldBeNull()
-        calendar("""{"component": {"id": "comp-1"}, "instance": {"instance": "token"}}""").shouldBeNull()
-        calendar("""{"component": {"id": "comp-1"}, "calendarLayout": {"referenceDate": "soon"}, "instance": {"instance": "token"}}""").shouldBeNull()
+        listOf("""{"loadedPages": []}""", """{"referenceDate": "soon"}""").forEach { layout ->
+            calendar("""{"component": {"id": "comp-1"}, "calendarLayout": $layout, "instance": {"instance": "token"}}""")
+                .shouldNotBeNull()
+                .month
+                .shouldBeNull()
+        }
     }
 }

@@ -28,8 +28,9 @@ import tools.jackson.databind.JsonNode
  * Every field comes from the embedded `wix-warmup-data` JSON (see [WixEventsWarmupData]) — the
  * rendered cards are never read. Unlike Loge, whose payload omits the price, MAXXIM's
  * `registration.ticketing` block carries ticket price and sold-out flag, so the single overview
- * fetch is complete: no `/event-details/<slug>` page is fetched (its `<slug>` still serves the
- * canonical [ScrapedEvent.sourceUrl] and the stable [ScrapedEvent.sourceId]).
+ * payload is complete: no `/event-details/<slug>` page is fetched (its `<slug>` still serves the
+ * canonical [ScrapedEvent.sourceUrl] and the stable [ScrapedEvent.sourceId]). The calendar's month endpoint answers
+ * with the same event nodes, prices included, so [scrapeEvents] reads both.
  *
  * The club names its DJs only in the description, each behind a `DJ` or `DJane` prefix; [djsIn] bills
  * those. A partner or host the prose names without the prefix (`DJ SIZMO & Laura Blue`, `Hosted by
@@ -51,10 +52,14 @@ class MaxximOverviewPageScraper {
         baseUrl: String
     ): List<ScrapedEvent> {
         val events = WixEventsWarmupData.events(document, EventSource.MAXXIM) ?: return emptyList()
-        return events.parseListing(logger, "MAXXIM event") { node ->
-            parseEvent(node, baseUrl)
-        }
+        return scrapeEvents(events.toList(), baseUrl)
     }
+
+    /** The rows of [events], Wix event nodes from the page's payload or from the calendar's month endpoint. */
+    fun scrapeEvents(
+        events: List<JsonNode>,
+        baseUrl: String
+    ): List<ScrapedEvent> = events.parseListing(logger, "MAXXIM event") { node -> parseEvent(node, baseUrl) }
 
     private fun parseEvent(
         node: JsonNode,

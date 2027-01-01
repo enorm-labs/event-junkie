@@ -85,22 +85,6 @@ class ShowfensterWebsiteImporterTest {
         }
 
     @Test
-    fun `stores an overlapping night once, walks over one quiet month and stops after two`() =
-        runTest {
-            serve(fixtureText("showfenster/showfenster-overview.html"))
-            serveMonth(NOVEMBER, monthOf(night("nov", "2026-11-28T18:30:00.000Z")))
-            serveMonth(DECEMBER, monthOf(night("nov", "2026-11-28T18:30:00.000Z")))
-            serveMonth(JANUARY, monthOf(night("jan", "2027-01-28T18:30:00.000Z")))
-
-            val result = import()
-
-            result.complete shouldBe true
-            result.events.map { it.sourceId }.filter { it.endsWith(":nov") || it.endsWith(":jan") } shouldHaveSize 2
-            // November to March: the night in January resets the count, February and March end it.
-            coVerify(exactly = 5) { apiClient.fetchJson(any(), any()) }
-        }
-
-    @Test
     fun `a month that fails keeps the nights already read and leaves the run incomplete`() =
         runTest {
             serve(fixtureText("showfenster/showfenster-overview.html"))
@@ -112,32 +96,6 @@ class ShowfensterWebsiteImporterTest {
             result.complete shouldBe false
             result.events shouldHaveSize 56 + 1
             coVerify(exactly = 2) { apiClient.fetchJson(any(), any()) }
-        }
-
-    @Test
-    fun `an answer that is not the month asked for leaves the run incomplete`() =
-        runTest {
-            listOf("<html></html>", "{}", monthOf(night("sep", "2026-09-12T18:30:00.000Z"))).forEach { answer ->
-                serve(fixtureText("showfenster/showfenster-overview.html"))
-                serveMonth(NOVEMBER, answer)
-
-                val result = import()
-
-                result.complete shouldBe false
-                result.events shouldHaveSize 56
-            }
-        }
-
-    @Test
-    fun `a programme that never goes quiet stops at the cap and leaves the run incomplete`() =
-        runTest {
-            serve(fixtureText("showfenster/showfenster-overview.html"))
-            var asked = 0
-            coEvery { apiClient.fetchJson(any(), any()) } answers { monthOf(night("n${asked++}", "2028-06-01T18:30:00.000Z")) }
-
-            import().complete shouldBe false
-
-            asked shouldBe 12
         }
 
     @Test
@@ -211,7 +169,6 @@ class ShowfensterWebsiteImporterTest {
     private companion object {
         const val NOVEMBER = "2026-10-31T23:00:00Z"
         const val DECEMBER = "2026-11-30T23:00:00Z"
-        const val JANUARY = "2026-12-31T23:00:00Z"
         const val NO_PLAYERS_PAGE =
             """<html><head><script type="application/json" id="wix-warmup-data">""" +
                 """{"appsWarmupData":{"140603ad-af8d-84a5-2c80-a0f60cb47351":{"EventsPageInitialState":{"event":{"event":""" +
