@@ -9,6 +9,7 @@ class SignInNextTest {
     fun `a page of this site, alone or with the closed query`() {
         listOf(
             "/de/venues/sisyphos",
+            "/en/?wheelchair=full&access=lift",
             "/en/events/tonight?do=rsvp-going",
             "/de/artists/ada?do=follow",
             "/en/events?genre=techno&genre=house&q=Caf%C3%A9+Nacht&from=2026-11-20&do=save",

@@ -3,7 +3,7 @@ package de.norm.events.account
 /**
  * The page a sign-in returns to (#3889): a page of this site, so a link in the mail can never send anyone elsewhere. It may
  * carry a closed query (#4969): the action the visitor pressed, as `do`, and the events list's filters and dates for a search
- * to save. The frontend's `signInNext.ts` is the same pattern.
+ * to save. The frontend's `signInNext.ts` is the same pattern; `scripts/sign-in-next-parity.sh` compares the lists.
  */
 internal object SignInNext {
     /** `watch` opens the MusicBrainz picker on `/search` (#5214). */
@@ -26,6 +26,8 @@ internal object SignInNext {
             "timeOfDay",
             "language",
             "feature",
+            "wheelchair",
+            "access",
             "festival",
             "when",
             "from",

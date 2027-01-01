@@ -40,7 +40,7 @@ const PARAM = `(do=(${SIGN_IN_ACTIONS.join('|')})|(${FILTER_KEYS.join('|')})=[A-
  * The page a sign-in returns to (#3889): a path of this site, as the BFF also checks, or null. A
  * query value can be anything a link put there, so nothing else is ever followed. The path may
  * carry a closed query (#4969): the action and the filters of a search to save. The BFF's
- * `SignInNext.kt` is the same pattern.
+ * `SignInNext.kt` is the same pattern; `scripts/sign-in-next-parity.sh` compares the lists.
  */
 const NEXT = new RegExp(`^/(de|en)/[a-z0-9/-]{0,200}(\\?(?=.{1,1100}$)${PARAM}(&${PARAM})*)?$`)
 
