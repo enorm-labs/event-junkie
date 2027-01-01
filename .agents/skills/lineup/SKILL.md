@@ -1,12 +1,12 @@
 ---
-name: set-times
-description: "A running order from a flyer screenshot, a text file or a venue's or promoter's Instagram post, onto the event: acts matched or created, floors, the lineup, set times and the acts' own links; a numbered proposal, written only on the operator's word"
+name: lineup
+description: "A line-up or running order from a flyer screenshot, a text file or a venue's or promoter's Instagram post, onto the event: acts matched or created, floors, the lineup, set times and the acts' own links; a numbered proposal, written only on the operator's word"
 argument-hint: "<file or post URL> [<event>] [<env>]"
 ---
 
-# Set Times
+# Lineup
 
-Take a running order the operator has — a flyer screenshot, a story, a pasted text file, a link to the venue's Instagram post — and put it on the event: the
+Take a line-up or running order the operator has — a flyer screenshot, a story, a pasted text file, a link to the venue's Instagram post — and put it on the event: the
 acts on the lineup, the floor each plays, and the set times. Most venues publish a timetable only on Instagram on the day, so no importer reads it. The
 output is one numbered proposal, and after the operator's word the writes through the admin API.
 
@@ -34,7 +34,7 @@ output is one numbered proposal, and after the operator's word the writes throug
 ## Arguments
 
 ```text
-/set-times <image, text file or Instagram post URL> [<event id | event URL>] [production|staging]
+/lineup <image, text file or Instagram post URL> [<event id | event URL>] [production|staging]
 ```
 
 The file is a path, usually under `temp/`. A pasted running order in the message works as well. Without an event, Step 2 finds it from the flyer.

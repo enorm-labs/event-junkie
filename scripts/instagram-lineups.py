@@ -17,7 +17,7 @@ compared day by day. It keeps a post for one of these:
     flyer    a party of ours has no line-up, and the caption bills nobody: the image may
     unlisted the venue's own post bills acts for a day on which we hold no event of the venue
 
-It proposes and writes nothing: `/set-times <permalink> <event>` reads the post and lists the writes. Business
+It proposes and writes nothing: `/lineup <permalink> <event>` reads the post and lists the writes. Business
 Discovery mostly drops the `@` of a tag, so an account is recognised by its shape (`ell.i.on`, `_markussommer`) or by
 the act's name inside it (`itstheklix`). A miss is possible both ways, and the post decides.
 
@@ -457,7 +457,7 @@ def show_next(n, state):
         print(f"{i}. {r['date']} · {r['gains']} · [{r['kind']}] {r['account']} · posted {r['posted'][:10]}")
         print(f"   {r['permalink']}")
         print(f"   ours: {c.SITE}/en/events/{r['event']}\n" if r["event"] else "   ours: no event on that day\n")
-    print("Then: /set-times <permalink> <event>, and instagram-lineups.py done <permalink>… or skip <permalink>…")
+    print("Then: /lineup <permalink> <event>, and instagram-lineups.py done <permalink>… or skip <permalink>…")
 
 
 def mark(links, outcome, nights, state, today):

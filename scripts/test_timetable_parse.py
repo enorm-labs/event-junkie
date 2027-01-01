@@ -36,7 +36,7 @@ UNTERDECK:
 START 23:00 UHR
 """
 
-# The other forms /set-times Step 1 lists: a name before a bare-hour range, an open end, ALL NIGHT, and & as a join.
+# The other forms /lineup Step 1 lists: a name before a bare-hour range, an open end, ALL NIGHT, and & as a join.
 FORMS = """Upper Deck:
 RAFON 23 - 02
 LAURINE & CECILIO 07 - END

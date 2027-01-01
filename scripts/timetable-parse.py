@@ -6,7 +6,7 @@ Usage:
     scripts/timetable-parse.py < temp/<event>.txt
     scripts/timetable-parse.py --help
 
-/set-times Step 1 reads its output (#6293). A floor heading holds no digit and ends in ':', stands in dashes, or stands
+/lineup Step 1 reads its output (#6293). A floor heading holds no digit and ends in ':', stands in dashes, or stands
 between a blank line and a slot line. A weekday with a date is a day heading, and each slot below it carries it as
 "day". A slot line is a time range and a name, in either order, or ALL NIGHT and a name. An end such as 10+ is open.
 Names stay as printed: the skill picks the spelling. The parser fixes nothing it is unsure of. OCR reads a flyer's 7 as

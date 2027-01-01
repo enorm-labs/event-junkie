@@ -22,6 +22,7 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/git-cleanup` — worktrees and local branches sorted into safe, ask first and keep by PR state and `git cherry`; removes only what the operator confirms
 - `/ide-inspections` — IntelliJ's inspections over the backend through its MCP server, filtered by what is noise here; applies the real findings in one PR
 - `/importer-smoke` — seed, import, inspect the rows and check for regressions, for one importer
+- `/lineup <file or post URL> [<event>] [<env>]` — a line-up or running order from a flyer screenshot, a text file or a venue's or promoter's Instagram post, onto the event: acts matched or created, floors, the lineup, set times and the acts' own links; a numbered proposal, written only on the operator's word
 - `/log-check` — both clusters' logs, Kubernetes events and alerts for the last day, sorted into noise, known, explained and new; drafts issues, files none
 - `/maintain [--dry-run] [--auto]` — the maintenance loop in one command: reads the state, names the next of `/daily-check`, filing, `/afk`, `/afk merge`, a cut, `/post-release`, the weekly `/artist-cleanup`, the monthly `/genre-cleanup` and `/data-quality-audit`, and runs the safe ones; `--auto` runs every step that needs no person, one after another
 - `/instagram-post [week|fresh|weekend|gems|<big date>]` — an Instagram post from the operator's picks to slides and a caption; `/daily-check` names the day's post; publishes only on the operator's word
@@ -47,7 +48,6 @@ typed command starts them. [AGENTS.md § Project skills](../../AGENTS.md#project
 - `/security-report` — read-only: Dependency-Check findings, Dependabot alerts and `npm audit`, reconciled and triaged
 - `/security-triage` — work the Security tab to zero: fix, file or dismiss; the mutating counterpart to `/security-report`
 - `/seo-check [--days N] [--per-kind N]` — what Google Search shows of the site, from the Search Console API: clicks and impressions per week, the top queries and pages, the sitemap status, and the index state of a daily sample of detail pages, which ADR-014's server-rendering trigger needs; `/daily-check` runs it
-- `/set-times <file or post URL> [<event>] [<env>]` — a running order from a flyer screenshot, a text file or a venue's or promoter's Instagram post, onto the event: acts matched or created, floors, the lineup, set times and the acts' own links; a numbered proposal, written only on the operator's word
 - `/setup-machine` — a new Mac to a working checkout: `scripts/setup-mac.sh` and the `Brewfile`, contributor or operator tier; hands over every step that installs, prompts or needs `sudo`
 - `/squash-commit-message` — a squash commit message for the current branch
 - `/traffic [production|staging] [--hours N]` — sessions and page loads per day for the 14 days kept, less the crawlers that run the SPA; finds a new one by its night-time sessions; adds the account counts and the aggregate counters (top events, feature use, shop clicks); `/daily-check` runs it

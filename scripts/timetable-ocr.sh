@@ -7,7 +7,7 @@
 #   scripts/timetable-ocr.sh <image> | scripts/timetable-parse.py
 #   scripts/timetable-ocr.sh --help
 #
-# /set-times reads a visitor's screenshot through this, so the image never reaches the model (#4628).
+# /lineup reads a visitor's screenshot through this, so the image never reaches the model (#4628).
 # macOS only: it runs scripts/timetable_ocr.swift, which uses the Vision framework and masks before it
 # prints. Vision beat Tesseract on the first flyer (#6293). Reaches no network and writes nothing.
 set -euo pipefail
