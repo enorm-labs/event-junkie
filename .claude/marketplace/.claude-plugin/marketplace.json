@@ -6,6 +6,11 @@
   },
   "plugins": [
     {
+      "name": "kotlin-lsp",
+      "source": "./kotlin-lsp",
+      "description": "The Kotlin language server, one per checkout for every session"
+    },
+    {
       "name": "typescript-lsp",
       "source": "./typescript-lsp",
       "description": "The TypeScript language server, on the TypeScript that events-frontend pins"

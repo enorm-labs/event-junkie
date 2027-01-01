@@ -35,7 +35,8 @@
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
     "gitops-skills@fluxcd": true,
-    "kotlin-lsp@claude-plugins-official": true,
+    "kotlin-lsp@claude-plugins-official": false,
+    "kotlin-lsp@event-junkie": true,
     "typescript-lsp@claude-plugins-official": false,
     "typescript-lsp@event-junkie": true
   },

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Only one server can hold a checkout's index, so sessions share one through the lsp-router that ships beside it.
+set -euo pipefail
+server_bin="$(dirname "$(readlink -f "$(command -v kotlin-lsp)")")/bin"
+if [[ -x "$server_bin/lsp-router" ]]; then
+    exec "$server_bin/lsp-router" --server-launcher "$server_bin/intellij-server"
+fi
+exec kotlin-lsp "$@"
