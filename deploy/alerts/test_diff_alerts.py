@@ -23,7 +23,11 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import diff_alerts  # noqa: E402  (path set above; this file is run, not imported)
-from alert_objects import destination_payload, email_destination_payload  # noqa: E402
+from alert_objects import (  # noqa: E402
+    destination_payload,
+    email_destination_payload,
+    heartbeat_destination_payload,
+)
 
 SECRET = "Basic cm9vdEBleGFtcGxlLmRlOnN1cGVyLXNlY3JldC1wYXNzd29yZA=="
 OTHER = "Basic cm9vdEBleGFtcGxlLmRlOnNvbWV0aGluZy1lbHNl"
@@ -76,6 +80,20 @@ moved = email_destination_payload()
 moved["emails"] = ["someone-else@example.org"]
 found = diff_alerts.differences(mail, moved)
 check("a changed recipient is shown in full", len(found) == 1 and found[0][2] == moved["emails"])
+
+# 6. The heartbeat's URL is itself a credential (#7929): drift is reported, and neither URL is shown.
+PING = "https://hc-ping.example/11111111-2222-3333-4444-555555555555"
+OTHER_PING = "https://hc-ping.example/99999999-8888-7777-6666-555555555555"
+beat = diff_alerts.hide_url(heartbeat_destination_payload(PING))
+found = diff_alerts.differences(beat, diff_alerts.hide_url(heartbeat_destination_payload(OTHER_PING)))
+printed = " ".join(str(part) for row in found for part in row)
+check("a changed ping URL is reported", len(found) == 1 and found[0][0] == "url")
+check("neither ping URL appears in the output", "hc-ping" not in printed and "-2222-" not in printed)
+check(
+    "an unchanged ping URL is silent",
+    diff_alerts.differences(beat, diff_alerts.hide_url(heartbeat_destination_payload(PING))) == [],
+)
+check("an absent destination stays absent", diff_alerts.hide_url(None) is None)
 
 print("\n%d checks, %d failed" % (checks, len(failures)))
 sys.exit(1 if failures else 0)

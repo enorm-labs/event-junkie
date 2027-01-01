@@ -1052,11 +1052,12 @@ concluding it, the day somebody asks.
 days. When you close something here, delete the item rather than annotating it. What survives a closed item is at most
 one sentence of reasoning, moved into the section it constrains.
 
-**healthchecks.io needs no entry in §5, and the assessment is recorded rather than assumed.** The ping is a bare HTTPS
-`GET` to an opaque random UUID, with no body and no query string. No personal data, no database contents, nothing
+**healthchecks.io needs no entry in §5, and the assessment is recorded rather than assumed.** A ping is an HTTPS
+request to an opaque random UUID, with no query string. The `GET` pings have no body. OpenObserve's `POST` has the constant
+body `{"heartbeat": true}`, which `deploy/alerts/alert_objects.py` sets. No personal data, no database contents, nothing
 identifying a visitor. What it reveals is our server's public IP and the timing of the pings — an address of ours, not
 of a data subject. That is not processing on our behalf, so there is no Art. 28 relationship and no entry. **Re-open
-this the moment a ping gains a body**, because `/fail` and `/log` accept one, and a payload is where this stops
+this the moment a ping carries a value that varies.** `/fail` and `/log` accept a body, and a payload is where this stops
 holding.
 
 **Better Stack needs no entry in §5 either.** The reasoning differs from healthchecks.io's. The monitor makes an

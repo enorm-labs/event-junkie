@@ -217,11 +217,11 @@ An alert rule is an API object that Flux does not reconcile ([deploy/alerts/READ
     ./apply.sh --env staging --check
     ```
 
-    **Apply only when `--diff` reports the step's rules alone** as `MISSING`, `DIFFERS` or `EXTRA`. Any other object means the cluster holds something
+    **Apply only when `--diff` reports the step's rules alone** as `MISSING`, `DIFFERS` or `EXTRA`. The `heartbeat` template and destination belong to `ej-heartbeat`. Any other object means the cluster holds something
     this commit does not, and an apply would revert it: apply nothing, and put the output in the report.
 
 3. **Read the output.** It passes when `cluster:` names the right environment, `--diff` reported only the step's rules, the apply created or changed
-   them, and `--check` says `ok`, `quiet` or an expected `WOULD FIRE` for each. A removed rule is `EXTRA` and stays after an apply: the operator
+   them, and `--check` says `ok`, `quiet`, `beats` or an expected `WOULD FIRE` for each. A removed rule is `EXTRA` and stays after an apply: the operator
    deletes it in the UI, and a second `--diff` proves it. `--check` exits 1 for any rule with `NO DATA`, so read the step's rules and
    report the others. Then tick and comment (Step 4). A `both:` box needs both environments. Without the operator's approval for the apply, the box stays
    unticked and the commands go in the report. Remove the worktree once the output is in.

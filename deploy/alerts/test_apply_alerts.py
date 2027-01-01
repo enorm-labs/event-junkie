@@ -115,8 +115,52 @@ calls, out, skipped = run([], absent_streams=("up",))
 check("a rule with a missing stream is skipped", skipped == ["ej-one"] and "skipped" in out)
 check("the rule after it is still created", "%-30s created" % "ej-two" in out)
 
-# 6. A run that only skipped rules exits 3, which `rebuild-node.sh` tells from a failure's 1.
+# 6. The heartbeat (#7929): left out and named without its Secret, applied with it, and a refusal
+#    never prints the ping URL.
+PING = "https://hc-ping.example/11111111-2222-3333-4444-555555555555"
+HEARTBEAT_RULES = [RULES[0], {**RULES[1], "name": "ej-heartbeat", "destinations": ["heartbeat"]}]
+
+
+def run_main(url, refuse_heartbeat=False):
+    """Run `main()` on an empty cluster. Returns (names sent, output, exit code)."""
+    sent = []
+
+    def fake_call(method, target, payload=None):
+        if method == "GET":
+            return 200, json.dumps({"list": [], "data": []})
+        sent.append(payload.get("name"))
+        if refuse_heartbeat and payload.get("url") == PING:
+            return 400, "blocked: " + PING
+        return 200, "{}"
+
+    apply_alerts.call, apply_alerts.HEARTBEAT_URL = fake_call, url
+    out = io.StringIO()
+    with tempfile.NamedTemporaryFile("w", suffix=".json") as rules, contextlib.redirect_stdout(out):
+        rules.write(json.dumps(HEARTBEAT_RULES))
+        rules.flush()
+        apply_alerts.path = rules.name
+        try:
+            apply_alerts.main()
+            code = 0
+        except SystemExit as exit_:
+            code = exit_.code
+    return sent, out.getvalue(), code
+
+
+sent, out, code = run_main("")
+check("without the Secret the other rules are applied", "ej-one" in sent and code == 0)
+check("without the Secret nothing of the heartbeat is sent", not {"heartbeat", "ej-heartbeat"} & set(sent))
+check("without the Secret the run says so", "NO HEARTBEAT" in out)
+sent, out, code = run_main(PING)
+check("with the Secret the heartbeat is applied", {"heartbeat", "ej-heartbeat"} <= set(sent) and code == 0)
+check("the destination is sent before the rule", sent.index("heartbeat") < sent.index("ej-heartbeat"))
+check("an applied heartbeat prints no ping URL", "hc-ping" not in out)
+sent, out, code = run_main(PING, refuse_heartbeat=True)
+check("a refused heartbeat stops the run and prints no ping URL", code == 1 and "hc-ping" not in out)
+
+# 7. A run that only skipped rules exits 3, which `rebuild-node.sh` tells from a failure's 1.
 apply_alerts.ensure_recipient = lambda: None
+apply_alerts.HEARTBEAT_URL = ""
 apply_alerts.ensure = lambda *_: None
 apply_alerts.apply_rules = lambda _: ["ej-one"]
 with tempfile.NamedTemporaryFile("w", suffix=".json") as rules:
@@ -131,7 +175,7 @@ with tempfile.NamedTemporaryFile("w", suffix=".json") as rules:
         code = exit_.code
 check("a run that only skipped rules exits 3", code == 3)
 
-# 7. `apply.sh` reaches the forward of the `--env` it is given, and refuses a set `EJ_NODE` (#6265).
+# 8. `apply.sh` reaches the forward of the `--env` it is given, and refuses a set `EJ_NODE` (#6265).
 #    The fake forward answers and the fake `kubectl` gives no credential, so each run stops before
 #    a helper starts.
 APPLY = pathlib.Path(__file__).resolve().parent / "apply.sh"

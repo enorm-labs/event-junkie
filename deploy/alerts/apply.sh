@@ -84,6 +84,12 @@ echo "rules: $(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1])
 # The `record-only` destination stores this exact header, so `--diff` compares like with like.
 o2_apply_connect "$environment"
 
+# The healthchecks.io ping URL (#7929). It is a credential: never printed, and in the environment because
+# an argument shows in `ps`. Empty when the cluster has no such Secret, and the helpers say so.
+EJ_HEARTBEAT_URL="$(kubectl --context "$O2_CONTEXT" -n observability get secret openobserve-heartbeat \
+    --ignore-not-found -o jsonpath='{.data.HEARTBEAT_URL}' | base64 -d)"
+export EJ_HEARTBEAT_URL
+
 # `alert_objects.py` holds the template and destination both scripts import, because two
 # copies of the same expected object is the bug this whole check exists to catch.
 if $diff_only; then
@@ -103,7 +109,7 @@ python3 apply_alerts.py "$O2_AUTH" "$O2_BASE" "$ORG" "$RULES" "$environment"
 
 cat <<EOF
 
-Each firing mails alerts@event-junkie.de and lands as a row in the \`alert_history\` stream.
+Each firing but the heartbeat's mails alerts@event-junkie.de and lands as a row in the \`alert_history\` stream.
 With \`scripts/ej.sh up $environment\` running:
   $O2_BASE/web/alerts        — the rules
   $O2_BASE/web/logs          — stream \`alert_history\`, one row per firing

@@ -101,9 +101,11 @@ event-junkie (template)        in sync
 event-junkie-email (template)  in sync
 record-only (destination)      in sync
 email (destination)            in sync
+heartbeat (template)           in sync
+heartbeat (destination)        in sync
 alerts@event-junkie.de (account) in sync
 …
-22/22 objects match this repository (17 rules, two templates, two destinations, the recipient)
+25/25 objects match this repository (18 rules, three templates, three destinations, the recipient)
 ```
 
 **The recipient is checked as well.** OpenObserve checks that `alerts@event-junkie.de` is a member of the org when the destination is saved, not when it sends.
@@ -115,6 +117,9 @@ possibly a pasted issue comment. Both sides are hashed and only `sha256:` prefix
 value under `headers` is treated that way rather than `Authorization` by name, so a destination that later carries an `X-Auth-Token` is covered without anybody
 remembering to extend a list. A value the server returns empty or asterisked reports `cannot compare` rather than a verdict, because silence that reads as
 health is the failure this whole check exists to remove.
+
+**The URL of the `heartbeat` destination is hashed as well.** A healthchecks.io ping URL is itself the credential. Without the Secret
+`openobserve-heartbeat`, `--diff` reports the destination as `MISSING`, and an apply leaves out `ej-heartbeat` and prints `NO HEARTBEAT`.
 
 **A root-password rotation leaves `record-only` on the old password until `apply.sh` runs.** The destination stores the header, and no restart touches it,
 so `scripts/rotate-o2-root.sh` runs `apply.sh` and `--diff` for its cluster and stops unless `record-only` is in sync (#5425).
@@ -148,6 +153,7 @@ next evaluation if its condition is true when the apply runs (#3445). `test_appl
 
 | Rule                           | Fires when                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | #271 item          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| `ej-heartbeat`                 | always, while metrics arrive; the healthchecks.io check `o2-<environment>` mails when the pings stop ([#7929](https://github.com/enorm-labs/event-junkie/issues/7929))                                                                                                                                                                                                                                                                                                                                                                                                         | —                  |
 | `ej-site-down`                 | an application Deployment has zero available replicas                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | site down          |
 | `ej-container-restarted`       | a container in `event-junkie`, `observability` or `observability-agent` restarted in the last hour ([#6980](https://github.com/enorm-labs/event-junkie/issues/6980), [#7924](https://github.com/enorm-labs/event-junkie/issues/7924))                                                                                                                                                                                                                                                                                                                                          | —                  |
 | `ej-scrape-target-down`        | an annotated pod was scraped for 20 of 30 minutes and never succeeded, which is what a scrape over `sample_limit` does ([#4326](https://github.com/enorm-labs/event-junkie/issues/4326))                                                                                                                                                                                                                                                                                                                                                                                       | —                  |
@@ -346,12 +352,16 @@ does. `bff_account_watch_total{action="conversion_failed"}` counts the runs that
 
 ## Where the notifications go
 
-Every rule notifies two destinations, both declared in `alert_objects.py`:
+Every rule but `ej-heartbeat` notifies two destinations, both declared in `alert_objects.py`:
 
 |               |                                                                                                                         |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `record-only` | POSTs the firing back into OpenObserve as a row in the `alert_history` stream. The queryable record of every firing     |
 | `email`       | mails `alerts@event-junkie.de`, a role mailbox that forwards to whoever reads the alerts. The one that reaches a person |
+
+**`ej-heartbeat` notifies only `heartbeat`**, the ping URL of the healthchecks.io check `o2-<environment>`
+([#7929](https://github.com/enorm-labs/event-junkie/issues/7929)). It fires on every run by design, so a firing is the healthy state and `--check` prints
+`beats` for it. Never give it `email`: it would mail every five minutes. [HEALTHCHECKS.md](../../docs/ops/HEALTHCHECKS.md) says what a ping proves.
 
 **The mail goes out through Hetzner's SMTP as `alerts@`**, configured by `ZO_SMTP_*` in each cluster's `openobserve.yaml`. The password is the hand-made
 `openobserve-smtp` Secret ([SECRETS.md](../../docs/ops/SECRETS.md)), and `observability-netpol.yaml` lets the pod reach port 587 and no other mail port.

@@ -60,6 +60,9 @@ incapable of disclosing it.
 header values are where credentials live, and a destination that later carries an
 `X-Auth-Token` should not depend on somebody remembering to extend a list.
 
+**The `url` of the destination `heartbeat` is hashed too** (#7929): a healthchecks.io ping URL
+is itself the credential. The other URLs are shown, because a reader has to see those.
+
 **If the server ever starts redacting, this says so rather than saying in sync.**
 An empty or all-asterisk value is reported as `cannot compare`; any other form of
 redaction produces a fingerprint mismatch, which is loud and wrong rather than
@@ -78,10 +81,14 @@ from alert_objects import (
     DESTINATION_NAME,
     EMAIL_DESTINATION_NAME,
     EMAIL_TEMPLATE_NAME,
+    HEARTBEAT_NAME,
+    HEARTBEAT_URL,
     TEMPLATE_NAME,
     destination_payload,
     email_destination_payload,
     email_template_payload,
+    heartbeat_destination_payload,
+    heartbeat_template_payload,
     template_payload,
 )
 
@@ -120,6 +127,11 @@ def get(url):
 def fingerprint(value):
     """A short digest, enough to answer "did this change" and nothing else."""
     return "sha256:" + hashlib.sha256(str(value).encode("utf-8")).hexdigest()[:8]
+
+
+def hide_url(destination):
+    """A copy of a destination whose `url` is a digest, or None when there is no destination."""
+    return destination and {**destination, "url": fingerprint(destination.get("url"))}
 
 
 def differences(wanted, actual, path=""):
@@ -239,6 +251,22 @@ def main():
         named("destinations", EMAIL_DESTINATION_NAME),
         "NO E-MAIL DESTINATION — every rule below reaches nobody, and the UI still shows them firing",
     )
+    drifted += report(
+        HEARTBEAT_NAME + " (template)",
+        heartbeat_template_payload(),
+        named("templates", HEARTBEAT_NAME),
+        "no heartbeat template — nobody is told when OpenObserve stays down",
+    )
+    if HEARTBEAT_URL:
+        drifted += report(
+            HEARTBEAT_NAME + " (destination)",
+            hide_url(heartbeat_destination_payload(HEARTBEAT_URL)),
+            hide_url(named("destinations", HEARTBEAT_NAME)),
+            "NO HEARTBEAT — nobody is told when OpenObserve stays down",
+        )
+    else:
+        print("%-30s MISSING     no Secret observability/openobserve-heartbeat" % (HEARTBEAT_NAME + " (destination)"))
+        drifted += 1
     if recipient_missing():
         print("%-30s MISSING     not a service account — OpenObserve will not mail it" % ALERT_RECIPIENT)
         drifted += 1
@@ -270,10 +298,10 @@ def main():
         print("%-30s EXTRA       in the cluster, absent from alerts.json — created outside this repository?" % name)
         drifted += 1
 
-    delivery = 5  # two templates, two destinations, the recipient account
+    delivery = 7  # three templates, three destinations, the recipient account
     total = len(set(wanted_alerts) | set(live)) + delivery
     print(
-        "\n%d/%d objects match this repository (%d rules, two templates, two destinations, the recipient)"
+        "\n%d/%d objects match this repository (%d rules, three templates, three destinations, the recipient)"
         % (total - drifted, total, total - delivery)
     )
     if drifted:

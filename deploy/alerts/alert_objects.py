@@ -10,13 +10,19 @@ silently not in the other. So the payloads live here and both scripts import the
 """
 
 import json
+import os
 
 TEMPLATE_NAME = "event-junkie"
 DESTINATION_NAME = "record-only"
 EMAIL_TEMPLATE_NAME = "event-junkie-email"
 EMAIL_DESTINATION_NAME = "email"
+HEARTBEAT_NAME = "heartbeat"
 
-# Every rule notifies both, in this order. `record-only` keeps `alert_history` the
+# The ping URL of this cluster's healthchecks.io check (#7929). `apply.sh` reads it from the Secret
+# `openobserve-heartbeat`. Empty means that the cluster has no such Secret.
+HEARTBEAT_URL = os.environ.get("EJ_HEARTBEAT_URL", "")
+
+# Every rule but `ej-heartbeat` notifies both, in this order. `record-only` keeps `alert_history` the
 # queryable record of every firing; `email` is the one that reaches a person (#877).
 DESTINATIONS = [DESTINATION_NAME, EMAIL_DESTINATION_NAME]
 
@@ -115,6 +121,23 @@ def email_destination_payload():
         "type": "email",
         "emails": [ALERT_RECIPIENT],
         "template": EMAIL_TEMPLATE_NAME,
+    }
+
+
+def heartbeat_template_payload():
+    """A constant body: healthchecks.io reads only that a ping arrived (docs/LEGAL.md)."""
+    return {"name": HEARTBEAT_NAME, "body": json.dumps({"heartbeat": True}), "type": "http"}
+
+
+def heartbeat_destination_payload(url):
+    """Where `ej-heartbeat` pings. **`url` is a credential**: whoever holds it can keep the check quiet."""
+    return {
+        "name": HEARTBEAT_NAME,
+        "type": "http",
+        "url": url,
+        "method": "post",
+        "skip_tls_verify": False,
+        "template": HEARTBEAT_NAME,
     }
 
 
