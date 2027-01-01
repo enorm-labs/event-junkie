@@ -2,7 +2,6 @@ package de.norm.events
 
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.collections.shouldContainOnly
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest
@@ -11,10 +10,12 @@ import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.web.reactive.server.EntityExchangeResult
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.testcontainers.postgresql.PostgreSQLContainer
 import java.io.File
 import java.time.Duration
+import java.time.Instant
 
 /**
  * The outgoing BFF while the new release's migration adds a column to a table it reads (#3648).
@@ -45,11 +46,11 @@ class AddedColumnTest {
             "WITH v AS (INSERT INTO events.venue (name, slug) VALUES ('Probe', '$SLUG') RETURNING id) " +
                 "INSERT INTO events.event (venue_id, title, slug, event_date, source_id) SELECT id, 'Probe', '$SLUG', CURRENT_DATE + 7, 'probe:1' FROM v"
         )
-        repeat(WARM_UP_ROUNDS) { (1..POOL_SIZE).toList().parallelStream().forEach { _ -> getEvent().expectStatus().isOk } }
+        repeat(WARM_UP_ROUNDS) { (1..POOL_SIZE).toList().parallelStream().forEach { _ -> getEventOk() } }
 
         psql("ALTER TABLE events.venue ADD COLUMN added_by_test TEXT")
 
-        statusesOf(POOL_SIZE + 2) shouldContainOnly listOf(HttpStatus.OK.value())
+        repeat(POOL_SIZE + 2) { getEventOk() }
     }
 
     @Test
@@ -61,13 +62,34 @@ class AddedColumnTest {
         }
     }
 
-    private fun statusesOf(requests: Int): List<Int> = (1..requests).map { getEvent().returnResult(String::class.java).status.value() }
+    private fun getEventOk() {
+        val result = getEvent()
+        if (result.status != HttpStatus.OK) throw AssertionError(failureReport(result))
+    }
 
-    private fun getEvent() = client.get().uri("/events/$SLUG").exchange()
+    /**
+     * Who answered, and whether the row was there: a 404 without the BFF's problem detail came from another server, and one with
+     * it beside a stored row is a false 404 (#7856). The second request is for the report only and never passes the test.
+     */
+    private fun failureReport(result: EntityExchangeResult<String>): String {
+        val row = psql("SELECT id, slug, created_at, now() FROM events.event WHERE slug = '$SLUG'")
+        val again = runCatching { getEvent().toString() }.getOrElse { it.toString() }
+        return "Expected 200 from port $port at ${Instant.now()}, got ${result.status}\n$result\n" +
+            "Row in PostgreSQL on port ${postgres.firstMappedPort}: ${row.ifBlank { "none" }}\nThe same request again:\n$again"
+    }
 
-    private fun psql(sql: String) {
+    private fun getEvent(): EntityExchangeResult<String> =
+        client
+            .get()
+            .uri("/events/$SLUG")
+            .exchange()
+            .expectBody(String::class.java)
+            .returnResult()
+
+    private fun psql(sql: String): String {
         val result = postgres.execInContainer("psql", "-U", postgres.username, "-d", postgres.databaseName, "-v", "ON_ERROR_STOP=1", "-Atc", sql)
         withClue(result.stderr) { result.exitCode shouldBe 0 }
+        return result.stdout.trim()
     }
 
     companion object {
