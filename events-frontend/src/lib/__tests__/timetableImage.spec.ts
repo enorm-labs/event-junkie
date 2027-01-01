@@ -10,6 +10,7 @@ const text: TimetableImageText = {
   site: 'example.de',
   asOf: 'As of 1 Jan 2027',
   credit: null,
+  url: 'https://example.de/de/events/2027-01-01-berghain-panorama-bar-silvester-klubnacht',
   weekday: (day) => day.slice(5),
   floor: (stage) => stage ?? '',
   acts: (set) => set.entries.map((entry) => entry.artist?.name).join(' b2b '),
@@ -72,6 +73,41 @@ describe('layoutTimetableImage', () => {
     expect(values({ ...text, credit: 'Lineup from fan.example' })).toContain(
       'Lineup from fan.example',
     )
+  })
+
+  it.each([1, 4])(
+    'puts the QR code bottom right, clear of every text, on %i floor(s)',
+    (floors) => {
+      const lineup = ['A', 'B', 'C', 'D'].slice(0, floors).flatMap((stage) => floor(stage, 13))
+      const { code, logo, texts, width, height } = layout(lineup, {
+        ...text,
+        credit: 'Lineup and set times from a-long-host.fan.example',
+      })
+
+      expect([code.x + code.size, code.y + code.size]).toEqual([width - 40, height - 40])
+      expect(logo.x + logo.size).toBeLessThan(code.x)
+      const overlapping = texts.filter(
+        ({ text: value, x, y }) =>
+          x + value.length * 9 > code.x &&
+          x < code.x + code.size &&
+          y + 36 > code.y &&
+          y < code.y + code.size,
+      )
+      expect(overlapping).toEqual([])
+    },
+  )
+
+  it('keeps the QR code on whole pixels, with four light modules on every side', () => {
+    const { code } = layout(floor('A', 3))
+    const { modules } = code
+    expect([code.x, code.y, code.size / modules.length].every(Number.isInteger)).toBe(true)
+
+    const dark = modules.flatMap((row, y) => row.flatMap((on, x) => (on ? [{ x, y }] : [])))
+    const edge = modules.length - 5
+    expect(Math.min(...dark.map(({ x }) => x))).toBe(4)
+    expect(Math.min(...dark.map(({ y }) => y))).toBe(4)
+    expect(Math.max(...dark.map(({ x }) => x))).toBe(edge)
+    expect(Math.max(...dark.map(({ y }) => y))).toBe(edge)
   })
 
   it('breaks a long set name into lines of its column', () => {

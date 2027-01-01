@@ -1,5 +1,5 @@
 {
-  "componentCount": 353,
+  "componentCount": 354,
   "licenses": [
     {
       "license": "Apache-2.0",
@@ -1863,6 +1863,12 @@
           "name": "unplugin",
           "version": "3.8.0",
           "url": "https://github.com/unjs/unplugin",
+          "ecosystem": "frontend"
+        },
+        {
+          "name": "uqr",
+          "version": "0.1.3",
+          "url": "https://github.com/unjs/uqr",
           "ecosystem": "frontend"
         },
         {

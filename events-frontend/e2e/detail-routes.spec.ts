@@ -1,3 +1,7 @@
+import { readFile } from 'node:fs/promises'
+
+import jsQR from 'jsqr'
+
 import { expect, type Locator, type Page, type Route, test } from './test'
 import { outlastRetries } from './retry'
 import { buildScan, expectNoViolations, transitionsSettled } from './axe'
@@ -21,10 +25,44 @@ function collectPageErrors(page: Page): string[] {
   return errors
 }
 
-/** Fulfill a matched request with a JSON body. */
 /** The nearest element at or above [locator] that declares a language: the description's wrapper, not its paragraph. */
 const langOf = (locator: Locator): Locator => locator.locator('xpath=ancestor-or-self::*[@lang][1]')
 
+/** The text of the QR code in a PNG, which is first scaled and saved as a JPEG when `shrink` says so. */
+async function readCode(
+  page: Page,
+  png: string,
+  shrink?: { longSide: number; quality: number },
+): Promise<string | undefined> {
+  const { data, width, height } = await page.evaluate(
+    async ({ png, shrink }) => {
+      // Bitmaps and not `data:` images: the built site's `img-src` refuses those.
+      const draw = async (source: Blob, longSide?: number) => {
+        const image = await createImageBitmap(source)
+        const scale = longSide ? longSide / Math.max(image.width, image.height) : 1
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(image.width * scale)
+        canvas.height = Math.round(image.height * scale)
+        canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
+        return canvas
+      }
+      const bytes = Uint8Array.from(atob(png), (char) => char.charCodeAt(0))
+      let canvas = await draw(new Blob([bytes], { type: 'image/png' }), shrink?.longSide)
+      if (shrink) {
+        const jpeg = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, 'image/jpeg', shrink.quality),
+        )
+        canvas = await draw(jpeg!)
+      }
+      const { width, height } = canvas
+      return { data: canvas.getContext('2d')!.getImageData(0, 0, width, height).data, width, height }
+    },
+    { png, shrink },
+  )
+  return jsQR(new Uint8ClampedArray(data), width, height)?.data
+}
+
+/** Fulfill a matched request with a JSON body. */
 function json(route: Route, body: unknown, status = 200): Promise<void> {
   return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 }
@@ -537,6 +575,35 @@ test.describe('a past event', () => {
     expect((await again).suggestedFilename()).toBe('mock-event-timetable.png')
     await expect(page.getByText('Timetable saved as an image.')).toHaveCount(2)
   })
+
+  for (const locale of ['en', 'de']) {
+    test(`the saved timetable carries a QR code of the /${locale} event page that survives a chat app's shrink`, async ({
+      page,
+    }) => {
+      await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }))
+      const slug = '2027-01-01-berghain-panorama-bar-silvester-klubnacht'
+      const lineup = ['Berghain', 'Panorama Bar', 'XXX-Floor', 'Salon'].flatMap((stage) =>
+        Array.from({ length: 12 }, (_, index) => ({
+          artist: { slug: `act-${index}`, name: `Act ${index}` },
+          role: 'DJ',
+          stage,
+          setStart: new Date(Date.UTC(2027, 0, 1, index * 4)).toISOString(),
+          setEnd: new Date(Date.UTC(2027, 0, 1, index * 4 + 4)).toISOString(),
+        })),
+      )
+      await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, { ...eventBody, slug, lineup }))
+      await page.goto(`/${locale}/events/${slug}`)
+
+      await page.getByTestId('timetable-save').click()
+      const download = page.waitForEvent('download')
+      await page.getByRole('menuitem', { name: locale === 'de' ? 'Ganzer Timetable' : 'Whole timetable' }).click()
+      const png = await readFile(await (await download).path(), 'base64')
+
+      const url = `https://event-junkie.de/${locale}/events/${slug}`
+      expect(await readCode(page, png)).toBe(url)
+      expect(await readCode(page, png, { longSide: 1080, quality: 0.7 })).toBe(url)
+    })
+  }
 
   test('an event without set times offers no timetable image', async ({ page }) => {
     await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, { ...eventBody, lineup: [] }))
