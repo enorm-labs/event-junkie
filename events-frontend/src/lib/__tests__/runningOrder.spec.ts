@@ -204,10 +204,32 @@ describe('setStates', () => {
     })
   })
 
-  it('keeps the last set without an end live, because the caller asks only while the night is on', () => {
+  it('ends a set without an end after six hours, when its floor closes until the next night', () => {
+    const floors = runningOrder([
+      entry('Closing', 'Extra', '2027-01-01T04:30:00+01:00'),
+      entry('Next night', 'Extra', '2027-01-01T23:59:00+01:00'),
+    ])
+
+    expect(names(floors, at('2027-01-01T10:29:00+01:00'))).toMatchObject({ Closing: 'live' })
+    expect(names(floors, at('2027-01-01T10:30:00+01:00'))).toEqual({
+      Closing: 'past',
+      'Next night': 'upcoming',
+    })
+  })
+
+  it('ends the last set of a floor after six hours too', () => {
     const floors = runningOrder([entry('Last', null, '2026-09-26T23:00:00+02:00')])
 
-    expect(names(floors, at('2026-09-27T05:00:00+02:00'))).toEqual({ Last: 'live' })
+    expect(names(floors, at('2026-09-27T04:59:00+02:00'))).toEqual({ Last: 'live' })
+    expect(names(floors, at('2026-09-27T05:00:00+02:00'))).toEqual({ Last: 'past' })
+  })
+
+  it('keeps a set live for as long as the venue states', () => {
+    const floors = runningOrder([
+      entry('Long', null, '2026-09-26T23:00:00+02:00', '2026-09-27T09:00:00+02:00'),
+    ])
+
+    expect(names(floors, at('2026-09-27T08:00:00+02:00'))).toEqual({ Long: 'live' })
   })
 
   it('reads each floor on its own clock', () => {

@@ -1,4 +1,4 @@
-import type { RunningOrderFloor, RunningOrderSet } from '@/lib/runningOrder'
+import { assumedSetEnd, type RunningOrderFloor, type RunningOrderSet } from '@/lib/runningOrder'
 import { addDays } from '@/lib/format'
 
 /** A set and the rows its text may fill, from line `from` to line `to`, counted from 0. It stops at midnight, so no text crosses a day line. */
@@ -44,7 +44,9 @@ export function timetableGrid(floors: readonly RunningOrderFloor[]): TimetableGr
       const next = starts.find((later) => later > start)
       const end = set.entry.setEnd
         ? Date.parse(set.entry.setEnd)
-        : (next ?? start + OPEN_END_MINUTES * MINUTE)
+        : next
+          ? assumedSetEnd(start, next)
+          : start + OPEN_END_MINUTES * MINUTE
       // An end at or before its start is bad data, and a row cannot run backwards.
       return { set, start, end: end > start ? end : start + OPEN_END_MINUTES * MINUTE }
     })

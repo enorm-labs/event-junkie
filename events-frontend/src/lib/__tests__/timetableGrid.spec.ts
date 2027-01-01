@@ -54,6 +54,18 @@ describe('timetableGrid', () => {
     expect(floors[0]!.untimed.map((set) => set.entry.artist?.name)).toEqual(['Untimed'])
   })
 
+  it('draws a set without an end for six hours at most, before a floor opens again', () => {
+    const { rows, floors } = grid(
+      entry('A', 'Extra', '2027-01-01T04:30:00+01:00'),
+      entry('B', 'Extra', '2027-01-01T22:30:00+01:00'),
+    )
+    expect(rows).toEqual([360, 720, 60])
+    expect(cells(floors[0]!)).toEqual([
+      ['A', 0, 1],
+      ['B', 2, 3],
+    ])
+  })
+
   it('starts a day at midnight on a bill across several nights, and keeps a set above that line', () => {
     const { rows, days, floors } = grid(
       entry('A', 'Main', '2027-01-01T01:00:00+01:00', '2027-01-01T22:00:00+01:00'),
