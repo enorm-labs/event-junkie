@@ -13,8 +13,9 @@ import java.time.YearMonth
  * side, and asks [monthUrl] for another month when a visitor picks it. The endpoint answers for a list widget too, which names
  * no [month].
  *
- * The endpoint answers 403 without [token], the anonymous visitor token the page gives to every reader. It is sent as the
- * `Authorization` header and is not logged, which is why this is not a data class.
+ * The endpoint refuses a request without [token], the anonymous visitor token the page gives to every reader. It is sent as
+ * the `Authorization` header and is not logged, which is why this is not a data class. Wix caches the page with its token for
+ * hours, and can refuse one that old (#7914); [tokenUrl] answers with a fresh one.
  */
 internal class WixEventsCalendar(
     private val componentId: String,
@@ -35,8 +36,14 @@ internal class WixEventsCalendar(
             .encode()
             .toUriString()
 
+    /** Where the site of [pageUrl] gives a visitor the tokens of its apps ([wixEventsTokenOf]). Wix does not cache this answer. */
+    fun tokenUrl(pageUrl: String): String = URI(pageUrl).resolve(TOKEN_ENDPOINT).toString()
+
+    fun withToken(token: String): WixEventsCalendar = WixEventsCalendar(componentId, month, token)
+
     private companion object {
         const val MONTH_ENDPOINT = "/_api/wix-one-events-server/web/calendar-events/viewer"
+        const val TOKEN_ENDPOINT = "/_api/v1/access-tokens"
     }
 }
 
@@ -47,6 +54,9 @@ internal fun wixCalendarOf(widget: JsonNode): WixEventsCalendar? {
     val token = widget.path("instance").stringOrNull("instance") ?: return null
     return WixEventsCalendar(componentId, month, token)
 }
+
+/** The Wix Events token in an answer of [WixEventsCalendar.tokenUrl], or null when it names none. */
+internal fun wixEventsTokenOf(answer: JsonNode): String? = answer.path("apps").path(WixEventsWarmupData.WIX_EVENTS_APP_DEF_ID).stringOrNull("instance")
 
 private fun berlinMonthOf(instant: String): YearMonth? =
     try {

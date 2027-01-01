@@ -25,9 +25,21 @@ class WixProgrammeReaderTest {
     /** The endpoint's answer for the month that starts at [referenceDate]. */
     private fun serve(
         referenceDate: String,
-        body: String
+        body: String,
+        token: String = TOKEN
     ) {
-        coEvery { apiClient.fetchJson(match { "referenceDate=$referenceDate&" in it }, TOKEN) } returns body
+        coEvery { apiClient.fetchJson(match { "referenceDate=$referenceDate&" in it }, token) } returns body
+    }
+
+    private fun refuse(
+        token: String,
+        status: Int
+    ) {
+        coEvery { apiClient.fetchJson(any(), token) } throws HttpFetchException(status, "https://www.example.de/")
+    }
+
+    private fun serveTokens(answer: String) {
+        coEvery { apiClient.fetchJson(TOKEN_URL, null) } returns answer
     }
 
     private suspend fun read(
@@ -60,13 +72,64 @@ class WixProgrammeReaderTest {
     fun `a month that fails ends the walk, keeps what was read and is not complete`() =
         runTest {
             serve(OCTOBER, month(event("oct", "2026-10-28T18:00:00.000Z")))
-            coEvery { apiClient.fetchJson(match { NOVEMBER in it }, any()) } throws HttpFetchException(403, "https://www.example.de/")
+            coEvery { apiClient.fetchJson(match { NOVEMBER in it }, any()) } throws HttpFetchException(500, "https://www.example.de/")
 
             val read = read()
 
             read.items.shouldContainExactly("page", "oct")
             read.complete shouldBe false
+            // No request for a fresh token: a 500 is not a refusal.
             coVerify(exactly = 2) { apiClient.fetchJson(any(), any()) }
+        }
+
+    @Test
+    fun `a refused token is replaced once, and the walk goes on with the fresh one`() =
+        runTest {
+            listOf(401, 403).forEach { refusal ->
+                refuse(TOKEN, refusal)
+                serveTokens("""{"apps": {"140603ad-af8d-84a5-2c80-a0f60cb47351": {"instance": "$FRESH_TOKEN"}}}""")
+                serve(OCTOBER, month(event("oct", "2026-10-28T18:00:00.000Z")), FRESH_TOKEN)
+                serve(NOVEMBER, month(event("nov", "2026-11-10T18:00:00.000Z")), FRESH_TOKEN)
+
+                val read = read()
+
+                read.items.shouldContainExactly("page", "oct", "nov")
+                read.complete shouldBe true
+            }
+            coVerify(exactly = 2) { apiClient.fetchJson(TOKEN_URL, null) }
+            coVerify(exactly = 2) { apiClient.fetchJson(any(), TOKEN) }
+        }
+
+    @Test
+    fun `a fresh token that is refused too ends the walk`() =
+        runTest {
+            refuse(TOKEN, 401)
+            refuse(FRESH_TOKEN, 401)
+            serveTokens("""{"apps": {"140603ad-af8d-84a5-2c80-a0f60cb47351": {"instance": "$FRESH_TOKEN"}}}""")
+
+            val read = read()
+
+            read.items.shouldContainExactly("page")
+            read.complete shouldBe false
+            coVerify(exactly = 1) { apiClient.fetchJson(TOKEN_URL, null) }
+            coVerify(exactly = 1) { apiClient.fetchJson(any(), FRESH_TOKEN) }
+        }
+
+    @Test
+    fun `a refused token without a replacement ends the walk`() =
+        runTest {
+            refuse(TOKEN, 401)
+            listOf("<html></html>", """{"apps": {}}""").forEach { answer ->
+                serveTokens(answer)
+
+                read().complete shouldBe false
+            }
+            coEvery { apiClient.fetchJson(TOKEN_URL, null) } throws HttpFetchException(500, TOKEN_URL)
+
+            val read = read()
+
+            read.items.shouldContainExactly("page")
+            read.complete shouldBe false
         }
 
     @Test
@@ -114,6 +177,8 @@ class WixProgrammeReaderTest {
 
     private companion object {
         const val TOKEN = "visitor-token"
+        const val FRESH_TOKEN = "fresh-token"
+        const val TOKEN_URL = "https://www.example.de/_api/v1/access-tokens"
         const val OCTOBER = "2026-09-30T22:00:00Z"
         const val NOVEMBER = "2026-10-31T23:00:00Z"
         const val DECEMBER = "2026-11-30T23:00:00Z"
