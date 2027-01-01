@@ -10,7 +10,9 @@
 #     --widths 390,1280      viewport widths; a width under 768 is a phone
 #     --themes light,dark    each stored as a choice; a first visit follows the OS
 #     --views poster         poster, compact or both: the events list's view setting
-#     --click <selector>     click the first match before the shot, to open a menu or a popover
+#     --click <selector>     click the first match before the shot, to open a menu or a popover. Repeatable: the clicks
+#                            run in the order given, as a phone needs to open the Filter sheet and then a menu in it
+#                            (--widths 390 --click 'button[aria-label="Filter"]' --click 'button[aria-label^="Filter by venue type"]')
 #     --scroll <selector>    scroll the first match to the middle of the frame before the shot. A side with no match shoots
 #                            the page top, and the log says "no match": pick a container both sides render
 #     --focus <selector>     focus the first match as the keyboard would, so its focus-visible ring shows
@@ -56,7 +58,7 @@ OUT="$REPO_ROOT/build/pr-screenshots"
 WIDTHS="390,1280"
 THEMES="light,dark"
 VIEWS="poster"
-CLICK=""
+CLICKS=()
 SCROLL=""
 FOCUS=""
 LABEL=""
@@ -97,7 +99,7 @@ while (($#)); do
             shift 2
             ;;
         --click)
-            CLICK="${2:?}"
+            CLICKS+=("${2:?}")
             shift 2
             ;;
         --scroll)
@@ -323,7 +325,7 @@ echo "Serving before ($BASE_REF) on $BEFORE_URL, after ($AFTER_NAME) on $AFTER_U
 # Node resolves `@playwright/test` from the working directory when the module comes from stdin.
 cd "$TREE/events-frontend"
 OUT="$OUT" BEFORE_URL="$BEFORE_URL" AFTER_URL="$AFTER_URL" PATHS="$(printf '%s\n' "${PATHS[@]}")" \
-    WIDTHS="$WIDTHS" THEMES="$THEMES" VIEWS="$VIEWS" CLICK="$CLICK" SCROLL="$SCROLL" FOCUS="$FOCUS" LABEL="$LABEL" FULL_PAGE="$FULL_PAGE" SIGNED_IN="$SIGNED_IN" \
+    WIDTHS="$WIDTHS" THEMES="$THEMES" VIEWS="$VIEWS" CLICK="$(printf '%s\n' "${CLICKS[@]}")" SCROLL="$SCROLL" FOCUS="$FOCUS" LABEL="$LABEL" FULL_PAGE="$FULL_PAGE" SIGNED_IN="$SIGNED_IN" \
     BASE_REF="$BASE_REF" AFTER_NAME="$AFTER_NAME" REPO_ROOT="$REPO_ROOT" node --input-type=module - <<'EOF'
 import { relative } from 'node:path'
 import { chromium } from '@playwright/test'
@@ -403,7 +405,8 @@ try {
             await page.goto(origin + path, { waitUntil: 'networkidle' })
             await settle(page, viewport.height)
             if (env.SCROLL) await act(page, 'scroll', env.SCROLL, side, path)
-            if (env.CLICK) await act(page, 'click', env.CLICK, side, path)
+            // One selector per line, clicked in order (#7932).
+            for (const selector of env.CLICK.split('\n').filter(Boolean)) await act(page, 'click', selector, side, path)
             if (env.SCROLL || env.CLICK) await settle(page, viewport.height)
             if (env.FOCUS) await act(page, 'focus', env.FOCUS, side, path)
             const file = `${env.OUT}/${side}-${name}.png`
