@@ -446,7 +446,7 @@ describe('EventDetailView', () => {
     expect(view.find('[data-testid="lineup-show-all"]').exists()).toBe(false)
   })
 
-  it('folds a running order across its floors in print order', async () => {
+  it('folds a running order evenly across its floors', async () => {
     const lineup = Array.from({ length: 11 }, (_, index) =>
       lineupEntry({
         artist: artistSummary({ name: `Act ${index + 1}` }),
@@ -457,11 +457,40 @@ describe('EventDetailView', () => {
     )
     const view = await mountEvent({ ...night, lineup })
 
+    const acts = () => view.text().match(/Act \d+/g)
     expect(view.text()).toContain('Garden')
-    expect(view.text()).toContain('Act 8')
-    expect(view.text()).not.toContain('Act 9')
+    expect(acts()).toEqual([1, 2, 3, 4, 7, 8, 9, 10].map((n) => `Act ${n}`))
     await view.get('[data-testid="lineup-show-all"]').trigger('click')
-    expect(view.text()).toContain('Act 11')
+    expect(acts()).toHaveLength(11)
+  })
+
+  it('starts a folded floor at the set playing now, with its weekday', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T03:00:00+01:00'))
+    const start = Date.parse('2027-01-01T00:00:00Z')
+    const lineup = Array.from({ length: 12 }, (_, index) =>
+      lineupEntry({
+        artist: artistSummary({ name: `Act ${index + 1}` }),
+        role: 'DJ' as const,
+        stage: 'Main',
+        setStart: new Date(start + (index * 4 + 1) * 3_600_000)
+          .toISOString()
+          .replace('.000Z', '+01:00'),
+      }),
+    )
+    const view = await mountEvent({
+      ...night,
+      eventDate: '2027-01-01',
+      endDate: '2027-01-03',
+      startTime: '01:00',
+      lineup,
+    })
+
+    const rows = view.findAll('li').filter((li) => /Act \d/.test(li.text()))
+    expect(rows).toHaveLength(8)
+    // Act 7 plays now; with six sets left from it, the fold fills up from before.
+    expect(rows[0]!.text()).toMatch(/^Fri 17:00.*Act 5/)
+    expect(rows[2]!.text()).toMatch(/Sat 01:00.*Act 7/)
   })
 
   describe('the set playing now', () => {
