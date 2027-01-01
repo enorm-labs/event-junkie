@@ -251,6 +251,20 @@ class EnrichmentSourceIntegrationTest : BaseControllerTest() {
         }
 
     @Test
+    fun `an enriched start kept on the day of the event stays credited to its source`(): Unit =
+        runBlocking {
+            val today = LocalDate.now(BERLIN)
+            val tonight = venueListing(start = null).copy(eventDate = today)
+            importMain(tonight)
+            enrich(promoterListing(on = today))
+
+            importMain(tonight)
+
+            stored().startTime shouldBe LocalTime.of(20, 30)
+            requireNotNull(recordOf(stored())).fields.contains("startTime") shouldBe true
+        }
+
+    @Test
     fun `a record whose every field the main source sets is deleted`(): Unit =
         runBlocking {
             importMain(venueListing())

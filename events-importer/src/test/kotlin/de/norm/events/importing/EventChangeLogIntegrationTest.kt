@@ -161,6 +161,16 @@ class EventChangeLogIntegrationTest : BaseControllerTest() {
         }
 
     @Test
+    fun `a start kept on the day of the event is not a change`(): Unit =
+        runBlocking {
+            val today = LocalDate.now(BERLIN)
+            import(published(eventDate = today))
+            import(published(eventDate = today, startTime = null)).skipped shouldBe 1
+
+            changes().shouldBeEmpty()
+        }
+
+    @Test
     fun `an admin edit logs what it pins, and the import does not log the pinned field it keeps`(): Unit =
         runBlocking {
             import(published())

@@ -11,8 +11,8 @@ import java.time.LocalDate
 
 /**
  * What [EventUpsertService.upsertAndCleanup] keeps from a stored row over the scrape: the detail a failed page lost, an
- * exhibition run's opening, and the fields an enrichment source filled (ADR-043). Logs under the service's [logger], so
- * one source's import stays one logger.
+ * exhibition run's opening, and the fields an enrichment source filled (ADR-043). Logs under the service's
+ * [logger], so one source's import stays one logger. [BuiltRowKeeping] does the same on the built row.
  */
 internal class StoredFieldKeeping(
     /** The fields enrichment sources filled, which this import keeps where it has none (ADR-043). */
@@ -131,6 +131,46 @@ internal fun EventEntity.keepEnriched(
 ): EventEntity {
     val fields = stored?.id?.let { enriched[it] } ?: return this
     return fields.filter { it.isColumn && it.isEmptyOn(this) }.fold(this) { row, field -> field.takeFrom(row, stored) }
+}
+
+/**
+ * What one import keeps from the stored row on each row it built. The start time is kept here and not on the scraped
+ * event: there it would count as the source's own and end an enrichment source's credit for it.
+ */
+internal class BuiltRowKeeping(
+    private val enriched: Map<Long, Set<PinnedField>>,
+    private val today: LocalDate
+) {
+    private var startsKept = 0
+
+    fun keep(
+        row: EventEntity,
+        stored: EventEntity?
+    ): EventEntity {
+        val filled = PinnedField.keepPinned(row, stored).keepEnriched(stored, enriched)
+        val started = filled.keepStartedTime(stored, today)
+        if (started.startTime != filled.startTime) startsKept++
+        return started.endingAfterStart()
+    }
+
+    fun logStarts(
+        logger: KLogger,
+        eventSourceId: Long
+    ) {
+        if (startsKept > 0) logger.info { "Kept the stored start time of $startsKept begun event(s) on event source $eventSourceId: the listing dropped it" }
+    }
+}
+
+/**
+ * [this] with the start time of [stored], when this row has none, the date stands still and the day has come. A listing can
+ * drop the time once the night begins (#7884). A time the venue removes before the day is its change and stands.
+ */
+internal fun EventEntity.keepStartedTime(
+    stored: EventEntity?,
+    today: LocalDate
+): EventEntity {
+    val begun = stored != null && stored.eventDate == eventDate && eventDate <= today
+    return if (startTime == null && begun) copy(startTime = stored.startTime) else this
 }
 
 /**

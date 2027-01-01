@@ -16,8 +16,9 @@ import java.time.LocalTime
  * `So. 13.9.   11:00 p.m.` — twelve-hour clock with `a.m.` / `p.m.`. The post id is the join
  * key; the date is not read because the programme already has it.
  *
- * `div#today` is skipped: it names the current night by title alone, no post id, and that night
- * carried its time while it stood in `#next` on earlier cycles. `#next` showed ten nights when
+ * `div#today` is skipped: it names the current night by title alone, no post id. That night
+ * carried its time while it stood in `#next` on earlier cycles, and the upsert keeps a stored
+ * start time from the day of the event on (`keepStartedTime`). `#next` showed ten nights when
  * checked; nights further out carry no time until they move into it.
  *
  * @see AbstractClubDerVisionaereRoomImporter for the join onto the programme's events.
