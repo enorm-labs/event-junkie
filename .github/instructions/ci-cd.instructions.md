@@ -134,7 +134,7 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
   it on every run. A new image follows the pattern: a GHCR source first, a line in the mirror.
 - `ghcr-prune.yml` (#6595) — deletes old snapshot versions from the five packages `release.yml` publishes, with `scripts/ghcr-prune.py`. Keeps every
   release, the newest 100 snapshots and what a cluster resolves. **A snapshot goes with its untagged children and its `sha256-…` referrer tag**, and
-  an untagged version that a kept one references stays. **Daily, one API call every four seconds and at most 5,000 a run**, because the
+  an untagged version that a kept one references stays. **Daily, one API call every four seconds and at most 4,500 a run**, because the
   `GITHUB_TOKEN` gets 1,000 an hour; a run that stops at its budget, at a rate limit or after three 5xx answers in a row is green,
   and the next continues. A dispatch is a dry run by default.
 - `publish-map-assets.yml` (#357, ADR-037) — cuts Berlin out of a Protomaps daily build with `scripts/map-assets.sh build` and pushes the tiles, fonts and

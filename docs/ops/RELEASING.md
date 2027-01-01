@@ -193,7 +193,7 @@ An image is an index with untagged children: one manifest for each platform, and
 signature. The script deletes a snapshot together with its children and its signature tag. It deletes each version before the version that names it, and
 the index last. A deletion cannot be undone, so a dispatch only lists what it would delete, unless `dry_run` is false.
 
-The workflow token has 1,000 API calls an hour. The run makes one call every four seconds, and stops after 5,000 calls. When GitHub answers a deletion
+The workflow token has 1,000 API calls an hour. The run makes one call every four seconds, and stops after 4,500 calls. When GitHub answers a deletion
 with a 5xx error, the script tries that version three times. After the third failure the run stops early and stays green. The last line of the summary
 gives the reason. The next run continues from the oldest snapshot that is left. If the summary names the same version every day, that version blocks the
 queue and needs a person.

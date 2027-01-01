@@ -75,7 +75,7 @@ scripts/daily-check.sh --hours "$HOURS" > temp/daily-check-$(date +%F).json
 
 | Key                  | What it holds, and what makes it a finding                                                                                                               |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `failed_runs`        | Per workflow on `main` or a schedule, the failures in the window and whether the latest finished run is `still_red`                                      |
+| `failed_runs`        | Per workflow on `main` or a schedule, the failures in the window and whether the latest finished run is `still_red`. A `cancelled` schedule counts       |
 | `stuck_runs`         | Every run still queued or running six hours after it started, any event. A hosted job ends at six hours, so it waits on a runner or an approval          |
 | `disabled_workflows` | Every workflow not `active`. A disabled schedule fails nothing, it stops                                                                                 |
 | `missed_schedules`   | Every active workflow whose last scheduled run is older than its cron period plus 8 h, or that never ran on a schedule. `overdue_hours` says by how much |
