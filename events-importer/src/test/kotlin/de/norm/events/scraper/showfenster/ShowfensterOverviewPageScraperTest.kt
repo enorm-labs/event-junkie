@@ -2,6 +2,7 @@ package de.norm.events.scraper.showfenster
 
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.isForChildren
 import de.norm.events.scraper.wixFitted
 import io.kotest.assertions.assertSoftly
@@ -12,6 +13,7 @@ import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -184,12 +186,23 @@ class ShowfensterOverviewPageScraperTest {
         scrapeTitles("$head AUSVERKAUFT - nächstes Quiz am 14.1.").single().title shouldBe head
     }
 
-    private fun scrapeTitles(vararg titles: String): List<ScrapedEvent> {
-        val events =
+    private fun scrapeTitles(vararg titles: String): List<ScrapedEvent> =
+        scrapeEvents(
             titles.mapIndexed { index, title ->
                 """{"id":"e$index","slug":"e$index","title":"$title",""" +
                     """"scheduling":{"config":{"startDate":"2026-12-10T18:00:00.000Z","timeZoneId":"Europe/Berlin"}}}"""
             }
+        )
+
+    private fun scrapeDescription(description: String): ScrapedEvent =
+        scrapeEvents(
+            listOf(
+                """{"id":"e","slug":"e","title":"Silvesterparty","description":"$description",""" +
+                    """"scheduling":{"config":{"startDate":"2026-12-10T18:00:00.000Z","timeZoneId":"Europe/Berlin"}}}"""
+            )
+        ).single()
+
+    private fun scrapeEvents(events: List<String>): List<ScrapedEvent> {
         val html =
             """<script type="application/json" id="wix-warmup-data">{"appsWarmupData":{"140603ad-af8d-84a5-2c80-a0f60cb47351":""" +
                 """{"widget":{"events":{"events":[${events.joinToString(",")}]}}}}}</script>"""
@@ -206,6 +219,66 @@ class ShowfensterOverviewPageScraperTest {
             openStage.artists.shouldBeEmpty()
             // "Frei nach dem Märchen …"
             on("2026-11-04", "Puppentheater Don Oswaldo").free shouldBe false
+        }
+    }
+
+    // Events 16300 and 16301 (#7860).
+    @Test
+    fun `reads the price a calendar text names`() {
+        val quiz = on("2026-10-08", "Das Kneipenquiz")
+        val improv = on("2026-09-17", "Improtheater")
+        val krug = on("2026-11-12", "Bridge Markland - Krug")
+        assertSoftly {
+            quiz.priceBoxOffice shouldBe BigDecimal("5")
+            quiz.pricePresale shouldBe null
+            quiz.priceNote shouldBe null
+            improv.priceBoxOffice shouldBe BigDecimal("18")
+            improv.priceNote shouldBe "Eintritt 18 €, ermäßigt 15 €"
+            krug.priceBoxOffice shouldBe BigDecimal("15")
+            krug.priceNote shouldBe "Sonderpreise: Normal 15 €, ermäßigt 9 € nur für Schüler bis 18 Jahre"
+        }
+    }
+
+    @Test
+    fun `stores the lower of a swing night's two prices, and both lines as the note`() {
+        // The saved swing nights link Eventfrog's course category, which is out of scope. A later one links another shop and is kept.
+        val html = fixtureText("showfenster/showfenster-overview.html").replace("kurse-seminare", "freizeit-ausfluege")
+        val swing =
+            ShowfensterOverviewPageScraper()
+                .scrape(Jsoup.parse(html, BASE_URL), BASE_URL)
+                .filter { it.title.startsWith("Lette") }
+                .associateBy { it.eventDate }
+        val plain = swing.getValue(LocalDate.of(2026, 10, 12))
+        val withBand = swing.getValue(LocalDate.of(2026, 11, 9))
+        assertSoftly {
+            plain.priceBoxOffice shouldBe BigDecimal("5")
+            plain.priceNote shouldBe "Ab 18.30 Uhr mit Anleitung (10€); Ab 19.30 Uhr tanzen für alle (5€)"
+            withBand.priceBoxOffice shouldBe BigDecimal("10")
+            withBand.priceNote shouldBe
+                "Ab 18.30 Uhr mit Anleitung (15€ - Kurs & Tanzen & Band); Ab 19.30 Uhr tanzen für alle (10€ - Tanzen & Band)"
+        }
+    }
+
+    @Test
+    fun `stores no price for a text without an amount, a concession alone or a free night`() {
+        assertSoftly {
+            on("2026-10-17", "Nadia Lafi").priceBoxOffice shouldBe null
+            on("2026-10-17", "Nadia Lafi").priceNote shouldBe null
+            on("2026-10-15", "Offene Bühne").priceBoxOffice shouldBe null
+            scrapeDescription("Schüler 9 €").priceBoxOffice shouldBe null
+            scrapeDescription("Eintritt frei, Buffet 12 €").priceBoxOffice shouldBe null
+        }
+    }
+
+    @Test
+    fun `reads a full price on either side of the concession`() {
+        val concessionFirst = scrapeDescription("Ermäßigt (bis 18 Jahre) 9 €, normal 15 €")
+        val party = scrapeDescription("Silvesterparty mit Buffet. Unkostenbeitrag 69 € für Buffet, Sekt und Kultur")
+        assertSoftly {
+            concessionFirst.priceBoxOffice shouldBe BigDecimal("15")
+            concessionFirst.priceNote shouldBe "Ermäßigt (bis 18 Jahre) 9 €, normal 15 €"
+            party.priceBoxOffice shouldBe BigDecimal("69")
+            party.priceNote shouldBe null
         }
     }
 
