@@ -6,16 +6,17 @@ import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.VenueLimitations
 import org.springframework.stereotype.Component
 
 /**
  * Website importer for Zur Klappe's Next.js programme page, a custom site on Vercel.
  *
- * One fetch per import: `/events` carries every upcoming night in its flight payload, parsed by
- * [ZurKlappeOverviewPageScraper]. The detail pages add only a JSON-LD copy of the same fields, so
- * none is fetched. `robots.txt` disallows `/api/`, which the page does not need. Vercel answers
- * `no-store` with no validators, so every import is a full fetch.
+ * `/events` carries every upcoming night in its flight payload, parsed by [ZurKlappeOverviewPageScraper].
+ * A night's own page adds only the DJs' profile links ([ZurKlappeEventPageScraper]), so it is fetched
+ * only once the list bills a DJ. `robots.txt` disallows `/api/`, which neither page needs. Vercel
+ * answers `no-store` with no validators, so every import is a full fetch.
  *
  * @see <a href="https://zurklappe.org/events">Zur Klappe events</a>
  */
@@ -24,6 +25,10 @@ class ZurKlappeWebsiteImporter(
     htmlFetcher: HtmlFetcher
 ) : AbstractSinglePageWebsiteImporter(htmlFetcher, "Zur Klappe", ZurKlappeOverviewPageScraper()::scrape) {
     override val eventSource: EventSource = EventSource.ZUR_KLAPPE
+
+    override val enrichFromEventPage = ZurKlappeEventPageScraper()::enrich
+
+    override fun hasEventPage(event: ScrapedEvent): Boolean = event.artists.isNotEmpty()
 }
 
 val ZUR_KLAPPE_LIMITATIONS =

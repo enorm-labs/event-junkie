@@ -490,7 +490,8 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.ZIRKUS_MOND,
         EventSource.ZITADELLE,
         EventSource.ZITA_CLUB,
-        EventSource.ZKU
+        EventSource.ZKU,
+        EventSource.ZUR_KLAPPE
     )
 
 /** The importers that fail a page without their programme's marker rather than report an empty programme. */
