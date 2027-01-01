@@ -145,6 +145,10 @@ spec:
       # annotations below.
       ZO_PROMETHEUS_ENABLED: "true"
 
+      # **How many alert rules run at once.** Every rule is due on the full hour, and the chart's 50 starts
+      # them all together: one CPU then answers no probe for 30 s, and the kubelet kills the pod (#7864).
+      ZO_ALERT_SCHEDULE_CONCURRENCY: "5"
+
       # **An outbound flow nobody decided on.** `ZO_TELEMETRY` defaults to **true** and posts to
       # `https://e1.zinclabs.dev` every 30 minutes; found while working out what this pod may connect to.
       # Off, on the same principle as the egress policy: this component holds every log line and metric in
