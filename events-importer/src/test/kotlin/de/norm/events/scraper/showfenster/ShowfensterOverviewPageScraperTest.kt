@@ -9,7 +9,6 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
@@ -29,8 +28,8 @@ class ShowfensterOverviewPageScraperTest {
 
     @Test
     fun `reads every event in scope, with past nights the upsert drops`() {
-        // 56 in the payload: 3 swing course nights are out of scope, and 7 children's shows are marked.
-        events shouldHaveSize 53
+        // 56 in the payload, and 7 children's shows are marked.
+        events shouldHaveSize 56
         events.count { it.isForChildren } shouldBe 7
     }
 
@@ -78,12 +77,22 @@ class ShowfensterOverviewPageScraperTest {
     }
 
     @Test
-    fun `marks children's shows and drops the swing course`() {
-        val titles = events.map { it.title }
+    fun `marks children's shows`() {
+        events.filter { it.isForChildren }.map { it.title }.shouldContainAll("Der Grüne Georg", "Ute Kahrmann - Rapunzel")
+    }
+
+    // Event 16300 (#7888): the same night links yesticket.org on one date and Eventfrog's course category on the next.
+    @Test
+    fun `keeps a swing night as a party whatever shop sells it, and drops a course without a dance`() {
+        val fixture = fixtureText("showfenster/showfenster-overview.html")
+        val swing = { html: String ->
+            ShowfensterOverviewPageScraper().scrape(Jsoup.parse(html, BASE_URL), BASE_URL).filter { it.title.startsWith("Lette") }
+        }
         assertSoftly {
-            events.filter { it.isForChildren }.map { it.title }.shouldContainAll("Der Grüne Georg", "Ute Kahrmann - Rapunzel")
-            titles shouldNotContain "Lette ´t Swing"
-            events.none { it.title.startsWith("Lette") } shouldBe true
+            swing(fixture).map { it.eventType } shouldBe List(3) { "PARTY" }
+            swing(fixture).first().startTime shouldBe LocalTime.of(19, 30)
+            swing(fixture.replace(EVENTFROG_COURSE, "https://www.yesticket.org/event/de/")).map { it.eventType } shouldBe List(3) { "PARTY" }
+            swing(fixture.replace("tanzen für alle", "Fortgeschrittene")).shouldBeEmpty()
         }
     }
 
@@ -241,13 +250,7 @@ class ShowfensterOverviewPageScraperTest {
 
     @Test
     fun `stores the lower of a swing night's two prices, and both lines as the note`() {
-        // The saved swing nights link Eventfrog's course category, which is out of scope. A later one links another shop and is kept.
-        val html = fixtureText("showfenster/showfenster-overview.html").replace("kurse-seminare", "freizeit-ausfluege")
-        val swing =
-            ShowfensterOverviewPageScraper()
-                .scrape(Jsoup.parse(html, BASE_URL), BASE_URL)
-                .filter { it.title.startsWith("Lette") }
-                .associateBy { it.eventDate }
+        val swing = events.filter { it.title.startsWith("Lette") }.associateBy { it.eventDate }
         val plain = swing.getValue(LocalDate.of(2026, 10, 12))
         val withBand = swing.getValue(LocalDate.of(2026, 11, 9))
         assertSoftly {
@@ -293,6 +296,7 @@ class ShowfensterOverviewPageScraperTest {
     }
 
     private companion object {
+        const val EVENTFROG_COURSE = "https://eventfrog.de/de/p/kurse-seminare/musik-tanz/"
         const val BASE_URL = "https://www.showfenster-show.de/%C3%BCbersichtskalender"
         const val NADIA_LAFI_ID = "67909bde-802b-47f7-90c3-68e433d073ab"
     }
