@@ -14,14 +14,14 @@ sudo -u postgres /usr/local/bin/walg check     # on the node: pings on success, 
 sudo grep -c '^HEALTHCHECK_URL=' /etc/wal-g/credentials.env   # expect exactly 1, never 2
 ```
 
-- **Two healthchecks.io checks per environment**, `walg-<environment>` and `site-<environment>`, and `offsite-production` on production. One account, one project, one channel.
+- **The healthchecks.io checks per environment** are `walg-<environment>`, `site-<environment>` and `o2-<environment>`, and `offsite-production` on production. One account, one project, one channel.
 - **One Better Stack monitor per public environment**, `site-<environment>`. It polls every three minutes and alerts in about six.
-- **The node pings out on success.** Silence is the alarm, so the alerting survives the thing it watches.
-- **A ping URL is a credential.** It lives on the node and nowhere else.
+- **The node and OpenObserve ping out on success.** Silence is the alarm, so the alerting survives the thing it watches.
+- **A ping URL is a credential.** It lives with the thing that pings, on the node or in a cluster Secret, and never in git.
 - **A check nobody saw fire proves nothing.** Induce the disk assertion — §Proving it fires.
 
 > **Every ping URL on this page is a credential.** Anyone holding one can ping the check and suppress its alarm. That is worse than a leaked read-only token,
-> because the failure it causes is _silence_. They live in `/etc/wal-g/credentials.env` on the node and nowhere else. Not in this repository, not in
+> because the failure it causes is _silence_. They live in `/etc/wal-g/credentials.env` on the node, and OpenObserve's in the Secret `openobserve-heartbeat`. Not in this repository, not in
 > an issue, not in a pull request, not in a values file. There is deliberately no table of URLs below.
 
 ## Why an external service at all
@@ -48,6 +48,7 @@ exception to configuration, and does not add a second place to look.
 | -------------------- | ------------------------------------------------------- | -------------------------------------------------------------- | ----- |
 | `walg-<environment>` | PostgreSQL backups are healthy                          | `walg check`, hourly via `walg-check.timer`, on success        | #518  |
 | `offsite-production` | The copy at Scaleway holds a base backup under 26h old  | `offsite check`, hourly via `offsite-check.timer`, on success  | #6298 |
+| `o2-<environment>`   | OpenObserve runs, receives metrics and evaluates rules  | the alert rule `ej-heartbeat`, every five minutes              | #7929 |
 | `site-<environment>` | DNS, TLS, the ingress and the application, from outside | `.github/workflows/site-probe.yml`, **daily**, on success only | #889  |
 | `mail-hello`         | `hello@` still receives mail                            | `.github/workflows/mail-probe.yml`, **daily**, on delivery     | #637  |
 | `mail-security`      | `security@` still receives mail                         | the same workflow, its second mailbox                          | #637  |
@@ -115,6 +116,37 @@ step in [EMAIL.md](EMAIL.md) §7a.
 
 **It runs on GitHub, and that matters differently here.** The mail does not run on our node at all. It runs on
 Hetzner Webhosting. A probe inside the cluster would report cluster death as mail death.
+
+### What the OpenObserve check actually asserts
+
+Every in-cluster alert runs inside OpenObserve, so OpenObserve cannot report that it is down. The alert rule `ej-heartbeat` closes that gap
+([#7929](https://github.com/enorm-labs/event-junkie/issues/7929)). Its condition is true while metrics arrive, so it fires every five minutes, and each
+firing pings `o2-<environment>`. One ping therefore proves four things:
+
+- The collector delivers metrics.
+- OpenObserve answers a query.
+- The alert scheduler runs.
+- A webhook leaves the cluster.
+
+It does not prove that the alert mails arrive. healthchecks.io sends its own mail.
+
+| Field        | Value              | Why exactly this                                                      |
+| ------------ | ------------------ | --------------------------------------------------------------------- |
+| **Name**     | `o2-<environment>` | Per environment, like the others                                      |
+| **Schedule** | Simple             | The rule runs every five minutes                                      |
+| **Period**   | `10m`              | Two runs of the rule                                                  |
+| **Grace**    | `20m`              | A restart of OpenObserve takes a few minutes and must not send a mail |
+| **Channel**  | the shared one     | See above                                                             |
+
+Connect it in this order:
+
+1. Create the check and copy its ping URL.
+2. Store the URL and create the Secret. [SECRETS.md](SECRETS.md) §openobserve-heartbeat has the commands.
+3. Run `deploy/alerts/apply.sh --env <environment>`. Without the Secret it applies every other rule and prints `NO HEARTBEAT`.
+4. Look at the check on healthchecks.io. It turns green after the first ping, within about five minutes.
+
+When the check alarms, start with `kubectl --context event-junkie-<environment> -n observability get pods`. If OpenObserve runs, look at the collector
+gateway in the same namespace: without metrics the rule does not fire.
 
 ## Creating a check for a new environment
 

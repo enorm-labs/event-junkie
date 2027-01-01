@@ -684,8 +684,10 @@ spec:
                 # The stack trace as one field rather than forty unparented lines.
                 - set(log.attributes["errorType"], log.cache["error"]["type"]) where IsMap(log.cache["error"]) and log.cache["error"]["type"] != nil
                 - set(log.attributes["stackTrace"], log.cache["error"]["stack_trace"]) where IsMap(log.cache["error"]) and log.cache["error"]["stack_trace"] != nil
-                # Last: replace the JSON blob with the human-readable message.
+                # After every read of the cache: replace the JSON blob with the human-readable message.
                 - set(log.body, log.cache["message"]) where log.cache["message"] != nil
+                # OpenObserve logs the full URL of a webhook that fails, and the heartbeat's ping URL is a credential (#7929).
+                - replace_pattern(log.body, "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "<masked>") where IsString(log.body) and IsMatch(log.body, "hc-ping")
 
       service:
         # **One `service:` key.** A second under `agent:` is a duplicate YAML mapping key: the later wins

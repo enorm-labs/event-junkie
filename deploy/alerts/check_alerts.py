@@ -7,13 +7,14 @@ identical to a healthy system, and is only discovered during the incident it was
 written for. `../dashboards/check_panels.py` exists for the same reason and found
 three wrong panels out of nine on the first attempt.
 
-This reports three things per rule, and they are different questions:
+What it reports per rule, and each answers a different question:
 
     NO DATA     the query returns nothing — the rule can never fire
     quiet       a failure-only rule: its series appears on the first failure, and
                 its stream exists, so nothing has failed yet
     would fire  the query returns a value that crosses the threshold NOW
     ok          returns data, below the threshold
+    beats       `ej-heartbeat`, for which firing is the healthy state (#7929)
 
 `quiet` is only for a rule `gen_alerts.py` marks `failure_only`, a claim a drill
 should back (#1964). Without the mark the same silence is NO DATA, because a typo
@@ -33,6 +34,8 @@ import subprocess
 import sys
 import time
 import urllib.parse
+
+from alert_objects import HEARTBEAT_NAME
 
 auth, server = sys.argv[1], sys.argv[2]
 path = sys.argv[3] if len(sys.argv) > 3 else "alerts.json"
@@ -125,6 +128,9 @@ for alert in alerts:
     # Rows back from the rewritten expression IS the firing condition. An empty
     # result is the healthy case here, so it is reported as `ok` rather than as
     # NO DATA — the un-fireable case is caught by the bare-query probe below.
+    if values and alert["destinations"] == [HEARTBEAT_NAME]:
+        print("%-30s beats       it fires on every run by design" % alert["name"])
+        continue
     if values:
         firing += 1
         print("%-30s WOULD FIRE  value=%-12.2f %s %s" % (alert["name"], values[-1], operator, threshold))

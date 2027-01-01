@@ -4,8 +4,8 @@ What is encrypted into git and restored by Flux, what stays hand-made and why, a
 
 ## The short version
 
-- **Seventeen objects.** Three are encrypted into git and restored by Flux: `events-db`, `events-bff-db` and `postgres-exporter`.
-  `scripts/cluster-secrets.sh <env>` creates the other fourteen from the Keychain, and `--check` compares them with it.
+- **Eighteen objects.** Three are encrypted into git and restored by Flux: `events-db`, `events-bff-db` and `postgres-exporter`.
+  `scripts/cluster-secrets.sh <env>` creates the other fifteen from the Keychain, and `--check` compares them with it.
 - **Only `github-dispatch` cannot be regenerated.** Everything else comes back from the Keychain, a local file, or an `ALTER ROLE`.
 - **A rebuild silently loses every hand-made one**, and the cluster comes back looking healthy. §8b is the same shape.
 - **`sops-age` is the whole recovery story.** The repository without it is noise.
@@ -26,7 +26,7 @@ flux --context event-junkie-staging get helmreleases -A       # a missing creden
 > decision. `github-dispatch` is the one place the "encrypt it, the value is a nuisance at worst" reasoning does not hold, because its scope is
 > `contents: write`. See the note under the table.
 
-## The seventeen objects, and where each comes from
+## The eighteen objects, and where each comes from
 
 | Secret                       | Namespace                                         | Holds                                                      | Created at                                                     |
 | ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
@@ -43,6 +43,7 @@ flux --context event-junkie-staging get helmreleases -A       # a missing creden
 | `event-junkie-images`        | `event-junkie`                                    | an S3 keypair for the cached image bucket **only**         | §event-junkie-images, below                                    |
 | `event-junkie-imgproxy`      | `event-junkie`                                    | the key and salt that sign imgproxy URLs                   | §event-junkie-imgproxy, below                                  |
 | `openobserve-smtp`           | `observability`                                   | the `alerts@` mailbox password, for the alert mail         | §openobserve-smtp, below                                       |
+| `openobserve-heartbeat`      | `observability`                                   | the ping URL of the check `o2-<environment>`               | §openobserve-heartbeat, below                                  |
 | `event-junkie-mail`          | `event-junkie`                                    | the Scaleway TEM login the BFF sends mail with             | §event-junkie-mail, below                                      |
 | `events-bff-db`              | `event-junkie`                                    | the `bff` role's password, the BFF's own login             | git, encrypted — §events-bff-db, below                         |
 | `event-junkie-push`          | `event-junkie`                                    | the VAPID key pair the BFF signs Web Push with             | §event-junkie-push, below                                      |
@@ -51,10 +52,10 @@ flux --context event-junkie-staging get helmreleases -A       # a missing creden
 **`scripts/cluster-secrets.sh` carries the same list, with the Keychain item behind each key.** The sections below say why each Secret exists and how to make
 its value. A rebuild runs the script, not the commands below. Add a Secret to the table and to the script in the same change.
 
-**All seventeen belong in that table.** Two were once documented only in their own sections below and never reached this summary. A rebuild that followed it would restore
+**All eighteen belong in that table.** Two were once documented only in their own sections below and never reached this summary. A rebuild that followed it would restore
 four, which is exactly the failure mode a summary exists to prevent. Add a row here in the same change that adds a secret.
 
-**Every one of these is per cluster.** The table lists seventeen objects, not seventeen values. Staging and production each hold their own copy. Two of them hold
+**Every one of these is per cluster.** The table lists eighteen objects, not eighteen values. Staging and production each hold their own copy. Two of them hold
 _different_ values on purpose: `github-dispatch`, so revoking one does not take both clusters down, and `openobserve-credentials`, since
 [#880](https://github.com/enorm-labs/event-junkie/issues/880). `openobserve-collector-auth` differs too, because each OpenObserve generates its own ingestion token.
 
@@ -115,7 +116,7 @@ importer calling the sidecar. imgproxy also binds `127.0.0.1`. Nothing outside t
 all, so the signature is the second lock rather than the only one.
 
 **So losing it costs nothing.** Generate a fresh pair, restart the pod, and both sides agree again.
-No stored object is signed, and no URL survives a restart. It is the least dangerous of the seventeen on
+No stored object is signed, and no URL survives a restart. It is the least dangerous of the eighteen on
 every axis, which is worth stating so a rebuild does not treat it as precious.
 
 **One command makes a new pair.** It writes both values to the Keychain and to the Secret, and then restarts the importer. It also creates the pair the first
@@ -160,6 +161,7 @@ secret.
 | `event-junkie-discogs`       | Someone else searches Discogs as our application, at 60 requests a minute. No data of ours, no infrastructure             | **No** — as the Anthropic key               |
 | `event-junkie-instagram`     | Someone else reads public business accounts as our Meta app, against its rate limit. No data of ours, no write permission | **No** — as the Anthropic key               |
 | `openobserve-smtp`           | Mail sent as `alerts@`, and the alert mail read from that mailbox. Reset in konsoleH in a minute                          | **No** — one mailbox, two clusters          |
+| `openobserve-heartbeat`      | Someone else can keep the check quiet while OpenObserve is down. No data of ours, no access                               | **No** — as the Anthropic key               |
 | `events-bff-db`              | The `bff` role's Postgres password, for the same server as `events-db`. Useless without network access                    | **Yes** — as `events-db`                    |
 | `postgres-exporter`          | A DSN for the `metrics` role, which reads only the statistics views. Same server, useless without network access          | **Yes** — as `events-db`                    |
 | `event-junkie-mail`          | Someone else sends mail as `notify.event-junkie.de`, from anywhere, against the TEM quota and the domain's reputation     | **No** — as the Anthropic key               |
@@ -454,6 +456,23 @@ unset P
 **A rotation is three steps.** Change the password in konsoleH, patch both Secrets, and restart OpenObserve on both clusters. The process reads the value at
 start. `deploy/alerts/apply.sh --check` cannot see a wrong password, because a rule evaluates without sending. Trip a rule, or send a test from the
 destination in the UI.
+
+### `openobserve-heartbeat` — the ping URL of the OpenObserve check
+
+The ping URL of the healthchecks.io check `o2-<environment>` (#7929), a different one per cluster. `deploy/alerts/apply.sh` reads it and writes it into the
+alert destination `heartbeat`. No pod reads the Secret. [HEALTHCHECKS.md](HEALTHCHECKS.md) says what the check proves.
+
+Create the check first. Then store its URL in the Keychain and the password manager, and write the Secret:
+
+```sh
+security add-generic-password -U -a "$USER" -s event-junkie-staging-o2-heartbeat-url -w       # prompts for the URL
+EJ_ONLY_SECRETS=observability/openobserve-heartbeat scripts/cluster-secrets.sh staging
+deploy/alerts/apply.sh --env staging
+```
+
+Do the same for `production`. **Until the Keychain holds the item, a full `scripts/cluster-secrets.sh` run stops and applies nothing.**
+
+**A rotation is the same three commands**, after you replace the check on healthchecks.io. `apply.sh` writes the new URL, and nothing restarts.
 
 ### `events-bff-db` — the BFF's own database login
 

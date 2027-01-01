@@ -14,6 +14,7 @@ after editing `gen_alerts.py` is the normal workflow.
     2. two templates `event-junkie`, `event-junkie-email` — the body of a notification
     3. two destinations `record-only`, `email` — where a firing goes
     4. the rules themselves, each notifying both destinations
+    5. the template and destination `heartbeat`, which only `ej-heartbeat` notifies
 
 **`record-only` posts back into OpenObserve**, as JSON into an `alert_history`
 stream, so every firing is a queryable row. **`email` is the one that reaches a
@@ -33,6 +34,10 @@ rest of the rules are still applied, the skipped ones are listed, and the run ex
 so a mistyped stream stays visible and `rebuild-node.sh` can tell this from a failure.
 Any other refusal stops the run at once, with exit 1.
 
+**Without the Secret `openobserve-heartbeat`, the heartbeat is left out and named** (#7929).
+Every other rule is applied. The ping URL is a credential, so a refusal of that destination
+prints no server answer.
+
 **The recipient has to be a member of the org**, or the destination is refused with
 `UserNotPermitted`. It is created once as a service account, which has no password.
 The API token OpenObserve returns is never printed or stored. An existing member is
@@ -48,10 +53,14 @@ from alert_objects import (
     DESTINATION_NAME,
     EMAIL_DESTINATION_NAME,
     EMAIL_TEMPLATE_NAME,
+    HEARTBEAT_NAME,
+    HEARTBEAT_URL,
     TEMPLATE_NAME,
     destination_payload,
     email_destination_payload,
     email_template_payload,
+    heartbeat_destination_payload,
+    heartbeat_template_payload,
     recipient_payload,
     template_payload,
 )
@@ -69,22 +78,28 @@ base = "%s/api/%s" % (server, org)
 def call(method, url, payload=None):
     cmd = ["curl", "-sS", "-m", "60", "-X", method, "-H", "Authorization: " + auth]
     if payload is not None:
-        cmd += ["-H", "Content-Type: application/json", "-d", json.dumps(payload)]
+        # Through stdin: an argument shows in `ps`, and a destination carries a credential.
+        cmd += ["-H", "Content-Type: application/json", "-d", "@-"]
     cmd += ["-w", "\n%{http_code}", url]
-    out = subprocess.run(cmd, capture_output=True, text=True).stdout
+    body = json.dumps(payload) if payload is not None else ""
+    out = subprocess.run(cmd, input=body, capture_output=True, text=True).stdout
     body, _, code = out.rpartition("\n")
     return int(code or 0), body
 
 
-def ensure(kind, name, payload):
-    """Create one template or destination by name, or update it in place. Stops on a refusal."""
+def ensure(kind, name, payload, secret=False):
+    """Create one template or destination by name, or update it in place. Stops on a refusal.
+
+    `secret` withholds the server's answer, which can repeat the URL it refused.
+    """
     code, body = call("POST", "%s/alerts/%s" % (base, kind), payload)
     verb = "created"
     if code in (409, 400):  # already exists — update it, so an edit here lands
         code, body = call("PUT", "%s/alerts/%s/%s" % (base, kind, name), payload)
         verb = "updated"
     ok = 200 <= code < 300
-    print("%s %s %s (%s)%s" % (kind[:-1], name, verb, code, "" if ok else "  <-- " + body[:200]))
+    answer = "refused; the answer is withheld because it can hold the ping URL" if secret else body[:200]
+    print("%s %s %s (%s)%s" % (kind[:-1], name, verb, code, "" if ok else "  <-- " + answer))
     if not ok:
         sys.exit(1)
 
@@ -193,7 +208,17 @@ def main():
     ensure("destinations", EMAIL_DESTINATION_NAME, email_destination_payload())
 
     with open(path) as f:
-        skipped = apply_rules(json.load(f))
+        rules = json.load(f)
+    if HEARTBEAT_URL:
+        ensure("templates", HEARTBEAT_NAME, heartbeat_template_payload())
+        ensure("destinations", HEARTBEAT_NAME, heartbeat_destination_payload(HEARTBEAT_URL), secret=True)
+    else:
+        rules = [rule for rule in rules if HEARTBEAT_NAME not in rule["destinations"]]
+
+    skipped = apply_rules(rules)
+    if not HEARTBEAT_URL:
+        print("\nNO HEARTBEAT: %s has no Secret observability/openobserve-heartbeat, so nobody is" % environment)
+        print("told when OpenObserve stays down. docs/ops/SECRETS.md says how to create it.")
     if skipped:
         print("\n%d rule(s) skipped, their stream does not exist yet: %s" % (len(skipped), ", ".join(skipped)))
         print("Run apply.sh again after the first import cycle. A stream that never appears is a wrong name.")

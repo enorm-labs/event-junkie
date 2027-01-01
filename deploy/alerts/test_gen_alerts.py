@@ -59,6 +59,13 @@ check(
     '{namespace=~"event-junkie|observability|observability-agent"}'
     in rules["ej-container-restarted"]["query_condition"]["promql"],
 )
+heartbeat = rules["ej-heartbeat"]
+check("ej-heartbeat pings healthchecks.io and never mails (#7929)", heartbeat["destinations"] == ["heartbeat"])
+check("ej-heartbeat has no silence window, which would skip pings", heartbeat["trigger_condition"]["silence"] == 0)
+check(
+    "every other rule mails and is recorded",
+    all(r["destinations"] == ["record-only", "email"] for n, r in rules.items() if n != "ej-heartbeat"),
+)
 robots_query = rules["ej-robots-disallowed"]["query_condition"]["promql"]
 check(
     "ej-robots-disallowed reads the FAILED-sources gauge, not the counter (#7455)",

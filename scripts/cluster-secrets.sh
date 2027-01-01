@@ -113,6 +113,7 @@ spec() {
         echo "$ns openobserve-collector-auth authorization derived:o2-collector"
     done
     echo "observability openobserve-smtp ZO_SMTP_PASSWORD kc:event-junkie-alerts-smtp-password"
+    echo "observability openobserve-heartbeat HEARTBEAT_URL kc:event-junkie-$ENV-o2-heartbeat-url"
     echo "event-junkie event-junkie-mail username kc:event-junkie-scaleway-project-id"
     echo "event-junkie event-junkie-mail password kc:event-junkie-$ENV-tem-secret-key"
     echo "event-junkie event-junkie-push APP_PUSH_VAPID_PRIVATE_KEY kc:event-junkie-$ENV-vapid-private-key"

@@ -1498,5 +1498,34 @@
       "record-only",
       "email"
     ]
+  },
+  {
+    "name": "ej-heartbeat",
+    "org_id": "default",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "description": "**Firing is the healthy state.** Each firing pings the healthchecks.io check `o2-<environment>`, and that check mails when the pings stop: OpenObserve is down, no metrics arrive, or the scheduler evaluates nothing. docs/ops/HEALTHCHECKS.md says what to do then.",
+    "query_condition": {
+      "type": "promql",
+      "promql": "count(up)",
+      "promql_condition": {
+        "column": "value",
+        "operator": ">",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 5,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "operator": ">=",
+      "threshold": 1,
+      "silence": 0
+    },
+    "destinations": [
+      "heartbeat"
+    ]
   }
 ]

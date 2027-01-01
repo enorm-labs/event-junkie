@@ -7,8 +7,8 @@ it produces an alert that never fires rather than an error.
 
 README.md beside this file lists the rules, the eight traps they are written
 around ("trap N" below) and where a firing goes. OpenObserve cannot
-report its own absence, and nothing outside the cluster watches it:
-`ej-container-restarted` reports a restart only once it is back (#7924).
+report its own absence. `ej-container-restarted` reports a restart once it is
+back, and `ej-heartbeat` lets healthchecks.io notice that it stays down.
 """
 
 import json
@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-from alert_objects import DESTINATIONS
+from alert_objects import DESTINATIONS, HEARTBEAT_NAME
 
 ORG = "default"
 
@@ -51,6 +51,7 @@ def rule(
     failure_only=False,
     staging_threshold=None,
     staging_promql=None,
+    destinations=DESTINATIONS,
 ):
     """One alert.
 
@@ -104,7 +105,7 @@ def rule(
                 "threshold": 1,
                 "silence": silence_minutes,
             },
-            "destinations": list(DESTINATIONS),
+            "destinations": list(destinations),
         }
     )
 
@@ -1260,6 +1261,24 @@ rule(
     period_minutes=30,
     frequency_minutes=10,
     silence_minutes=24 * 60,
+)
+
+# The one rule that is meant to fire, on every run (#7929). Each firing pings healthchecks.io, which
+# mails when the pings stop. With a silence window it would skip pings, and on another destination
+# it would mail every five minutes.
+rule(
+    "ej-heartbeat",
+    "**Firing is the healthy state.** Each firing pings the healthchecks.io check `o2-<environment>`, "
+    "and that check mails when the pings stop: OpenObserve is down, no metrics arrive, or the "
+    "scheduler evaluates nothing. docs/ops/HEALTHCHECKS.md says what to do then.",
+    "count(up)",
+    ">",
+    0,
+    stream_name="up",
+    period_minutes=5,
+    frequency_minutes=5,
+    silence_minutes=0,
+    destinations=[HEARTBEAT_NAME],
 )
 
 

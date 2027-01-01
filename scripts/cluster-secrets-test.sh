@@ -84,7 +84,7 @@ event-junkie-images-secret-key event-junkie-anthropic-api-key discogs-consumer-k
 event-junkie-tem-read-key"
 for env in staging production; do
     for suffix in github-dispatch o2-root-password o2-ingestion-token tem-secret-key vapid-private-key \
-        vapid-public-key imgproxy-key imgproxy-salt; do
+        vapid-public-key imgproxy-key imgproxy-salt o2-heartbeat-url; do
         ITEMS="$ITEMS event-junkie-$env-$suffix"
     done
 done
@@ -127,6 +127,8 @@ secret observability-openobserve-credentials || fail "staging write: no observab
 [ "$(key_of flux-system-sops-age age.agekey)" = "AGE-SECRET-KEY-1zq9x" ] || fail "staging write: the age key differs"
 secret observability-postgres-exporter && fail "staging write: postgres-exporter is Flux's, from git"
 secret event-junkie-events-bff-db && fail "staging write: events-bff-db is Flux's, from git"
+[ "$(key_of observability-openobserve-heartbeat HEARTBEAT_URL)" = zq9x-event-junkie-staging-o2-heartbeat-url ] ||
+    fail "staging write: the heartbeat does not hold staging's ping URL"
 want_header="Basic $(printf '%s' 'hello@event-junkie.de:zq9x-event-junkie-staging-o2-root-password' | base64 | tr -d '\n')"
 [ "$(key_of flux-system-openobserve-credentials O2_BASIC_AUTH_HEADER)" = "$want_header" ] || fail "staging write: wrong header"
 want_token="Basic $(printf '%s' 'collectors-1:o2oi_zq9x-staging' | base64 | tr -d '\n')"
