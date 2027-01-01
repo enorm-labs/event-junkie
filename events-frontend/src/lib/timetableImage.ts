@@ -1,3 +1,5 @@
+import { encode } from 'uqr'
+
 import { setKey, type RunningOrderFloor, type RunningOrderSet } from '@/lib/runningOrder'
 import { timetableGrid } from '@/lib/timetableGrid'
 
@@ -11,6 +13,8 @@ export interface TimetableImageText {
   asOf: string
   /** The credit for the line-up's source, which the page shows too (ADR-036). */
   credit: string | null
+  /** The event page, for the QR code. */
+  url: string
   weekday: (day: string) => string
   floor: (stage: string | null) => string
   /** The acts of a set as one line: `Kidcat b2b Broccoli`. */
@@ -23,12 +27,14 @@ type Face = 'title' | 'body' | 'name' | 'meta'
 export interface ImageLayout {
   width: number
   height: number
-  texts: { text: string; x: number; y: number; face: Face; ink: Ink; right?: boolean }[]
+  texts: { text: string; x: number; y: number; face: Face; ink: Ink }[]
   /** One line across all floors where a calendar day begins. */
   lines: { x1: number; x2: number; y: number }[]
   /** The light block behind each picked set. A bookmark sits in its top right corner. */
   blocks: { x: number; y: number; width: number; height: number }[]
   logo: { x: number; y: number; size: number }
+  /** The QR code with its quiet zone: `size` is the side of the white ground, and `modules` holds `true` for dark. */
+  code: { x: number; y: number; size: number; modules: boolean[][] }
 }
 
 /** The width of `text` in `face`, in pixels. */
@@ -53,6 +59,10 @@ const COLUMN_GAP = 16
 const DAY_COLUMN = 48
 const MIN_WIDTH = 640
 const LOGO = 40
+/** The side of one QR module: whole, so its edges stay sharp, and large enough to read after a chat app shrinks the image. */
+const MODULE = 3
+/** The quiet zone that a reader needs around the code, in modules. */
+const QUIET_ZONE = 4
 /** The image is drawn at twice its layout size, so it stays sharp when a phone zooms in. */
 const SCALE = 2
 
@@ -176,27 +186,23 @@ export function layoutTimetableImage(
     }),
   )
 
-  y += 24
-  const logo = { x: MARGIN, y, size: LOGO }
-  texts.push({
-    text: text.site,
-    x: MARGIN + LOGO + 12,
-    y: y + 9,
-    face: 'name',
-    ink: 'foreground',
-  })
+  y = Math.ceil(y) + 24
+  const { data: modules, size } = encode(text.url, { ecc: 'M', border: QUIET_ZONE })
+  const code = { x: right - size * MODULE, y, size: size * MODULE, modules }
+  const noteX = MARGIN + LOGO + 12
+  const noteWidth = code.x - 24 - noteX
   const notes = [text.credit, text.asOf].filter((note) => note !== null)
-  notes.forEach((note, index) =>
-    texts.push({
-      text: note,
-      x: right,
-      y: y + (LOGO - notes.length * FACES.meta.leading) / 2 + index * FACES.meta.leading,
-      face: 'meta',
-      ink: 'muted-foreground',
-      right: true,
-    }),
+  const noteHeight = notes.reduce(
+    (height, note) => height + wrap(note, 'meta', noteWidth, measure).length * FACES.meta.leading,
+    FACES.name.leading,
   )
-  return { width, height: Math.ceil(y + LOGO + MARGIN), texts, lines, blocks, logo }
+  const middle = y + code.size / 2
+  const logo = { x: MARGIN, y: middle - LOGO / 2, size: LOGO }
+  notes.reduce(
+    (top, note) => write(note, noteX, top, 'meta', 'muted-foreground', noteWidth),
+    write(text.site, noteX, middle - noteHeight / 2, 'name', 'foreground', noteWidth),
+  )
+  return { width, height: y + code.size + MARGIN, texts, lines, blocks, logo, code }
 }
 
 /** The dark theme's tokens, whatever theme the page is in: the logo and the poster look are made for it. */
@@ -260,13 +266,23 @@ export async function renderTimetableImage(
     context.restore()
   }
   context.textBaseline = 'middle'
-  for (const { text: value, x, y, face, ink: color, right } of layout.texts) {
+  for (const { text: value, x, y, face, ink: color } of layout.texts) {
     context.font = font(face)
     context.fillStyle = ink(color)
-    context.textAlign = right ? 'right' : 'left'
     context.fillText(value, x, y + FACES[face].leading / 2)
   }
   context.drawImage(logo, layout.logo.x, layout.logo.y, layout.logo.size, layout.logo.size)
+  // Dark on white in every theme: many readers fail on a light code on a dark ground.
+  const { code } = layout
+  context.fillStyle = 'white'
+  context.fillRect(code.x, code.y, code.size, code.size)
+  context.fillStyle = 'black'
+  code.modules.forEach((row, rowIndex) =>
+    row.forEach((dark, column) => {
+      if (dark)
+        context.fillRect(code.x + column * MODULE, code.y + rowIndex * MODULE, MODULE, MODULE)
+    }),
+  )
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No image'))), 'image/png'),

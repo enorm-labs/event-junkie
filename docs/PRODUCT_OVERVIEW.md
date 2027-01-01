@@ -66,7 +66,8 @@ lists what that includes and what it excludes.
 - See the **running order and set times** of a club night, where the venue publishes them. While the night is on, a dot marks the set that
   plays now.
 - Compare the floors of a night in a **timetable** with one time axis, if two floors or more show set times. A phone shows one floor at a time.
-- **Save the timetable as an image**, drawn on the device, with the source credit where the line-up has one.
+- **Save the timetable as an image**, drawn on the device, with the source credit where the line-up has one. A QR code on
+  the image opens the event page.
 - Open an act on **Bandcamp, YouTube, Spotify, Deezer or SoundCloud** from the line-up, where the artist has a link. An act shows two links at most, in that order, and a DJ shows SoundCloud first. The artist page shows every link in the same order. Nothing loads from these sites before a click.
 - **Pick your sets** in the running order or the timetable, and save the timetable image with a light block behind each. The other sets stay in the image, muted.
   The picks are not stored. Signed in, one button adds the acts the account follows.
