@@ -43,7 +43,11 @@ val SHOWFENSTER_LIMITATIONS =
     VenueLimitations(
         EventSource.SHOWFENSTER,
         AcceptedLimitation(LimitedAspect.SUBTITLE, "the calendar gives each event a title and one short text", verified = "2026-10-08"),
-        AcceptedLimitation(LimitedAspect.PRICE, "prices are on the Eventfrog ticket shop, not on the venue's site", verified = "2026-10-08"),
+        AcceptedLimitation(
+            LimitedAspect.PRICE,
+            "a night sold on Eventfrog prints its price there, and the calendar text names one only for some nights",
+            verified = "2027-01-01"
+        ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the calendar gives a start and an end time, no doors time", verified = "2026-10-08"),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
