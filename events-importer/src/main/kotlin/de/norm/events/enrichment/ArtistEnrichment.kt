@@ -3,6 +3,7 @@ package de.norm.events.enrichment
 import de.norm.events.artist.ArtistEntity
 import de.norm.events.artist.ArtistType
 import de.norm.events.artist.LeadOrigin
+import de.norm.events.common.ArtistLinkKind
 import de.norm.events.musicbrainz.MusicBrainzArtist
 import de.norm.events.musicbrainz.MusicBrainzUrlRelation
 import de.norm.events.wikimedia.CommonsCredit
@@ -38,6 +39,10 @@ object ArtistEnrichment {
         val pinnedNameKept: String? = null
     ) {
         val isEmpty: Boolean get() = columns.isEmpty()
+
+        /** This without the links of [kinds], which an operator removed (#5564). */
+        fun withoutLinks(kinds: Set<ArtistLinkKind>): Filled =
+            copy(columns = columns - kinds.map { it.column }.toSet(), fields = fields - kinds.map { it.key }.toSet())
     }
 
     /** The Wikidata item behind the entity, `Q3374548`, when it links one; the key the picture is read under. */

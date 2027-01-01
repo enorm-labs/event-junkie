@@ -59,7 +59,7 @@ import java.time.LocalTime
  * API snapshot.
  *
  * The description stays plain on purpose (#6023): its headings and bold are layout, each act's name set as a heading
- * above its bio (`## Peter Cusack`) and a genre line.
+ * above its bio (`## Peter Cusack`) and a genre line. [withProfileLinks] reads the acts' links from the markup.
  *
  * @see MadameClaudeWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://madameclaude.de/events/">Madame Claude Events</a>
@@ -164,7 +164,7 @@ class MadameClaudeApiScraper {
             priceNote = if (free) null else entranceFee,
             free = free,
             status = mapStatus(acf?.eventStatus.blankToNull()),
-            artists = buildArtists(title, eventType, description)
+            artists = withProfileLinks(buildArtists(title, eventType, description), acf?.eventDescription)
         )
     }
 

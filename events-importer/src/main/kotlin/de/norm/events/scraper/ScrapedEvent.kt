@@ -1,5 +1,6 @@
 package de.norm.events.scraper
 
+import de.norm.events.common.ArtistLinkKind
 import de.norm.events.common.toNfc
 import de.norm.events.common.withoutControlChars
 import de.norm.events.event.ArtistRole
@@ -356,7 +357,12 @@ data class ScrapedArtist(
      */
     val slot: Int? = null,
     /** How the acts of [slot] share their set. Set with [slot], and null where it is. */
-    val slotJoin: SlotJoin? = null
+    val slotJoin: SlotJoin? = null,
+    /**
+     * The act's own profiles, where the venue's markup places each link under this one act (#5564). Built with
+     * [artistProfileLinks], never from a link in a blurb.
+     */
+    val links: Map<ArtistLinkKind, String> = emptyMap()
 ) {
     val joinWithPrevious: SlotJoin?
         get() =

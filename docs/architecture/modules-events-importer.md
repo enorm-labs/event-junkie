@@ -49,6 +49,7 @@ flowchart TD
     discogs --> musicbrainz
     enrichment --> account
     enrichment --> artist
+    enrichment --> common
     enrichment --> discogs
     enrichment --> musicbrainz
     enrichment --> scraper

@@ -55,7 +55,7 @@ interface ArtistDiscogsRepository : CoroutineCrudRepository<ArtistEntity, Long> 
      * Stores one Discogs verdict, and on EXACT fills `discogs_url` when it is empty. Nothing else.
      *
      * An empty link is filled and a present one is kept, the rule #1319 set for promoter websites
-     * and step C follows. A row that loses its EXACT verdict on a later lookup also loses the link
+     * and step C follows. A link an operator removed stays removed (#5564). A row that loses its EXACT verdict on a later lookup also loses the link
      * that verdict wrote, and only that one: the link is cleared when it is the old id's page. The
      * right-hand side reads the row as it was before this update. `now()` in SQL, because the
      * `name_changed_at` it is compared with comes from the database clock too.
@@ -66,7 +66,9 @@ interface ArtistDiscogsRepository : CoroutineCrudRepository<ArtistEntity, Long> 
         UPDATE $EVENTS_SCHEMA.artist
         SET discogs_match = :match, discogs_id = :discogsId, discogs_checked_at = now(),
             discogs_url = CASE
-                WHEN :match = 'EXACT' THEN COALESCE(discogs_url, :discogsUrl)
+                WHEN :match = 'EXACT' AND NOT EXISTS (
+                    SELECT 1 FROM $EVENTS_SCHEMA.artist_link_refusal r WHERE r.artist_id = artist.id AND r.kind = 'discogs'
+                ) THEN COALESCE(discogs_url, :discogsUrl)
                 WHEN discogs_id IS NOT NULL AND discogs_url LIKE 'https://www.discogs.com/artist/' || discogs_id || '%' THEN NULL
                 ELSE discogs_url
             END

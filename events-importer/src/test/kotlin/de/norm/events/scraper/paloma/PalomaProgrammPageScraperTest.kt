@@ -1,5 +1,7 @@
 package de.norm.events.scraper.paloma
 
+import de.norm.events.common.ArtistLinkKind.INSTAGRAM
+import de.norm.events.common.ArtistLinkKind.SOUNDCLOUD
 import de.norm.events.common.BERLIN
 import de.norm.events.event.ArtistRole
 import de.norm.events.scraper.ScrapedEvent
@@ -68,6 +70,21 @@ class PalomaProgrammPageScraperTest {
     @Test
     fun `a DJ without links is still billed`() {
         djs("2026-10-23") shouldContainExactly listOf("CHO ROOM", "SPRITEEYEZ", "ANROLE", "LAVAN", "AQWEA")
+    }
+
+    @Test
+    fun `each DJ takes the links of its own row`() {
+        val links = night("2026-10-16").artists.associate { it.name to it.links }
+
+        links["BEN MONO"] shouldBe
+            mapOf(SOUNDCLOUD to "https://soundcloud.com/benmono", INSTAGRAM to "https://www.instagram.com/benmono_operate/")
+        links["RENÉ LÖWE"] shouldBe mapOf(SOUNDCLOUD to "https://soundcloud.com/vainqueurofficial")
+        night("2026-10-23").artists.single { it.name == "ANROLE" }.links shouldBe emptyMap()
+    }
+
+    @Test
+    fun `a SoundCloud short link is left out, because it can lead to a track`() {
+        night("2026-10-18").artists.single { it.name == "MAX I." }.links shouldBe mapOf(INSTAGRAM to "https://www.instagram.com/maxis.rael/")
     }
 
     @Test

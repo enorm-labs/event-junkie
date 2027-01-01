@@ -190,6 +190,9 @@ Event data is mostly not personal data. But **where a performing artist is a nat
 billing in a line-up are**. The notice says so, and offers a removal route requiring no reason and no public
 discussion. This is the most likely real complaint the site will ever receive.
 
+The route covers an act's links too. A link that is removed in the admin API stays removed: `artist_link_refusal` stops
+every import and every lookup from filling it again (#5564).
+
 It also governs machine-readable output. Structured data describes performers as `PerformingGroup`, never `Person`. Of
 the two types Google accepts, only one asserts that a named individual is a natural person.
 
@@ -325,6 +328,13 @@ MetaBrainz decides nothing for us and holds nothing of ours, and the name it rec
 there is no Art. 28 contract to conclude, and the Hetzner AVV is untouched. The warning above about a new category does
 not fire either: the two columns sit under personal master data, in the row below. §4 of the notice names the lookup
 and says that only the stage name is sent, because a reader cannot check that either.
+
+**A venue's page is a second source of an act's links** ([#5564](https://github.com/enorm-labs/event-junkie/issues/5564)).
+Some venues print an act's own Instagram, SoundCloud, Bandcamp, Spotify or Resident Advisor link beside its name. The
+importer stores such a link when the page places it under that one act and the column is empty. The basis is Art. 6 (1)
+(f), as for the line-up: the venue published the link to announce the act. The category is not new, because artist
+profile and social URLs are in the table below. Nothing is sent to the linked site. A row that may belong to a
+namesake takes no link, and [DATA_MODEL.md](DATA_MODEL.md) lists those rows. §4 of the notice names the source.
 
 **A visitor's search for an act to watch goes to MusicBrainz too, and MusicBrainz stays a source**
 ([#5214](https://github.com/enorm-labs/event-junkie/issues/5214)). A signed-in visitor types a name, and the BFF sends it

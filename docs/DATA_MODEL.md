@@ -483,6 +483,18 @@ A rename back to a former slug removes that alias.
 The admin API refuses a new artist or a rename whose slug is the alias of another artist, with a 409.
 Deleting the artist deletes its aliases.
 
+**A venue's page fills an act's empty links (#5564).** A scraper reads a link only where the page places it under that one act.
+`ArtistLinkSync` writes it into an empty column and never replaces a stored value.
+An artist row is shared by every venue that bills the name, so some rows take no link:
+
+- a name of one word
+- a name that MusicBrainz or Discogs marks `AMBIGUOUS`
+- a row that still waits for the MusicBrainz lookup, or for the read after an `EXACT` match
+- a row that holds another profile of the same kind
+
+**A removed link stays removed (#5564).** When an admin edit empties a link, the API writes its kind to `artist_link_refusal`.
+No import and no lookup fills that kind again. An edit that sets the link deletes the entry.
+
 **A status word is never matched (#5569).** The lookup stores `AMBIGUOUS` for a name that is only a status word, such as `WIRD`, `Abgesagt` or `Ausverkauft`.
 It sends no search for that name.
 So the enrichment and the Discogs sweep do not read the row, and the row gets no links.

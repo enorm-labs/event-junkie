@@ -329,11 +329,15 @@ internal fun refusedArtists(event: ScrapedEvent): List<Pair<QualityFlagKind, Str
 private fun cleanedBillings(event: ScrapedEvent): List<Pair<String, ScrapedArtist>> =
     event.artists
         .map { it.copy(name = stripTitleStatusMarker(it.name)) }
-        .flatMap { artist -> splitGuest(artist) }
-        .flatMap { artist -> splitOnEmoji(artist) }
-        .flatMap { artist -> splitBackToBack(artist) }
+        .flatMap(::splitActs)
         .let(::numberedSlots)
         .map { it.name to it.copy(name = stripArtistSuffix(it.name, fromTitle = it.titleDerived)) }
+
+/** The acts one billing holds. A link the venue gave the whole billing does not say which of several acts it belongs to. */
+private fun splitActs(billing: ScrapedArtist): List<ScrapedArtist> {
+    val acts = splitGuest(billing).flatMap { splitOnEmoji(it) }.flatMap { splitBackToBack(it) }
+    return if (acts.size == 1) acts else acts.map { it.copy(links = emptyMap()) }
+}
 
 /**
  * [artists] with each slot numbered from 1 in billing order: an act with a [ScrapedArtist.joinWithPrevious] takes the slot of the

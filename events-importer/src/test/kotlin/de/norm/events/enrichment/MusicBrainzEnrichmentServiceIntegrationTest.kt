@@ -7,6 +7,7 @@ import ch.qos.logback.core.read.ListAppender
 import de.norm.events.BaseControllerTest
 import de.norm.events.artist.ArtistEnrichmentStore
 import de.norm.events.artist.ArtistEntity
+import de.norm.events.artist.ArtistLinkStore
 import de.norm.events.artist.ArtistRepository
 import de.norm.events.artist.ArtistRequestFixtures
 import de.norm.events.artist.ArtistResponse
@@ -62,6 +63,9 @@ class MusicBrainzEnrichmentServiceIntegrationTest : BaseControllerTest() {
     private lateinit var store: ArtistEnrichmentStore
 
     @Autowired
+    private lateinit var linkStore: ArtistLinkStore
+
+    @Autowired
     private lateinit var associationSyncService: AssociationSyncService
 
     @Autowired
@@ -80,6 +84,7 @@ class MusicBrainzEnrichmentServiceIntegrationTest : BaseControllerTest() {
         MusicBrainzEnrichmentService(
             artistRepository = artistRepository,
             store = store,
+            linkStore = linkStore,
             musicBrainz = musicBrainz,
             wikimedia = wikimedia,
             properties = MusicBrainzProperties(enrichMaxPerRun = maxPerRun),

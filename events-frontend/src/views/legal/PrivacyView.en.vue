@@ -235,15 +235,17 @@ const { t } = useI18n()
       <p>
         Artist profiles are checked against MusicBrainz, an open music database. Where they match,
         the official links and the picture come from there and from Wikidata. Only the artist's
-        stage name is sent. For bands, orchestras and choirs, the short description comes from
-        Wikipedia. Wikidata also says whether an artist performs as a comedian or cabaret artist,
-        and a night its venue gives no category is then listed as comedy. Where an act has no
-        MusicBrainz match, the importer searches Wikidata for its name and stores only whether it is
-        listed there as a comedian. Wikidata also gives an act's genres, which give a night a genre
-        when its venue names none. Where MusicBrainz does not know a name, the importer asks Discogs
-        (Zink Media, LLC, USA) and store only the link to the Discogs page on a match; again only
-        the stage name is sent. This website uses the Discogs API but is not affiliated with,
-        sponsored or endorsed by Discogs. “Discogs” is a trademark of Zink Media, LLC.
+        stage name is sent. Where a venue prints an act's own profiles beside its name, for example
+        on Instagram, SoundCloud or Bandcamp, the link can also come from the venue's website. For
+        bands, orchestras and choirs, the short description comes from Wikipedia. Wikidata also says
+        whether an artist performs as a comedian or cabaret artist, and a night its venue gives no
+        category is then listed as comedy. Where an act has no MusicBrainz match, the importer
+        searches Wikidata for its name and stores only whether it is listed there as a comedian.
+        Wikidata also gives an act's genres, which give a night a genre when its venue names none.
+        Where MusicBrainz does not know a name, the importer asks Discogs (Zink Media, LLC, USA) and
+        store only the link to the Discogs page on a match; again only the stage name is sent. This
+        website uses the Discogs API but is not affiliated with, sponsored or endorsed by Discogs.
+        “Discogs” is a trademark of Zink Media, LLC.
       </p>
       <p>
         For the acts of the next 30 days, the importer reads once a week how many listeners
@@ -312,8 +314,8 @@ const { t } = useI18n()
         interest is correct information about the events.
       </p>
       <p>
-        <strong>If you are an artist</strong> and would like your name, or a description that names
-        you, removed or corrected, write to
+        <strong>If you are an artist</strong> and would like your name, a link to one of your
+        profiles, or a description that names you, removed or corrected, write to
         <a :href="`mailto:${CONTROLLER.email}`">{{ CONTROLLER.email }}</a>
         and I will deal with it promptly. You do not need to give a reason, and you do not have to
         raise it in public.
