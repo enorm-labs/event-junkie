@@ -134,6 +134,12 @@
       "noFloor": "No floor named",
       "save": "Save timetable as image",
       "saveShort": "Save as image",
+      "whole": "Whole timetable",
+      "pick": "Pick my sets",
+      "picked": "No set picked | {count} set picked | {count} sets picked",
+      "pickFollowed": "Add the acts I follow",
+      "savePicks": "Save image",
+      "cancel": "Cancel",
       "saved": "Timetable saved as an image.",
       "failed": "The image could not be made. Please try again.",
       "asOf": "As of {date}"

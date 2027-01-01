@@ -134,6 +134,12 @@
       "noFloor": "Ohne Floor",
       "save": "Timetable als Bild speichern",
       "saveShort": "Als Bild speichern",
+      "whole": "Ganzer Timetable",
+      "pick": "Meine Sets auswählen",
+      "picked": "Kein Set ausgewählt | {count} Set ausgewählt | {count} Sets ausgewählt",
+      "pickFollowed": "Acts hinzufügen, denen ich folge",
+      "savePicks": "Bild speichern",
+      "cancel": "Abbrechen",
       "saved": "Timetable als Bild gespeichert.",
       "failed": "Das Bild konnte nicht erstellt werden. Bitte versuche es noch einmal.",
       "asOf": "Stand: {date}"

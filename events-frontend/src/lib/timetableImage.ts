@@ -1,4 +1,4 @@
-import type { RunningOrderFloor, RunningOrderSet } from '@/lib/runningOrder'
+import { setKey, type RunningOrderFloor, type RunningOrderSet } from '@/lib/runningOrder'
 import { timetableGrid } from '@/lib/timetableGrid'
 
 /** What the image says, already in the visitor's language. */
@@ -17,7 +17,7 @@ export interface TimetableImageText {
   acts: (set: RunningOrderSet) => string
 }
 
-type Ink = 'foreground' | 'muted-foreground'
+type Ink = 'foreground' | 'muted-foreground' | 'background'
 type Face = 'title' | 'body' | 'name' | 'meta'
 
 export interface ImageLayout {
@@ -26,6 +26,8 @@ export interface ImageLayout {
   texts: { text: string; x: number; y: number; face: Face; ink: Ink; right?: boolean }[]
   /** One line across all floors where a calendar day begins. */
   lines: { x1: number; x2: number; y: number }[]
+  /** The light block behind each picked set. A bookmark sits in its top right corner. */
+  blocks: { x: number; y: number; width: number; height: number }[]
   logo: { x: number; y: number; size: number }
 }
 
@@ -39,6 +41,12 @@ const FACES: Record<Face, { weight: number; size: number; leading: number }> = {
   meta: { weight: 400, size: 13, leading: 18 },
 }
 const FONT = '"Geist Variable", sans-serif'
+/** How far a block reaches beyond the column on each side. Two blocks side by side stay 4 pixels apart. */
+const BLOCK_PAD = 6
+const BOOKMARK = 18
+/** Lucide's `bookmark`, on its 24 pixel grid. */
+const BOOKMARK_PATH =
+  'M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z'
 const MARGIN = 40
 const COLUMN = 210
 const COLUMN_GAP = 16
@@ -53,30 +61,43 @@ function font(face: Face): string {
   return `${FACES[face].weight} ${FACES[face].size}px ${FONT}`
 }
 
-/** `text` broken at its spaces to fit `width`; a single word that is wider stays whole. */
+/** `text` broken at its spaces to fit `width`, and inside a word that is wider than a line. */
 function wrap(text: string, face: Face, width: number, measure: Measure): string[] {
   const lines: string[] = []
   for (const word of text.split(' ')) {
     const last = lines[lines.length - 1]
-    if (last !== undefined && measure(`${last} ${word}`, face) <= width)
+    if (last !== undefined && measure(`${last} ${word}`, face) <= width) {
       lines[lines.length - 1] = `${last} ${word}`
-    else lines.push(word)
+      continue
+    }
+    let line = ''
+    for (const letter of word) {
+      if (line && measure(line + letter, face) > width) {
+        lines.push(line)
+        line = ''
+      }
+      line += letter
+    }
+    lines.push(line)
   }
   return lines
 }
 
 /**
  * Where everything in the timetable image goes (#7953). It has the floors as columns on the time axis of the page's grid,
- * and every set of every floor, whatever the page has folded.
+ * and every set of every floor, whatever the page has folded. With `picks`, the keys of the visitor's sets, those stand
+ * on a light block and the others are muted. The block is not violet, because on the page violet marks the set that plays now.
  */
 export function layoutTimetableImage(
   floors: readonly RunningOrderFloor[],
   text: TimetableImageText,
   measure: Measure,
+  picks: ReadonlySet<string> | null = null,
 ): ImageLayout {
   const grid = timetableGrid(floors)
   const texts: ImageLayout['texts'] = []
   const lines: ImageLayout['lines'] = []
+  const blocks: ImageLayout['blocks'] = []
   const left = MARGIN + (grid.days.length ? DAY_COLUMN : 0)
   const width = Math.max(
     MIN_WIDTH,
@@ -103,8 +124,12 @@ export function layoutTimetableImage(
     ),
   )
 
+  const isPicked = (set: RunningOrderSet) => picks?.has(setKey(set)) ?? false
+  /** A picked set without a time has its name on the bookmark's line, and leaves room for it. */
+  const nameWidth = (set: RunningOrderSet) =>
+    isPicked(set) && !set.start ? columnWidth - BOOKMARK : columnWidth
   const setHeight = (set: RunningOrderSet) =>
-    wrap(text.acts(set), 'name', columnWidth, measure).length * FACES.name.leading +
+    wrap(text.acts(set), 'name', nameWidth(set), measure).length * FACES.name.leading +
     (set.start ? FACES.meta.leading : 0) +
     16
   // Each line of the axis goes as far up as the rows, the sets and the day labels above it allow.
@@ -127,8 +152,18 @@ export function layoutTimetableImage(
 
   const writeSet = (set: RunningOrderSet, x: number, top: number) => {
     const time = set.start && `${set.start}${set.end ? `–${set.end}` : ''}`
-    const below = time ? write(time, x, top + 8, 'meta', 'muted-foreground', columnWidth) : top + 8
-    write(text.acts(set), x, below, 'name', 'foreground', columnWidth)
+    const picked = isPicked(set)
+    if (picked)
+      blocks.push({
+        x: x - BLOCK_PAD,
+        y: top + 2,
+        width: columnWidth + 2 * BLOCK_PAD,
+        height: setHeight(set) - 4,
+      })
+    const timeInk = picked ? 'background' : 'muted-foreground'
+    const below = time ? write(time, x, top + 8, 'meta', timeInk, columnWidth) : top + 8
+    const nameInk = picked ? 'background' : picks ? 'muted-foreground' : 'foreground'
+    write(text.acts(set), x, below, 'name', nameInk, nameWidth(set))
   }
   const bottom = axis[axis.length - 1]!
   y = Math.max(
@@ -161,7 +196,7 @@ export function layoutTimetableImage(
       right: true,
     }),
   )
-  return { width, height: Math.ceil(y + LOGO + MARGIN), texts, lines, logo }
+  return { width, height: Math.ceil(y + LOGO + MARGIN), texts, lines, blocks, logo }
 }
 
 /** The dark theme's tokens, whatever theme the page is in: the logo and the poster look are made for it. */
@@ -184,6 +219,7 @@ function darkTokens(): (token: string) => string {
 /** Draws the timetable as a PNG in the browser. Only the site's own font and logo are loaded, and nothing is sent. */
 export async function renderTimetableImage(
   floors: readonly RunningOrderFloor[],
+  picks: ReadonlySet<string> | null,
   text: TimetableImageText,
 ): Promise<Blob> {
   const canvas = document.createElement('canvas')
@@ -196,10 +232,11 @@ export async function renderTimetableImage(
     ...(Object.keys(FACES) as Face[]).map((face) => document.fonts.load(font(face))),
   ])
 
-  const layout = layoutTimetableImage(floors, text, (value, face) => {
+  const measure: Measure = (value, face) => {
     context.font = font(face)
     return context.measureText(value).width
-  })
+  }
+  const layout = layoutTimetableImage(floors, text, measure, picks)
   // Resizing a canvas resets its context, so the drawing state is set after it.
   canvas.width = layout.width * SCALE
   canvas.height = layout.height * SCALE
@@ -209,6 +246,19 @@ export async function renderTimetableImage(
   context.fillRect(0, 0, layout.width, layout.height)
   context.fillStyle = ink('border')
   for (const { x1, x2, y } of layout.lines) context.fillRect(x1, y, x2 - x1, 1)
+  const bookmark = new Path2D(BOOKMARK_PATH)
+  for (const { x, y, width, height } of layout.blocks) {
+    context.fillStyle = ink('foreground')
+    context.beginPath()
+    context.roundRect(x, y, width, height, 6)
+    context.fill()
+    context.save()
+    context.translate(x + width - BOOKMARK - 3, y + 2)
+    context.scale(BOOKMARK / 24, BOOKMARK / 24)
+    context.fillStyle = ink('background')
+    context.fill(bookmark)
+    context.restore()
+  }
   context.textBaseline = 'middle'
   for (const { text: value, x, y, face, ink: color, right } of layout.texts) {
     context.font = font(face)
