@@ -143,8 +143,9 @@ jobs:
       - name: Assert what o2-ingestion-token.sh creates, keeps, disables and refuses
         run: scripts/o2-ingestion-token-test.sh
 
-      # One answer for 14 days of rows ended part-way, and `traffic` exited 18 with no message (#6050).
-      - name: Assert how o2-query.sh traffic chunks its rows and names a failed chunk
+      # One answer for 14 days of rows ended part-way, and `traffic` exited 18 with no message (#6050). One
+      # PromQL request over 14 days can kill the pod (#7931).
+      - name: Assert how o2-query.sh chunks a long window and names a failed chunk
         run: scripts/o2-query-test.sh
 
       # `/traffic` reads the counts through it; a wrong port or window reads the wrong environment (#482).
