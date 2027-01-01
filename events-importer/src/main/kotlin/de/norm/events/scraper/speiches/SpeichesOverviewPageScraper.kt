@@ -35,7 +35,7 @@ import kotlin.math.abs
  * Placeholder rows dated `01.01.` (stored as 2039 on the event page) fit no such year and are skipped.
  * - **The text** is `<act> - <style> - Eintritt immer frei`: the first part is the title, the rest the
  * subtitle, and the entry note sets [ScrapedEvent.free]. The house series (`Jazz am Sonntag`,
- * `Speiches Open Stage`) name no act in the title; `Jazz am Sonntag` names its band before `spielt`.
+ * `Speiches Open Stage`) name their act after `mit`, if at all (event 22605); `Jazz am Sonntag` names its band before `spielt`.
  * - **A style list glued with commas** (`Musicians Welcome! Folk,Blues,Soul`) feeds the genre and leaves the subtitle (event 13037).
  * - **`=` joins a band and its line-up in either order.** `The Shallaras = Angela Cory + Mauro Pandolfino` opens on the band.
  * `Pad Schneider u. Wille Borchert = Brother Loui (Pad Schneider & Wille Borchert) Rhythm&Blues` opens on the line-up, repeats it in brackets,
@@ -175,7 +175,8 @@ class SpeichesOverviewPageScraper(
         subtitle: String?
     ): List<ScrapedArtist> {
         if (HOUSE_SERIES.containsMatchIn(title)) {
-            return subtitle?.let { PLAYS.find(it)?.groupValues?.get(1) }?.let { listOf(ScrapedArtist(name = it, role = ArtistRole.HEADLINER)) }.orEmpty()
+            val act = subtitle?.let(PLAYS::find) ?: SERIES_ACT.find(title) ?: subtitle?.let(SERIES_ACT::find)
+            return listOfNotNull(act?.let { ScrapedArtist(name = it.groupValues[1], role = ArtistRole.HEADLINER) })
         }
         val names =
             title
@@ -253,6 +254,9 @@ class SpeichesOverviewPageScraper(
         val TRIBUTE_BAND_PREFIX = Regex("""(?i)^.+?\btribute\s+band\s+(?=\S)""")
 
         val HOUSE_SERIES = Regex("""(?i)^(?:jazz am sonntag|speiches open stage|beste handgemachte musik)""")
+
+        /** `Speiches Open Stage mit Steffen Siegmund`, `mit Martin Rose + Very Special Guest`: a full name, so `mit Gästen` is none. */
+        val SERIES_ACT = Regex("""(?:^|\s)mit\s+(\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){1,3})(?=\s*(?:[+,&]|$))""")
         val PLAYS = Regex("""^(.+?)\s+spielt\b""")
         val COUNTRY_TAG = Regex("""\s*\(\s*[A-Z]{1,3}(?:\s*/\s*[A-Z]{1,3})*\s*\)""")
 

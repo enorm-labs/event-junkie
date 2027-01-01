@@ -52,7 +52,7 @@ class ShowfensterOverviewPageScraperTest {
             endDate shouldBe LocalDate.of(2026, 10, 17)
             endTime shouldBe LocalTime.of(22, 0)
             description shouldBe "Jazz, Swing, Chanson"
-            genre shouldBe "Jazz, Blues"
+            genre shouldBe "Jazz, Swing"
             artists.map { artist -> artist.name } shouldBe listOf("Nadia Lafi")
             sourceUrl shouldBe "https://www.showfenster-show.de/event-details/nadia-lafi-konzert"
             sourceId shouldBe "showfenster:$NADIA_LAFI_ID"
@@ -286,16 +286,105 @@ class ShowfensterOverviewPageScraperTest {
     }
 
     @Test
-    fun `bills no act for the house's own formats or a title without a dash`() {
+    fun `bills both acts of a duo's title`() {
+        on("2026-10-03", "Gerd Normann").artists.map { it.name } shouldBe listOf("Gerd Normann", "Lina Lärche")
+    }
+
+    // Events 22619, 22640, 22651 and their like: Eventfrog has a main category `comedy` beside `theater-buehne/comedy-kabarett`.
+    @Test
+    fun `types a night filed under Eventfrog's comedy category, and keeps the variety show a show`() {
         assertSoftly {
-            on("2026-10-04", "Die Gold und Tier Show").artists.shouldBeEmpty()
-            on("2026-10-30", "Wunschkonzert").artists.shouldBeEmpty()
-            on("2026-10-22", "Die Showfenster").artists.shouldBeEmpty()
-            on("2026-10-03", "Gerd Normann").artists.map { it.name } shouldBe listOf("Gerd Normann", "Lina Lärche")
+            filed("Hardy Kistner - Graf Dracula", COMEDY).eventType shouldBe "COMEDY"
+            filed("Die Gold und Tier Show - mit Johanna Zeul, und Gästen", COMEDY).eventType shouldBe "COMEDY"
+            filed("Die Showfenster - Varieté Show", COMEDY).eventType shouldBe "SHOW"
         }
     }
 
+    @Test
+    fun `bills the act a title names before the dash, after mit, or alone`() {
+        assertSoftly {
+            filed("Ludger K. - Sondervermögen", COMEDY).acts() shouldBe listOf("Ludger K.")
+            filed("Lina Lärche & Gerd Normann - Herzrasen", COMEDY).acts() shouldBe listOf("Lina Lärche", "Gerd Normann")
+            filed("Jan Forster - Geistesblitze & andere Höchstleistungen (Mentalist & Gedankenleser)", COMEDY).acts() shouldBe listOf("Jan Forster")
+            filed("Die Gold und Tier Show - mit Johanna Zeul, und Gästen", COMEDY).acts() shouldBe listOf("Johanna Zeul")
+            filed("Magic - Mix - mit Max Olbrich und Gästen", STAGE).acts() shouldBe listOf("Max Olbrich")
+            filed("Ein Abend mit Gerd Normann", COMEDY).acts() shouldBe listOf("Gerd Normann")
+            filed("Wunschkonzert mit Rian Es", "konzerte/pop-rock").acts() shouldBe listOf("Rian Es")
+            filed("Die Brauseboys", COMEDY).acts() shouldBe listOf("Die Brauseboys")
+            filed("Luca Burgio e Maison Pigalle", "konzerte/jazz-blues").acts() shouldBe listOf("Luca Burgio", "Maison Pigalle")
+            filed("Die Lärche und ihre Freundinnen feiern Frauentag", VARIETY).acts().shouldBeEmpty()
+            filed("Appetithäppchen (Show mit Imbiss)", VARIETY, "Die Appetithäppchen-Show vereint Showhäppchen").acts().shouldBeEmpty()
+        }
+    }
+
+    // Events 22615 and 22617.
+    @Test
+    fun `bills a house format from the names in its text`() {
+        val variety =
+            filed(
+                "Die Showfenster - Varieté Show",
+                COMEDY,
+                "Die Showfenster - Varietéshow -  mit den Harald Hertels Jam Swingers, sowie Heiko Werning und Frank Sorge von den Brauseboys. " +
+                    "Moderation Gerd Normann"
+            )
+        val anniversary =
+            filed(
+                "Zwei Jahre Showfenster - Jubiläumsshow & Party",
+                VARIETY,
+                "Jubiläumsshow mit Lina Lärche & Gerd Normann, Boris Steinberg (Chanson), Mira (Bauchtanz) " +
+                    "und Volker Surmann und Thilo Bock von den Brauseboys."
+            )
+        assertSoftly {
+            variety.artists.map { it.name to it.role.name } shouldBe
+                listOf(
+                    "Harald Hertels Jam Swingers" to "HEADLINER",
+                    "Heiko Werning" to "HEADLINER",
+                    "Frank Sorge" to "HEADLINER",
+                    "Gerd Normann" to "GUEST"
+                )
+            anniversary.acts() shouldBe listOf("Lina Lärche", "Gerd Normann", "Boris Steinberg", "Mira", "Volker Surmann", "Thilo Bock")
+            filed("Die Showfenster - Varieté Show", COMEDY, "Die Showfenster - Varietéshow -  mit Andi Steil, Lina Lärche u.a.").acts() shouldBe
+                listOf("Andi Steil", "Lina Lärche")
+            filed("Die Showfenster - Varieté Show", COMEDY, "Die Showfenster - Varietéshow - Künstler werden noch bekannt gegeben").acts().shouldBeEmpty()
+            filed(
+                "Die Krist-Nix-Show mit Geschenktauschbörse",
+                VARIETY,
+                "Show mit Geschenktauschbörse. Bringt eure Geschenke mit und tauscht sie. Mit Lina Lärche, Gerd Normann & Dirk Pursche vom Musikkabarett"
+            ).acts() shouldBe listOf("Lina Lärche", "Gerd Normann", "Dirk Pursche")
+        }
+    }
+
+    // Event 22610: filed under folk, and the text says swing.
+    @Test
+    fun `takes a concert's genre from its text before its category`() {
+        assertSoftly {
+            filed("Kein Ding Swing", "konzerte/folk", "American Swing & Italienische Klassiker").genre shouldBe "Swing"
+            filed("Rian Es - Konzert", "konzerte/pop-rock", "Rian Es spielt alles. Von Blues, Soul, Pop, Gospel bis Schlager.").genre shouldBe
+                "Blues, Soul, Pop"
+            filed("Sleepwalkers Station - Konzert", "konzerte/folk", "Lieder in 5 Sprachen und Dialekten").genre shouldBe "Folk"
+            filed("Hardy Kistner - Graf Dracula", COMEDY, "Jazz und Grusel").genre shouldBe null
+        }
+    }
+
+    private fun ScrapedEvent.acts() = artists.map { it.name }
+
+    private fun filed(
+        title: String,
+        category: String,
+        description: String = ""
+    ): ScrapedEvent =
+        scrapeEvents(
+            listOf(
+                """{"id":"e","slug":"e","title":"$title","description":"$description",""" +
+                    """"registration":{"external":{"registration":"https://eventfrog.de/de/p/$category/e-1.html"}},""" +
+                    """"scheduling":{"config":{"startDate":"2026-12-10T18:00:00.000Z","timeZoneId":"Europe/Berlin"}}}"""
+            )
+        ).single()
+
     private companion object {
+        const val COMEDY = "comedy/comedy-kabarett"
+        const val STAGE = "theater-buehne/buehnenveranstaltung"
+        const val VARIETY = "musicals-shows/variete"
         const val EVENTFROG_COURSE = "https://eventfrog.de/de/p/kurse-seminare/musik-tanz/"
         const val BASE_URL = "https://www.showfenster-show.de/%C3%BCbersichtskalender"
         const val NADIA_LAFI_ID = "67909bde-802b-47f7-90c3-68e433d073ab"

@@ -72,6 +72,7 @@ private val GENRE_FAMILIES: Map<String, GenreFamily> =
         "hardtechno" to ELECTRONIC,
         "hardgroove" to ELECTRONIC,
         "hard-dance" to ELECTRONIC,
+        "indie-dance" to ELECTRONIC,
         "hardbounce" to ELECTRONIC,
         "bounce" to ELECTRONIC,
         "gabber" to ELECTRONIC,

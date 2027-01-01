@@ -1,7 +1,11 @@
 package de.norm.events.scraper.showfenster
 
+import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
+import de.norm.events.genretag.descriptionGenres
+import de.norm.events.genretag.isGenreLabel
+import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.CONCESSION_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
@@ -32,12 +36,13 @@ import java.math.BigDecimal
  * Parser for the Showfenster Theater calendar (`/übersichtskalender`), a Wix Events widget read from its warmup JSON.
  *
  * The payload names no category, but every event sold elsewhere links its Eventfrog page, whose path is the venue's own
- * filing (`/p/konzerte/jazz-blues/…`, `/p/theater-buehne/comedy-kabarett/…`). That path gives the type and a concert's
- * genre. Children's shows (`kinderveranstaltungen`, EVENT_SCOPE.md §3.5) are marked `for-children`. A course
- * (`kurse-seminare`, §3.2) and a `geschlossene Gesellschaft` (a private party) are dropped. The swing night files as a
- * course on Eventfrog and under no category elsewhere, and is a `PARTY` by its text (#7888). A cancellation or a sold-out
- * night is a note in the title, read and then cut from it. A note after the sold-out marker points at another date
- * (`Das Kneipenquiz AUSVERKAUFT - nächstes Quiz am 14.1.`), so it is cut with the marker (#5933).
+ * filing (`/p/konzerte/jazz-blues/…`, `/p/theater-buehne/comedy-kabarett/…`, and `/p/comedy/comedy-kabarett/…` for the
+ * same nights). That path gives the type, and a concert's genre where the text names none. Children's shows
+ * (`kinderveranstaltungen`, EVENT_SCOPE.md §3.5) are marked `for-children`. A course (`kurse-seminare`, §3.2) and a
+ * `geschlossene Gesellschaft` (a private party) are dropped. The swing night files as a course on Eventfrog and under
+ * no category elsewhere, and is a `PARTY` by its text (#7888). A cancellation or a sold-out night is a note in the
+ * title, read and then cut from it. A note after the sold-out marker points at another date (`Das Kneipenquiz
+ * AUSVERKAUFT - nächstes Quiz am 14.1.`), so it is cut with the marker (#5933).
  */
 class ShowfensterOverviewPageScraper {
     private val logger = KotlinLogging.logger {}
@@ -96,14 +101,14 @@ class ShowfensterOverviewPageScraper {
             // The slug follows the title, a cancellation note included, so the id is the stable key.
             sourceId = "${EventSource.SHOWFENSTER.sourceIdPrefix}$id",
             ticketUrl = ticketUrl,
-            genre = CONCERT_GENRES[category?.sub]?.takeIf { eventType == EventType.CONCERT },
+            genre = concertGenre(category, description).takeIf { eventType == EventType.CONCERT },
             soldOut = soldOutNote != null || hasSoldOutMarker(rawTitle),
             priceBoxOffice = price.boxOffice,
             priceNote = price.note,
             free = free,
             status = statusOf(node, cancellation),
             statusNote = cancellation?.value?.trim(' ', '-', '–', '(', ')'),
-            artists = actsOf(title, eventType)
+            artists = actsOf(title, description, eventType)
         ).forChildrenIf(childrensPhrase(category, rawTitle, description))
     }
 
@@ -129,16 +134,65 @@ class ShowfensterOverviewPageScraper {
         return if (wixStatus == EventStatus.SCHEDULED.name && cancellation != null) parseEventStatus(cancellation.value) else wixStatus
     }
 
-    /** A concert, comedy or show title names its act before ` - `; the house's formats (`Die Showfenster - Varieté Show`) name none. */
+    /**
+     * The acts of a concert, a comedy night or a show, from the first of these that names one:
+     *
+     * - the title's `mit <name>`, with or without `und Gästen`;
+     * - for the house's own formats (`Die Showfenster - Varieté Show`), the bill in the text ([billOf]);
+     * - the title before ` - `;
+     * - the whole title of a concert or a comedy night (`Die Brauseboys`). A show's is a phrase (`… feiern Frauentag`).
+     */
     private fun actsOf(
         title: String,
+        description: String?,
         eventType: EventType
     ): List<ScrapedArtist> {
+        if (eventType !in PERFORMER_LED) return emptyList()
+        val guestOfTitle = TITLE_ACT.find(title)?.groupValues?.get(1)
         val head = title.substringBefore(" - ", missingDelimiterValue = "").trim()
-        val named = eventType in PERFORMER_LED && head.isNotEmpty() && !HOUSE_FORMAT.containsMatchIn(head)
-        return if (named) headlinersFromTitle(head) else emptyList()
+        return when {
+            guestOfTitle != null -> listOf(ScrapedArtist(name = guestOfTitle, role = ArtistRole.HEADLINER))
+            HOUSE_FORMAT.containsMatchIn(head.ifEmpty { title }) -> billOf(description)
+            head.isNotEmpty() -> headlinersFromTitle(head)
+            eventType != EventType.SHOW -> headlinersFromTitle(title)
+            else -> emptyList()
+        }
     }
 }
+
+/**
+ * The bill a house format's text gives after `mit`: `mit Lina Lärche & Gerd Normann, Mira (Bauchtanz) und Thilo Bock von den
+ * Brauseboys`. Every item has to be a name and the first a full one, so `mit Geschenktauschbörse` bills nobody. The
+ * `Moderation` is a guest.
+ */
+private fun billOf(description: String?): List<ScrapedArtist> {
+    val text = description.orEmpty().replace(AND_OTHERS, "")
+    val acts =
+        BILL
+            .findAll(text)
+            .map { match -> match.groupValues[1].split(BILL_JOINER).map { it.replace(BILL_ITEM_NOTE, "").trim() } }
+            .firstOrNull { names -> names.all(ACT_NAME::matches) && ' ' in names.first() }
+            .orEmpty()
+    val host = HOST.find(text)?.groupValues?.get(1)
+    return acts.map { ScrapedArtist(name = it, role = ArtistRole.HEADLINER) } +
+        listOfNotNull(host?.takeUnless { it in acts }?.let { ScrapedArtist(name = it, role = ArtistRole.GUEST) })
+}
+
+/**
+ * The genres a concert's text names, else its Eventfrog category's. A text of a few words is a style line
+ * (`American Swing & Italienische Klassiker`), where `Swing` is a genre; [descriptionGenres] skips that word in prose.
+ */
+private fun concertGenre(
+    category: EventfrogCategory?,
+    description: String?
+): String? {
+    val text = description.orEmpty().trim()
+    val styleLine = text.length <= STYLE_LINE_MAX_LENGTH && '.' !in text && '\n' !in text
+    val named = if (styleLine) normalizeGenre(text, logUnknown = false).filter(::isGenreLabel) else descriptionGenres(text)
+    return named.joinToString(", ").ifEmpty { CONCERT_GENRES[category?.sub] }
+}
+
+private const val STYLE_LINE_MAX_LENGTH = 60
 
 /** What a calendar text says about the price: the lowest full-price amount, and the lines that price when they name several. */
 private data class TextPrice(
@@ -180,6 +234,7 @@ private fun eventTypeOf(
 ): EventType =
     when (category?.main) {
         "konzerte" -> EventType.CONCERT
+        "comedy" -> if (VARIETY.containsMatchIn(title)) EventType.SHOW else EventType.COMEDY
         "theater-buehne" -> THEATRE_TYPES[category.sub] ?: EventType.SHOW
         "musicals-shows" -> EventType.SHOW
         "kunst-ausstellungen" -> EventType.EXHIBITION
@@ -224,6 +279,28 @@ private val THEATRE_TYPES = mapOf("comedy-kabarett" to EventType.COMEDY, "lesung
 private val CONCERT_GENRES = mapOf("jazz-blues" to "Jazz, Blues", "pop-rock" to "Pop, Rock", "folk" to "Folk")
 
 private val PERFORMER_LED = setOf(EventType.CONCERT, EventType.COMEDY, EventType.SHOW)
+
+/** The house's variety show, which the venue files under comedy on some dates and under variety on others. */
+private val VARIETY = Regex("""varieté""", RegexOption.IGNORE_CASE)
+
+/** A full name: two to five capitalised words. */
+private const val FULL_NAME = """\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){1,4}"""
+
+/** `Wunschkonzert mit Rian Es`, `… - mit Johanna Zeul, und Gästen`. One word is no name: `Show mit Imbiss`. */
+private val TITLE_ACT = Regex("""\bmit\s+($FULL_NAME)(?:,?\s+und\s+Gästen)?$""")
+
+private val BILL = Regex("""\bmit\s+([^.]+)""", RegexOption.IGNORE_CASE)
+
+private val BILL_JOINER = Regex("""\s*,\s*(?:sowie\s+|und\s+)?|\s+(?:&|und|sowie)\s+""")
+
+/** What stands around a name on the bill: its article, a discipline in brackets, and the group it comes from. */
+private val BILL_ITEM_NOTE = Regex("""^(?:den|dem|der)\s+|\s*\([^)]*\)|\s+vo[nm]\s+.*$""")
+
+private val AND_OTHERS = Regex(""",?\s*\bu\.\s?a\.""")
+
+private val ACT_NAME = Regex("""\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,4}""")
+
+private val HOST = Regex("""\bModeration:?\s+($FULL_NAME)""")
 
 private val HOUSE_FORMAT = Regex("""show|quiz|theater|offene\s+bühne""", RegexOption.IGNORE_CASE)
 
