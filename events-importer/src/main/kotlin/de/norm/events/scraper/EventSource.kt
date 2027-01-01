@@ -229,6 +229,9 @@ enum class EventSource {
     /** Frannz Club Berlin – a club and concert venue in the Kulturbrauerei, across pop, indie, hip-hop and electronic music. */
     FRANNZ,
 
+    /** freiheit fünfzehn – a historic brick hall with a beer garden on the Spree in Köpenick's old town, with themed parties and concerts. */
+    FREIHEIT_FUENFZEHN,
+
     /** freiLand Potsdam – a self-organised youth and arts centre on a former factory site, with the Spartacus club and the hausZwei. */
     FREILAND,
 

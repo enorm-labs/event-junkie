@@ -22,7 +22,7 @@ repairing live in the [issue tracker](https://github.com/enorm-labs/event-junkie
 
 | Status                              | Meaning                                                                              | Count |
 | ----------------------------------- | ------------------------------------------------------------------------------------ | ----: |
-| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   271 |
+| ✅ [Imported](#-imported)           | Importer implemented and scheduled                                                   |   272 |
 | 🔨 [Ready](#-ready-to-implement)    | Website analyzed, listings are scrapable — these are the next importers to build     |     2 |
 | ⛔ [Blocked](#-blocked--deferred)   | Website analyzed, but no usable listings (no programme page, JS-only, or too sparse) |   168 |
 | 📣 [Promoters](#-promoters)         | Cross-venue listings; enrich the venues' own events, never add events (ADR-043)      |    19 |
@@ -112,6 +112,7 @@ schema change.
 | Flughafen Tempelhof               | https://www.thf-berlin.de/aktuelles/veranstaltungen                                       | Open Air     | TYPO3 `sf_event_mgt`; theme sliders + event page; concerts and talks only           |
 | Frachtkante                       | https://frachtkante.de/de/                                                                | Open Air     | ProcessWire one-pager; no event pages; typed by title                               |
 | Frannz Club                       | https://frannz.eu/                                                                        | Club         |                                                                                     |
+| freiheit fünfzehn                 | https://freiheit15.com/kulturwelt                                                         | Club         | Kirby; list + event pages; market, beer pong, tree burning out                      |
 | freiLand Potsdam                  | https://www.freiland-potsdam.de/de/events                                                 | Club         | Inertia payload; one page per series; counselling, bar nights out                   |
 | Friedrichstadt-Palast             | https://www.palast.berlin/gastspiele/                                                     | Theater      | WordPress; a row per ticket button, a run per Grand Show                            |
 | Galiläakirche                     | https://galilaea-kirche.de/programm/                                                      | Other        | Very Simple Event List + event pages; prices as prose                               |
@@ -312,7 +313,7 @@ schema change.
 | Zosch                             | https://www.zosch-berlin.de/                                                              | Bar          | Laravel start page; year from the body id                                           |
 | Zur Klappe                        | https://zurklappe.org/events                                                              | Techno Club  | Next.js flight payload; no genre or prices                                          |
 
-271 importer classes cover 271 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
+272 importer classes cover 272 sources. `scripts/sources-parity.sh` checks both numbers: the classes against the
 `EventSource` entries, the sources against the rows above. The two numbers are equal by chance. Kantine am Berghain is the
 only source without a class of its own. It shares the Berghain importer, and its rows have their own `sourceId` prefix,
 `kantine_am_berghain:`. Ballhaus Berlin is the opposite case. Its class exists, but it has no source, because its
@@ -349,7 +350,7 @@ test fixtures supply most of the "one field" rows, because a listing page usuall
   that one description holds both languages, with a marker between them.
 - **Evidence** is the page that shows the second language. A _captured page_ is a fixture that the scraper tests read.
 
-98 sources have a second language, 170 have none, and 3 are unknown. Thirty-eight translate the event text on a second page.
+99 sources have a second language, 170 have none, and 3 are unknown. Thirty-eight translate the event text on a second page.
 Fourteen put both languages in one field.
 
 The importer cuts the description of every source at its marker (`withBilingualDescriptionSplit`). It does this before
@@ -357,13 +358,15 @@ it stores the row, and only when the scraper gave no second language. The second
 language. Each half must read as German or English, so a Russian half stays in the whole text. The SO36 and Zig Zag
 scrapers cut their own text first. Their cut reads line breaks or a pointer line that the stored text does not keep.
 
-Twenty-five importers also read the page in the other language. They store its event text as the publisher's second language:
+Twenty-six importers also read the page in the other language. They store its event text as the publisher's second language:
 
 - Bar Tausend, Columbiahalle and Radialsystem read the English listing. This adds one request to each run.
 - Eleven theatres read the English page of each production. They are Bar jeder Vernunft, TIPI am Kanzleramt, Theater im Delphi, the Maxim Gorki Theater and the
   Chamäleon. The others are the Berliner Ensemble, the Schaubühne, the Sophiensæle, the Ballhaus Ost, the Neuköllner Oper and the RambaZamba Theater. This adds one request for each production.
 - silent green reads the English page of each programme entry. This adds one request for each entry.
 - Olympiastadion Berlin reads the English page of each event it keeps. This adds one request for each such event.
+- freiheit fünfzehn reads the English page of each event that has one. This adds one request for each such event. The importer
+  drops an English text that names another date, because the house keeps the text of an earlier year.
 - Orania.Berlin reads the German page of each concert. This adds one request for each concert.
 - ausland reads the German page of each event. This adds one request for each event.
 - KW Institute for Contemporary Art reads the German page of each event it keeps. This adds one request for each such event.
@@ -452,6 +455,7 @@ the upsert stores none.
 | Flughafen Tempelhof               | No              | The language switch offers no English event page     | —                  |                                                                                                                                    |
 | Frachtkante                       | No              | —                                                    | —                  |                                                                                                                                    |
 | Frannz Club                       | No              | —                                                    | —                  |                                                                                                                                    |
+| freiheit fünfzehn                 | Yes             | `/en/` path, `hreflang`                              | Not on the listing | https://freiheit15.com/en/cultural-world                                                                                           |
 | freiLand Potsdam                  | Yes             | `/en/` path                                          | Not translated     | https://www.freiland-potsdam.de/en/events                                                                                          |
 | Friedrichstadt-Palast             | No              | —                                                    | —                  |                                                                                                                                    |
 | Galiläakirche                     | No              | TranslatePress `/en/` path, machine translation only | —                  |                                                                                                                                    |

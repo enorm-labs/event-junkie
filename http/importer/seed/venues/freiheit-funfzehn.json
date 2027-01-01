@@ -1,0 +1,33 @@
+{
+    "venue": {
+        "name": "freiheit fünfzehn",
+        "address": "Freiheit 15",
+        "city": "Berlin",
+        "postalCode": "12555",
+        "district": "koepenick",
+        "latitude": 52.448014,
+        "longitude": 13.576542,
+        "websiteUrl": "https://freiheit15.com/",
+        "instagramUrl": "https://www.instagram.com/freiheit_15/",
+        "description": "A hall among old brick buildings on the Spree in Köpenick's old town, with a beer garden and a landing stage, hosting themed parties from the 80s to Schlager, dance nights, concerts, quiz nights and a poetry slam.",
+        "descriptionLanguage": "en",
+        "descriptionAlt": "Ein Festsaal zwischen alten Backsteinbauten an der Spree in der Köpenicker Altstadt, mit Biergarten und Bootsanleger, für Mottopartys von den 80ern bis Schlager, Tanzabende, Konzerte, Quizabende und einen Poetry Slam.",
+        "descriptionAltLanguage": "de",
+        "venueTypes": [
+            "club",
+            "live-venue",
+            "open-air"
+        ],
+        "capacity": 500
+    },
+    "sources": [
+        {
+            "name": "freiheit fünfzehn",
+            "url": "https://freiheit15.com/kulturwelt",
+            "sourceType": "FREIHEIT_FUENFZEHN",
+            "enabled": true,
+            "importIntervalMinutes": 1440,
+            "maxRetries": 3
+        }
+    ]
+}
