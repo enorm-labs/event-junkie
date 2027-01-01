@@ -58,6 +58,7 @@ A borderline case is a question for the operator, not a call to make.
    OpenStreetMap's (ODbL) we may keep (LEGAL.md § 9.3). So a pin from Google Maps, the operator's included, is a hint and never the stored value.
     - Write the venue file (step 7), then run `python3 scripts/osm-venue-coordinates.py --venue "<name>" --apply`. It asks Nominatim for the street address and
       writes the point when OpenStreetMap matched the house number, or when a name search finds an object carrying the venue's own website.
+      `ok-own-entry` means that the address holds several objects and the script took the one with the venue's name.
     - Then run `python3 scripts/geocode-venues.py --not-imported --by-name`. Where Google finds the venue's name far from its address, the address
       is the suspect: put it to the operator.
     - A venue the script reports as `far`, `missing` or `street-only` goes to the operator with both points. The fix is an OpenStreetMap point

@@ -121,7 +121,50 @@ def main():
     check("another city is another cache entry", len(cache), 3)
     check("the name search names the city", sent[2]["q"], ["Nil StudentInnenkeller, Potsdam"])
 
-    total = 26
+    def entry(name, number, lat, lon, **extra):
+        address = {"road": "Muskauer Straße", "house_number": number}
+        return {"name": name, "lat": lat, "lon": lon, "address": address, "osm_type": "node", **extra}
+
+    lisbeth = {
+        "name": "Tante Lisbeth",
+        "address": "Muskauer Straße 49",
+        "postalCode": "10997",
+        "websiteUrl": "https://www.pyonen.de/tantelisbeth/",
+    }
+    shared_host = {"website": "https://www.pyonen.de/"}
+    shop = entry("Some Shop", "49", "52.501173", "13.431773", osm_id=3678924206)
+    bar = entry("Tante Lisbeth", "49", "52.501249", "13.431630", osm_id=955932511, extratags=shared_host)
+    sibling = entry("Zur Fetten Ecke", "49", "52.499049", "13.445477", osm_id=1, extratags=shared_host)
+    shop_point, bar_point = (52.501173, 13.431773), (52.501249, 13.43163)
+
+    def settled(at_address, by_name, **changes):
+        def answer(query):
+            return at_address if "street" in urllib.parse.parse_qs(query) else by_name
+
+        real, osm.nominatim = osm.nominatim, answer
+        try:
+            return osm.settle({**lisbeth, **changes}, {}, 100)
+        finally:
+            osm.nominatim = real
+
+    verdict, point, distance, note = settled([shop], [sibling, bar])
+    check("the entry with the venue's name wins", (verdict, point), ("ok-own-entry", bar_point))
+    check("no stored point has no distance", distance, None)
+    check("the note names the entry", note, "node 955932511 has the name, 13 m from the address point")
+    check("a stored point has a distance", settled([shop], [bar], latitude=52.501249, longitude=13.43163)[2], 0.0)
+    check("a shared website host does not count", settled([shop], [sibling])[:2], ("ok", shop_point))
+    check("the entry at the address point stays ok", settled([bar], [bar])[:2], ("ok", bar_point))
+    moved = entry("Tante Lisbeth", "50", "52.5013", "13.4317")
+    check("the name at another number is not taken", settled([shop], [moved])[:2], ("ok", shop_point))
+    shouted = {**bar, "name": "TANTE LISBÉTH"}
+    check("case and accents are folded", settled([shop], [shouted])[:2], ("ok-own-entry", bar_point))
+
+    check("Str. and Straße are one street", osm.house("Revaler Str. 99"), osm.house("Revaler Straße 99"))
+    check("a range compares its first number", osm.house("Budapester Straße 38-40"), ("budapesterstrasse", "38"))
+    check("a number in the street is no house", osm.house("Straße des 17. Juni 135"), ("strassedes17juni", "135"))
+    check("no house number compares to nothing", osm.house("Große Querallee"), None)
+
+    total = 38
     for f in failures:
         print(f"FAIL {f}")
     print(f"{total - len(failures)} of {total} checks passed")

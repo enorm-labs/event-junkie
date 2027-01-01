@@ -16,6 +16,12 @@ A point is written only when OpenStreetMap matched the house number and the resu
 `--threshold` metres of the stored point, or when a search by the venue's name finds an object that
 carries the venue's own website. The second is identity rather than proximity, the way `Mikropol` was
 settled: it places a venue on a large site (RAW, Funkhaus) where the address point is the gate.
+
+An address can hold several objects, and Nominatim returns any one of them. So every venue is also
+searched by name. An entry with the venue's name, the same street and the same house number wins over
+the address point, with the verdict `ok-own-entry` (#7807). Case and accents do not count in the name.
+The website host does not decide here, because two venues can share one.
+
 Anything else is reported for a person to settle: an address OpenStreetMap does not know, a match on
 the street only, or two sources far apart.
 
@@ -37,6 +43,7 @@ import pathlib
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 
@@ -120,13 +127,20 @@ def host(url):
 
 
 def lookup_name(name, city, cache, offline=False):
-    key = f"name|{name}|{city}"
+    key = f"name+address|{name}|{city}"
     if key in cache:
         return cache[key]
     if offline:
         return None
     query = urllib.parse.urlencode(
-        {"q": f"{name}, {city}", "countrycodes": "de", "format": "jsonv2", "extratags": 1, "limit": 5}
+        {
+            "q": f"{name}, {city}",
+            "countrycodes": "de",
+            "format": "jsonv2",
+            "addressdetails": 1,
+            "extratags": 1,
+            "limit": 5,
+        }
     )
     cache[key] = nominatim(query)
     return cache[key]
@@ -142,6 +156,32 @@ def by_identity(venue, results):
         sites = [tags.get(k) for k in ("website", "contact:website", "url")]
         if any(s and host(s) == own for s in sites):
             return round(float(hit["lat"]), 6), round(float(hit["lon"]), 6)
+    return None
+
+
+def fold(text):
+    """Lower case, without accents, and with `ß` as `ss`."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+
+
+def house(address):
+    """(street, first house number) in a form two spellings share, or None for an address without a number."""
+    first = re.split(r"[,;]", fold(address))[0].strip()
+    m = re.match(r"^(.*?)\s*(\d+)\s*([a-z]?)(?:\s*[-–/+]\s*\d+\s*[a-z]?)*$", first)
+    if not m:
+        return None
+    street = re.sub(r"str\.?$", "strasse", m.group(1))
+    return re.sub(r"[\W_]", "", street), m.group(2) + m.group(3)
+
+
+def own_entry(venue, results):
+    """The name hit that carries the venue's name at the venue's street and house number, or None."""
+    wanted = house(venue.get("address") or "")
+    for hit in results or []:
+        parts = hit.get("address") or {}
+        there = house(f"{parts.get('road', '')} {parts.get('house_number', '')}")
+        if wanted and there == wanted and fold(hit.get("name") or "") == fold(venue["name"]):
+            return hit
     return None
 
 
@@ -161,6 +201,29 @@ def judge(venue, result, threshold):
     if distance is not None and distance > threshold:
         return "far", (lat, lon), distance, f"{distance:.0f} m from the stored point"
     return "ok", (lat, lon), distance, ""
+
+
+def settle(venue, cache, threshold, offline=False):
+    """`judge()` on the address, then the search by name: the venue's own entry, or its website's."""
+    street = street_query(venue.get("address", ""))
+    result = lookup(street, venue.get("postalCode", ""), place(venue), cache, offline)
+    verdict, point, distance, note = judge(venue, result, threshold)
+    named = lookup_name(venue["name"], place(venue), cache, offline)
+    if verdict == "ok":
+        entry = own_entry(venue, named)
+        own = entry and (round(float(entry["lat"]), 6), round(float(entry["lon"]), 6))
+        if not own or own == point:
+            return verdict, point, distance, note
+        taken = f"{entry.get('osm_type')} {entry.get('osm_id')}"
+        verdict, note = "ok-own-entry", f"{taken} has the name, {metres(*point, *own):.0f} m from the address point"
+    else:
+        own = by_identity(venue, named)
+        if not own:
+            return verdict, point, distance, note
+        verdict, note = "ok-by-name", f"name match carries {host(venue['websiteUrl'])}"
+    stored = venue.get("latitude"), venue.get("longitude")
+    distance = metres(float(stored[0]), float(stored[1]), *own) if stored[0] else None
+    return verdict, own, distance, note
 
 
 def apply_point(text, body_start, body_end, lat, lon):
@@ -211,21 +274,13 @@ def main():
     rows, edits = [], []
     try:
         for name, body, path in venues:
-            street = street_query(body.get("address", ""))
             try:
-                result = lookup(street, body.get("postalCode", ""), place(body), cache, args.offline)
+                verdict, point, distance, note = settle(body, cache, args.threshold, args.offline)
             except (urllib.error.URLError, OSError) as e:
                 rows.append((name, body.get("address", ""), "error", None, None, str(e)))
                 continue
-            verdict, point, distance, note = judge(body, result, args.threshold)
-            if verdict != "ok":
-                identity = by_identity(body, lookup_name(name, place(body), cache, args.offline))
-                if identity:
-                    stored = body.get("latitude"), body.get("longitude")
-                    distance = metres(float(stored[0]), float(stored[1]), *identity) if stored[0] else None
-                    verdict, point, note = "ok-by-name", identity, f"name match carries {host(body['websiteUrl'])}"
             rows.append((name, body.get("address", ""), verdict, point, distance, note))
-            if verdict in ("ok", "ok-by-name"):
+            if verdict in ("ok", "ok-by-name", "ok-own-entry"):
                 edits.append((path, point))
     finally:
         save_cache(cache)
@@ -242,7 +297,7 @@ def main():
             seed_venues.parity(check=False)
 
     lines = ["| Venue | Address | Verdict | OSM point | Distance to stored | Note |", "|---|---|---|---|---|---|"]
-    order = {"far": 0, "missing": 1, "street-only": 2, "error": 3, "ok-by-name": 4, "ok": 5}
+    order = {"far": 0, "missing": 1, "street-only": 2, "error": 3, "ok-by-name": 4, "ok-own-entry": 5, "ok": 6}
     for name, address, verdict, point, distance, note in sorted(rows, key=lambda r: (order[r[2]], r[0].casefold())):
         where = f"{point[0]:.6f}, {point[1]:.6f}" if point else "—"
         dist = f"{distance:.0f} m" if distance is not None else "—"
