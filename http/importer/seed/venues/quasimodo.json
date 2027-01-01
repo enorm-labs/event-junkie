@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Berlins ältester Jazzkeller, abseits des Ku'damms, mit Jazz-, Blues- und Soulkonzerten sowie thematischen DJ-Nächten.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue", "club"]
+        "venueTypes": ["live-venue", "club"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Technoclub in Wedding mit Innenfloor und großem Garten, mit kollektiv gebuchten House-, Techno- und Trance-Nächten.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "open-air"]
+        "venueTypes": ["club", "open-air"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

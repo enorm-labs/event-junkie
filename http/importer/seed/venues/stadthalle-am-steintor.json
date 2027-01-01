@@ -14,6 +14,7 @@
         "descriptionAlt": "Die Stadthalle von Bernau am Steintor, dem mittelalterlichen Tor der Altstadt. Sie fasst bis zu 400 Gäste für Konzerte, Tribute- und Varietéshows, Comedy und Ü50-Partys, gebucht über die Agentur BigFeeling.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["live-venue"],
+        "sizeClass": "medium",
         "reviewedAt": "2026-12-13T20:00:00Z"
     },
     "sources": [

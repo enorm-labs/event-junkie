@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das ehemalige Wachhaus der Air Force am Tor des Flughafens Tempelhof, seit 2018 ein Community Space eines Mitgliedervereins, mit dem Studio von THF Radio, Barabenden mit Radio-DJs am Freitag, Kochworkshops, Konzerten und Ausstellungen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre", "bar"]
+        "venueTypes": ["cultural-centre", "bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

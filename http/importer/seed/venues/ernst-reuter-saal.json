@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der Saal im Rathaus Reinickendorf in Wittenau, genutzt für Konzerte, Shows und Gastspiele wie die der Komödie am Kurfürstendamm.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre", "live-venue"]
+        "venueTypes": ["theatre", "live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

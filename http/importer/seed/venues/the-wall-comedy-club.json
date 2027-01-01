@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Stand-up-Club, benannt als Hommage an den Fall der Berliner Mauer, mit englischsprachigen Showcases, Open Mics und Tour-Specials von Comedians aus aller Welt.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre", "bar"]
+        "venueTypes": ["theatre", "bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

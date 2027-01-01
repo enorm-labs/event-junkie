@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Restaurant, eine Bar und ein Club im Piraten-Stil auf dem Gelände des historischen Mühlenspeichers an der Spree, zwischen Oberbaumbrücke und East Side Gallery, mit Schlagerabenden, Mottopartys und Singlepartys auf zwei Floors.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "bar"]
+        "venueTypes": ["club", "bar"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

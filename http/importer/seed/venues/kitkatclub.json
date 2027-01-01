@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein hedonistischer Technoclub, benannt nach dem Club aus dem Musical Cabaret, seit 1994 in Betrieb und heute über dem U-Bahnhof Heinrich-Heine-Straße, mit strengem Dresscode, Pool, dem samstäglichen CarneBall Bizarre, der in die Sonntags-Afterhour übergeht, und Freitagsreihen von Szenekollektiven.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

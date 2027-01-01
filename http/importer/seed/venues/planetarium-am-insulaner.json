@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Die Kuppel am Fuß des Insulaners, seit Juli 2023 geschlossen, während sie zu einem Bildungszentrum umgebaut wird. Davor gab es hier Fulldome-Shows, Live-Vorträge, Hörspiele, Lesungen, Musikshows und Kinderprogramme.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

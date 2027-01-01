@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Kieztheater, 2013 in der restaurierten Schankhalle der alten Brauerei Pfefferberg eröffnet, mit Neuem Zirkus, Tanz, Theater, Comedy und Poetry Slams, den Lesungen von Literatur LIVE und Kindertheater.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

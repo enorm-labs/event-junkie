@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Kreuzberger Club und Konzertraum auf dem Gelände des Ritter Butzke, mit Acts auf Tour und Spoken-Word-Abenden.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

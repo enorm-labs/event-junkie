@@ -40,6 +40,7 @@ Content-Type: application/json
     "descriptionAlt": "Der Techno-Club eröffnete im Oktober 2026 in den Räumen, die die Kirche von Unten, einst Treffpunkt der DDR-Opposition, ab 2014 an der Storkower Straße nutzte.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-11-02T18:35:35Z"
 }
 
@@ -103,6 +104,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine internationale Bar mit Kabarettbühne im Wedding, seit 2017 in Betrieb und 2024 offizieller Gastgeber beim Tag der Clubkultur, mit Burlesque, Drag, Comedy, Theater, Zauberei, Lyrik und Livemusik.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "theatre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
 
@@ -230,6 +232,7 @@ Content-Type: application/json
     "descriptionAlt": "Die DIY-Musikbar an der Schönhauser Allee entstand 2002 aus der Punk-Szene, gehört seit 2014 mehrheitlich langjährigen Mitarbeitenden und überlässt Bands die gesamten Eintrittseinnahmen; Livekonzerte und Barbetrieb täglich bis 4 Uhr.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
 
@@ -356,6 +359,7 @@ Content-Type: application/json
     "descriptionAlt": "Der Technoclub am Ostkreuz wird seit 2010 von einem Kollektiv als Genossenschaft mit Einheitslohn geführt; zwei Floors für House und Techno, im Sommer der Garten als Sektgarten, dazu regelmäßige Solipartys.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium",
     "programmeUrl": "https://aboutblank.li/next",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -386,7 +390,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Bar in der Rigaer Straße in Friedrichshain mit Konzerten und Partys, angekündigt über ihre radar.squat.net-Gruppe.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -449,6 +454,7 @@ Content-Type: application/json
     "descriptionAlt": "Das Kunsthaus in einem 1991 von Kunstschaffenden bezogenen, zuvor leerstehenden Wohnhaus an der Veteranenstraße entging 2014 der Zwangsversteigerung; Club, Studio und Galerie zeigen Clubnächte, Konzerte, Ausstellungen und Lesungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "gallery", "cultural-centre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
 
@@ -574,7 +580,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Technoclub an der Spree in Kreuzberg mit zwei Floors und Garten, mit House-, Techno- und Trance-Nächten neben queeren und kollektiv organisierten Partys.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "open-air"]
+    "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -828,6 +835,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine maritim eingerichtete Hafenkneipe am Landwehrkanal beim Maybachufer, täglich ab dem Vormittag geöffnet, in der der monatliche First Thursday Club zu Indie, Clubpop und Achtzigern tanzen lässt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.ankerklause.de/news.php",
     "reviewedAt": "2026-12-30T11:00:38Z"
 }
@@ -922,7 +930,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine winzige Kreuzberger Bar am Platz der Luftbrücke, seit 1988 in Betrieb und selbst erklärte Entdeckerbar für Musiker: freitags und samstags unabhängige Livekonzerte, in der übrigen Woche offene Bühnen und Jamsessions.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -1047,7 +1056,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Event-Bar in der Kaiser-Friedrich-Straße, die zugleich Galerie ist, in der Künstler ihre Werke selbst ausstellen und verkaufen, mit einer Bühne für junge und etablierte Acts: Blues- und Rockkonzerte, eine wöchentliche offene Session, Quizabende und Poetry Slams.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "gallery"]
+    "venueTypes": ["bar", "gallery"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -1171,6 +1181,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Hörraum im ersten Stock eines Hauses an der Boxhagener Straße in Friedrichshain, ausgestattet mit einer eigenen Hi-Fi-Anlage, für Listening Sessions, Live-Sets, Klanginstallationen und Kunstausstellungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["gallery", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/287058",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -1205,6 +1216,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Kneipe in Prenzlauer Berg, die August Fengler 1936 mit Kegelbahn im Keller übernahm, heute eine Kneipe zum Tanzen mit rotem Hinterzimmer, in dem DJs Funk, Disco und 80er auflegen, dazu Kicker und Tischtennis.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.augustfengler.de/",
     "reviewedAt": "2026-12-30T14:12:49Z"
 }
@@ -1238,6 +1250,7 @@ Content-Type: application/json
     "descriptionAlt": "Unabhängiger Ort im Keller des einstigen besetzten Hauses Lychi 60, seit 2002 Adresse für improvisierte und experimentelle Musik, Film und Performance, mit mindestens 50 Prozent FLINTA auf und hinter der Bühne.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "cultural-centre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -1301,7 +1314,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Jazzclub in der Dircksenstraße am Alexanderplatz, 1995 von Musikern in einem auf die Akustik ausgelegten Raum eröffnet, mit einem Konzert an den meisten Abenden und einer Jamsession an jedem Mittwoch.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -1365,6 +1379,7 @@ Content-Type: application/json
     "descriptionAlt": "Die ehemalige Kantine eines Bahnbetriebswerks in Lichtenberg, von einem Kollektiv auf dem Gelände der B.L.O. Ateliers betrieben, mit Konzerten, DJ-Nächten, Filmabenden und Ausstellungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "cultural-centre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-12-31T11:41:00Z"
 }
 
@@ -1555,6 +1570,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 1985 verbindet diese Jazzkneipe in Wilmersdorf Cajun-Küche, Galerie und Innenhof mit Konzerten an Werktagen, bei denen Jazz, Blues, Swing und Weltmusik auf der Bühne stehen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.badenscher-hof.de/#Konzerte",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -1588,6 +1604,7 @@ Content-Type: application/json
     "descriptionAlt": "Raucherkneipe mit Einlass ab 18, deren Name für Berlin-Informationszentrum steht: mit Vorträgen, Lesungen, einem monatlichen Poetry Slam, Quizabenden und jeden Sonntag der Lesebühne Reformbühne Heim und Welt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -1718,7 +1735,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Bühne der freien Szene in der 1907 erbauten Versammlungshalle der Freireligiösen Gemeinde Berlin, 2006 von Künstler*innen gegründet. Sie zeigt Theater, Performance, Tanz, Musiktheater und Neue Musik, oft auch für Menschen, die kein Deutsch sprechen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -1906,6 +1924,7 @@ Content-Type: application/json
     "descriptionAlt": "Plattenladen und veganes Café in Friedrichshain, das ab und zu zwischen den Regalen Platz für Instore-Gigs und Nachbarschaftskonzerte macht.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.instagram.com/bankert.berlin/",
     "reviewedAt": "2026-11-08T12:00:00Z"
 }
@@ -2002,6 +2021,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine japanisch inspirierte Listening Bar in Mitte der Analogue Foundation, die ganze LPs von vorn bis hinten über eine Vintage-Hi-Fi-Anlage spielt, mit Listening Sessions geladener Gäste.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.instagram.com/bar.neiro/",
     "reviewedAt": "2026-12-17T22:03:42Z"
 }
@@ -2035,6 +2055,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Kellerbar unter dem Marktlokal der Markthalle Neun in Kreuzberg, die experimentelle Live-Musik und basslastige Clubnächte mit DJs zeigt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/262552",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -2132,6 +2153,7 @@ Content-Type: application/json
     "descriptionAlt": "Kleiner Club für elektronische Musik an der Jannowitzbrücke mit Schallplatten an der Decke: freitags und samstags House und Techno, sonntags bei „Beate Barfuß“ Downtempo auf ausgelegten bunten Teppichen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
 
@@ -2258,6 +2280,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Club im Gewölbekeller einer denkmalgeschützten Stadtvilla in der Potsdamer Mitte, in dem wechselnde DJs am Wochenende Charts, House und Hits der 80er und 90er auflegen, mit einer AfterWork-Party und einer Kinderdisco einmal im Monat.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-12-13T18:00:00Z"
 }
 
@@ -2416,7 +2439,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Theater nur für Krimis und Thriller, im Jahr 2000 gegründet, im Umspannwerk Ost, einem sanierten Umspannwerk nahe der Karl-Marx-Allee. Es spielt Krimiklassiker von Agatha Christie, Thriller nach Sebastian Fitzek und Kriminalkomödien, neben den Abendvorstellungen auch Nachmittagsvorstellungen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -2480,6 +2504,7 @@ Content-Type: application/json
     "descriptionAlt": "Kiezkneipe an der Simon-Dach-Straße in Friedrichshain mit Livemusik bei freiem Eintritt am Mittwochabend, von Jazz-Jam-Sessions bis Indie- und Psych-Rock, und Karaoke jeden Dienstag.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-19T19:13:17Z"
 }
 
@@ -2735,6 +2760,7 @@ Content-Type: application/json
     "descriptionAlt": "Bar in der Reichenberger Straße mit Wohnzimmeratmosphäre: vorne wird ausgeschenkt, hinten getanzt, zu Disco, Indie und Elektro, donnerstags bei der kostenlosen „Indietanzbar“.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/13344",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -2765,7 +2791,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Berlins bekanntestes Wahrzeichen und eine Freiluftbühne für die ganze Stadt: Auf dem Platz an der Westseite und der Straße des 17. Juni steigen die Silvesterparty, das CSD-Finale, Fanmeilen und Straßenfeste.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["open-air"]
+    "venueTypes": ["open-air"],
+    "sizeClass": "large"
 }
 
 > {%
@@ -2797,6 +2824,7 @@ Content-Type: application/json
     "descriptionAlt": "Brauerei im Schillerkiez, die seit 2017 vor Ort braut, mit Livemusik und kleinen Shows im Hinterzimmer.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://rausgegangen.de/en/locations/brauhaus-neulich/",
     "reviewedAt": "2026-10-15T12:00:00Z"
 }
@@ -2830,6 +2858,7 @@ Content-Type: application/json
     "descriptionAlt": "Cocktailbar in einem S-Bahn-Bogen an der Georgenstraße, geführt von zwei Barleuten aus der Torstraße, mit Afterwork-Lounges unter der Woche, DJ-Abenden am Wochenende und Gastreihen von Kollektiven.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "medium",
     "programmeUrl": "https://bredouille-bar.de/upcomingevents-bredouille",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -2924,7 +2953,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Bäckerei von 1890 an der Weißenseer Spitze, seit 1990 ein Kunst- und Kulturzentrum des Glashaus e. V., mit Kino, Galerie, Kneipe und einer Bühne für freies Theater, Puppenspiel und Lesungen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre", "theatre"]
+    "venueTypes": ["cultural-centre", "theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -2987,6 +3017,7 @@ Content-Type: application/json
     "descriptionAlt": "Kleiner Club an der Skalitzer Straße, seit 2019 in den Räumen des früheren Farbfernsehers, mit House, Disco, Funk und Soul von Berliner und internationalen DJs, donnerstags bis samstags.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/175191",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -3084,6 +3115,7 @@ Content-Type: application/json
     "descriptionAlt": "In der verglasten früheren Sprecherkanzel der denkmalgeschützten AVUS-Tribüne über der A115 liegt dieser Club, seit Dezember 2025 geöffnet für ausgewählte Clubnächte, Tagespartys, Listening-Sessions und kulturelle Veranstaltungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "medium",
     "programmeUrl": "https://ra.co/clubs/278803",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -3117,6 +3149,7 @@ Content-Type: application/json
     "descriptionAlt": "Queerfeministisches Kneipenkollektiv im Wedding mit solidarischen Preisen, jeden Abend geöffnet, mit Lesungen, Quiz- und Bingo-Abenden, Filmabenden und Fiestas.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://cafecralle.wordpress.com/",
     "reviewedAt": "2026-10-15T12:00:00Z"
 }
@@ -3150,6 +3183,7 @@ Content-Type: application/json
     "descriptionAlt": "Der vom Kreisjugendring Köpenick e.V. getragene Jugendclub versteht sich als Ort antifaschistischer Jugend- und Kulturarbeit: mit Bandkonzerten, Partys, Lesungen, wöchentlicher Open Jam und Proberäumen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "live-venue", "cultural-centre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -3339,7 +3373,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Bühne für zeitgenössischen Zirkus in den Hackeschen Höfen seit 2004, die die meisten ihrer Shows koproduziert und uraufführt. Jede Show läuft mehrere Monate.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -3400,6 +3435,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Cocktailbar mit hohen Decken und Clubanlage in der Kreuzberger Falckensteinstraße, queerfreundlich und mit regelmäßigen DJ-Abenden und Partys, die auf Resident Advisor angekündigt werden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/285073",
     "reviewedAt": "2026-10-07T08:19:25Z"
 }
@@ -3496,7 +3532,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Punk-, Ska- und Rock'n'Roll-Bar mit Konzerten nahe dem Mehringdamm in Kreuzberg, mit lauten Shows ohne Schnickschnack und DJ-Nächten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "live-venue"]
+    "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -3559,6 +3596,7 @@ Content-Type: application/json
     "descriptionAlt": "Der Clubraum im Haus des Kabarett Obelisk in der Charlottenstraße 31, betrieben von der Kabarett-Kneipe Koschuweit: mit Rock-, Blues- und Metal-Konzerten, Tribute-Abenden zu Pink Floyd und Rio Reiser, 80er-Discos und Ska-Nightern.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "bar", "live-venue"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.kabarett-potsdam.de/clubcharlotte",
     "reviewedAt": "2026-12-13T20:48:40Z"
 }
@@ -3591,7 +3629,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine winzige Open-Air-Hütte mit Terrasse am Flutgraben, seit vielen Jahren eine Sommerinstitution für House und Minimal Techno, vom Nachmittag bis in den nächsten Morgen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "open-air"]
+    "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -3653,7 +3692,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Techno- und House-Club an der Spree am Ostkreuz-Ende der Halbinsel Stralau, mit Raves und Clubnächten vom späten Abend bis in den nächsten Morgen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -4033,7 +4073,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Einer der ältesten englischsprachigen Stand-up-Clubs Berlins, mit Showcase- und Open-Mic-Abenden sowie Comedy-Specials auf Tour.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -4095,7 +4136,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Mikroclub und eine Tanzbar auf dem RAW-Gelände, mit House- und Techno-Nächten neben Dragshows, Swing-Partys und Livejazz.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "bar"]
+    "venueTypes": ["club", "bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -4157,7 +4199,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Museum des Lichtkünstlers Christopher Bauder in den samtschwarzen Räumen eines ehemaligen Fabrikgeländes in Rummelsburg zeigt seine dauerhafte KOLLEKTION kinetischer Lichtkunst und in der TRANSFORMATOR-Halle saisonale Installationen wie WINTERLIGHTS.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["gallery"]
+    "venueTypes": ["gallery"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -4219,7 +4262,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Technoclub auf dem RAW-Gelände an der Revaler Straße, mit Raves, DJ-Nächten und einem Open-Air-Garten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -4407,7 +4451,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das älteste Kabarett Berlins, 1949 gegründet und seit 1965 im Keller des Europa-Centers, wo das Ensemble politische Satire mit Musik spielt, neben Solo-Kabarettprogrammen und Live-Podcasts.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -4566,7 +4611,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine kleine Bar hinter einem Ladenfenster in Neukölln, 2012 als Ort für Freunde und Nachbarschaft der Gründer eröffnet, mit Live-Jazz, improvisierter und experimenteller Musik an fünf Abenden pro Woche, der offenen Bühne Two-Song Tuesday und einer Jazz-Jam am Donnerstag.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "live-venue"]
+    "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -4628,6 +4674,7 @@ Content-Type: application/json
     "descriptionAlt": "Bar im Neuköllner Reuterkiez, früher Zum Böhmischen Dorf und seit April 2026 als Dorf wiedereröffnet, mit DJ-Wochenenden der Residents, Comedy jeden zweiten Mittwoch, Kneipenquiz am Montag und Tango mit Livemusik am Sonntag. Eine der Bars der Pyonen, des Kollektivs hinter dem Festival Nation of Gondwana.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-12-30T15:00:00Z"
 }
 
@@ -4659,7 +4706,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Comedy-Club von Felix Lobrecht in Mitte, in dem die Downstairs-Allstars-Show an den meisten Abenden etablierte deutschsprachige Comedians mit Newcomern mischt, dazu ein Open Mic und Soloshows.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre", "bar"]
+    "venueTypes": ["theatre", "bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -4721,7 +4769,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Berlins ältestes selbstverwaltetes Jugendzentrum, 1972 gegründet, in dem Jugendliche ihre Konzerte selbst veranstalten, seit dem Verlust des Schöneberger Hauses 2019 im Berliner Rockhaus in Lichtenberg.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -4911,6 +4960,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Open-Air-Club unter der S-Bahn-Trasse am Treptower Park, direkt an der Spree, mit einem Programm aus House und Techno.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium",
     "programmeUrl": "https://ra.co/clubs/79607",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
@@ -4942,7 +4992,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Saal im Rathaus Reinickendorf in Wittenau, genutzt für Konzerte, Shows und Gastspiele wie die der Komödie am Kurfürstendamm.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre", "live-venue"]
+    "venueTypes": ["theatre", "live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -5003,7 +5054,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Kneipe im Kreuzberger Hinterhaus, mit Punkrocktresen jeden zweiten Donnerstag, einer Mittwochs-Kufa mit Essen und Umsonstladen und veganen Soli-Brunches.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -5065,7 +5117,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Künstlerclub und eine Bar im Hof des Haus Schwarzenberg an der Rosenthaler Straße, täglich ab 14 Uhr geöffnet, abends mit DJ-Nächten, Livesets und Varieté.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "club"]
+    "venueTypes": ["bar", "club"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -5317,7 +5370,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Schwesterclub des LARK, 2018 in einer ehemaligen Lagerhalle an der Spree eröffnet: rauchfrei, barrierefrei und vor allem von DIY-Kollektiven bespielt, mit Clubnächten, Konzerten und Benefizabenden.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "live-venue"]
+    "venueTypes": ["club", "live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -5511,6 +5565,7 @@ Content-Type: application/json
     "descriptionAlt": "Die ehemalige Frachtkantine auf der Westseite des Flughafens Tegel, betrieben vom Kollektiv khisdapaze mit Blick auf die Start- und Landebahn, mit Open Airs, Clubnächten, Mini-Festivals, Konzerten, Theater, Lesungen, Flohmärkten und Workshops.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["open-air", "cultural-centre"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-13T18:34:21Z"
 }
 
@@ -5573,7 +5628,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Club und Konzertort in der Kulturbrauerei in Prenzlauer Berg, mit Livekonzerten und Partynächten zwischen Pop, Indie, Hip-Hop und Elektronik.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue", "club"]
+    "venueTypes": ["live-venue", "club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -5636,6 +5692,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein selbstorganisiertes Jugend- und Soziokulturzentrum seit 2010 auf einem ehemaligen Fabrikgelände, mit der größten legalen Graffitifläche Brandenburgs. Sein Club Spartacus und das hausZwei bieten Partys, Open Decks, Konzerte, Lesungen und Theater.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre", "club"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-12-13T21:00:00Z"
 }
 
@@ -5830,6 +5887,7 @@ Content-Type: application/json
     "descriptionAlt": "Die backsteingotische Kirche von 1910 in der Rigaer Straße hält keine Gottesdienste mehr und ist heute ein unabhängiger Ort für Konzerte, Film, Theater und Lesungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "cultural-centre"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -5892,7 +5950,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Open-Air-Gartenclub an der Rummelsburger Bucht, mit Techno- und House-Partys am Tag, samstags und sonntags durch den Sommer.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["open-air", "club"]
+    "venueTypes": ["open-air", "club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -6018,6 +6077,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Strandbar mit Sand am Rolandufer gegenüber dem Bahnhof Jannowitzbrücke, Teil der Strandhaus-Standorte, mit wetterabhängigen Open-Airs im Sommer zwischen House, Tech House und Salsa- und Bachata-Abenden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["open-air", "bar"],
+    "sizeClass": "medium",
     "programmeUrl": "https://strandhaus-berlin.de/gestrandet/events",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
@@ -6051,6 +6111,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein unabhängiger Raum an der Hermannstraße zwischen Club und Bar, der Musik, Essen und Nachbarschaft verbindet, mit DJ-Abenden meist gegen Spende, Jazzkonzerten mit Abendessen und Listening Sessions unter der Woche.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -6114,6 +6175,7 @@ Content-Type: application/json
     "descriptionAlt": "Restaurant und Bar in einem Stadtbahnbogen im James-Simon-Park mit Blick über die Spree zur Museumsinsel, wo Volume Berlin Records und andere Veranstalter Technonächte ausrichten.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/272183",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
@@ -6146,7 +6208,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein kleiner, alteingesessener Technoclub in den S-Bahn-Bögen an der Jannowitzbrücke, donnerstags bis samstags geöffnet, mit House- und Techno-Nächten und Eintritt nur an der Tür.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -6207,6 +6270,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Comedyclub in einem alten Industriekeller an der Palisadenstraße nahe Weberwiese, mit Stand-up an mehreren Abenden pro Woche, wechselnden Comedians der Berliner Szene und frühen Open-Mic-Shows namens Frühschicht.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["theatre", "bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.eventbrite.com/cc/gore-shows-4785723/",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
@@ -6240,6 +6304,7 @@ Content-Type: application/json
     "descriptionAlt": "Cocktail- und Bierbar an der Lenaustraße in Neukölln mit Hinterzimmer und Bühne, Jam-Sessions, Stand-up-Comedy und Partynächten.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-21T09:39:18Z"
 }
 
@@ -6271,7 +6336,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Club in den Gewölbeställen einer Kaserne aus dem 19. Jahrhundert in Kreuzberg, bekannt für bassbetonte elektronische Nächte — Drum & Bass, House, Techno und Hip-Hop — dazu Livekonzerte.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "live-venue"]
+    "venueTypes": ["club", "live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -6334,6 +6400,7 @@ Content-Type: application/json
     "descriptionAlt": "Bar mit Bühne in der Potsdamer Innenstadt, donnerstags bis samstags geöffnet und bekannt für ihr Karaoke; DJs spielen Hits der 80er und 90er und Clubmusik, Partybands spielen bei freiem Eintritt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "reviewedAt": "2026-12-13T20:00:00Z"
 }
 
@@ -6397,6 +6464,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 1967 eine Tanzgaststätte im Seefahrer-Stil, früher in der Chausseestraße und seit 2016 am Alexanderplatz; freitags läuft seit 1996 die Schlagerparty Stimmen in Aspik, samstags Pop und Dance-Klassiker.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "bar"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -6460,6 +6528,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Nationalgalerie der Gegenwart sitzt im einzigen erhaltenen spätklassizistischen Kopfbahnhof Berlins; im Sommer bringt die kostenlose Reihe Berlin Beats an zwölf Abenden DJs und Live-Konzerte in den Museumsgarten.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["open-air", "gallery"],
+    "sizeClass": "medium",
     "programmeUrl": "https://www.smb.museum/veranstaltungen/veranstaltungsreihe/berlin-beats/",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
@@ -6556,7 +6625,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Haupthaus des HAU Hebbel am Ufer, das Hebbel-Theater an der Stresemannstraße, ein Produktionshaus für internationales Theater, Tanz und Performance, das auch Konzerte und Gespräche zeigt.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre", "live-venue"]
+    "venueTypes": ["theatre", "live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -6618,7 +6688,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Haus des HAU Hebbel am Ufer am Halleschen Ufer, mit der WAU-Bar im Erdgeschoss: Tanz, Performance und Theater auf der Bühne, Listening Sessions und DJ-Sets im WAU.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre", "live-venue"]
+    "venueTypes": ["theatre", "live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -6680,7 +6751,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das kleinste Haus des HAU Hebbel am Ufer, im dritten Stock am Tempelhofer Ufer und Sitz des Houseclubs für junge Leute: Performance, Theater und Game-Stücke.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -6805,7 +6877,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Kulturbühne im Gleimviertel, betrieben von einem gemeinnützigen Kulturförderverein, deren Tanzfläche dem Tango Argentino gehört: Milongas mit DJs und Live-Orchestern, Swing-Abende, Konzerte und Lesebühnen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue", "cultural-centre"]
+    "venueTypes": ["live-venue", "cultural-centre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -6868,7 +6941,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Die frühere Zentralverwaltung für Statistik der DDR am Alexanderplatz, durch eine Kunstaktion vor dem Abriss bewahrt, ist heute ein gemeinwohlorientiertes Modellquartier mit Konzerten und Vorträgen im Pavillon OTTO.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -7024,7 +7098,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein House-Club am Westhafen in Wedding mit großem Garten, mit langen Sessions von Samstag bis Sonntag durch die Saison.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "open-air"]
+    "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -7149,7 +7224,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Jugendforschungszentrum der Stiftung Planetarium Berlin, eine Lernwerkstatt zwischen Labor und Sternwarte, in der Schulklassen Naturwissenschaften an Fragen über das Universum erforschen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -7401,7 +7477,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Technoclub in Wedding mit Innenfloor und großem Garten, mit kollektiv gebuchten House-, Techno- und Trance-Nächten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "open-air"]
+    "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -7527,6 +7604,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein kleiner Hörraum am Herrfurthplatz im Neuköllner Schillerkiez mit hochwertiger Anlage, Naturwein und Sake, in dem Listening Sessions, DJ-Sets und Live-Auftritte stattfinden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/271542",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
@@ -7623,6 +7701,7 @@ Content-Type: application/json
     "descriptionAlt": "Café und Bar nahe dem Bahnhof Lichtenberg, von drei Gesellschaftern unter dem Motto „café . bar . utopie“ betrieben, mit Lesungen in der Reihe BuchBar, Comedyabenden und Poesieabenden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "cultural-centre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -7719,6 +7798,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 2002 eine Cocktailbar im Wedding mit Wohnzimmerflair, zwei Tischkickern und eigenem Kickerverein, mit Jazz- und Pop-Konzerten, Kneipenquiz, Karaoke-Abenden und monatlichen Kickerturnieren.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.jatz-bar.de/events",
     "reviewedAt": "2026-12-30T13:24:48Z"
 }
@@ -7752,6 +7832,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein von Kollektiven getragener Club auf dem früheren Güterbahnhof Greifswalder Straße, seit 2018 Teil des diskoBabel-Geländes nach dem Aus auf der Lohmühleninsel, mit Partys bis zum Morgen, Open Airs und Solipartys.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -7814,7 +7895,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Livemusik- und DJ-Bar im Keller nahe dem Mehringdamm in Kreuzberg, mit Konzerten und DJ-Sets an jedem Abend, von Jazz und Soul über Funk bis Rock und Pop.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "live-venue"]
+    "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -8069,6 +8151,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Moabiter Programmkneipe entstand 2014 als Barprojekt aus dem Festival Musique Maudite, hält Getränke günstig und die meisten Abende kostenlos und bietet samstags Konzerte, eine Jazzreihe zweimal im Monat und einen monatlichen Poetry Slam.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -8130,7 +8213,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Konzertsaal neben dem Berghain am Ostbahnhof in Friedrichshain, mit Livekonzerten quer durch viele Stile, getrennt von den Technofloors des Clubs.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -8193,6 +8277,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Kreative Arbeitsgemeinschaft Oberschöneweide sitzt seit 2013 in einer Lagerhalle an der Spree; rund 100 Mitglieder teilen sich Coworking und Studios, abends gibt es Live-Konzerte, Impro-Comedy und einen queeren Treff.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre", "live-venue"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -8255,7 +8340,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Kellerbar aus den späten 1980ern unter einer Rosendecke, gestaltet von ihrem ersten Wirt, einem mexikanischen Künstler namens El Diablo, mit Stand-up-Comedy an mehreren Abenden pro Woche, Pub-Quiz, Karaoke und Livemusik.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -8317,7 +8403,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Technoclub mit Garten an der Spree am Holzmarkt, früher Kater Blau, mit mehreren Floors und langen Partys über das Wochenende.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "open-air"]
+    "venueTypes": ["club", "open-air"],
+    "sizeClass": "large"
 }
 
 > {%
@@ -8477,7 +8564,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein hedonistischer Technoclub, benannt nach dem Club aus dem Musical Cabaret, seit 1994 in Betrieb und heute über dem U-Bahnhof Heinrich-Heine-Straße, mit strengem Dresscode, Pool, dem samstäglichen CarneBall Bizarre, der in die Sonntags-Afterhour übergeht, und Freitagsreihen von Szenekollektiven.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -8540,6 +8628,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 2010 eine Nachtbar an der Torstraße in Mitte, mit Hip-Hop- und R&B-Nächten am Freitag, Gast-DJs am Samstag und einer After-Work-Party am Mittwoch.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.instagram.com/kittychengbar/",
     "reviewedAt": "2026-12-30T14:45:00Z"
 }
@@ -8699,6 +8788,7 @@ Content-Type: application/json
     "descriptionAlt": "Ehrenamtlich betriebene Kollektivbar in Rixdorf, Neukölln, mit Stand-up-Comedy im Nebenraum, Lesungen, monatlichem Kneipenquiz, Würfelliga am Donnerstag und Deutschkursen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-21T09:41:36Z"
 }
 
@@ -8730,7 +8820,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Boulevardtheater, das Max Reinhardt 1924 am Kurfürstendamm gründete, seit 1950 von der Familie Woelffer geführt und ab Mai 2027 in einem neuen Haus am alten Ort. Es spielt Komödien und Boulevardstücke mit prominenter Besetzung, oft als Uraufführung, dazu Shows und Konzerte.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -8827,6 +8918,7 @@ Content-Type: application/json
     "descriptionAlt": "Raucherbar in der Falckensteinstraße, seit Dezember 1996 geöffnet und nach dem Aktenzeichen-XY-Moderator Konrad Toenz benannt: DJs legen Platten der 50er bis 70er auf tragbaren Mono-Plattenspielern auf, sonntags gibt es Jazz.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -8888,7 +8980,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein 1990 besetztes und 1991 legalisiertes Haus in der Köpenicker Straße, heute autonomes Wohnprojekt und Kulturzentrum mit Konzerten und Partys.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -8985,6 +9078,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Club am Moritzplatz, der queere und FLINTA*-Stimmen in den Mittelpunkt stellt: Fotos und Videos sind tabu, ein Awareness-Team ist vor Ort, gefeiert wird bei Techno-, House- und queeren Partyreihen wie tracey.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -9048,7 +9142,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Eckkneipe im Weddinger Soldiner Kiez unter einer Bauhaus-Facettendecke, mit zwei Retro-Kegelbahnen im Keller. Hier laufen Kneipenquiz, Bingo und Spieleabende am Sonntag, dazu slow decks, ein offener DJ-Abend, an dem jedes Set unter 118 bpm bleibt.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -9111,6 +9206,7 @@ Content-Type: application/json
     "descriptionAlt": "Ehrenamtlich getragener Verein in einem denkmalgeschützten Gewerbehof in Weißensee, der Free Jazz, improvisierte und zeitgenössische Musik, Performance und Tanz zeigt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "cultural-centre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -9174,6 +9270,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Gebäude des staatlichen Kunsthandels der DDR von 1985 am Ortseingang von Schöneiche, neben einem Skulpturenpark, seit 1990 betrieben vom Verein Kunst- und Kulturinitiative Schöneiche. Im Saal gibt es Konzerte, Kabarett, eine Laientheatergruppe und ein Kinderkino.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-12-16T12:00:00Z"
 }
 
@@ -9236,6 +9333,7 @@ Content-Type: application/json
     "descriptionAlt": "Die alte Schule im Ortskern von Woltersdorf neben der Kirche, von einem Verein als Kulturhaus betrieben, mit dem Heimatmuseum im ersten Stock. Im Saal im Erdgeschoss mit Klavier finden Konzerte, Lesungen und Vorträge statt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-12-17T22:00:00Z"
 }
 
@@ -9553,6 +9651,7 @@ Content-Type: application/json
     "descriptionAlt": "Mark Ernestus eröffnete die Bar 1987 als Abschlussarbeit an der Hochschule der Künste in einem kaum veränderten früheren Bordell, bis heute eine Bar für die späten Stunden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T09:58:32Z"
 }
 
@@ -9618,7 +9717,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Kunstinstitution ohne eigene Sammlung, 1991 in einer ehemaligen Margarinefabrik in Mitte gegründet und Sitz der Berlin Biennale, mit Konzerten, Performances, Lesungen und Talks neben ihren Ausstellungen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["gallery"]
+    "venueTypes": ["gallery"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -9680,6 +9780,7 @@ Content-Type: application/json
     "descriptionAlt": "Bar in der Schlesischen Straße, in der Schallplatten-DJs auflegen, donnerstags oft bei freiem Eintritt. Livemusik ist in der L.U.X nicht möglich.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -9805,7 +9906,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Livemusik-Club in den Bahnbögen an der Holzmarktstraße, mit Indie-, Folk-, Pop- und Singer-Songwriter-Konzerten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue", "club"]
+    "venueTypes": ["live-venue", "club"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -10089,7 +10191,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Solebad im Tempodrom, dessen 36 °C warmes Becken unter der Betonkuppel Musik unter Wasser überträgt, mit DJ-Sound-Sessions am Dienstag, Donnerstag und Samstag sowie Licht- und Tanzperformances rund um das Wasser.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -10152,6 +10255,7 @@ Content-Type: application/json
     "descriptionAlt": "Kleine Neuköllner Bar mit eigener Bühne in der Jonasstraße, getragen vom Verein Little Stage e.V.: freitags Jazz, dazu Jamsessions und Bandabende zwischen Metal und Weltmusik.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "programmeUrl": "https://littlestageclubneukoelln.wordpress.com/",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
@@ -10248,6 +10352,7 @@ Content-Type: application/json
     "descriptionAlt": "Lange hieß der Techno-Club auf dem RAW-Gelände in Friedrichshain Suicide Circus; heute laufen dort House-, Techno- und Hardtechno-Nächte auf einem Innenfloor und einer Open-Air-Fläche.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium",
     "programmeUrl": "https://ra.co/clubs/17071",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -10281,6 +10386,7 @@ Content-Type: application/json
     "descriptionAlt": "Der Club für elektronische Musik liegt in der Dircksenstraße mitten in Berlin-Mitte und füllt die Wochenenden mit Nächten zwischen Goa, Psytrance, Techno und Bass.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
 
@@ -10407,6 +10513,7 @@ Content-Type: application/json
     "descriptionAlt": "Von den Geschwistern Nina und Nico Böhm 2017 gegründeter Stand-up-Club an der Danziger Straße, der an jedem Abend der Woche spielt – mit Open Mics, Mixed Shows, Soloprogrammen und Specials auf zwei Bühnen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["theatre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -10469,7 +10576,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine gemütliche Bar mit kopfüber eingerichtetem Raum und Livebühne nahe dem Schlesischen Tor in Kreuzberg, mit Konzerten bei freiem Eintritt und DJ-Nächten mit experimentellem, indielastigem Einschlag.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "live-venue"]
+    "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -10785,7 +10893,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das kleinste der Berliner Staatstheater, in der ehemaligen Sing-Akademie hinter Unter den Linden, bekannt für sein postmigrantisches Ensemble. Es spielt neue Stücke, Adaptionen und Tanz auf seiner Bühne und zeigt Ausstellungen in seiner Galerie.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -10974,6 +11083,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Cocktailbar im Stil der 1930er-Jahre an der Kulmer Straße, deren Bühne der Stand-up-Comedy gehört: dienstags und freitags offene Mikrofone, samstags längere Auftritte erfahrener Comedians, meist auf Englisch.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
 
@@ -11036,6 +11146,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Bar in einem Kreuzberger Hinterhof an der Skalitzer Straße, zur Hälfte Tresen und zur Hälfte Tanzfläche, mit lokalen und internationalen DJs, die House, Techno, Trance und Disco auflegen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "medium",
     "programmeUrl": "https://ra.co/clubs/217616",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -11258,6 +11369,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Bar mit fünf Räumen an der Rigaer Straße in Friedrichshain, in der jeden Abend ein DJ House, Minimal und Dub Techno auflegt, bei freiem Eintritt, mit Kunstraum und Tischtennisplatte im Hinterzimmer.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-16T12:00:00Z"
 }
 
@@ -11321,6 +11433,7 @@ Content-Type: application/json
     "descriptionAlt": "Bar, 2024 neben ihrer Schwesterbar o.T. an der Weichselstraße in Neukölln eröffnet, mit Livemusik türkischer Sänger:innen, Stand-up-Comedy, Theater, Philosophieabenden und Karaoke.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-21T08:36:50Z"
 }
 
@@ -11352,7 +11465,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Kreuzberger Club und Konzertraum auf dem Gelände des Ritter Butzke, mit Acts auf Tour und Spoken-Word-Abenden.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -11448,6 +11562,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine von einem Niederländer geführte Rockkneipe an der Danziger Straße mit Billardtischen und Flippern, in der donnerstags bis samstags DJs Indie, Punk und Alternative Rock auflegen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/158661",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -11481,6 +11596,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine rot beleuchtete Bar in der Georgenstraße in Mitte, die sich als Social Club und Kreativraum versteht, mit Disco und House von Vinyl, einem wöchentlichen Plattenabend am Mittwoch und Pop-up-Dinners.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://linktr.ee/momslimousineservice",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -11639,7 +11755,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Studio und Projektraum des Labels Morphine Records im ersten Stock eines Kreuzberger Hinterhauses, mit experimentellen, improvisierten und elektronischen Konzerten, viele davon als Live-Aufnahmesessions.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -11701,7 +11818,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein festgemachtes Salonschiff auf der Spree, das der Club der Visionäre als Winterort betreibt, mit Clubfloor im Unterdeck und Bar im Oberdeck, dazu House und Minimal Techno.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -11764,6 +11882,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Techno-Club im Kulturquartier Alte Münze an der Spree, mit Clubnächten Berliner Kollektive wie HEISSS.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "large",
     "programmeUrl": "https://ra.co/clubs/23260",
     "reviewedAt": "2026-10-13T18:00:00Z"
 }
@@ -11830,6 +11949,7 @@ Content-Type: application/json
     "descriptionAlt": "Bar an der Schlesischen Straße in Kreuzberg, seit etwa 1990 geöffnet, mit DJ-Abenden, Tresengesprächen und englischsprachiger Stand-up-Comedy.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-21T09:28:03Z"
 }
 
@@ -11925,7 +12045,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Programmkino, eine Kneipe und ein Konzertraum neben der Renate auf der Halbinsel Stralau in Friedrichshain, Nachfolger der Zukunft am Ostkreuz, mit Film, Livemusik, Theater und Freiluftkino im Sommer.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cinema", "bar", "live-venue"]
+    "venueTypes": ["cinema", "bar", "live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -11987,7 +12108,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das Musiktheater der freien Szene, 1977 vom Komponisten Winfried Radeke gegründet und seit 1988 im Ballsaal der Passage Neukölln zu Hause. Es spielt neues Musiktheater zwischen Oper, Musical und Pop, oft als Uraufführung, dazu ein eigenes Jugendprogramm.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -12051,6 +12173,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Gewölbekeller der Studierenden in Haus 11 am Uni-Campus Neues Palais, betrieben von den Ehrenamtlichen des Nil e.V. und nach dem Umbau 2022 wiedereröffnet: mit der wöchentlichen Party Donilstag, Ü25- und 80er-Partys, House-DJs und Karaoke.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-12-13T20:17:13Z"
 }
 
@@ -12179,7 +12302,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein kleiner Bass- und Technoclub im Kraftwerkskomplex des Tresor, mit einem kurzen, rollierenden Fenster an DJ-Nächten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -12368,6 +12492,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Orangerie im Oranienburger Schlosspark, nach aufwändiger Sanierung 2003 als Theater-, Konzert- und Festsaal wiedereröffnet, mit einem modernen Wintergarten, der die Geschichte des Hauses zeigt. Die städtische Tourismus- und Kulturgesellschaft zeigt dort Krimi-Dinner, Travestie- und Musicalrevuen, Kabarett und Lesungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-12-17T20:00:00Z"
 }
 
@@ -12430,7 +12555,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Hotelbar im Oranienpalast von 1912, in der der Pianist Matti Klein Berliner Musiker für kostenlose Jazz-, Piano-, Soul- und Funkkonzerte bucht.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -12590,6 +12716,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Clubbar am Kottbusser Tor hat eine Bar und eine Tanzfläche und wird von Donnerstag bis Sonntag mit DJs bespielt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
 
@@ -12842,6 +12969,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Partylocation in Babelsberg, betrieben von der Clärchens KG, mit Schlager-, 80er-, 90er- und Charts-Nächten, Ü30- bis Ü60-Tanzabenden, Mottopartys und einer Kinderdisco am Nachmittag.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-12-13T21:00:00Z"
 }
 
@@ -12905,6 +13033,7 @@ Content-Type: application/json
     "descriptionAlt": "Petersburg Art Space, ein Kunstraum mit offener Bar an der Spree in Moabit, mit Konzerten, Performances, Lesungen, Filmabenden und Ausstellungen neben einem Residenzprogramm.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-13T18:00:00Z"
 }
 
@@ -13031,6 +13160,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Hi-Fi-Hörraum an der Weserstraße, zugleich Plattenladen, Tagescafé und Label, mit kuratierten Listening-Sessions, Live-Sets, Workshops, Buchgesprächen, Quizabenden und Plattenbörsen samt DJ-Sets.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "gallery"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
 
@@ -13157,7 +13287,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Kieztheater, 2013 in der restaurierten Schankhalle der alten Brauerei Pfefferberg eröffnet, mit Neuem Zirkus, Tanz, Theater, Comedy und Poetry Slams, den Lesungen von Literatur LIVE und Kindertheater.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -13218,6 +13349,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Bar in einem bröckelnden Altbau an der Torstraße, mit Stuckdecken, kleiner Tanzfläche, Hofbar im Sommer, wo DJs House und Techno auflegen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "bar"],
+    "sizeClass": "medium",
     "programmeUrl": "https://ra.co/clubs/257171",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -13284,6 +13416,7 @@ Content-Type: application/json
     "descriptionAlt": "Klassische Kiezkneipe an der Torstraße in Mitte mit Engelhardt Pils vom Fass, Mexikaner und Hits der 80er und 90er, am Wochenende wird getanzt.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-12-30T22:42:00Z"
 }
 
@@ -13315,7 +13448,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Restaurant, eine Bar und ein Club im Piraten-Stil auf dem Gelände des historischen Mühlenspeichers an der Spree, zwischen Oberbaumbrücke und East Side Gallery, mit Schlagerabenden, Mottopartys und Singlepartys auf zwei Floors.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "bar"]
+    "venueTypes": ["club", "bar"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -13442,6 +13576,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Club nahe dem Bahnhof Friedrichstraße, im Oktober 2026 eröffnet, mit zwei Ebenen und fünf Bereichen, wo freitags und samstags von 22 bis 8 Uhr Techno-, Trance- und Popnächte laufen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
 
@@ -13504,7 +13639,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Die Kuppel am Fuß des Insulaners, seit Juli 2023 geschlossen, während sie zu einem Bildungszentrum umgebaut wird. Davor gab es hier Fulldome-Shows, Live-Vorträge, Hörspiele, Lesungen, Musikshows und Kinderprogramme.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -13568,6 +13704,7 @@ Content-Type: application/json
     "descriptionAlt": "Die weltweit einzige Manchester-Dackelkneipe: ein Indie-Pub im Reuterkiez seit 2014, mit DJ-Abenden, Konzerten, Karaoke, Musikquiz und Lesungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-13T18:00:00Z"
 }
 
@@ -13634,6 +13771,7 @@ Content-Type: application/json
     "descriptionAlt": "Club und Bar am Moritzplatz im ehemaligen Mitarbeiterschwimmbad der Klavierfabrik Bechstein, mit Hip-Hop- und House-Partys, Konzerten und offenen Jam-Sessions.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "bar"],
+    "sizeClass": "medium",
     "programmeUrl": "https://ra.co/clubs/52395",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -13666,6 +13804,7 @@ Content-Type: application/json
     "descriptionAlt": "Bar und kleiner Club auf einem Halbgeschoss im Gebäude des KitKatClub an der Brückenstraße, mit eigener kleiner Tanzfläche, DJ-Abenden, Afterhours und der Reihe Klubkneipe mit House-Sets und Comedy.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/233209",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -13698,7 +13837,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Club im Keller eines früheren Postamts an der Skalitzer Straße nahe dem Schlesischen Tor in Kreuzberg, mit Konzerten und DJ-Nächten zwischen Soul, Funk, Indie, Hip-Hop und Elektronik.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue", "club"]
+    "venueTypes": ["live-venue", "club"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -13761,6 +13901,7 @@ Content-Type: application/json
     "descriptionAlt": "Tanzbar an der Schillerpromenade in Neukölln, donnerstags bis samstags geöffnet – mit Queer Open Decks, Musik-Bingo und einem monatlichen Pub Quiz.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "medium",
     "programmeUrl": "https://promenaden-eck-berlin.de/",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
@@ -13794,6 +13935,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Studentenkneipe in der Breiten Straße 1, seit 1994 ehrenamtlich vom Studentisches Leben e.V. betrieben: mit Time-Warp-Partys durch sieben Jahrzehnte Hits und Trance-, House- und Metal-Abenden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-12-13T20:34:43Z"
 }
 
@@ -13888,7 +14030,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Berlins ältester Jazzkeller, abseits des Ku'damms, mit Jazz-, Blues- und Soulkonzerten sowie thematischen DJ-Nächten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue", "club"]
+    "venueTypes": ["live-venue", "club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -14076,7 +14219,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine der bekanntesten Bühnen für inklusives Theater, 1990 in der Kulturbrauerei gegründet: Ein Ensemble von Schauspieler:innen mit Behinderung spielt eigene Inszenierungen und Drag-Abende, dazu die Hausband 21 downbeat.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -14138,7 +14282,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein kleines Hinterhoftheater im ersten Stock in Kreuzberg, seit den 1970er Jahren geöffnet und Heimbühne des Improensembles Die Gorillas. Es spielt fast jeden Abend Improtheater, mit englischen Shows der Impro Embassy.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -14263,7 +14408,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein verwinkelter Technoclub in einem verfallenen Friedrichshainer Wohnhaus, mit mehreren benannten Floors und einem Garten, der im Sommer öffnet.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "open-air"]
+    "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -14360,6 +14506,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Modern-Jazz-Bar in Prenzlauer Berg nach dem Vorbild japanischer Jazz-Kissas, nur Vinyl über eine Vintage-Anlage, mit stillen Stunden und Listening Sessions von Gästen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.instagram.com/rhinoceros.berlin/",
     "reviewedAt": "2026-12-17T22:03:42Z"
 }
@@ -14393,6 +14540,7 @@ Content-Type: application/json
     "descriptionAlt": "Ehrenamtlich getragener, gemeinnütziger Raum für experimentelle Musik und Kunst im Wedding, betrieben von Odamusik e.V. – mit mehreren Konzerten pro Woche und kuratierten Reihen zu Tanzimprovisation, grafischen Partituren und audiovisueller Kunst.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue", "cultural-centre"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -14455,7 +14603,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein alteingesessener Kreuzberger Technoclub in einer früheren Fabrik, mit mehreren Floors pro Nacht.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "large"
 }
 
 > {%
@@ -14677,6 +14826,7 @@ Content-Type: application/json
     "descriptionAlt": "Kellerbar unter dem Circus Hostel am Rosenthaler Platz, mit hauseigenem Craft-Bier vom Hahn, Karaoke, DJ-Sets und Showcases von Clubkollektiven.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/promoters/181571",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -14710,6 +14860,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Berliner Filiale der Londoner Plattenladenkette zog im September 2026 ins Kalle Neukölln, in einen Laden mit eigener Bühne für In-Store-Konzerte, Signierstunden und Listening Sessions.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.roughtrade.com/en-de/events/berlin",
     "reviewedAt": "2026-12-03T20:48:13Z"
 }
@@ -14838,7 +14989,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Konzertsaal auf dem Holzmarkt-Gelände am Ufer, mit Konzerten und Kulturveranstaltungen direkt an der Spree.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -14932,6 +15084,7 @@ Content-Type: application/json
     "descriptionAlt": "Kleine Cocktailbar in der Simplonstraße mit englischsprachiger Stand-up-Comedy, Improv-Jams und kleinen Blues- und Akustikkonzerten.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.yesticket.org/venue/Saligari-Bar/en/",
     "reviewedAt": "2026-10-07T12:38:29Z"
 }
@@ -14965,6 +15118,7 @@ Content-Type: application/json
     "descriptionAlt": "Kneipe mit Kellerclub in einem ehemaligen Copyshop in Neukölln, betrieben von Nathan Dukes aus dem Partykollektiv der Dukes-Brüder, mit eigenem Plattenlabel und Clubnächten zwischen House und experimenteller Elektronik.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/34420",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -15250,7 +15404,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein historischer, kollektiv geführter Kulturort in Mitte mit Wurzeln in der Hausbesetzerszene nach der Wende, mit intimen Konzerten, Lesungen und Clubnächten quer durch viele Stile.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue", "cultural-centre"]
+    "venueTypes": ["live-venue", "cultural-centre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -15347,6 +15502,7 @@ Content-Type: application/json
     "descriptionAlt": "Theater in der Reinickendorfer Letteallee mit Altberliner Flair: die hauseigene Varieté-Show, Konzerte, Kabarett, Comedy und Zauberei, außerdem eine offene Bühne und ein Kneipenquiz.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["theatre", "live-venue"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -15409,6 +15565,7 @@ Content-Type: application/json
     "descriptionAlt": "Der Pariser Club Silencio bespielt sieben Monate lang die Räume des ehemaligen Watergate an der Spree, jedes Wochenende mit einem anderen lokalen Kollektiv.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-11-02T18:20:11Z"
 }
 
@@ -15504,6 +15661,7 @@ Content-Type: application/json
     "descriptionAlt": "Der Club im denkmalgeschützten Flughafengebäude Tempelhof entstand vor über siebzig Jahren als amerikanischer Treffpunkt für GIs und junge Berliner und zeigt heute unter Harmen de Keijzer Konzerte und Partyreihen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "live-venue"],
+    "sizeClass": "medium",
     "programmeUrl": "https://silverwings.de/program.html",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -15536,6 +15694,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Neuköllner Bar eröffnete das Sisyphos-Team im August 2018, mit Chesterfield-Sofas vor Backsteinwand und einem Bällebad, dazu DJ-Abende, Live-Jazz und Quizrunden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/159864",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -15758,7 +15917,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein legendärer Kreuzberger Club an der Oranienstraße, seit den späten 1970ern zentral für Berlins Punk- und New-Wave-Geschichte. Heute läuft hier ein vielfältiges Programm aus Punk, Rock, queeren Partys und Clubnächten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "live-venue"]
+    "venueTypes": ["club", "live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -15820,7 +15980,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine große Diskothek in der Kulturbrauerei in Prenzlauer Berg, mit Residentnächten auf fünf Floors — R'n'B, Urban Dance, Charts und 90er/2000er — dazu Salsaabende und Open Airs im Sommer.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "large"
 }
 
 > {%
@@ -15916,7 +16077,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Innenkonzertraum des Club der Visionäre, Heimat einer Livebandnacht an jedem Montag, an anderen Abenden mit Jazzkonzerten und Labelpartys.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -15978,7 +16140,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Produktionshaus für die freien darstellenden Künste, 1996 von Künstler*innen im Handwerkervereinshaus von 1905 gegründet, mit zwei historischen Sälen und der alten Kantine. Es zeigt Tanz, Performance und Theater aus Berlin und der Welt und richtet Tanztage Berlin aus, ein Festival für neuen Tanz.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -16041,6 +16204,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Musikbar in Neukölln, in der ausschließlich Vinyl aus den 50er- und 60er-Jahren läuft: Gast-DJs legen R&B, Soul, Blues und Rock'n'Roll auf, bezahlt wird nur bar, Werder-Spiele laufen live.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
 
@@ -16166,6 +16330,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 1992 im früheren Proberaum der DDR-Bluesband Monokel, gegründet von ihrem Bassisten Jörg „Speiche“ Schütze: Blues live am Wochenende bei freiem Eintritt, sonntags Oldtime-Jazz, montags offene Bühne.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -16292,6 +16457,7 @@ Content-Type: application/json
     "descriptionAlt": "Kleine Musikbar in Prenzlauer Berg mit Jam-Session am Montag, Live-Jazz und Vinyl-Abenden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-15T12:00:00Z"
 }
 
@@ -16324,6 +16490,7 @@ Content-Type: application/json
     "descriptionAlt": "Die Stadthalle von Bernau am Steintor, dem mittelalterlichen Tor der Altstadt. Sie fasst bis zu 400 Gäste für Konzerte, Tribute- und Varietéshows, Comedy und Ü50-Partys, gebucht über die Agentur BigFeeling.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["live-venue"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-12-13T20:00:00Z"
 }
 
@@ -16513,6 +16680,7 @@ Content-Type: application/json
     "descriptionAlt": "Die zweite Bar der Craft-Brauerei Straßenbräu, ein hoher Altbau-Raum am Görlitzer Park mit 14 Zapfhähnen für eigene und Gastbiere und einer Jazz-Jam-Session.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://strassenbraeu.de/collections/upcoming-events",
     "reviewedAt": "2026-12-29T14:52:49Z"
 }
@@ -16546,6 +16714,7 @@ Content-Type: application/json
     "descriptionAlt": "Die erste Bar der Craft-Brauerei Straßenbräu, seit 2015 am Ostkreuz und in den ersten fünf Jahren auch ihre Braustätte, mit 14 Zapfhähnen für das eigene Bier, Biertastings und Braukursen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://strassenbraeu.de/collections/upcoming-events",
     "reviewedAt": "2026-12-29T15:13:14Z"
 }
@@ -16579,6 +16748,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein multidisziplinärer Raum von 285 Quadratmetern in den Uferhallen an der Uferstraße in Gesundbrunnen, in dem experimentelle Konzerte, Performances, Klanginstallationen und Clubnächte stattfinden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "cultural-centre"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/300015",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -16612,6 +16782,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Kunst- und Social-Club an der Potsdamer Straße mit eigenem Residenzprogramm für Bewegtbild- und Lichtkunst, der Ausstellungen und Künstlergespräche mit audiovisuellen Live-Acts und DJ-Nächten von Donnerstag bis Samstag verbindet.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "bar", "gallery"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
 
@@ -16674,7 +16845,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein früher besetztes Haus, heute ein kollektiv geführter Ort nahe dem Traveplatz in Friedrichshain, mit einem Programm auf Spendenbasis aus Punk-, Ska-, Hardcore- und experimentellen Konzerten neben Theater, Film und Kiezabenden.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue", "bar", "cultural-centre"]
+    "venueTypes": ["live-venue", "bar", "cultural-centre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -16737,6 +16909,7 @@ Content-Type: application/json
     "descriptionAlt": "Nachtclub an der Potsdamer Straße für Black Music: am Wochenende Partys mit Afrobeats, Hip-Hop, RnB, Dancehall und Salsa.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-06T20:48:21Z"
 }
 
@@ -16799,6 +16972,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Bar in Friedrichshain mit Einrichtung im Stil der 60er-Jahre und Tanzabenden für Electro, Disco und die 80er und 90er.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/11554",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -16896,6 +17070,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine kleine Clubbar in der Pfalzburger Straße in Wilmersdorf, wenige Minuten vom Kurfürstendamm, donnerstags und samstags bis drei Uhr geöffnet, freitags mit Sonderveranstaltungen und auch für private Feiern buchbar.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.taff-club.de/",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -16961,7 +17136,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Theater der Freien Szene am Molkenmarkt zwischen Alexanderplatz und Spree, 2003 gegründet, das in wöchentlich wechselndem Programm neues Sprechtheater und Performances unabhängiger Kompagnien zeigt.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -17086,6 +17262,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Kiezbar in der Reuterstraße in Neukölln, jeden Abend geöffnet, mit einem Keller für DJ-Nächte, Konzerte, Karaoke und Talks.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "club"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.instagram.com/tennisbarberlin/",
     "reviewedAt": "2026-12-16T21:56:09Z"
 }
@@ -17280,7 +17457,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Die früheren Potsdamer Platz Arkaden, ein Einkaufszentrum mit der Food-Halle Manifesto Market. Die SOOT Bar lädt jede Woche zu Kneipen- und Spieleabenden, im Atrium gibt es Märkte und Familienfeste.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -17342,7 +17520,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Stand-up-Club, benannt als Hommage an den Fall der Berliner Mauer, mit englischsprachigen Showcases, Open Mics und Tour-Specials von Comedians aus aller Welt.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre", "bar"]
+    "venueTypes": ["theatre", "bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -17595,7 +17774,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Stummfilmkino von 1929 in Weißensee, heute Theater und Konzertsaal für Tanz, Musiktheater, Kammermusik und Gespräche.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre", "live-venue"]
+    "venueTypes": ["theatre", "live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -17656,7 +17836,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Kindertheater, 1991 von Katja Behounek-Pölzer und Martin Pölzer gegründet, mit eigener Bühne in Wilmersdorf seit 2011. Sein Ensemble spielt eigene Stücke für Kinder von zwei bis neun Jahren aus Schauspiel, Puppenspiel und eigens komponierten Liedern, nachmittags und vormittags für Kita- und Schulgruppen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -17910,6 +18091,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 2019 eine gemeinschaftlich geführte queere Bar in Prenzlauer Berg, die keinerlei Diskriminierung duldet und Dragshows, Karaoke und Spieleabende zeigt, mittwochs und am Wochenende ab 22 Uhr mit DJs.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.tipsybearberlin.com/events",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -17942,7 +18124,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Das ehemalige Wachhaus der Air Force am Tor des Flughafens Tempelhof, seit 2018 ein Community Space eines Mitgliedervereins, mit dem Studio von THF Radio, Barabenden mit Radio-DJs am Freitag, Kochworkshops, Konzerten und Ausstellungen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre", "bar"]
+    "venueTypes": ["cultural-centre", "bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -18005,6 +18188,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Cocktailbar in einer ehemaligen Tortenbäckerei in Neukölln, deren Mittelpunkt ein runder Tresen aus grünem Granit ist, mit hausgemachten Drinks ab 18 Uhr sowie Zeichenabenden und Release-Partys elektronischer Musik.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/233311",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -18101,6 +18285,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Kellerclub am Lützowplatz, im April 2000 vom Schauspieler Ben Becker und Tresor-Mitgründer Dimitri Hegemann eröffnet, bekannt für die Afterwork-Party am Donnerstag und Clubnächte am Samstag.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.trompete-berlin.de/",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -18386,6 +18571,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine 2023 eröffnete Listening-Bar in Kreuzberg nach dem Vorbild japanischer Hörräume, gegründet von Kevin Rodriguez, mit ganzen Vinyl-Alben über Röhrenverstärker und Klipsch-Hornlautsprecher, DJ-Sessions, Label-Takeovers und Live-Podcast-Aufnahmen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/210972",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -18481,7 +18667,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Künstlerort auf dem RAW-Gelände aus Galerie, Laden und Biergarten, dazu ein Konzertsaal mit Post-Punk, Dark Wave, Metal und Indie neben Ausstellungen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["gallery", "live-venue"]
+    "venueTypes": ["gallery", "live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -18641,6 +18828,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine selbstverwaltete Gartenvilla in Lichtenberg, seit 2012 offen, die zeitgenössischen Zirkus, Botanik und Kunst verbindet, mit Gartenbar, Zirkuskabarett, Punk- und Folkkonzerten und dem Festival Villapalooza.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["cultural-centre", "open-air"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.villakuriosum.net/veranstaltungen/",
     "reviewedAt": "2026-10-17T12:42:42Z"
 }
@@ -18674,6 +18862,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Café-Bar mit Vorhangbühne in einem früheren Kino an einer Ecke der Hermannstraße, mit einer Swing-Tanznacht mit Liveband jeden Donnerstag sowie Konzerten, Filmabenden und Lesungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
 
@@ -18705,7 +18894,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Techno- und Bassclub über mehrere Floors in einem Lichtenberger Hinterhof, seit 2015 geöffnet, mit Drum & Bass, Hardtechno und Trance auf den VOID-Club-Floors und in der 2023 ergänzten VOID Hall.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -18831,7 +19021,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Die zweite, barrierefreie Spielstätte der Volksbühne im Prater an der Kastanienallee, für Inszenierungen, Gespräche und Filmabende.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -19085,6 +19276,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein Club im 15. Stock des früheren Haus des Reisens am Alexanderplatz, seit 2004 in Betrieb, mit Dachterrasse und Blick auf den Fernsehturm, Housemusik am Freitag und wechselnden Samstagen zwischen Techno, Hip-Hop und Reggaeton.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "open-air"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
 
@@ -19210,6 +19402,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein gemeinnütziger DIY-Ort in einer leerstehenden Arztpraxis im Neuen Kreuzberger Zentrum am Kottbusser Tor, der Subkulturen eine Bühne gibt: mit unabhängigen Konzerten, Clubnächten, Performancekunst und Filmvorführungen.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["club", "live-venue", "gallery"],
+    "sizeClass": "small",
     "programmeUrl": "https://ra.co/clubs/21423",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -19243,6 +19436,7 @@ Content-Type: application/json
     "descriptionAlt": "Kneipe in der Wiener Straße, in der fast jeden Abend DJs auflegen, mit Fußballübertragungen, Kickertischen, Sofaecken und im Sommer Bierbänken vor der Tür.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
 
@@ -19305,7 +19499,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Rock'n'Roll-Bar und ein Liveclub nahe dem Görlitzer Bahnhof in Kreuzberg, mit lauten Konzerten und DJ-Nächten zwischen Rockabilly, Punk, Garage und Surf.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "live-venue"]
+    "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -19367,7 +19562,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine denkmalgeschützte Volkssternwarte von 1963 auf dem Insulaner, deren Bamberg-Refraktor an den Beobachtungsabenden den Himmel zeigt.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["cultural-centre"]
+    "venueTypes": ["cultural-centre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -19429,7 +19625,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Varieté an der Potsdamer Straße, 1992 neu eröffnet unter dem Namen des Hauses an der Friedrichstraße, in dem die Brüder Skladanowsky 1895 Filme vor zahlendem Publikum zeigten. Es produziert eigene Akrobatikshows, oft mit Dinner, und lädt Gastkonzerte ein.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -19492,6 +19689,7 @@ Content-Type: application/json
     "descriptionAlt": "Seit 1994 gibt es das vom gemeinnützigen KULT e.V. getragene YAAM, seit 2014 auf einem 8000 m² großen Gelände an der Spree, mit Strand, Reggae- und Hip-Hop-DJs, Open-Air-Events und Abendprogramm im Vereinsheim Cool Runnings.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["open-air", "cultural-centre", "bar"],
+    "sizeClass": "medium",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
 
@@ -19553,7 +19751,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine Kreuzberger Kneipe in der Yorckstraße, seit mehr als 120 Jahren unter gleichem Namen und seit den 1970ern ein Künstlertreff, mit Jazz, Swing, Soul und Rhythm & Blues von Mittwoch bis Samstag und einem großen Biergarten.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar", "live-venue"]
+    "venueTypes": ["bar", "live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -19840,6 +20039,7 @@ Content-Type: application/json
     "descriptionAlt": "Ein unabhängiger Kunst- und Produktionsraum in der Urbanstraße in Kreuzberg, mit Ausstellungen und Workshops neben Live-Analog-, Elektroakustik- und audiovisuellen Abenden und DJ-Nächten.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["gallery", "live-venue"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.zeminberlin.de/",
     "reviewedAt": "2026-10-17T12:42:42Z"
 }
@@ -19935,7 +20135,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Der Konzertsaal des Zig Zag Jazz Club auf dem EUREF-Campus, mit bestuhlten Konzerten internationaler Jazz-, Soul- und Gospelstars.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "medium"
 }
 
 > {%
@@ -19997,7 +20198,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Jazzclub am Innsbrucker Platz mit internationalen Bands an den meisten Abenden von Dienstag bis Sonntag und einer Jamsession an jedem Dienstag.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["live-venue"]
+    "venueTypes": ["live-venue"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -20122,7 +20324,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Zirkuszelt am Rudolfplatz in Friedrichshain, seit 2018 von einem Kollektiv aus Artistinnen und Tänzern betrieben, mit zwei eigenen Shows im Monat, Gastkompanien, Kindervorstellungen am Sonntag und offenen Bühnen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["theatre"]
+    "venueTypes": ["theatre"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -20184,7 +20387,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Ein Nachtclub mit Cocktailbar unter den Steingewölben der Renaissancefestung Zitadelle Spandau, fast ganz aus wiederverwendeten Baustoffen ausgebaut und von Channel Music betrieben, mit DJ-Nächten von aktuellen Hits bis Classic Rock.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club", "bar"]
+    "venueTypes": ["club", "bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -20370,7 +20574,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Kneipe an der Tucholskystraße in Mitte, die sich Veranstaltungskneipe nennt, mit einer Jazzband an den meisten Mittwoch- und Donnerstagabenden.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["bar"]
+    "venueTypes": ["bar"],
+    "sizeClass": "small"
 }
 
 > {%
@@ -20433,6 +20638,7 @@ Content-Type: application/json
     "descriptionAlt": "Eine Raucherbar in der Lychener Straße in Prenzlauer Berg, jeden Abend bis spät geöffnet, mit Sommerterrasse und DJs drinnen an Freitag- und Samstagabenden.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "programmeUrl": "https://www.instagram.com/zumiroderzudir_bar/",
     "reviewedAt": "2026-12-30T14:06:53Z"
 }
@@ -20465,6 +20671,7 @@ Content-Type: application/json
     "descriptionAlt": "Saisonale Strandbar mit Sandboden am Markgrafendamm, direkt neben dem ://about blank am Ostkreuz, von Mai bis Oktober geöffnet, mit elektronischen DJ-Sets, Livemusik, Jamsessions sowie Partys zum Saisonstart und -ende.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar", "open-air"],
+    "sizeClass": "medium",
     "programmeUrl": "https://ra.co/clubs/137711",
     "reviewedAt": "2026-10-07T14:21:58Z"
 }
@@ -20499,6 +20706,7 @@ Content-Type: application/json
     "descriptionAlt": "Kreuzberger Spelunke an der Schlesischen Straße, seit 2005, mit Pilsner aus dem Tank und ab und zu Karaoke oder einem Punk-DJ-Abend. Eine der Bars der Pyonen, des Kollektivs hinter dem Festival Nation of Gondwana.",
     "descriptionAltLanguage": "de",
     "venueTypes": ["bar"],
+    "sizeClass": "small",
     "reviewedAt": "2026-12-30T23:18:00Z"
 }
 
@@ -20530,7 +20738,8 @@ Content-Type: application/json
     "descriptionLanguage": "en",
     "descriptionAlt": "Eine ehemalige öffentliche Toilette an der Ecke Yorckstraße und Mehringdamm, heute ein Club mit einem Raum und einer Funktion-One-Anlage, für Clubnächte, Live-Auftritte und Kunstveranstaltungen.",
     "descriptionAltLanguage": "de",
-    "venueTypes": ["club"]
+    "venueTypes": ["club"],
+    "sizeClass": "small"
 }
 
 > {%

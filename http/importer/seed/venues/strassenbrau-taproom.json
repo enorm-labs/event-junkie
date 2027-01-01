@@ -14,6 +14,7 @@
         "descriptionAlt": "Die erste Bar der Craft-Brauerei Straßenbräu, seit 2015 am Ostkreuz und in den ersten fünf Jahren auch ihre Braustätte, mit 14 Zapfhähnen für das eigene Bier, Biertastings und Braukursen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://strassenbraeu.de/collections/upcoming-events",
         "reviewedAt": "2026-12-29T15:13:14Z"
     },

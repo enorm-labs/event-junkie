@@ -14,6 +14,7 @@
         "descriptionAlt": "Der Techno-Club eröffnete im Oktober 2026 in den Räumen, die die Kirche von Unten, einst Treffpunkt der DDR-Opposition, ab 2014 an der Storkower Straße nutzte.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club"],
+        "sizeClass": "medium",
         "reviewedAt": "2026-11-02T18:35:35Z"
     },
     "sources": [

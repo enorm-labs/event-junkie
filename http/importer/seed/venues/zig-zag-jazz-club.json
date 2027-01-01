@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Jazzclub am Innsbrucker Platz mit internationalen Bands an den meisten Abenden von Dienstag bis Sonntag und einer Jamsession an jedem Dienstag.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

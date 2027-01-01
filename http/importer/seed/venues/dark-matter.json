@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Museum des Lichtkünstlers Christopher Bauder in den samtschwarzen Räumen eines ehemaligen Fabrikgeländes in Rummelsburg zeigt seine dauerhafte KOLLEKTION kinetischer Lichtkunst und in der TRANSFORMATOR-Halle saisonale Installationen wie WINTERLIGHTS.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["gallery"]
+        "venueTypes": ["gallery"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

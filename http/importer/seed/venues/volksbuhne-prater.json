@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Die zweite, barrierefreie Spielstätte der Volksbühne im Prater an der Kastanienallee, für Inszenierungen, Gespräche und Filmabende.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

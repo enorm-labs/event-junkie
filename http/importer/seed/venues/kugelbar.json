@@ -14,7 +14,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Eckkneipe im Weddinger Soldiner Kiez unter einer Bauhaus-Facettendecke, mit zwei Retro-Kegelbahnen im Keller. Hier laufen Kneipenquiz, Bingo und Spieleabende am Sonntag, dazu slow decks, ein offener DJ-Abend, an dem jedes Set unter 118 bpm bleibt.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"]
+        "venueTypes": ["bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

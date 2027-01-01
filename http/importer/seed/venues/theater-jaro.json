@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Kindertheater, 1991 von Katja Behounek-Pölzer und Martin Pölzer gegründet, mit eigener Bühne in Wilmersdorf seit 2011. Sein Ensemble spielt eigene Stücke für Kinder von zwei bis neun Jahren aus Schauspiel, Puppenspiel und eigens komponierten Liedern, nachmittags und vormittags für Kita- und Schulgruppen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

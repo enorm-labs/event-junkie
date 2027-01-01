@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Kreuzberger Kneipe in der Yorckstraße, seit mehr als 120 Jahren unter gleichem Namen und seit den 1970ern ein Künstlertreff, mit Jazz, Swing, Soul und Rhythm & Blues von Mittwoch bis Samstag und einem großen Biergarten.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "live-venue"]
+        "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

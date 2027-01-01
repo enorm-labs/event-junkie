@@ -14,6 +14,7 @@
         "descriptionAlt": "Eine Cocktailbar in einer ehemaligen Tortenbäckerei in Neukölln, deren Mittelpunkt ein runder Tresen aus grünem Granit ist, mit hausgemachten Drinks ab 18 Uhr sowie Zeichenabenden und Release-Partys elektronischer Musik.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/233311",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },

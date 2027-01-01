@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Club in den Gewölbeställen einer Kaserne aus dem 19. Jahrhundert in Kreuzberg, bekannt für bassbetonte elektronische Nächte — Drum & Bass, House, Techno und Hip-Hop — dazu Livekonzerte.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "live-venue"]
+        "venueTypes": ["club", "live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

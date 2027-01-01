@@ -14,6 +14,7 @@
         "descriptionAlt": "Ein Club im Gewölbekeller einer denkmalgeschützten Stadtvilla in der Potsdamer Mitte, in dem wechselnde DJs am Wochenende Charts, House und Hits der 80er und 90er auflegen, mit einer AfterWork-Party und einer Kinderdisco einmal im Monat.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club"],
+        "sizeClass": "medium",
         "reviewedAt": "2026-12-13T18:00:00Z"
     },
     "sources": [

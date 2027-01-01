@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das kleinste Haus des HAU Hebbel am Ufer, im dritten Stock am Tempelhofer Ufer und Sitz des Houseclubs für junge Leute: Performance, Theater und Game-Stücke.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

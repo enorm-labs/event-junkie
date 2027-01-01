@@ -14,7 +14,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Jazzclub in der Dircksenstraße am Alexanderplatz, 1995 von Musikern in einem auf die Akustik ausgelegten Raum eröffnet, mit einem Konzert an den meisten Abenden und einer Jamsession an jedem Mittwoch.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

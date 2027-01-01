@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Theater der Freien Szene am Molkenmarkt zwischen Alexanderplatz und Spree, 2003 gegründet, das in wöchentlich wechselndem Programm neues Sprechtheater und Performances unabhängiger Kompagnien zeigt.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

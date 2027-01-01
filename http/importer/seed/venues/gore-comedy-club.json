@@ -12,6 +12,7 @@
         "descriptionAlt": "Ein Comedyclub in einem alten Industriekeller an der Palisadenstraße nahe Weberwiese, mit Stand-up an mehreren Abenden pro Woche, wechselnden Comedians der Berliner Szene und frühen Open-Mic-Shows namens Frühschicht.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["theatre", "bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.eventbrite.com/cc/gore-shows-4785723/",
         "reviewedAt": "2026-10-07T09:58:32Z"
     },

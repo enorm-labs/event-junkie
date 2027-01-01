@@ -14,6 +14,7 @@
         "descriptionAlt": "Die zweite Bar der Craft-Brauerei Straßenbräu, ein hoher Altbau-Raum am Görlitzer Park mit 14 Zapfhähnen für eigene und Gastbiere und einer Jazz-Jam-Session.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://strassenbraeu.de/collections/upcoming-events",
         "reviewedAt": "2026-12-29T14:52:49Z"
     },

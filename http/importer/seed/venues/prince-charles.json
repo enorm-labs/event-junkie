@@ -14,6 +14,7 @@
         "descriptionAlt": "Club und Bar am Moritzplatz im ehemaligen Mitarbeiterschwimmbad der Klavierfabrik Bechstein, mit Hip-Hop- und House-Partys, Konzerten und offenen Jam-Sessions.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "bar"],
+        "sizeClass": "medium",
         "programmeUrl": "https://ra.co/clubs/52395",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

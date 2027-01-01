@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Die früheren Potsdamer Platz Arkaden, ein Einkaufszentrum mit der Food-Halle Manifesto Market. Die SOOT Bar lädt jede Woche zu Kneipen- und Spieleabenden, im Atrium gibt es Märkte und Familienfeste.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"]
+        "venueTypes": ["bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

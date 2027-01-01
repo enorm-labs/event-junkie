@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Solebad im Tempodrom, dessen 36 °C warmes Becken unter der Betonkuppel Musik unter Wasser überträgt, mit DJ-Sound-Sessions am Dienstag, Donnerstag und Samstag sowie Licht- und Tanzperformances rund um das Wasser.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

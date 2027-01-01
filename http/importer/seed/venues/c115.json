@@ -14,6 +14,7 @@
         "descriptionAlt": "In der verglasten früheren Sprecherkanzel der denkmalgeschützten AVUS-Tribüne über der A115 liegt dieser Club, seit Dezember 2025 geöffnet für ausgewählte Clubnächte, Tagespartys, Listening-Sessions und kulturelle Veranstaltungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club"],
+        "sizeClass": "medium",
         "programmeUrl": "https://ra.co/clubs/278803",
         "reviewedAt": "2026-10-07T08:19:25Z"
     },

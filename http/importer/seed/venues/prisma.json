@@ -13,6 +13,7 @@
         "descriptionAlt": "Bar und kleiner Club auf einem Halbgeschoss im Gebäude des KitKatClub an der Brückenstraße, mit eigener kleiner Tanzfläche, DJ-Abenden, Afterhours und der Reihe Klubkneipe mit House-Sets und Comedy.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/233209",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

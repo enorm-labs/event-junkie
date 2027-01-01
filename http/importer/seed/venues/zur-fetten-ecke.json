@@ -15,6 +15,7 @@
         "descriptionAlt": "Kreuzberger Spelunke an der Schlesischen Straße, seit 2005, mit Pilsner aus dem Tank und ab und zu Karaoke oder einem Punk-DJ-Abend. Eine der Bars der Pyonen, des Kollektivs hinter dem Festival Nation of Gondwana.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-12-30T23:18:00Z"
     },
     "sources": []

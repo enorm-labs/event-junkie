@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Mikroclub und eine Tanzbar auf dem RAW-Gelände, mit House- und Techno-Nächten neben Dragshows, Swing-Partys und Livejazz.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "bar"]
+        "venueTypes": ["club", "bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

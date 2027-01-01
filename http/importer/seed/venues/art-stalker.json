@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Event-Bar in der Kaiser-Friedrich-Straße, die zugleich Galerie ist, in der Künstler ihre Werke selbst ausstellen und verkaufen, mit einer Bühne für junge und etablierte Acts: Blues- und Rockkonzerte, eine wöchentliche offene Session, Quizabende und Poetry Slams.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "gallery"]
+        "venueTypes": ["bar", "gallery"],
+        "sizeClass": "small"
     },
     "sources": [
         {

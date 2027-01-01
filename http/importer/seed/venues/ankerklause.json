@@ -15,6 +15,7 @@
         "descriptionAlt": "Eine maritim eingerichtete Hafenkneipe am Landwehrkanal beim Maybachufer, täglich ab dem Vormittag geöffnet, in der der monatliche First Thursday Club zu Indie, Clubpop und Achtzigern tanzen lässt.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.ankerklause.de/news.php",
         "reviewedAt": "2026-12-30T11:00:38Z"
     },

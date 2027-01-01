@@ -13,6 +13,7 @@
         "descriptionAlt": "Eine Bar in Friedrichshain mit Einrichtung im Stil der 60er-Jahre und Tanzabenden für Electro, Disco und die 80er und 90er.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/11554",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },

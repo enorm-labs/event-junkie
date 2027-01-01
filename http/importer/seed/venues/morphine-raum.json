@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Studio und Projektraum des Labels Morphine Records im ersten Stock eines Kreuzberger Hinterhauses, mit experimentellen, improvisierten und elektronischen Konzerten, viele davon als Live-Aufnahmesessions.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

@@ -14,6 +14,7 @@
         "descriptionAlt": "Eine internationale Bar mit Kabarettbühne im Wedding, seit 2017 in Betrieb und 2024 offizieller Gastgeber beim Tag der Clubkultur, mit Burlesque, Drag, Comedy, Theater, Zauberei, Lyrik und Livemusik.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "theatre"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-07T08:19:25Z"
     },
     "sources": [

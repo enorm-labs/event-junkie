@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Rock'n'Roll-Bar und ein Liveclub nahe dem Görlitzer Bahnhof in Kreuzberg, mit lauten Konzerten und DJ-Nächten zwischen Rockabilly, Punk, Garage und Surf.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "live-venue"]
+        "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

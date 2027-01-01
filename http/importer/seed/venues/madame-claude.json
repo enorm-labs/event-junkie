@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine gemütliche Bar mit kopfüber eingerichtetem Raum und Livebühne nahe dem Schlesischen Tor in Kreuzberg, mit Konzerten bei freiem Eintritt und DJ-Nächten mit experimentellem, indielastigem Einschlag.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "live-venue"]
+        "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

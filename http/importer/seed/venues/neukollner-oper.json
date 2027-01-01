@@ -15,7 +15,8 @@
         "descriptionAltLanguage": "de",
         "venueTypes": [
             "theatre"
-        ]
+        ],
+        "sizeClass": "small"
     },
     "sources": [
         {

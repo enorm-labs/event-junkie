@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Haus des HAU Hebbel am Ufer am Halleschen Ufer, mit der WAU-Bar im Erdgeschoss: Tanz, Performance und Theater auf der Bühne, Listening Sessions und DJ-Sets im WAU.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre", "live-venue"]
+        "venueTypes": ["theatre", "live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

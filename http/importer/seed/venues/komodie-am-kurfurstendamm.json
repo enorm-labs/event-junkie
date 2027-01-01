@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Boulevardtheater, das Max Reinhardt 1924 am Kurfürstendamm gründete, seit 1950 von der Familie Woelffer geführt und ab Mai 2027 in einem neuen Haus am alten Ort. Es spielt Komödien und Boulevardstücke mit prominenter Besetzung, oft als Uraufführung, dazu Shows und Konzerte.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

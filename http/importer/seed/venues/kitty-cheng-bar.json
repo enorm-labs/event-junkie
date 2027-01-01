@@ -14,6 +14,7 @@
         "descriptionAlt": "Seit 2010 eine Nachtbar an der Torstraße in Mitte, mit Hip-Hop- und R&B-Nächten am Freitag, Gast-DJs am Samstag und einer After-Work-Party am Mittwoch.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.instagram.com/kittychengbar/",
         "reviewedAt": "2026-12-30T14:45:00Z"
     },

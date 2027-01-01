@@ -13,6 +13,7 @@
         "descriptionAlt": "Der Pariser Club Silencio bespielt sieben Monate lang die Räume des ehemaligen Watergate an der Spree, jedes Wochenende mit einem anderen lokalen Kollektiv.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club"],
+        "sizeClass": "medium",
         "reviewedAt": "2026-11-02T18:20:11Z"
     },
     "sources": []

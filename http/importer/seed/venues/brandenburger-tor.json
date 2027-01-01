@@ -11,7 +11,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Berlins bekanntestes Wahrzeichen und eine Freiluftbühne für die ganze Stadt: Auf dem Platz an der Westseite und der Straße des 17. Juni steigen die Silvesterparty, das CSD-Finale, Fanmeilen und Straßenfeste.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["open-air"]
+        "venueTypes": ["open-air"],
+        "sizeClass": "large"
     },
     "sources": []
 }

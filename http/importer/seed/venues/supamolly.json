@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein früher besetztes Haus, heute ein kollektiv geführter Ort nahe dem Traveplatz in Friedrichshain, mit einem Programm auf Spendenbasis aus Punk-, Ska-, Hardcore- und experimentellen Konzerten neben Theater, Film und Kiezabenden.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue", "bar", "cultural-centre"]
+        "venueTypes": ["live-venue", "bar", "cultural-centre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

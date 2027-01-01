@@ -13,6 +13,7 @@
         "descriptionAlt": "Bar an der Schlesischen Straße in Kreuzberg, seit etwa 1990 geöffnet, mit DJ-Abenden, Tresengesprächen und englischsprachiger Stand-up-Comedy.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-21T09:28:03Z"
     },
     "sources": []

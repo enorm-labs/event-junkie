@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Künstlerort auf dem RAW-Gelände aus Galerie, Laden und Biergarten, dazu ein Konzertsaal mit Post-Punk, Dark Wave, Metal und Indie neben Ausstellungen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["gallery", "live-venue"]
+        "venueTypes": ["gallery", "live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

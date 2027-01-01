@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein legendärer Kreuzberger Club an der Oranienstraße, seit den späten 1970ern zentral für Berlins Punk- und New-Wave-Geschichte. Heute läuft hier ein vielfältiges Programm aus Punk, Rock, queeren Partys und Clubnächten.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "live-venue"]
+        "venueTypes": ["club", "live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

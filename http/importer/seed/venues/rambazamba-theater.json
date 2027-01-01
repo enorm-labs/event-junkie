@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine der bekanntesten Bühnen für inklusives Theater, 1990 in der Kulturbrauerei gegründet: Ein Ensemble von Schauspieler:innen mit Behinderung spielt eigene Inszenierungen und Drag-Abende, dazu die Hausband 21 downbeat.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

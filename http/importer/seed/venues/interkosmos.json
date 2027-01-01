@@ -14,6 +14,7 @@
         "descriptionAlt": "Café und Bar nahe dem Bahnhof Lichtenberg, von drei Gesellschaftern unter dem Motto „café . bar . utopie“ betrieben, mit Lesungen in der Reihe BuchBar, Comedyabenden und Poesieabenden.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "cultural-centre"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-07T09:58:32Z"
     },
     "sources": [

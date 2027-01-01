@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Haupthaus des HAU Hebbel am Ufer, das Hebbel-Theater an der Stresemannstraße, ein Produktionshaus für internationales Theater, Tanz und Performance, das auch Konzerte und Gespräche zeigt.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre", "live-venue"]
+        "venueTypes": ["theatre", "live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

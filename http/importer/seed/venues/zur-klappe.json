@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine ehemalige öffentliche Toilette an der Ecke Yorckstraße und Mehringdamm, heute ein Club mit einem Raum und einer Funktion-One-Anlage, für Clubnächte, Live-Auftritte und Kunstveranstaltungen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "sizeClass": "small"
     },
     "sources": [
         {

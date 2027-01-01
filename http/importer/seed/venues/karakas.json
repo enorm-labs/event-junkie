@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Kellerbar aus den späten 1980ern unter einer Rosendecke, gestaltet von ihrem ersten Wirt, einem mexikanischen Künstler namens El Diablo, mit Stand-up-Comedy an mehreren Abenden pro Woche, Pub-Quiz, Karaoke und Livemusik.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"]
+        "venueTypes": ["bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

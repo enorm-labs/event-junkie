@@ -13,6 +13,7 @@
         "descriptionAlt": "Klassische Kiezkneipe an der Torstraße in Mitte mit Engelhardt Pils vom Fass, Mexikaner und Hits der 80er und 90er, am Wochenende wird getanzt.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-12-30T22:42:00Z"
     },
     "sources": []

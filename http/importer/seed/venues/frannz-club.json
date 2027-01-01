@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Club und Konzertort in der Kulturbrauerei in Prenzlauer Berg, mit Livekonzerten und Partynächten zwischen Pop, Indie, Hip-Hop und Elektronik.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue", "club"]
+        "venueTypes": ["live-venue", "club"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

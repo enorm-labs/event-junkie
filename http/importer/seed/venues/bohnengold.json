@@ -13,6 +13,7 @@
         "descriptionAlt": "Bar in der Reichenberger Straße mit Wohnzimmeratmosphäre: vorne wird ausgeschenkt, hinten getanzt, zu Disco, Indie und Elektro, donnerstags bei der kostenlosen „Indietanzbar“.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/13344",
         "reviewedAt": "2026-10-07T08:19:25Z"
     },

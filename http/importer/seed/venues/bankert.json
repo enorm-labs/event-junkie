@@ -13,6 +13,7 @@
         "descriptionAlt": "Plattenladen und veganes Café in Friedrichshain, das ab und zu zwischen den Regalen Platz für Instore-Gigs und Nachbarschaftskonzerte macht.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.instagram.com/bankert.berlin/",
         "reviewedAt": "2026-11-08T12:00:00Z"
     },

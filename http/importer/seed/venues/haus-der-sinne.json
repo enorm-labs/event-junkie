@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Kulturbühne im Gleimviertel, betrieben von einem gemeinnützigen Kulturförderverein, deren Tanzfläche dem Tango Argentino gehört: Milongas mit DJs und Live-Orchestern, Swing-Abende, Konzerte und Lesebühnen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue", "cultural-centre"]
+        "venueTypes": ["live-venue", "cultural-centre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

@@ -14,6 +14,7 @@
         "descriptionAlt": "Eine rot beleuchtete Bar in der Georgenstraße in Mitte, die sich als Social Club und Kreativraum versteht, mit Disco und House von Vinyl, einem wöchentlichen Plattenabend am Mittwoch und Pop-up-Dinners.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://linktr.ee/momslimousineservice",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

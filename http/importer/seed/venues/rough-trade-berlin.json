@@ -14,6 +14,7 @@
         "descriptionAlt": "Die Berliner Filiale der Londoner Plattenladenkette zog im September 2026 ins Kalle Neukölln, in einen Laden mit eigener Bühne für In-Store-Konzerte, Signierstunden und Listening Sessions.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["live-venue"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.roughtrade.com/en-de/events/berlin",
         "reviewedAt": "2026-12-03T20:48:13Z"
     },

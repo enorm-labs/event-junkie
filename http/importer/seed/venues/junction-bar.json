@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Livemusik- und DJ-Bar im Keller nahe dem Mehringdamm in Kreuzberg, mit Konzerten und DJ-Sets an jedem Abend, von Jazz und Soul über Funk bis Rock und Pop.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "live-venue"]
+        "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Punk-, Ska- und Rock'n'Roll-Bar mit Konzerten nahe dem Mehringdamm in Kreuzberg, mit lauten Shows ohne Schnickschnack und DJ-Nächten.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "live-venue"]
+        "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

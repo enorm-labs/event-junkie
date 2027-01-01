@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein historischer, kollektiv geführter Kulturort in Mitte mit Wurzeln in der Hausbesetzerszene nach der Wende, mit intimen Konzerten, Lesungen und Clubnächten quer durch viele Stile.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue", "cultural-centre"]
+        "venueTypes": ["live-venue", "cultural-centre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

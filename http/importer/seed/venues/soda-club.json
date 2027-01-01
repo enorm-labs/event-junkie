@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine große Diskothek in der Kulturbrauerei in Prenzlauer Berg, mit Residentnächten auf fünf Floors — R'n'B, Urban Dance, Charts und 90er/2000er — dazu Salsaabende und Open Airs im Sommer.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "sizeClass": "large"
     },
     "sources": [
         {

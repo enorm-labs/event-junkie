@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine kleine Bar hinter einem Ladenfenster in Neukölln, 2012 als Ort für Freunde und Nachbarschaft der Gründer eröffnet, mit Live-Jazz, improvisierter und experimenteller Musik an fünf Abenden pro Woche, der offenen Bühne Two-Song Tuesday und einer Jazz-Jam am Donnerstag.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "live-venue"]
+        "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

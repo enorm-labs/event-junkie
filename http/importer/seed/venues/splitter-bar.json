@@ -13,6 +13,7 @@
         "descriptionAlt": "Kleine Musikbar in Prenzlauer Berg mit Jam-Session am Montag, Live-Jazz und Vinyl-Abenden.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-15T12:00:00Z"
     },
     "sources": []

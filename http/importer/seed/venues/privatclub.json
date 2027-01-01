@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Club im Keller eines früheren Postamts an der Skalitzer Straße nahe dem Schlesischen Tor in Kreuzberg, mit Konzerten und DJ-Nächten zwischen Soul, Funk, Indie, Hip-Hop und Elektronik.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue", "club"]
+        "venueTypes": ["live-venue", "club"],
+        "sizeClass": "small"
     },
     "sources": [
         {

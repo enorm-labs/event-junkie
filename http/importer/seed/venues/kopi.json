@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein 1990 besetztes und 1991 legalisiertes Haus in der Köpenicker Straße, heute autonomes Wohnprojekt und Kulturzentrum mit Konzerten und Partys.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Berlins ältestes selbstverwaltetes Jugendzentrum, 1972 gegründet, in dem Jugendliche ihre Konzerte selbst veranstalten, seit dem Verlust des Schöneberger Hauses 2019 im Berliner Rockhaus in Lichtenberg.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

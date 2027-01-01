@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein kleines Hinterhoftheater im ersten Stock in Kreuzberg, seit den 1970er Jahren geöffnet und Heimbühne des Improensembles Die Gorillas. Es spielt fast jeden Abend Improtheater, mit englischen Shows der Impro Embassy.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {
