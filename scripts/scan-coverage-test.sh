@@ -158,11 +158,13 @@ cat >"$WORK/nuclei-ok.txt" <<'EOF'
 [INF] Scan completed in 3m. 0 matches found.
 EOF
 printf '[INF] Templates loaded for current scan: 4999\n[INF] Targets loaded for current scan: 1\n' >"$WORK/nuclei-fewer.txt"
+printf '[WRN] Found 282 templates with runtime error (use -validate flag for further examination)\n[INF] Templates loaded for current scan: 5935\n' >"$WORK/nuclei-broken.txt"
 printf '[FTL] Could not create runner: no templates provided\n' >"$WORK/nuclei-garbage.txt"
 
 echo "Nuclei"
 run 0 "the loaded count passes its floor" baseline nuclei-k3d-templates "$WORK/nuclei-ok.txt"
 run 1 "one template under the floor is a smaller scan" baseline nuclei-k3d-templates "$WORK/nuclei-fewer.txt"
+run 1 "templates that fail to load fail the run, although the count passes" baseline nuclei-k3d-templates "$WORK/nuclei-broken.txt"
 run 2 "a log with no count is an error" baseline nuclei-k3d-templates "$WORK/nuclei-garbage.txt"
 
 printf '{"dependencies": [{"fileName": "a.jar"}, {"fileName": "b.jar"}]}\n' >"$WORK/owasp-ok.json"

@@ -112,8 +112,8 @@ jobs:
           k3d version
           flux version --client
 
-      # The templates go to `~/nuclei-templates`, where nuclei installs them itself: a workflow template
-      # chains others by a path relative to that directory, and elsewhere 261 fail to resolve. `-duc` stops
+      # The templates go to nuclei's default directory, `~/.local/share/nuclei/nuclei-templates`: a workflow
+      # template chains others by a path relative to it, and elsewhere 282 fail to load. `-duc` stops
       # the update check. `.nuclei-ignore` lists the tags excluded by default (`dos`, `fuzz`, `bruteforce`)
       # and is read only from the config directory — anywhere else nuclei warns and runs them.
       - name: Install nuclei and its templates
@@ -122,12 +122,12 @@ jobs:
           curl -fsSL -o "${RUNNER_TEMP}/nuclei.zip" \
             "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION}_linux_amd64.zip"
           unzip -oq "${RUNNER_TEMP}/nuclei.zip" nuclei -d /usr/local/bin
-          mkdir -p build/nuclei ~/.config/nuclei
+          mkdir -p build/nuclei ~/.config/nuclei ~/.local/share/nuclei
           curl -fsSL \
             "https://github.com/projectdiscovery/nuclei-templates/archive/refs/tags/v${NUCLEI_TEMPLATES_VERSION}.tar.gz" \
             | tar -xz -C "${RUNNER_TEMP}"
-          mv "${RUNNER_TEMP}/nuclei-templates-${NUCLEI_TEMPLATES_VERSION}" ~/nuclei-templates
-          cp ~/nuclei-templates/.nuclei-ignore ~/.config/nuclei/.nuclei-ignore
+          mv "${RUNNER_TEMP}/nuclei-templates-${NUCLEI_TEMPLATES_VERSION}" ~/.local/share/nuclei/nuclei-templates
+          cp ~/.local/share/nuclei/nuclei-templates/.nuclei-ignore ~/.config/nuclei/.nuclei-ignore
           nuclei -version 2>&1 | sed -n 1p
 
       # The rehearsal script owns every k3d, helm and kubectl incantation; `down` at the end leaves nothing
@@ -300,7 +300,7 @@ jobs:
           curl -sf -o /dev/null -H 'Host: event-junkie.localhost' http://127.0.0.1:8080/ \
             || { echo '::error::the site does not answer on :8080, so there is nothing to scan'; exit 1; }
           waived=$(grep -v '^#' .nuclei/waivers-k3d.tsv | cut -f1 | grep . | paste -sd, - || true)
-          nuclei -duc -ni -nc -stats -si 60 -t ~/nuclei-templates -type http \
+          nuclei -duc -ni -nc -stats -si 60 -t ~/.local/share/nuclei/nuclei-templates -type http \
             -tags misconfig,exposure,tech,cve -severity medium,high,critical \
             -rate-limit 40 ${waived:+-exclude-id "$waived"} \
             -u http://127.0.0.1:8080 -H 'Host: event-junkie.localhost' \
@@ -612,12 +612,12 @@ jobs:
           curl -fsSL -o "${RUNNER_TEMP}/nuclei.zip" \
             "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION}_linux_amd64.zip"
           unzip -oq "${RUNNER_TEMP}/nuclei.zip" nuclei -d /usr/local/bin
-          mkdir -p build/nuclei ~/.config/nuclei
+          mkdir -p build/nuclei ~/.config/nuclei ~/.local/share/nuclei
           curl -fsSL \
             "https://github.com/projectdiscovery/nuclei-templates/archive/refs/tags/v${NUCLEI_TEMPLATES_VERSION}.tar.gz" \
             | tar -xz -C "${RUNNER_TEMP}"
-          mv "${RUNNER_TEMP}/nuclei-templates-${NUCLEI_TEMPLATES_VERSION}" ~/nuclei-templates
-          cp ~/nuclei-templates/.nuclei-ignore ~/.config/nuclei/.nuclei-ignore
+          mv "${RUNNER_TEMP}/nuclei-templates-${NUCLEI_TEMPLATES_VERSION}" ~/.local/share/nuclei/nuclei-templates
+          cp ~/.local/share/nuclei/nuclei-templates/.nuclei-ignore ~/.config/nuclei/.nuclei-ignore
           nuclei -version 2>&1 | sed -n 1p
 
       # The `dast-k3d` step against the public hostname: same templates and filters, the same red (a match
@@ -632,7 +632,7 @@ jobs:
           curl -sf -o /dev/null "$SITE_URL/" \
             || { echo "::error::$SITE_URL does not answer, so there is nothing to scan"; exit 1; }
           waived=$(grep -v '^#' .nuclei/waivers-production.tsv | cut -f1 | grep . | paste -sd, - || true)
-          nuclei -duc -ni -nc -stats -si 60 -t ~/nuclei-templates -type http \
+          nuclei -duc -ni -nc -stats -si 60 -t ~/.local/share/nuclei/nuclei-templates -type http \
             -tags misconfig,exposure,tech,cve -severity medium,high,critical \
             -rate-limit 2 ${waived:+-exclude-id "$waived"} \
             -u "$SITE_URL" \
