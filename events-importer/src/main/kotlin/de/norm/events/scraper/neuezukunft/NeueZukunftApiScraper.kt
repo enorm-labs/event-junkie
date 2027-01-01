@@ -233,7 +233,7 @@ private val META_LINK_EXPIRY = Regex("""[?&]oe=([0-9A-Fa-f]+)""")
  * Whether [url] is a signed Meta CDN link whose `oe` time is before [now]. The venue pastes such links as covers, and
  * Jazz After Dark's ended in June 2026 (#7839). A link without a readable expiry counts as live.
  */
-internal fun isExpiredMetaLink(
+private fun isExpiredMetaLink(
     url: String,
     now: Instant
 ): Boolean {
