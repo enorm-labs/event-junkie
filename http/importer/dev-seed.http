@@ -8960,6 +8960,38 @@ Accept: application/json
 %}
 
 # ————————————————————————————————————————————————————————————
+# Konzertsaal der UdK — not imported
+# ————————————————————————————————————————————————————————————
+
+### --- Create Konzertsaal der UdK venue ---
+POST {{importer-host}}/api/admin/venues
+Content-Type: application/json
+
+{
+    "name": "Konzertsaal der UdK",
+    "address": "Hardenbergstraße 33",
+    "city": "Berlin",
+    "postalCode": "10623",
+    "district": "charlottenburg",
+    "latitude": 52.50904,
+    "longitude": 13.326878,
+    "websiteUrl": "https://www.udk-berlin.de/universitaet/veranstaltungsort-udk-berlin/konzertsaal/",
+    "description": "Paul Baumgarten's listed 1954 concert hall with a glass-fronted foyer, home of the Berlin Philharmonic in the 1960s, where the students of the University of the Arts play and outside promoters put on shows.",
+    "descriptionLanguage": "en",
+    "descriptionAlt": "Paul Baumgartens denkmalgeschützter Konzertsaal von 1954 mit gläsernem Foyer, in den Sechzigern Heimat der Berliner Philharmoniker, in dem Studierende der Universität der Künste spielen und externe Veranstalter zu Gast sind.",
+    "descriptionAltLanguage": "de",
+    "venueTypes": ["live-venue"],
+    "capacity": 1255,
+    "programmeUrl": "https://www.udk-berlin.de/universitaet/fakultaet-musik/veranstaltungen/veranstaltungskalender/alle-veranstaltungen-fakultaet-musik/"
+}
+
+> {%
+    client.test("Konzertsaal der UdK venue created", function () {
+        client.assert(response.status === 201, "Expected 201 but got " + response.status);
+    });
+%}
+
+# ————————————————————————————————————————————————————————————
 # KØPI
 # ————————————————————————————————————————————————————————————
 

@@ -1187,7 +1187,7 @@ Where candidates come from, and what is deliberately left out:
   were not opened. Most Berlin venues on these pages are already recorded. The sweep gave the eleven rows above. Many
   sites render their dates in JavaScript or give only a city, so they named no venue. These places were left out as
   out of scope: a cinema (Kino International) and the classical halls (Philharmonie, Kammermusiksaal, UdK
-  Konzertsaal). Also a hotel, two radio studios and the event grounds at the Olympiapark. Some Philharmonie guest nights are not classical. Its calendar sends a bot challenge, and its data endpoint needs a search key from the page script. A media
+  Konzertsaal). The UdK Konzertsaal has a venue row without a source, for a guest night that is entered by hand. Also a hotel, two radio studios and the event grounds at the Olympiapark. Some Philharmonie guest nights are not classical. Its calendar sends a bot challenge, and its data endpoint needs a search key from the page script. A media
   calendar with one event was not enough for a row: OGH. The sweep also named two venues
   for young audiences, FEZ and Theater an der Parkaue. They are in scope (`docs/EVENT_SCOPE.md` §3.5), and
   #5077 and #5078 import them.
