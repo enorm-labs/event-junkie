@@ -52,7 +52,7 @@ class ArtistLinkSync(
 }
 
 /** Why an act takes no link from a venue's page. */
-internal enum class LinkRefusal {
+private enum class LinkRefusal {
     /** A name of one word, which several acts carry too easily. */
     SINGLE_WORD_NAME,
 
@@ -66,7 +66,7 @@ internal enum class LinkRefusal {
     OTHER_PROFILE
 }
 
-internal fun refusalOf(
+private fun refusalOf(
     artist: ArtistEntity,
     scraped: List<Map<ArtistLinkKind, String>>
 ): LinkRefusal? =
