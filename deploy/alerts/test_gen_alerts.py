@@ -54,6 +54,11 @@ check(
     '* (sum(increase(importer_musicbrainz_lookups_total{state!~"error|retry"}[48h])) == bool 0) ' in backlog_query,
 )
 check("ej-musicbrainz-backlog-stuck guards by arithmetic, not by `and` (trap 7)", " and " not in backlog_query)
+check(
+    "ej-container-restarted reads the observability stack too (#7924)",
+    '{namespace=~"event-junkie|observability|observability-agent"}'
+    in rules["ej-container-restarted"]["query_condition"]["promql"],
+)
 robots_query = rules["ej-robots-disallowed"]["query_condition"]["promql"]
 check(
     "ej-robots-disallowed reads the FAILED-sources gauge, not the counter (#7455)",
