@@ -55,6 +55,7 @@ spring:
       validation-query: SELECT 1 / (transaction_timestamp() = statement_timestamp())::int
       validation-depth: remote
       acquire-retry: 12
+      max-acquire-time: 5s
 
 # Mirrors the main application.yaml's exposure list, and has to (#415).
 #
