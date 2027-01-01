@@ -40,7 +40,7 @@ default, production, staging = (json.loads(o) for o in (default_out, production_
 
 check("the default is production", default == production)
 check("the committed alerts.json is production's", json.loads((HERE / "alerts.json").read_text()) == production)
-check("production's ej-musicbrainz-failing fires above 0.5", threshold(production, "ej-musicbrainz-failing") == 0.5)
+check("production's ej-musicbrainz-failing fires above 0.6", threshold(production, "ej-musicbrainz-failing") == 0.6)
 check("staging's ej-musicbrainz-failing fires above 0.65", threshold(staging, "ej-musicbrainz-failing") == 0.65)
 mb_query = next(r for r in production if r["name"] == "ej-musicbrainz-failing")["query_condition"]["promql"]
 mb_staging = next(r for r in staging if r["name"] == "ej-musicbrainz-failing")["query_condition"]["promql"]

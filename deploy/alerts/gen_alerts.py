@@ -455,9 +455,9 @@ rule(
 # The share also needs ten errors. A pod start restarts the counter, so after a
 # reboot the 24-hour window holds about an hour, and the first pass alone passes
 # the lookup floor: 6 errors in 23 lookups fired on staging at a real 10 % (#5765).
-# Half, not a quarter: MusicBrainz's own afternoon load fails 25 to 45 % of the
-# lookups on a normal day, whatever our volume, and the backlog still reaches zero
-# daily. A real brownout read 0.63 (#5224). Staging fires above 0.65: it starts
+# 0.6, because MusicBrainz's global limit fails 25 to 50 % of the lookups on a normal
+# day, whatever our volume, and the lookups still finish (#7910). A real brownout read
+# 0.63 (#5224). Staging fires above 0.65: it starts
 # about eight times as often, each start drains the backlog in one burst, and its
 # normal share reads 0.43 to 0.56 (#6951). A backed-off retry counts as `retry`,
 # outside the share: on a quiet day 8 artists failing through one 503 hour counted
@@ -476,19 +476,19 @@ def musicbrainz_error_share(window):
 
 rule(
     "ej-musicbrainz-failing",
-    "More than half of the artists MusicBrainz was asked about in 24 hours failed, with at least ten "
+    "More than 60 % of the artists MusicBrainz was asked about in 24 hours failed, with at least ten "
     "errors over at least twenty lookups. An artist counts once until it is answered: its backed-off "
     "retries count as `retry`, which the share leaves out. A 503, a timeout and a reset connection are each "
     "retried three times over about a minute, so this is an outage, a block or a long slow "
-    "spell, not a burst. Any other error status fails at once. A share of 25 to 45 % is "
-    "MusicBrainz's normal afternoon load and does not fire. Staging reads 48 hours and fires above 65 %. "
+    "spell, not a burst. Any other error status fails at once. A share of 25 to 50 % is "
+    "MusicBrainz's global limit on a normal day and does not fire. Staging reads 48 hours and fires above 65 %. "
     "It starts many times a day, each start drains the backlog in one burst, and a start forgets the "
     "backoff, so an artist that waited counts as `error` again. The rows stay unchecked until a "
     "later tick, and their artist pages go without links, pictures and Wikipedia leads "
     "meanwhile. Read the importer log for `MusicBrainz`.",
     musicbrainz_error_share("24h"),
     ">",
-    0.5,
+    0.6,
     stream_name="importer_musicbrainz_lookups_total",
     period_minutes=15,
     frequency_minutes=30,
