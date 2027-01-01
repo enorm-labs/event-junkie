@@ -1,0 +1,49 @@
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import type { EventDetail } from '@/api/types'
+import { useFormat } from '@/composables/useFormat'
+import { todayIso } from '@/lib/format'
+import { lineupCredit } from '@/lib/lineupCredit'
+import { countFeature } from '@/lib/outbound'
+import { runningOrder } from '@/lib/runningOrder'
+import { shareOrDownloadFile } from '@/lib/saveFile'
+import { SITE_URL } from '@/lib/seo'
+
+/**
+ * An event's timetable as a picture (#7953), for the Share menu and the button above the running order. `save` returns
+ * what the page tells the visitor, `''` when the share sheet has said it. The code that draws the picture loads with the click.
+ */
+export function useTimetableImage(event: MaybeRefOrGetter<EventDetail>) {
+  const { t } = useI18n()
+  const { formatActs, formatDate, formatEventDates, formatWeekday } = useFormat()
+
+  const floors = computed(() => runningOrder(toValue(event).lineup ?? []))
+
+  async function save(): Promise<string> {
+    const night = toValue(event)
+    if (!floors.value) return ''
+    countFeature('SHARE')
+    const credit = lineupCredit(night)
+    try {
+      const { renderTimetableImage } = await import('@/lib/timetableImage')
+      const image = await renderTimetableImage(floors.value, {
+        title: night.title ?? '',
+        subtitle: [formatEventDates(night), night.venue?.name].filter(Boolean).join(' · '),
+        site: new URL(SITE_URL).host,
+        asOf: t('events.detail.timetable.asOf', { date: formatDate(todayIso()) }),
+        credit: credit && `${t('events.detail.lineupFrom')} ${credit.host}`,
+        weekday: formatWeekday,
+        floor: (stage) => stage ?? '',
+        acts: (set) => formatActs(set.entries),
+      })
+      const outcome = await shareOrDownloadFile(image, `${night.slug}-timetable.png`)
+      return outcome === 'downloaded' ? t('events.detail.timetable.saved') : ''
+    } catch (error) {
+      console.error('The timetable image failed', error)
+      return t('events.detail.timetable.failed')
+    }
+  }
+
+  return { hasTimetable: computed(() => floors.value !== null), save }
+}

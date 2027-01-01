@@ -66,6 +66,7 @@ lists what that includes and what it excludes.
 - See the **running order and set times** of a club night, where the venue publishes them. While the night is on, a dot marks the set that
   plays now.
 - Compare the floors of a night in a **timetable** with one time axis, if two floors or more show set times. A phone shows one floor at a time.
+- **Save the timetable as an image**, drawn on the device, with the source credit where the line-up has one.
 - Open an act on **Bandcamp, YouTube, Spotify, Deezer or SoundCloud** from the line-up, where the artist has a link. An act shows two links at most, in that order, and a DJ shows SoundCloud first. The artist page shows every link in the same order. Nothing loads from these sites before a click.
 - See the **spoken language** of comedy, readings and screenings, where the venue states it.
 - See **upcoming events like this one**.
