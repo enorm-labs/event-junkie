@@ -221,11 +221,89 @@ class KaterOverviewPageScraperTest {
     }
 
     @Test
-    fun `strips the clock but dates no set on a night longer than one`() {
+    fun `strips the clock but dates no set on a night of several days without a weekday heading`() {
         val artists = scraper.scrape(timedNight("Sa. 21.11 22:00 — Di. 24.11 14:00"), baseUrl).single().artists
 
         artists.first() shouldBe ScrapedArtist("Gti", ArtistRole.DJ, "HOPPER")
         artists.mapNotNull { it.setStart }.shouldBeEmpty()
+    }
+
+    private fun weekend(floor: String) =
+        scraper
+            .scrape(
+                Jsoup.parse(
+                    """
+                    <article class="post-1952 event type-event" id="event-1952">
+                        <header class="entry-header"><h2 class="toggle-article">
+                            <span class="date-header">31.12.</span><span class="date-title">SHINING IN THE DARK</span>
+                        </h2></header>
+                        <div class="entry-summary">
+                            <p>Do. 31.12 22:00 — So. 03.01 10:00</p>
+                            <p>__________________</p>
+                            <p>$floor</p>
+                        </div>
+                    </article>
+                    """.trimIndent(),
+                    baseUrl
+                ),
+                baseUrl
+            ).single()
+            .artists
+            .associate { it.name to it.setStart }
+
+    private fun berlin(dateTime: String) = Instant.parse("$dateTime:00+01:00")
+
+    // Event 4081 (Kater post 1952), from the homepage on 2027-01-01 (#7960).
+    @Test
+    fun `dates the sets of a night of several days by the weekday headings`() {
+        weekend(
+            """
+            ACID BOGEN<br />Thursday night<br />00:30 Melbo &amp; Falke<br />07:00 Maya Evers<br />10:00 Martin Noise<br />
+            Friday<br />13:00 Toni Pfad<br />22:00 Roe Deers<br />01:00 Steve Challier<br />07:00 Eluzid<br />
+            Saturday by Scheißmukke<br />10:00 Zarling<br />Saturday night<br />22:00 André Dancekowski<br />01:00 Najeh</p>
+            <p>__________________</p>
+            <p>HOPPER<br />Thursday<br />22:00 David Dorad<br />01:00 Cici</p><p>Friday<br />22:30 Sven Dohse<br />01:30 An On Bast (Live)</p>
+            <p>__________________</p>
+            <p>EXTRA<br />Friday night by PaarPaletten<br />23:59 Casbah<br />01:00 Moni von Pisani
+            """.trimIndent()
+        ) shouldBe
+            mapOf(
+                "Melbo & Falke" to berlin("2027-01-01T00:30"),
+                "Maya Evers" to berlin("2027-01-01T07:00"),
+                "Martin Noise" to berlin("2027-01-01T10:00"),
+                "Toni Pfad" to berlin("2027-01-01T13:00"),
+                "Roe Deers" to berlin("2027-01-01T22:00"),
+                "Steve Challier" to berlin("2027-01-02T01:00"),
+                "Eluzid" to berlin("2027-01-02T07:00"),
+                "Zarling" to berlin("2027-01-02T10:00"),
+                "André Dancekowski" to berlin("2027-01-02T22:00"),
+                "Najeh" to berlin("2027-01-03T01:00"),
+                "David Dorad" to berlin("2026-12-31T22:00"),
+                "Cici" to berlin("2027-01-01T01:00"),
+                "Sven Dohse" to berlin("2027-01-01T22:30"),
+                "An On Bast" to berlin("2027-01-02T01:30"),
+                "Casbah" to berlin("2027-01-01T23:59"),
+                "Moni von Pisani" to berlin("2027-01-02T01:00")
+            )
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        // Past midnight under a `night` heading, and under the opening day's.
+        "Friday night, 01:30, 2027-01-02T01:30",
+        "Thursday, 01:30, 2027-01-01T01:30",
+        // A bare later day at 01:30 can mean either night.
+        "Friday, 01:30, ",
+        "Friday, 06:00, 2027-01-01T06:00",
+        // A weekday outside the span.
+        "Tuesday, 22:00, "
+    )
+    fun `reads the first set under a weekday heading`(
+        heading: String,
+        time: String,
+        expected: String?
+    ) {
+        weekend("HOPPER<br />$heading<br />$time Cici") shouldBe mapOf("Cici" to expected?.let(::berlin))
     }
 
     @Test

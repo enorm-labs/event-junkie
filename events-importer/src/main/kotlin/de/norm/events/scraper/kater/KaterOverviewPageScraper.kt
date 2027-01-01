@@ -34,6 +34,7 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.math.BigDecimal
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -55,7 +56,8 @@ import java.time.MonthDay
  * with no rule is a description — a garden evening, a film night, a residency's schedule notes
  * — and yields **no** artists, rather than minting "free entry till 20:00" or a film synopsis.
  * A sentence under a floor ends that floor: Hot Mess bills one DJ, then its blurb (event 11857).
- * Shortly before a night the lines carry their set times (`02:30 Per Hammar`), which are the sets' starts.
+ * Shortly before a night the lines carry their set times (`02:30 Per Hammar`), which are the sets' starts. On a night of
+ * several days the `Friday` and `Saturday night by …` headings date them ([FloorClock], #7960).
  *
  * A cinema night prints `Einlass 19:00, Beginn 20:00, Eintritt 10 € / ermäßigt 7 €` in its prose ([Admission]). The span's
  * opening time is the doors then, so the `Beginn` clock is the start. The concession figure is no price (#5551).
@@ -162,7 +164,7 @@ class KaterOverviewPageScraper(
         val artists = mutableListOf<ScrapedArtist>()
         var stage: String? = null
         var expectFloorName = false
-        var clock = schedule.floorClock()
+        var clock = FloorClock(schedule)
         for (printed in body) {
             val slot = SLOT_TIME.find(printed)
             val line = printed.replace(SLOT_TIME, "").replace(GUEST_LEAD, "")
@@ -175,22 +177,25 @@ class KaterOverviewPageScraper(
                     // A `SPECIALS` block lists the night's side programme, so no stage means its lines bill nobody (#2967).
                     stage = line.replace(FLOOR_PRESENTER_SUFFIX, "").trim().takeIf { it.isNotBlank() && !SPECIALS_FLOOR.matches(it) }
                     expectFloorName = false
-                    clock = schedule.floorClock()
+                    clock = FloorClock(schedule)
                 }
 
                 stage != null && readsAsProse(line) -> {
                     stage = null
                 }
 
-                // Two kinds of line inside a floor block that bill nobody: `+ Darkroom` and
-                // `+ Daytime Market`, what else the floor offers (#1564); and `Saturday by Muting
-                // The Noise`, a second floor's own heading printed without the floor rule above it,
-                // so the acts under it continue under the stage in hand (#1679). A [FLOOR_NOTE] bills nobody either (#6209).
+                // `Saturday by Muting The Noise`: a day's heading inside the floor, which bills nobody. The acts under
+                // it continue under the stage in hand (#1679).
+                stage != null && WEEKDAY_HEADING.containsMatchIn(line) -> {
+                    WEEKDAY_HEADING.find(line)?.let(clock::openDay)
+                }
+
+                // `+ Darkroom` and `+ Daytime Market` are what else the floor offers and bill nobody (#1564). A
+                // [FLOOR_NOTE] bills nobody either (#6209).
                 stage != null &&
                     !NOTE_LINE.containsMatchIn(line) &&
-                    !FLOOR_NOTE.containsMatchIn(line) &&
-                    !WEEKDAY_HEADING.containsMatchIn(line) -> {
-                    val start = clock?.startOf(slot)
+                    !FLOOR_NOTE.containsMatchIn(line) -> {
+                    val start = clock.startOf(slot)
                     artists += billedActs(line.replace(LIST_CONTINUATION, ""), stage).map { it.copy(setStart = start) }
                 }
             }
@@ -268,12 +273,57 @@ class KaterOverviewPageScraper(
         val endDate: LocalDate?,
         val endTime: LocalTime?
     ) {
+        /** Whether the night runs past the morning after it opens, so a clock alone names no day. */
+        val spansDays: Boolean get() = endDate != null && endDate > date.plusDays(1)
+
+        /** The one date of the span on [weekday], or `null` when the span holds none or several. */
+        fun dateOn(weekday: DayOfWeek): LocalDate? =
+            generateSequence(date) { it.plusDays(1) }
+                .takeWhile { it <= (endDate ?: date) }
+                .singleOrNull { it.dayOfWeek == weekday }
+    }
+
+    /**
+     * Dates one floor's set times. A floor of a whole weekend may open on any of its days, so on a night that
+     * [spans days][Schedule.spansDays] a set has no date until a [WEEKDAY_HEADING] names one.
+     */
+    private class FloorClock(
+        private val schedule: Schedule
+    ) {
+        private val doors = schedule.startTime ?: LocalTime.NOON
+        private var clock = RunningOrderClock(schedule.date, dayBreak = doors).takeUnless { schedule.spansDays }
+        private var heading: MatchResult? = null
+
+        fun openDay(weekdayHeading: MatchResult) {
+            if (schedule.spansDays) heading = weekdayHeading
+        }
+
+        /** The instant of a printed set time, or `null` without one or without a day to put it on. */
+        fun startOf(slot: MatchResult?): Instant? {
+            val time = parseTime(slot?.groupValues?.get(1)) ?: return null
+            heading?.let { clock = clockUnder(it, firstSet = time) }
+            heading = null
+            return clock?.slot(time)?.first
+        }
+
         /**
-         * The clock that dates one floor's set times, or `null` for a night longer than one: a floor of a whole weekend may
-         * open on any of its days. A first set printed earlier than the doors is past midnight.
+         * The clock of the day [heading] names. `Thursday night` at 00:30 is past midnight, and so is a set before the
+         * doors on the opening day. A bare `Saturday` at 01:00 can mean either night, so it gets no clock.
          */
-        fun floorClock(): RunningOrderClock? =
-            RunningOrderClock(date, dayBreak = startTime ?: LocalTime.NOON).takeIf { endDate == null || endDate <= date.plusDays(1) }
+        private fun clockUnder(
+            heading: MatchResult,
+            firstSet: LocalTime
+        ): RunningOrderClock? {
+            val weekday = DayOfWeek.entries.first { it.name.equals("${heading.groupValues[1]}day", ignoreCase = true) }
+            val day = schedule.dateOn(weekday) ?: return null
+            val isNight = heading.groupValues[2].isNotEmpty()
+            return when {
+                day == schedule.date -> RunningOrderClock(day, dayBreak = doors)
+                isNight -> RunningOrderClock(day, dayBreak = LocalTime.NOON)
+                firstSet < EARLIEST_DAY_SET -> null
+                else -> RunningOrderClock(day)
+            }
+        }
     }
 
     /**
@@ -352,7 +402,7 @@ class KaterOverviewPageScraper(
          * same way (#1843), and so does `Saturday night by Sachsentrance` (#event-1989).
          */
         val WEEKDAY_HEADING =
-            Regex("""^(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:\s+night)?(?:\s+by\s+\S|\s*$)""", RegexOption.IGNORE_CASE)
+            Regex("""^(mon|tues|wednes|thurs|fri|satur|sun)day(\s+night)?(?:\s+by\s+\S|\s*$)""", RegexOption.IGNORE_CASE)
 
         /**
          * The `with` or `and` that carries a floor's list onto the next line: `Funky Chicken Club`, then `with Andreas Gessner`,
@@ -369,6 +419,9 @@ class KaterOverviewPageScraper(
 
         /** The comma between two acts of one slot, outside a bracket: `Clark Kent (deep house, nyc disco)` is one act. */
         val SLOT_COMMA = Regex(""",\s+(?![^()\[\]]*[)\]])""")
+
+        /** The first set under a bare weekday heading at this hour or later is on that day, not in the night after it. */
+        val EARLIEST_DAY_SET: LocalTime = LocalTime.of(6, 0)
 
         /** The set time a line opens with, with or without its end: `02:30 Per Hammar`. */
         val SLOT_TIME = Regex("""^(\d{1,2}:\d{2})(?:\s*[-–—]\s*\d{1,2}:\d{2})?\s+(?=\S)""")
@@ -405,6 +458,3 @@ class KaterOverviewPageScraper(
         val SCHEDULE_PATTERN = Regex("""^$HALF(?:\s*[—–-]\s*$HALF)?""")
     }
 }
-
-/** The instant of a printed set time, or `null` without one. */
-private fun RunningOrderClock.startOf(slot: MatchResult?): Instant? = parseTime(slot?.groupValues?.get(1))?.let { slot(it).first }
