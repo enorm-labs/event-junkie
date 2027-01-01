@@ -25,6 +25,7 @@
 #     --out <dir>            default build/pr-screenshots
 #   Then, from the repository root: gh pr edit <n> --body-file <body.md> --attach <png>...
 #   Without --signed-in, an account page such as /en/following shows sign-in: production's API sees no session.
+#   Needs docker only when the two sides pin different map-assets images: each then draws the map set of its own.
 #
 # Requires: Node, git and the frontend's node_modules with Playwright's Chromium (`npx playwright install chromium`).
 # Reaches https://event-junkie.de through each preview server's /api and /map/ proxy, as a visitor's browser does.
@@ -149,6 +150,45 @@ AFTER_NAME="$(git -C "$TREE" symbolic-ref --quiet --short HEAD ||
 AFTER_KEY="$AFTER_SHA"
 [[ -z "$(git -C "$TREE" status --porcelain -- events-frontend)" ]] || AFTER_KEY="$AFTER_SHA-dirty"
 
+# map_image <Dockerfile on stdin>: the map-assets image it copies /map/ from, as scripts/map-assets.sh reads it.
+map_image() {
+    sed -n 's/^COPY --from=\(ghcr\.io\/[^ ]*map-assets[^ ]*\) .*/\1/p'
+}
+
+# map_set <image>: copies its /map/ into --out, and prints the directory. Renamed last, so a cancelled copy is never reused.
+map_set() {
+    local image="$1" dir="$OUT/map/${1##*:}" container
+    if [[ ! -d "$dir" ]]; then
+        command -v docker >/dev/null || die "the two sides pin different map data, and docker is not on PATH to copy it from $image"
+        container="$(docker create --quiet "$image" /none)" || die "the two sides pin different map data, and docker cannot create $image"
+        rm -rf "$dir.part"
+        mkdir -p "$dir.part"
+        docker cp --quiet "$container:/map/." "$dir.part" || {
+            docker rm "$container" >/dev/null
+            die "cannot copy /map/ out of $image"
+        }
+        docker rm "$container" >/dev/null
+        # The preview server answers a missing file with index.html and a 200, which draws as an empty map.
+        [[ -s "$dir.part/berlin.pmtiles" && -s "$dir.part/source.json" ]] || die "$image holds no complete map set"
+        mv "$dir.part" "$dir"
+    fi
+    echo "$dir"
+}
+
+# Production serves one map set, so it stands for both sides only while both pin the same image.
+BEFORE_MAP_IMAGE="$(git -C "$TREE" show "$BASE_SHA:events-frontend/Dockerfile" | map_image)"
+AFTER_MAP_IMAGE="$(map_image <"$TREE/events-frontend/Dockerfile")"
+MAP_PROXY="'^/map/': target"
+BEFORE_MAP=""
+AFTER_MAP=""
+if [[ "$BEFORE_MAP_IMAGE" != "$AFTER_MAP_IMAGE" ]]; then
+    [[ -n "$BEFORE_MAP_IMAGE" && -n "$AFTER_MAP_IMAGE" ]] || die "only one side's events-frontend/Dockerfile names a map-assets image"
+    BEFORE_MAP="$(map_set "$BEFORE_MAP_IMAGE")"
+    AFTER_MAP="$(map_set "$AFTER_MAP_IMAGE")"
+    MAP_PROXY=""
+    echo "The map pin moved: each side draws the set of its own image" >&2
+fi
+
 PIDS=()
 SERVED=""
 BASE_SRC="$OUT/base-src"
@@ -182,12 +222,17 @@ if [[ ! -f "$BEFORE_DIST/index.html" ]]; then
     build "$BASE_SRC" "$BEFORE_DIST"
 fi
 [[ "$AFTER_KEY" != "$AFTER_SHA" || ! -f "$AFTER_DIST/index.html" ]] && build "$TREE" "$AFTER_DIST"
+if [[ -n "$BEFORE_MAP" ]]; then
+    rm -rf "$BEFORE_DIST/map" "$AFTER_DIST/map"
+    cp -R "$BEFORE_MAP" "$BEFORE_DIST/map"
+    cp -R "$AFTER_MAP" "$AFTER_DIST/map"
+fi
 
 # Plain object, no imports: it lives outside the frontend, where no package resolves.
 if ((${#STUBS[@]} == 0)); then
     cat >"$OUT/preview.config.mjs" <<EOF
 const target = { target: '$ORIGIN', changeOrigin: true }
-export default { preview: { proxy: { '/api': target, '^/map/': target } } }
+export default { preview: { proxy: { '/api': target, $MAP_PROXY } } }
 EOF
 else
     # {slug: {field: value}}, built by Node so no value passes through shell quoting.
@@ -237,7 +282,7 @@ const api = {
   },
 }
 const target = { target: '$ORIGIN', changeOrigin: true }
-export default { preview: { proxy: { '/api': api, '^/map/': target } } }
+export default { preview: { proxy: { '/api': api, $MAP_PROXY } } }
 EOF
 fi
 

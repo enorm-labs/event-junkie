@@ -145,6 +145,7 @@ Sort by the files the issue will change, from its body, its `area:*` labels and 
   PR to open.
 - **A worktree shares the runtime.** Ports `8080`, `8081`, `5173` and `4173`, the dev Postgres and the Docker daemon are the same for every checkout.
   That is why the light lane runs none of them. `scripts/pr-screenshots.sh` is safe in it, because it takes free ports and reaches only production's API.
+  When the two sides pin different map-assets images, it also copies files out of two images with Docker, and it starts no container.
   `scripts/readme-screenshots.sh` is safe too: it starts no server and only reads production's public pages.
 
 ## Stacked pull requests
