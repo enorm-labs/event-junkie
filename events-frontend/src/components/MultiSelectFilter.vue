@@ -116,7 +116,15 @@ function toggle(value: string, checked: boolean) {
       <span class="truncate">{{ summary }}</span>
       <ChevronDown aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" />
     </PopoverTrigger>
-    <PopoverContent :collision-padding="8" align="start" class="w-56">
+    <!--
+      As wide as its content needs, so a long German clear label keeps the Done button in view (#7925). A searchable
+      list keeps one width, so it does not jump while the visitor types.
+    -->
+    <PopoverContent
+      :class="searchable ? 'w-80' : 'w-max min-w-56'"
+      :collision-padding="8"
+      align="start"
+    >
       <p v-if="hint" :id="hintId" class="mb-2 text-meta text-muted-foreground">{{ hint }}</p>
       <BaseInput
         v-if="searchable"
