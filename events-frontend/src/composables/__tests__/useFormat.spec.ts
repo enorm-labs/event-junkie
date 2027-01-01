@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useFormat } from '@/composables/useFormat'
 import { i18n } from '@/i18n'
@@ -123,6 +123,15 @@ describe('formatEventStatus', () => {
 
 describe('formatEventTime and formatRowTime', () => {
   const run = { eventDate: '2026-11-23', endDate: '2026-12-31' }
+
+  // A date outside the current year is written with its year.
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-12-01T12:00:00Z'), toFake: ['Date'] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   it('gives a run without a time its last day on a row and nothing on a card (#4987)', () => {
     const { formatEventTime, formatRowTime } = format()

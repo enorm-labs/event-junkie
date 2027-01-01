@@ -137,6 +137,8 @@ test('the switcher marks the active language and offers real links', async ({ pa
 
 test('dates render in the locale format', async ({ page }) => {
   // The most visible difference between the two locales, and the reason formatDate takes a locale.
+  // In another year the card's short date shows the year too, and the text matches twice.
+  await page.clock.setFixedTime(new Date('2026-06-12T12:00:00Z'))
   await page.route('**/api/events/today', (route) =>
     route.fulfill({
       status: 200,
