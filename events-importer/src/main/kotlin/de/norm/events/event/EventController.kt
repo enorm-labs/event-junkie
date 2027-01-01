@@ -40,12 +40,6 @@ class EventController(
     private val eventTimetableService: EventTimetableService,
     private val descriptionLanguageBackfill: DescriptionLanguageBackfillService
 ) {
-    /**
-     * Lists events with pagination, optionally narrowed to a venue, a date, an artist, a title, a first date, a
-     * festival and the current picks (#347, #3005, #3269, #3273, #3064). Returns a [List] instead of a `Flow` because
-     * batch loading artist/promoter/genre tag associations requires all events in memory
-     * to avoid N+1 queries (4 queries per page regardless of event count).
-     */
     @GetMapping
     @Suppress("LongParameterList") // One request parameter per filter, each documented in the OpenAPI listing.
     @Operation(

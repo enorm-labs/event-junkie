@@ -116,15 +116,9 @@ class EventSourceController(
     ): TranslationRunResponse = descriptionTranslationService.translateOnDemand(slug, eventSlug)
 
     /**
-     * Accepts `enabled`, `importIntervalMinutes`, `maxRetries`, the four licence fields added by
-     * #283 — `descriptionLicence`, `imageLicence`, `licenceSourceUrl` and `licenceNote` — and
-     * `translationLicence` (#2561).
-     * `licenceReviewedAt` is **not** accepted — it is stamped server-side when a licence verdict
-     * arrives, so the timestamp cannot disagree with the verdict it belongs to.
-     *
-     * Only non-null fields are applied; a null means "leave unchanged". A field this request does
-     * not declare is a `400` rather than a silent no-op (#814), so keep this list in step with
-     * [EventSourceUpdateRequest] — a caller now reads it from the error message.
+     * Applies the non-null fields; a null leaves its field unchanged. A field [EventSourceUpdateRequest]
+     * does not declare is a `400`, not a silent no-op (#814). `licenceReviewedAt` is one: the server
+     * stamps it when a licence verdict arrives, so the two cannot disagree.
      *
      * @throws EventSourceNotFoundException if no source with the given slug exists.
      */
