@@ -20,6 +20,7 @@ const LIST_KEYS = new Set([
   'venue',
   'district',
   'venueType',
+  'sizeClass',
   'genre',
   'family',
   'timeOfDay',

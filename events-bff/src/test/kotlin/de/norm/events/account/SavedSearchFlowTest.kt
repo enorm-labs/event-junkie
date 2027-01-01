@@ -122,6 +122,14 @@ class SavedSearchFlowTest : BaseControllerTest() {
     }
 
     @Test
+    fun `the size filter can be saved`() {
+        save("Small rooms", "sizeClass=small")
+            .expectBody()
+            .jsonPath("$.query")
+            .isEqualTo("sizeClass=small")
+    }
+
+    @Test
     fun `only the list's filters and a relative date can be saved`() {
         save("Dates", "from=2026-10-30&to=2026-11-01").expectStatus().isBadRequest
         save("Nothing", "").expectStatus().isBadRequest

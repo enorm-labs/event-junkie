@@ -11,6 +11,8 @@ import AccessFilter, { type WheelchairChoice } from '@/components/AccessFilter.v
 import MultiSelectFilter from '@/components/MultiSelectFilter.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import { useEventFilters } from '@/composables/useEventFilters'
+import type { FilterOption } from '@/components/MultiSelectFilter.vue'
+import { SIZE_CLASSES, sizeClassKey } from '@/lib/sizeClasses'
 import { activeFamilies as familiesShown, useFilterLists } from '@/composables/useFilterLists'
 import { useFilterOptions } from '@/composables/useFilterOptions'
 import { languageFilterApplies } from '@/lib/spokenLanguages'
@@ -38,6 +40,11 @@ const {
   featureOptions,
   accessOptions,
 } = useFilterOptions()
+
+/** The room sizes (#7789); the labels state the figures. */
+const sizeClassOptions = computed<FilterOption[]>(() =>
+  SIZE_CLASSES.map((size) => ({ value: size, label: t(sizeClassKey(size)) })),
+)
 
 /** `full` or `partial`; any other value in the URL shows as no choice (#7490). */
 const wheelchair = computed<WheelchairChoice | undefined>(() => {
@@ -259,6 +266,17 @@ function toggleFlag(key: 'free' | 'excludeSoldOut') {
         :options="venueTypeOptions"
         :selected="queryList('venueType')"
         @change="applyFilters({ venueType: $event })"
+      />
+
+      <MultiSelectFilter
+        :all-label="t('events.filters.allSizes')"
+        :class="SELECT_CLASS"
+        :clear-label="t('events.filters.clearSizes')"
+        :count-label="(n) => t('events.filters.sizesSelected', { n })"
+        :label="t('events.filters.bySize')"
+        :options="sizeClassOptions"
+        :selected="queryList('sizeClass')"
+        @change="applyFilters({ sizeClass: $event })"
       />
 
       <!-- The venue's access, as its own page states it (#7490). No counts: the events list has no counts endpoint. -->

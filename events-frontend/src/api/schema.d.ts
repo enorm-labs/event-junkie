@@ -5053,6 +5053,8 @@ export interface operations {
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
+                /** @description Room size: small (up to 250), medium (251-999) or large (1000 or more). The venue's capacity decides, else its curated size class. Repeatable: an event at a venue of any given size matches. A venue with neither is left out. An unknown value matches nothing. */
+                sizeClass?: string[];
                 /** @description Artist slug filter — only events featuring the matching artist. */
                 artist?: string;
                 /** @description Promoter slug filter — only events from the matching promoter. */
@@ -5236,6 +5238,8 @@ export interface operations {
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
+                /** @description Room size: small (up to 250), medium (251-999) or large (1000 or more). The venue's capacity decides, else its curated size class. Repeatable: an event at a venue of any given size matches. A venue with neither is left out. An unknown value matches nothing. */
+                sizeClass?: string[];
                 /** @description Artist slug filter — only events featuring the matching artist. */
                 artist?: string;
                 /** @description Promoter slug filter — only events from the matching promoter. */
@@ -5419,6 +5423,8 @@ export interface operations {
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
+                /** @description Room size: small (up to 250), medium (251-999) or large (1000 or more). The venue's capacity decides, else its curated size class. Repeatable: an event at a venue of any given size matches. A venue with neither is left out. An unknown value matches nothing. */
+                sizeClass?: string[];
                 /** @description Artist slug filter — only events featuring the matching artist. */
                 artist?: string;
                 /** @description Promoter slug filter — only events from the matching promoter. */
@@ -5482,6 +5488,8 @@ export interface operations {
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
+                /** @description Room size: small (up to 250), medium (251-999) or large (1000 or more). The venue's capacity decides, else its curated size class. Repeatable: an event at a venue of any given size matches. A venue with neither is left out. An unknown value matches nothing. */
+                sizeClass?: string[];
                 /** @description Artist slug filter — only events featuring the matching artist. */
                 artist?: string;
                 /** @description Promoter slug filter — only events from the matching promoter. */
@@ -5551,6 +5559,8 @@ export interface operations {
                 district?: string[];
                 /** @description Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing. */
                 venueType?: string[];
+                /** @description Room size: small (up to 250), medium (251-999) or large (1000 or more). The venue's capacity decides, else its curated size class. Repeatable: an event at a venue of any given size matches. A venue with neither is left out. An unknown value matches nothing. */
+                sizeClass?: string[];
                 /** @description Artist slug filter — only events featuring the matching artist. */
                 artist?: string;
                 /** @description Promoter slug filter — only events from the matching promoter. */

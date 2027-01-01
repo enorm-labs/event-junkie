@@ -12,6 +12,7 @@ describe('signInNext', () => {
       '/en/events?genre=techno&genre=house&q=Caf%C3%A9+Nacht&from=2026-11-20&do=save',
       '/de/search?q=Moderat&do=watch',
       '/en/events?wheelchair=partial&access=lift&do=save',
+      '/en/events?sizeClass=small&sizeClass=medium&do=save',
       '/en/promoters/kater?do=report',
     ])
       expect(signInNext(next)).toBe(next)

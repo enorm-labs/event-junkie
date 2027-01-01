@@ -3,6 +3,7 @@ import type { EventFilterValues } from './useEvents'
 import { activeFamilies, type FilterLists, useFilterLists } from './useFilterLists'
 import { useFormat } from './useFormat'
 import { districtLabel } from '@/lib/districts'
+import { isSizeClass, sizeClassKey } from '@/lib/sizeClasses'
 
 /**
  * The active filters as the labels the filter bar shows, to name a calendar subscription (#2772),
@@ -50,6 +51,7 @@ export function useFilterLabels(lists: FilterLists = useFilterLists()) {
       ...styles,
       ...venues,
       ...(filters.venueType ?? []).map((type) => formatVenueType(type)),
+      ...(filters.sizeClass ?? []).filter(isSizeClass).map((size) => t(sizeClassKey(size))),
       filters.wheelchair === 'full' ? formatVenueCharacter('wheelchair-accessible') : undefined,
       filters.wheelchair === 'partial' ? t('events.filters.wheelchairPartial') : undefined,
       ...(filters.access ?? []).map((slug) => formatVenueCharacter(slug)),

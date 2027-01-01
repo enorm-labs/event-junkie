@@ -36,6 +36,13 @@ data class EventFilterParams(
         description = "Venue type slug (e.g. club). Repeatable: an event at a venue of any given type matches. An unknown type matches nothing."
     )
     val venueType: List<String>? = null,
+    @field:Parameter(
+        description =
+            "Room size: small (up to 250), medium (251-999) or large (1000 or more). The venue's capacity decides, else its curated " +
+                "size class. Repeatable: an event at a venue of any given size matches. A venue with neither is left out. " +
+                "An unknown value matches nothing."
+    )
+    val sizeClass: List<String>? = null,
     @field:Parameter(description = "Artist slug filter — only events featuring the matching artist.")
     val artist: String? = null,
     @field:Parameter(description = "Promoter slug filter — only events from the matching promoter.")
@@ -123,6 +130,7 @@ data class EventFilterParams(
             venueSlugs = venue.orEmpty().normalizedSlugs(),
             districts = district.orEmpty().normalizedSlugs(),
             venueTypes = venueType.orEmpty().normalizedSlugs(),
+            sizeClasses = sizeClass.orEmpty().map { it.lowercase() }.normalizedSlugs(),
             artistSlug = artist,
             promoterSlug = promoter,
             genreSlugs = genre.orEmpty().normalizedSlugs(),

@@ -13,7 +13,8 @@ class SignInNextTest {
             "/de/artists/ada?do=follow",
             "/en/events?genre=techno&genre=house&q=Caf%C3%A9+Nacht&from=2026-11-20&do=save",
             "/de/search?q=Moderat&do=watch",
-            "/en/promoters/kater?do=report"
+            "/en/promoters/kater?do=report",
+            "/en/events?sizeClass=small&sizeClass=medium&do=save"
         ).forEach { SignInNext.accepts(it) shouldBe true }
     }
 

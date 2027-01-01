@@ -83,6 +83,13 @@ describe('filterLabels', () => {
     expect(labels()({ wheelchair: 'partial' })).toEqual(['At least partly wheelchair accessible'])
   })
 
+  it('names the room sizes with their figures, and skips a size it does not know', () => {
+    expect(labels()({ sizeClass: ['small', 'huge', 'large'] })).toEqual([
+      'Small rooms, up to 250',
+      'Large, 1,000 and more',
+    ])
+  })
+
   it('leaves prices and sold-out out of the name', () => {
     expect(labels()({ minPrice: 5, maxPrice: 20, excludeSoldOut: true })).toEqual([])
   })

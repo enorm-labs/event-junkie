@@ -27,6 +27,15 @@
     "venueTypesSelected": "{n} Location-Arten",
     "clearVenueTypes": "Location-Arten zurücksetzen",
     "byVenueType": "Nach Art der Location filtern",
+    "allSizes": "Alle Raumgrößen",
+    "sizesSelected": "{n} Raumgrößen",
+    "clearSizes": "Raumgrößen zurücksetzen",
+    "bySize": "Nach Raumgröße filtern",
+    "sizeClass": {
+      "small": "Kleine Räume, bis 250",
+      "medium": "Mittelgroß, 251 bis 999",
+      "large": "Groß, ab 1.000"
+    },
     "allTimes": "Jede Uhrzeit",
     "timesSelected": "{n} Uhrzeiten",
     "clearTimes": "Uhrzeiten zurücksetzen",
