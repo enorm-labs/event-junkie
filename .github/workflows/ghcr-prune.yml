@@ -4,10 +4,10 @@
 # children and its referrer tag.
 #
 # **Daily, paced to the GITHUB_TOKEN's 1,000 API calls an hour per repository**: one call every
-# four seconds, at most 5,000 a run. The first backlog (about 80,000 versions, #6595) clears over
-# two to three weeks; a day's merges then take one run. A run that stops at its budget, at a
-# rate limit or after three 5xx answers in a row (#7071) is a success: the next run continues from the
-# oldest snapshot left.
+# four seconds, at most 4,500 a run, which takes about 5 h 25 min of the job's six hours. The first
+# backlog (about 80,000 versions, #6595) clears over two to three weeks; a day's merges then take one
+# run. A run that stops at its budget, at a rate limit or after three 5xx answers in a row (#7071) is a
+# success: the next run continues from the oldest snapshot left.
 #
 # **A dispatch is a dry run unless `dry_run` is false**, and the schedule is live: `inputs` is empty
 # on a cron, so the dry-run flag is gated on `workflow_dispatch` (ci-cd.instructions.md).
@@ -71,10 +71,12 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           MAX_SNAPSHOTS: ${{ inputs.max_snapshots || '0' }}
           PACKAGES: ${{ inputs.packages }}
+          # Into the pipe to tee, Python buffers, and a run cut off at the limit would log nothing.
+          PYTHONUNBUFFERED: '1'
         run: |
           set -euo pipefail
           [[ "$MAX_SNAPSHOTS" =~ ^[0-9]+$ ]] || { echo "::error::max_snapshots must be a number"; exit 1; }
-          args=(--max-calls 5000 --pace 4 --max-snapshots "$MAX_SNAPSHOTS")
+          args=(--max-calls 4500 --pace 4 --max-snapshots "$MAX_SNAPSHOTS")
           [[ "$DRY_RUN" == true ]] || args+=(--apply)
           # Word splitting is the point: a space-separated list of package names, each checked by the script.
           # shellcheck disable=SC2086

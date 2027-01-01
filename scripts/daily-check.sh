@@ -10,8 +10,8 @@
 # `scripts/ej.sh status` and `/log-check`.
 #
 # --hours defaults to 24 and sets what counts as new. The keys: `failed_runs` (per workflow, whether
-# the latest finished run is still red), `stuck_runs` (any run unfinished after six hours),
-# `disabled_workflows`, `missed_schedules` (an active workflow whose last scheduled run, or with none
+# the latest finished run is still red; a cancelled scheduled run counts), `stuck_runs` (any run
+# unfinished after six hours), `disabled_workflows`, `missed_schedules` (an active workflow whose last scheduled run, or with none
 # the commit that added its schedule, is older than its cron period plus DAILY_CHECK_GRACE_HOURS,
 # default 8), `release_main` (the latest release.yml on main, whatever its
 # age), `bot_issues` (every open issue automation opened), `reports` (whether the latest plausibility
@@ -60,19 +60,26 @@ api() {
 }
 
 # Pull-request runs are that pull request's checks; the rest is what runs on main or on a schedule.
+# One query per event, because GitHub returns at most 1,000 runs for a query with a date.
+# A job that hits `timeout-minutes` ends `cancelled`, so a cancelled scheduled run is red. Any other
+# cancelled run gave way to a newer one and says nothing.
 failed_runs() {
-    gh run list -R "$REPO" --limit 2000 --created ">=$SINCE" \
-        --json databaseId,workflowName,conclusion,status,event,headBranch,createdAt,url |
-        jq --arg since "$SINCE" '
-            [.[] | select(.event != "pull_request" and .event != "pull_request_target" and .event != "pull_request_review")
-                 | select(.headBranch == "main" or (.event | test("schedule|dispatch|workflow_run")))]
+    local event
+    for event in push schedule workflow_dispatch workflow_run repository_dispatch dynamic; do
+        gh run list -R "$REPO" --event "$event" --limit 1000 --created ">=$SINCE" \
+            --json databaseId,workflowName,conclusion,status,event,headBranch,createdAt,url || return 1
+    done |
+        jq -s '
+            def red: .conclusion | test("failure|timed_out|startup_failure|cancelled");
+            [add[] | select(.headBranch == "main" or (.event | test("schedule|dispatch|workflow_run")))
+                   | select(.conclusion != "cancelled" or .event == "schedule")]
             | group_by(.workflowName)
             | map(
                 (map(select(.status == "completed")) | sort_by(.createdAt)) as $done
-                | ($done | map(select(.conclusion | test("failure|timed_out|startup_failure")))) as $red
+                | ($done | map(select(red))) as $red
                 | select($red | length > 0)
                 | {workflow: .[0].workflowName, failures: ($red | length), runs: ($done | length),
-                   still_red: ($done[-1].conclusion | test("failure|timed_out|startup_failure")),
+                   still_red: ($done[-1] | red),
                    last_failure: ($red[-1] | {at: .createdAt, event, branch: .headBranch, url})})
             | sort_by(.still_red | not)'
 }
