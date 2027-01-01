@@ -124,6 +124,14 @@
     "runningOrder": "Running order",
     "playingNow": "Playing now",
     "lineupShowAll": "Show all {count} artists",
+    "timetable": {
+      "now": "Now",
+      "view": "View",
+      "list": "List",
+      "grid": "Timetable",
+      "floor": "Floor",
+      "noFloor": "No floor named"
+    },
     "descriptionReadMore": "Read more",
     "lineupFrom": "Lineup and set times from",
     "detailsFrom": "Further details from",

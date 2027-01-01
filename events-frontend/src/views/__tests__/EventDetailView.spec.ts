@@ -493,6 +493,77 @@ describe('EventDetailView', () => {
     expect(rows[2]!.text()).toMatch(/Sat 01:00.*Act 7/)
   })
 
+  // #7952 — the floors side by side, on a night with set times on two of them.
+  describe('the timetable', () => {
+    const set = (name: string, stage: string, time?: string) =>
+      lineupEntry({
+        artist: artistSummary({ name, slug: name.toLowerCase() }),
+        role: 'DJ',
+        stage,
+        setStart: time && `2099-06-12T${time}:00+02:00`,
+      })
+    const button = (view: VueWrapper, name: string) =>
+      view.findAll('button').find((candidate) => candidate.text() === name)
+
+    it('shows every set by floor once chosen, and the list again', async () => {
+      const lineup = Array.from({ length: 12 }, (_, index) =>
+        set(`Act ${index + 1}`, index % 2 ? 'Bar' : 'Main', `${10 + index}:00`),
+      )
+      const view = await mountEvent({ ...night, lineup: [...lineup, set('Guest', 'Bar')] })
+      expect(view.find('[data-testid="timetable"]').exists()).toBe(false)
+
+      await button(view, 'Timetable')!.trigger('click')
+      expect(button(view, 'Timetable')!.attributes('aria-pressed')).toBe('true')
+      const floors = view.findAll('[data-testid="timetable-floor"]')
+      expect(floors.map((floor) => floor.get('h3').text())).toEqual(['Main', 'Bar'])
+      expect(floors.map((floor) => floor.findAll('li').length)).toEqual([6, 7])
+      expect(floors[1]!.findAll('li')[6]!.text()).toBe('Guest')
+      expect(view.find('[data-testid="lineup-show-all"]').exists()).toBe(false)
+
+      await button(view, 'List')!.trigger('click')
+      expect(view.find('[data-testid="timetable"]').exists()).toBe(false)
+    })
+
+    it('picks the floor a phone shows', async () => {
+      const view = await mountEvent({
+        ...night,
+        lineup: [set('A', 'Main', '20:00'), set('B', 'Bar', '20:00')],
+      })
+      await button(view, 'Timetable')!.trigger('click')
+      const hidden = () =>
+        view
+          .findAll('[data-testid="timetable-floor"]')
+          .map((floor) => floor.classes('max-md:hidden'))
+
+      expect(hidden()).toEqual([false, true])
+      await button(view, 'Bar')!.trigger('click')
+      expect(hidden()).toEqual([true, false])
+    })
+
+    it('names the set playing now, and no other', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2099-06-12T21:30:00+02:00'))
+      const view = await mountEvent({
+        ...night,
+        startTime: '20:00',
+        lineup: [set('A', 'Main', '20:00'), set('B', 'Main', '21:00'), set('C', 'Bar', '22:00')],
+      })
+      await button(view, 'Timetable')!.trigger('click')
+
+      const rows = view.get('[data-testid="timetable"]').findAll('li')
+      expect(rows.map((row) => row.text().startsWith('Now ·'))).toEqual([false, true, false])
+      expect(rows[1]!.classes()).toContain('border-l-primary')
+    })
+
+    it('is not offered with set times on one floor', async () => {
+      const view = await mountEvent({
+        ...night,
+        lineup: [set('A', 'Main', '20:00'), set('B', 'Bar')],
+      })
+      expect(button(view, 'Timetable')).toBeUndefined()
+    })
+  })
+
   describe('the set playing now', () => {
     const tonight = eventDetail({
       ...night,
