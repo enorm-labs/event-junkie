@@ -124,6 +124,14 @@
     "runningOrder": "Spielzeiten",
     "playingNow": "Spielt gerade",
     "lineupShowAll": "Alle {count} Acts anzeigen",
+    "timetable": {
+      "now": "Jetzt",
+      "view": "Ansicht",
+      "list": "Liste",
+      "grid": "Timetable",
+      "floor": "Floor",
+      "noFloor": "Ohne Floor"
+    },
     "descriptionReadMore": "Weiterlesen",
     "lineupFrom": "Line-up und Zeiten von",
     "detailsFrom": "Weitere Angaben von",

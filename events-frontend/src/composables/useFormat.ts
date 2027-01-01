@@ -15,6 +15,7 @@ import {
   todayIso,
 } from '@/lib/format'
 import { isClosing, isLongRun } from '@/lib/longRuns'
+import type { RunningOrderSet } from '@/lib/runningOrder'
 import { INTL_LOCALES, isLocale } from '@/i18n/locales'
 import { ACCESS_FILTERS, inCharacterOrder } from '@/lib/venueCharacters'
 
@@ -121,6 +122,18 @@ export function useFormat() {
       formatShortDate(isoDate, isLocale(locale.value) ? INTL_LOCALES[locale.value] : 'en-GB'),
 
     formatEventTime,
+
+    /**
+     * The time of the set at `index` of a floor, `Sun 08:30–12:30`: the weekday on the first set shown and where a new day
+     * begins, the end only where it is known. `''` for a set without a time.
+     */
+    formatSetTime: (sets: readonly RunningOrderSet[], index: number) => {
+      const { day, start, end } = sets[index]!
+      if (!start) return ''
+      const weekday =
+        day && day !== sets[index - 1]?.day ? `${formatWeekday(day, intlLocale())} ` : ''
+      return `${weekday}${start}${end ? `–${end}` : ''}`
+    },
 
     /**
      * The time a row shows. A row prints only the first day, so a run with no time says when it ends

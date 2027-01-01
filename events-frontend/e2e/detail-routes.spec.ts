@@ -465,6 +465,43 @@ test.describe('a past event', () => {
     await expect(page.getByRole('heading', { name: 'Lineup' })).toHaveCount(0)
   })
 
+  test('a night on two floors shows them side by side, and one at a time on a phone', async ({
+    page,
+  }) => {
+    const set = (name: string, stage: string, from: string, to: string) => ({
+      artist: { slug: name.toLowerCase(), name },
+      role: 'DJ',
+      stage,
+      setStart: `2026-09-${from}:00+02:00`,
+      setEnd: `2026-09-${to}:00+02:00`,
+    })
+    const lineup = [
+      set('Opener', 'Berghain', '26T22:00', '27T04:00'),
+      set('Closer', 'Berghain', '27T04:00', '27T12:00'),
+      set('Barkeeper', 'Panorama Bar', '27T04:00', '27T12:00'),
+    ]
+    await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, { ...eventBody, lineup }))
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/en/events/mock-event')
+    await page.getByRole('button', { name: 'Timetable' }).click()
+
+    const top = async (name: string) =>
+      (await page.getByRole('listitem').filter({ hasText: name }).boundingBox())!.y
+    expect(await top('Barkeeper')).toBe(await top('Closer'))
+    expect(await top('Closer')).toBeGreaterThan(await top('Opener'))
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(page.getByRole('link', { name: 'Closer' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Barkeeper' })).toBeHidden()
+    await page.getByRole('button', { name: 'Panorama Bar' }).click()
+    await expect(page.getByRole('link', { name: 'Barkeeper' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Closer' })).toBeHidden()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBe(0)
+  })
+
   test('a lineup from a fan-run timetable credits it as a plain link', async ({ page }) => {
     const credited = {
       ...eventBody,

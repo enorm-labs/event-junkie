@@ -2,26 +2,24 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
+import { ButtonGroup } from '@/components/ui/button-group'
+import EventTimetable from '@/components/EventTimetable.vue'
 import LineupActs from '@/components/LineupActs.vue'
 import LiveDot from '@/components/LiveDot.vue'
 import ReportLine from '@/components/ReportLine.vue'
 import PageSection from '@/components/PageSection.vue'
+import ToggleButton from '@/components/ToggleButton.vue'
 import type { EventDetail } from '@/api/types'
 import { hasStarted, isPastEvent } from '@/lib/format'
-import {
-  foldFloors,
-  runningOrder,
-  setStates,
-  slotRows,
-  type RunningOrderFloor,
-} from '@/lib/runningOrder'
+import { foldFloors, runningOrder, setStates, slotRows } from '@/lib/runningOrder'
+import { hasTimetableGrid } from '@/lib/timetableGrid'
 import { CARD_LIST_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
 import { useFormat } from '@/composables/useFormat'
 
 const props = defineProps<{ event: EventDetail }>()
 
 const { t, te } = useI18n()
-const { formatWeekday } = useFormat()
+const { formatSetTime } = useFormat()
 
 // Lineup arrives in billing order already, but sort defensively so headliners stay first.
 const lineup = computed(() =>
@@ -56,6 +54,11 @@ function shownRole(role: string | undefined): string | null {
 
 // Floors and set times where the venue published a running order (#2002); null for the rest.
 const floors = computed(() => runningOrder(lineup.value))
+
+// A night on two floors or more can show them side by side (#7952). The choice is not stored.
+const offersGrid = computed(() => hasTimetableGrid(floors.value))
+const gridChosen = ref(false)
+const gridShown = computed(() => offersGrid.value && gridChosen.value)
 
 // The clock the running order is read against, a minute at a time, so the dot moves on by itself.
 const now = ref(Date.now())
@@ -116,14 +119,6 @@ const lineupCredit = computed(() => {
   }
 })
 
-/** `Sun 08:30–12:30`: the weekday on a floor's first row and where a new day begins, the end only where it is known. */
-function setTimeLabel(sets: RunningOrderFloor['sets'], index: number): string {
-  const set = sets[index]!
-  const day = set.day && set.day !== sets[index - 1]?.day ? `${formatWeekday(set.day)} ` : ''
-  const span = set.start ? `${set.start}${set.end ? `–${set.end}` : ''}` : ''
-  return `${day}${span}`
-}
-
 /**
  * A backend enum's label, falling back to the raw value: `ArtistRole` lives in `events-core` and
  * can gain a value in a release that ships first. `HEADLINER` is poor; `events.role.HEADLINER` is
@@ -137,7 +132,18 @@ function enumLabel(namespace: string, value: string): string {
 
 <template>
   <PageSection v-if="floors" :title="t('events.detail.runningOrder')">
-    <div v-for="floor in shownFloors" :key="floor.stage ?? ''" class="space-y-1">
+    <template v-if="offersGrid" #actions>
+      <ButtonGroup :aria-label="t('events.detail.timetable.view')">
+        <ToggleButton :pressed="!gridChosen" size="sm" @click="gridChosen = false">
+          {{ t('events.detail.timetable.list') }}
+        </ToggleButton>
+        <ToggleButton :pressed="gridChosen" size="sm" @click="gridChosen = true">
+          {{ t('events.detail.timetable.grid') }}
+        </ToggleButton>
+      </ButtonGroup>
+    </template>
+    <EventTimetable v-if="gridShown" :floors="floors" :states="setState" />
+    <div v-for="floor in shownFloors" v-else :key="floor.stage ?? ''" class="space-y-1">
       <h3 v-if="floor.stage" class="pt-2 text-body font-medium text-muted-foreground">
         {{ floor.stage }}
       </h3>
@@ -156,7 +162,7 @@ function enumLabel(namespace: string, value: string): string {
             <LiveDot v-if="setState?.get(set) === 'live'" :label="t('events.detail.playingNow')" />
             <!-- The dot's room on every other timed row, so the times stay in one column. -->
             <span v-else-if="setState?.has(set)" class="size-2 shrink-0" aria-hidden="true" />
-            {{ setTimeLabel(floor.sets, index) }}
+            {{ formatSetTime(floor.sets, index) }}
           </span>
           <span
             :class="[
@@ -196,7 +202,7 @@ function enumLabel(namespace: string, value: string): string {
   </PageSection>
 
   <Button
-    v-if="lineupFolded"
+    v-if="lineupFolded && !gridShown"
     data-testid="lineup-show-all"
     type="button"
     variant="outline"
