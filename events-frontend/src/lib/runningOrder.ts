@@ -108,13 +108,23 @@ export function runningOrder(lineup: readonly LineupEntry[]): RunningOrderFloor[
   })
 }
 
+/**
+ * The longest a set without an end is taken to run. Most are followed within four hours, and a longer
+ * gap is a floor that closed until the next night, not a set that went on.
+ */
+const LONGEST_OPEN_SET = 6 * 60 * 60_000
+
+/** The assumed end of a set without one: the next later start on its floor, six hours on at most. */
+export function assumedSetEnd(start: number, next: number | undefined): number {
+  return Math.min(next ?? Infinity, start + LONGEST_OPEN_SET)
+}
+
 /** Where a set stands against the clock: over, playing, or still to come. */
 export type SetState = 'past' | 'live' | 'upcoming'
 
 /**
- * Each timed set's state at `now`, for a night that is on. A set without an end runs until the
- * next later start on its floor, and the last one until the event ends, which the caller decides
- * by asking only while the event is on. An untimed set gets no state.
+ * Each timed set's state at `now`, for a night that is on. A set without an end runs until its
+ * {@link assumedSetEnd}. An untimed set gets no state.
  */
 export function setStates(
   floors: readonly RunningOrderFloor[],
@@ -127,9 +137,9 @@ export function setStates(
       const start = starts[index]!
       if (Number.isNaN(start)) return
       const next = starts.slice(index + 1).find((later) => later > start)
-      const end = set.entry.setEnd ? Date.parse(set.entry.setEnd) : next
+      const end = set.entry.setEnd ? Date.parse(set.entry.setEnd) : assumedSetEnd(start, next)
       if (now < start) states.set(set, 'upcoming')
-      else states.set(set, end === undefined || now < end ? 'live' : 'past')
+      else states.set(set, now < end ? 'live' : 'past')
     })
   }
   return states
