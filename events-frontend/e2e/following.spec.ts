@@ -1,4 +1,4 @@
-import { buildScan, expectNoViolations } from './axe'
+import { buildScan, expectNoViolations, transitionsSettled } from './axe'
 import { expect, type Page, type Route, test } from './test'
 import { sectionLink, wordmarkLines } from './header-nav'
 import { failUnmockedGets } from './unmocked'
@@ -13,7 +13,7 @@ import { failUnmockedGets } from './unmocked'
  * · GET /api/me/push
  * · GET|POST /api/me/searches · PATCH|DELETE /api/me/searches/:id
  * · GET /api/me/watches · PUT|DELETE /api/me/watches/:mbid · GET /api/me/musicbrainz/artists (#5214)
- * · GET /api/me/series (#6935)
+ * · GET /api/me/series (#6935) · GET /api/events/:slug · GET /api/events/:slug/related (#7964)
  */
 
 const me = { email: 'ada@example.com', locale: 'en', createdAt: '2026-10-24T10:00:00Z' }
@@ -42,6 +42,8 @@ async function mockBff(
     /** The list, or a function of the request's query, for a filter (#4079). */
     upcoming?: unknown[] | ((query: URLSearchParams) => unknown[])
     following?: boolean
+    /** The slugs of the followed artists (#7964). */
+    acts?: string[]
   } = {},
 ) {
   const writes: { method: string; path: string; csrf: string | null; body?: unknown }[] = []
@@ -76,10 +78,12 @@ async function mockBff(
         : route.fulfill({ status: 204 })
     }
     if (path === '/api/me/follows') {
-      return json(
-        route,
-        following ? [{ kind: 'venue', slug: 'mock-venue', name: 'Mock Venue', notify: 'off' }] : [],
-      )
+      return json(route, [
+        ...(following
+          ? [{ kind: 'venue', slug: 'mock-venue', name: 'Mock Venue', notify: 'off' }]
+          : []),
+        ...(feed.acts ?? []).map((slug) => ({ kind: 'artist', slug, name: slug, notify: 'off' })),
+      ])
     }
     if (path === '/api/me/following/today') return json(route, feed.today ?? [])
     if (path === '/api/me/rsvps') return json(route, {})
@@ -588,4 +592,67 @@ test('the act picker passes axe, with its candidates and a watched act', async (
   await expect(page.getByText('We will tell you')).toBeVisible()
 
   expectNoViolations(await buildScan(page).analyze())
+})
+
+/** A night on two floors, with a b2b slot and a name longer than a phone is wide (#7964). */
+const LONG_NAME = 'The Extraordinarily Longwinded Kreuzberg Basement Orchestra Donaudampfschifffahrtsgesellschaft'
+const night = {
+  slug: 'mock-night',
+  title: 'Mock Night',
+  eventDate: '2099-06-12',
+  startTime: '22:00',
+  status: 'SCHEDULED',
+  venue,
+  lineup: [
+    { artist: { slug: 'long-act', name: LONG_NAME }, stage: 'Main', setStart: '2099-06-12T22:00:00+02:00' },
+    { artist: { slug: 'ada', name: 'Ada' }, stage: 'Main', setStart: '2099-06-13T01:00:00+02:00', slot: 1, slotJoin: 'B2B' },
+    { artist: { slug: 'berta', name: 'Berta' }, stage: 'Main', setStart: '2099-06-13T01:00:00+02:00', slot: 1, slotJoin: 'B2B' },
+    { artist: { slug: 'cleo', name: 'Cleo' }, stage: 'Bar', setStart: '2099-06-12T23:00:00+02:00' },
+  ].map((entry, billingOrder) => ({ ...entry, role: 'DJ', billingOrder })),
+}
+
+async function mockNight(page: Page) {
+  await page.route(/\/api\/events\/mock-night(\?|$)/, (route) => json(route, night))
+  await page.route(/\/api\/events\/mock-night\/related/, (route) => json(route, []))
+}
+
+test('a followed act carries its tick in the list and in the timetable, and fits at 320 px', async ({
+  page,
+}) => {
+  await mockBff(page, true, { acts: ['long-act', 'berta'] })
+  await mockNight(page)
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/en/events/mock-night')
+
+  const overflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  const followed = page.getByRole('link', { name: '(you follow this act)' })
+  await expect(followed).toHaveCount(2)
+  await expect(page.getByRole('link', { name: 'Berta (you follow this act)', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ada', exact: true })).toBeVisible()
+  expect(await overflow()).toBe(0)
+
+  await page.getByRole('button', { name: 'Timetable', exact: true }).click()
+  await expect(page.getByTestId('timetable')).toBeVisible()
+  await expect(followed).toHaveCount(2)
+  await expect(page.getByRole('link', { name: 'Ada', exact: true })).toBeVisible()
+  expect(await overflow()).toBe(0)
+  await transitionsSettled(page)
+  expectNoViolations(await buildScan(page).analyze())
+})
+
+test('signed out, an event page asks for no follows and shows no tick', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    if (pathname === '/api/me/follows') asked.push(pathname)
+  })
+  await mockBff(page, false, { acts: ['berta'] })
+  await mockNight(page)
+  await page.goto('/en/events/mock-night')
+
+  await expect(page.getByRole('link', { name: 'Berta', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+  await expect(page.getByTestId('followed-act')).toHaveCount(0)
+  expect(asked).toEqual([])
 })

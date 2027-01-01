@@ -14,6 +14,8 @@ import { timetableGrid } from '@/lib/timetableGrid'
 const props = defineProps<{
   floors: RunningOrderFloor[]
   states: ReadonlyMap<RunningOrderSet, SetState> | null
+  /** The slugs of the acts the visitor follows. */
+  followed: ReadonlySet<string>
 }>()
 
 const { t } = useI18n()
@@ -117,7 +119,7 @@ const columns = computed(() =>
                   states?.get(set) === 'live' && 'text-primary',
                 ]"
               >
-                <LineupActs :entries="set.entries" names-only />
+                <LineupActs :entries="set.entries" :followed="followed" names-only />
               </span>
             </li>
           </ul>

@@ -17,6 +17,7 @@ import { lineupCredit } from '@/lib/lineupCredit'
 import { foldFloors, runningOrder, setStates, slotRows } from '@/lib/runningOrder'
 import { hasTimetableGrid } from '@/lib/timetableGrid'
 import { CARD_LIST_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
+import { useFollowedActs } from '@/composables/useFollowedActs'
 import { useFormat } from '@/composables/useFormat'
 import { useTimetableImage } from '@/composables/useTimetableImage'
 
@@ -29,6 +30,8 @@ const { formatSetTime } = useFormat()
 const lineup = computed(() =>
   [...(props.event.lineup ?? [])].sort((a, b) => (a.billingOrder ?? 0) - (b.billingOrder ?? 0)),
 )
+
+const { followedActs } = useFollowedActs(() => lineup.value.length > 0)
 
 /**
  * The entry whose role each row shows: the first of a slot. A featured guest shares its act's row and
@@ -168,7 +171,7 @@ function enumLabel(namespace: string, value: string): string {
       :class="!saveStatus && 'mb-0'"
       @close="saveButton?.$el.focus()"
     />
-    <EventTimetable v-if="gridShown" :floors="floors" :states="setState" />
+    <EventTimetable v-if="gridShown" :floors="floors" :followed="followedActs" :states="setState" />
     <div v-for="floor in shownFloors" v-else :key="floor.stage ?? ''" class="space-y-1">
       <h3 v-if="floor.stage" class="pt-2 text-body font-medium text-muted-foreground">
         {{ floor.stage }}
@@ -192,11 +195,11 @@ function enumLabel(namespace: string, value: string): string {
           </span>
           <span
             :class="[
-              'min-w-0 flex-1 text-card-title font-medium',
+              'min-w-0 flex-1 text-card-title font-medium wrap-break-word',
               setState?.get(set) === 'live' && 'text-primary',
             ]"
           >
-            <LineupActs :entries="set.entries" />
+            <LineupActs :entries="set.entries" :followed="followedActs" />
           </span>
           <span v-if="shownRole(set.entry.role)" class="shrink-0 text-meta text-muted-foreground">
             {{ shownRole(set.entry.role) }}
@@ -213,8 +216,8 @@ function enumLabel(namespace: string, value: string): string {
         :key="row[0]!.artist?.slug ?? row[0]!.artist?.name"
         class="flex items-baseline justify-between gap-3 py-3"
       >
-        <span class="min-w-0 text-card-title font-medium">
-          <LineupActs :entries="row" />
+        <span class="min-w-0 text-card-title font-medium wrap-break-word">
+          <LineupActs :entries="row" :followed="followedActs" />
         </span>
         <div class="flex shrink-0 items-center gap-2 text-meta text-muted-foreground">
           <span v-if="row[0]!.stage">{{ row[0]!.stage }}</span>

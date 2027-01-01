@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { RouterLink } from 'vue-router'
+import FollowedMark from '@/components/FollowedMark.vue'
 import ListenLinks from '@/components/ListenLinks.vue'
 import type { LineupEntry } from '@/api/types'
 import { useFormat } from '@/composables/useFormat'
@@ -9,14 +10,22 @@ import { useLocalePath } from '@/composables/useLocalePath'
  * The acts of one lineup row: one act, the DJs of a `b2b` slot joined by "b2b" (#5745), or an act and its featured guests,
  * `Anna feat. Berta & Cleo` (#5751). Each keeps its own link.
  */
-defineProps<{
+const props = defineProps<{
   entries: LineupEntry[]
+  /** The slugs of the acts the visitor follows. Each gets a tick after its name. */
+  followed: ReadonlySet<string>
   /** Leaves out the listen links, and lets a long name wrap, for a narrow timetable column. */
   namesOnly?: boolean
 }>()
 
 const { formatActJoin } = useFormat()
 const localePath = useLocalePath()
+
+/** A joined name stays on one line. With its tick it can outgrow a phone, so a followed one may wrap inside itself. */
+function joinedNameClass(slug: string): string {
+  if (props.namesOnly) return ''
+  return props.followed.has(slug) ? 'inline-block max-w-full' : 'whitespace-nowrap'
+}
 </script>
 
 <template>
@@ -26,7 +35,7 @@ const localePath = useLocalePath()
       :to="localePath(`/artists/${entries[0]!.artist.slug}`)"
       class="hover:text-primary"
     >
-      {{ entries[0]!.artist.name }}
+      {{ entries[0]!.artist.name }}<FollowedMark v-if="followed.has(entries[0]!.artist.slug)" />
     </RouterLink>
     <template v-else>{{ entries[0]!.artist?.name }}</template>
     <ListenLinks v-if="!namesOnly" :artist="entries[0]!.artist" :role="entries[0]!.role" />
@@ -41,8 +50,9 @@ const localePath = useLocalePath()
         <RouterLink
           v-if="entry.artist?.slug"
           :to="localePath(`/artists/${entry.artist.slug}`)"
-          :class="['hover:text-primary', !namesOnly && 'whitespace-nowrap']"
-          >{{ entry.artist.name }}</RouterLink
+          :class="['hover:text-primary', joinedNameClass(entry.artist.slug)]"
+          >{{ entry.artist.name
+          }}<FollowedMark v-if="followed.has(entry.artist.slug)" /></RouterLink
         ><span v-else :class="!namesOnly && 'whitespace-nowrap'">{{ entry.artist?.name }}</span>
       </template>
     </span>

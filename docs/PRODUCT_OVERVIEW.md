@@ -94,6 +94,7 @@ lists what that includes and what it excludes.
 - **Follow** artists, venues and promoters on their pages, and a recurring night, such as a weekly party, under its _More dates_ on an event page. The **Following** page shows today's events first, as the home page
   does, then what is coming up from all of them, by date. Behind a Filter button, the events list's filters and sort narrow the upcoming list, and
   the URL keeps them.
+- See which acts of a line-up the account follows. A tick stands after the name, in the line-up, the running order and the timetable.
 - **Save a search** on the events list, under a name the page suggests. One genre or one district saves with a single press. On the
   **Following** page, a chip above the upcoming list opens each saved search and shows how many events match. The _You follow_ tab lists them
   to rename or delete.
