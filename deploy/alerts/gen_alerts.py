@@ -6,9 +6,9 @@ the JSON repeats forty lines of scaffolding per rule, and a typo in one copy of
 it produces an alert that never fires rather than an error.
 
 README.md beside this file lists the rules, the eight traps they are written
-around ("trap N" below) and where a firing goes. An alert about OpenObserve
-itself cannot be recorded by OpenObserve; the healthchecks.io dead-man's switch
-covers that (docs/ops/HEALTHCHECKS.md).
+around ("trap N" below) and where a firing goes. OpenObserve cannot
+report its own absence, and nothing outside the cluster watches it:
+`ej-container-restarted` reports a restart only once it is back (#7924).
 """
 
 import json
@@ -138,17 +138,18 @@ rule(
 # available, so `ej-site-down` saw nothing. kube-state-metrics exports a new pod's counter at 0,
 # so a rollout adds nothing and `increase` sees the first restart (not trap 8). No rule on memory
 # against the limit: a pod can stay at 99% for hours, and that mail would ask for nothing.
+# kube-state-metrics holds the counter, so OpenObserve's own restart is seen once it is back (#7924).
 rule(
     "ej-container-restarted",
-    "A container of the application restarted in the last hour. A rollout makes new pods, so it "
-    "does not fire this; **a node reboot restarts every pod, so check the node's uptime first**. "
-    "Why: `kubectl -n event-junkie describe pod <pod>` shows `Last State`. `OOMKilled` means the "
-    "memory limit is too small for what the process holds. Which container: `scripts/o2-query.sh "
-    "<env> promql 'max by (pod, container) "
-    '(kube_pod_container_status_restarts_total{namespace="event-junkie"}) > 0'
-    "'`.",
-    "sum(max by (pod, container) (increase("
-    'kube_pod_container_status_restarts_total{namespace="event-junkie"}[1h]'
+    "A container of the application, OpenObserve or a collector restarted in the last hour. A rollout "
+    "makes new pods, so it does not fire this; **a node reboot restarts every pod, so check the node's "
+    "uptime first**. Which container: `scripts/o2-query.sh <env> promql 'max by (namespace, pod, container) "
+    '(kube_pod_container_status_restarts_total{namespace=~"event-junkie|observability|observability-agent"}) > 0'
+    "'`. Why: `kubectl -n <namespace> describe pod <pod>` shows `Last State`. `OOMKilled` means the "
+    "memory limit is too small for what the process holds. A restart of OpenObserve leaves a gap in "
+    "the metrics, the logs and the alert history.",
+    "sum(max by (namespace, pod, container) (increase("
+    'kube_pod_container_status_restarts_total{namespace=~"event-junkie|observability|observability-agent"}[1h]'
     ")) > bool 0)",
     ">",
     0,

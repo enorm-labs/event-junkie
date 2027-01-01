@@ -36,10 +36,10 @@
     "stream_name": "kube_pod_container_status_restarts_total",
     "is_real_time": false,
     "enabled": true,
-    "description": "A container of the application restarted in the last hour. A rollout makes new pods, so it does not fire this; **a node reboot restarts every pod, so check the node's uptime first**. Why: `kubectl -n event-junkie describe pod <pod>` shows `Last State`. `OOMKilled` means the memory limit is too small for what the process holds. Which container: `scripts/o2-query.sh <env> promql 'max by (pod, container) (kube_pod_container_status_restarts_total{namespace=\"event-junkie\"}) > 0'`.",
+    "description": "A container of the application, OpenObserve or a collector restarted in the last hour. A rollout makes new pods, so it does not fire this; **a node reboot restarts every pod, so check the node's uptime first**. Which container: `scripts/o2-query.sh <env> promql 'max by (namespace, pod, container) (kube_pod_container_status_restarts_total{namespace=~\"event-junkie|observability|observability-agent\"}) > 0'`. Why: `kubectl -n <namespace> describe pod <pod>` shows `Last State`. `OOMKilled` means the memory limit is too small for what the process holds. A restart of OpenObserve leaves a gap in the metrics, the logs and the alert history.",
     "query_condition": {
       "type": "promql",
-      "promql": "sum(max by (pod, container) (increase(kube_pod_container_status_restarts_total{namespace=\"event-junkie\"}[1h])) > bool 0)",
+      "promql": "sum(max by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{namespace=~\"event-junkie|observability|observability-agent\"}[1h])) > bool 0)",
       "promql_condition": {
         "column": "value",
         "operator": ">",
