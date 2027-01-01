@@ -48,6 +48,12 @@ check("ej-musicbrainz-failing leaves the retries out of the share (#7327)", '{st
 check("production's ej-musicbrainz-failing reads 24 hours", "[24h]" in mb_query and "[48h]" not in mb_query)
 check("staging's ej-musicbrainz-failing reads 48 hours (#7434)", mb_staging == mb_query.replace("[24h]", "[48h]"))
 rules = {r["name"]: r for r in production}
+backlog_query = rules["ej-musicbrainz-backlog-stuck"]["query_condition"]["promql"]
+check(
+    "ej-musicbrainz-backlog-stuck needs 48 hours without a finished lookup (#7895)",
+    '* (sum(increase(importer_musicbrainz_lookups_total{state!~"error|retry"}[48h])) == bool 0) ' in backlog_query,
+)
+check("ej-musicbrainz-backlog-stuck guards by arithmetic, not by `and` (trap 7)", " and " not in backlog_query)
 robots_query = rules["ej-robots-disallowed"]["query_condition"]["promql"]
 check(
     "ej-robots-disallowed reads the FAILED-sources gauge, not the counter (#7455)",
