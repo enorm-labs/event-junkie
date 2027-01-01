@@ -123,6 +123,7 @@
     "featAnd": "&",
     "runningOrder": "Running order",
     "playingNow": "Playing now",
+    "followedAct": "(you follow this act)",
     "lineupShowAll": "Show all {count} artists",
     "timetable": {
       "now": "Now",

@@ -123,6 +123,7 @@
     "featAnd": "&",
     "runningOrder": "Spielzeiten",
     "playingNow": "Spielt gerade",
+    "followedAct": "(du folgst diesem Act)",
     "lineupShowAll": "Alle {count} Acts anzeigen",
     "timetable": {
       "now": "Jetzt",
