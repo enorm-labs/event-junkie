@@ -83,7 +83,7 @@ COPY dist/ /usr/share/nginx/html/
 
 # The self-hosted map's tiles, fonts and icons (ADR-037). A data-only `FROM scratch` image, so this
 # copies files and runs nothing. Refreshed by `publish-map-assets.yml`, whose summary prints this line.
-COPY --from=ghcr.io/enorm-labs/event-junkie-map-assets:20261221@sha256:2a7fa67e7477dec9606a014700bd99a7dc9b6bf443faf2303f370a0589843206 /map/ /usr/share/nginx/html/map/
+COPY --from=ghcr.io/enorm-labs/event-junkie-map-assets:20270101@sha256:98d0ba6ac8f7f917c60e10d18f427dd5440ec87a088dc76aa8139a1f5a08e3f6 /map/ /usr/share/nginx/html/map/
 
 # UID 10001 to match the chart's `security.runAsUser` (`scripts/uid-consistency.sh`), above
 # 10000 per #448. Verified rather than assumed, since `nginx-unprivileged` is built
