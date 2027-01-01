@@ -53,6 +53,12 @@ internal object WixEventsWarmupData {
     fun events(
         document: Document,
         source: EventSource
+    ): JsonNode? = eventsWidget(document, source)?.let(::eventsOf)
+
+    /** The widget node [events] reads its array from, for a caller that also needs the widget's own state ([wixCalendarOf]). */
+    fun eventsWidget(
+        document: Document,
+        source: EventSource
     ): JsonNode? {
         val script = document.getElementById(WARMUP_SCRIPT_ID)
         if (script == null) {
@@ -67,12 +73,15 @@ internal object WixEventsWarmupData {
         }
         // The widget key (widgetTPASection_…) is per-page, so find the child that carries the events
         // array. Iterating a JsonNode object yields its property values (same as an array yields elements).
-        val events = appNode.firstNotNullOfOrNull { widget -> widget.path("events").path("events").takeIf { it.isArray } }
-        if (events == null) {
+        val widget = appNode.firstOrNull { eventsOf(it) != null }
+        if (widget == null) {
             logger.warn { "No events array in $source Wix Events warmup payload" }
         }
-        return events
+        return widget
     }
+
+    /** The `events.events` array of an [eventsWidget]. */
+    fun eventsOf(widget: JsonNode): JsonNode? = widget.path("events").path("events").takeIf { it.isArray }
 
     /**
      * The whole Wix Events state of a **detail** page, or null when the payload cannot be read:

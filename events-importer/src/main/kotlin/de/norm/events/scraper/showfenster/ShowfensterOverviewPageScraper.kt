@@ -46,8 +46,16 @@ class ShowfensterOverviewPageScraper {
         baseUrl: String
     ): List<ScrapedEvent> {
         val events = WixEventsWarmupData.events(document, EventSource.SHOWFENSTER) ?: return emptyList()
+        return scrapeEvents(events.toList(), baseUrl)
+    }
+
+    /** The in-scope rows of [events], Wix event nodes from the page's payload or from the calendar's month endpoint. */
+    fun scrapeEvents(
+        events: List<JsonNode>,
+        baseUrl: String
+    ): List<ScrapedEvent> {
         val inScope = events.filterNot(::isOutOfScope)
-        logger.info { "Found ${events.size()} Showfenster event(s), ${inScope.size} in scope" }
+        logger.info { "Found ${events.size} Showfenster event(s), ${inScope.size} in scope" }
         return inScope.mapSkippingFailures(logger, "Showfenster event") { parseEvent(it, baseUrl) }
     }
 
