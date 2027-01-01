@@ -15,6 +15,7 @@
         "descriptionAlt": "Die weltweit einzige Manchester-Dackelkneipe: ein Indie-Pub im Reuterkiez seit 2014, mit DJ-Abenden, Konzerten, Karaoke, Musikquiz und Lesungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-13T18:00:00Z"
     },
     "sources": []

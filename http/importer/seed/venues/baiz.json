@@ -14,6 +14,7 @@
         "descriptionAlt": "Raucherkneipe mit Einlass ab 18, deren Name für Berlin-Informationszentrum steht: mit Vorträgen, Lesungen, einem monatlichen Poetry Slam, Quizabenden und jeden Sonntag der Lesebühne Reformbühne Heim und Welt.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-06T20:48:21Z"
     },
     "sources": [

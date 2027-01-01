@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Technoclub mit Garten an der Spree am Holzmarkt, früher Kater Blau, mit mehreren Floors und langen Partys über das Wochenende.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "open-air"]
+        "venueTypes": ["club", "open-air"],
+        "sizeClass": "large"
     },
     "sources": [
         {

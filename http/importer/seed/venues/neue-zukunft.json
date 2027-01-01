@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Programmkino, eine Kneipe und ein Konzertraum neben der Renate auf der Halbinsel Stralau in Friedrichshain, Nachfolger der Zukunft am Ostkreuz, mit Film, Livemusik, Theater und Freiluftkino im Sommer.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cinema", "bar", "live-venue"]
+        "venueTypes": ["cinema", "bar", "live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

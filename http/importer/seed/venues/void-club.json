@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Techno- und Bassclub über mehrere Floors in einem Lichtenberger Hinterhof, seit 2015 geöffnet, mit Drum & Bass, Hardtechno und Trance auf den VOID-Club-Floors und in der 2023 ergänzten VOID Hall.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

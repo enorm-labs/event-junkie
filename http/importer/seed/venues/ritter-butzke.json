@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein alteingesessener Kreuzberger Technoclub in einer früheren Fabrik, mit mehreren Floors pro Nacht.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club"]
+        "venueTypes": ["club"],
+        "sizeClass": "large"
     },
     "sources": [
         {

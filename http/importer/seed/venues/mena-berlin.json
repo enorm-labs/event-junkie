@@ -13,6 +13,7 @@
         "descriptionAlt": "Eine Bar in einem Kreuzberger Hinterhof an der Skalitzer Straße, zur Hälfte Tresen und zur Hälfte Tanzfläche, mit lokalen und internationalen DJs, die House, Techno, Trance und Disco auflegen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "medium",
         "programmeUrl": "https://ra.co/clubs/217616",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

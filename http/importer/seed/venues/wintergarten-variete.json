@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Varieté an der Potsdamer Straße, 1992 neu eröffnet unter dem Namen des Hauses an der Friedrichstraße, in dem die Brüder Skladanowsky 1895 Filme vor zahlendem Publikum zeigten. Es produziert eigene Akrobatikshows, oft mit Dinner, und lädt Gastkonzerte ein.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

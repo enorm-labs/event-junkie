@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Bühne für zeitgenössischen Zirkus in den Hackeschen Höfen seit 2004, die die meisten ihrer Shows koproduziert und uraufführt. Jede Show läuft mehrere Monate.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

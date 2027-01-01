@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der Comedy-Club von Felix Lobrecht in Mitte, in dem die Downstairs-Allstars-Show an den meisten Abenden etablierte deutschsprachige Comedians mit Newcomern mischt, dazu ein Open Mic und Soloshows.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre", "bar"]
+        "venueTypes": ["theatre", "bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

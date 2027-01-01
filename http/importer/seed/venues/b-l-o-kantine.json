@@ -15,6 +15,7 @@
         "descriptionAlt": "Die ehemalige Kantine eines Bahnbetriebswerks in Lichtenberg, von einem Kollektiv auf dem Gelände der B.L.O. Ateliers betrieben, mit Konzerten, DJ-Nächten, Filmabenden und Ausstellungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["live-venue", "cultural-centre"],
+        "sizeClass": "small",
         "reviewedAt": "2026-12-31T11:41:00Z"
     },
     "sources": [

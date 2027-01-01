@@ -12,6 +12,7 @@
         "descriptionAlt": "Ein Hörraum im ersten Stock eines Hauses an der Boxhagener Straße in Friedrichshain, ausgestattet mit einer eigenen Hi-Fi-Anlage, für Listening Sessions, Live-Sets, Klanginstallationen und Kunstausstellungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["gallery", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/287058",
         "reviewedAt": "2026-10-07T08:19:25Z"
     },

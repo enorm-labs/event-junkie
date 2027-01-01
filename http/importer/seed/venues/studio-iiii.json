@@ -14,6 +14,7 @@
         "descriptionAlt": "Ein Kunst- und Social-Club an der Potsdamer Straße mit eigenem Residenzprogramm für Bewegtbild- und Lichtkunst, der Ausstellungen und Künstlergespräche mit audiovisuellen Live-Acts und DJ-Nächten von Donnerstag bis Samstag verbindet.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "bar", "gallery"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },
     "sources": [

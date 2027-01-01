@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das älteste Kabarett Berlins, 1949 gegründet und seit 1965 im Keller des Europa-Centers, wo das Ensemble politische Satire mit Musik spielt, neben Solo-Kabarettprogrammen und Live-Podcasts.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

@@ -13,6 +13,7 @@
         "descriptionAlt": "Eine von einem Niederländer geführte Rockkneipe an der Danziger Straße mit Billardtischen und Flippern, in der donnerstags bis samstags DJs Indie, Punk und Alternative Rock auflegen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/158661",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

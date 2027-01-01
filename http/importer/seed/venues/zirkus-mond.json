@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Zirkuszelt am Rudolfplatz in Friedrichshain, seit 2018 von einem Kollektiv aus Artistinnen und Tänzern betrieben, mit zwei eigenen Shows im Monat, Gastkompanien, Kindervorstellungen am Sonntag und offenen Bühnen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Kneipe im Kreuzberger Hinterhaus, mit Punkrocktresen jeden zweiten Donnerstag, einer Mittwochs-Kufa mit Essen und Umsonstladen und veganen Soli-Brunches.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"]
+        "venueTypes": ["bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

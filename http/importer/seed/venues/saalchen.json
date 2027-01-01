@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der Konzertsaal auf dem Holzmarkt-Gelände am Ufer, mit Konzerten und Kulturveranstaltungen direkt an der Spree.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

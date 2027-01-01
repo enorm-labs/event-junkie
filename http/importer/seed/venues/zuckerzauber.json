@@ -13,6 +13,7 @@
         "descriptionAlt": "Saisonale Strandbar mit Sandboden am Markgrafendamm, direkt neben dem ://about blank am Ostkreuz, von Mai bis Oktober geöffnet, mit elektronischen DJ-Sets, Livemusik, Jamsessions sowie Partys zum Saisonstart und -ende.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "open-air"],
+        "sizeClass": "medium",
         "programmeUrl": "https://ra.co/clubs/137711",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },

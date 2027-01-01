@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Bäckerei von 1890 an der Weißenseer Spitze, seit 1990 ein Kunst- und Kulturzentrum des Glashaus e. V., mit Kino, Galerie, Kneipe und einer Bühne für freies Theater, Puppenspiel und Lesungen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre", "theatre"]
+        "venueTypes": ["cultural-centre", "theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

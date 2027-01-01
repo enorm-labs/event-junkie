@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Technoclub an der Spree in Kreuzberg mit zwei Floors und Garten, mit House-, Techno- und Trance-Nächten neben queeren und kollektiv organisierten Partys.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "open-air"]
+        "venueTypes": ["club", "open-air"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

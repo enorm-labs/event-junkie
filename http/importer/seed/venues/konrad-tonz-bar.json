@@ -14,6 +14,7 @@
         "descriptionAlt": "Raucherbar in der Falckensteinstraße, seit Dezember 1996 geöffnet und nach dem Aktenzeichen-XY-Moderator Konrad Toenz benannt: DJs legen Platten der 50er bis 70er auf tragbaren Mono-Plattenspielern auf, sonntags gibt es Jazz.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-06T20:48:21Z"
     },
     "sources": [

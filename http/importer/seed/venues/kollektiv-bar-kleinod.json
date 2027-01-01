@@ -13,6 +13,7 @@
         "descriptionAlt": "Ehrenamtlich betriebene Kollektivbar in Rixdorf, Neukölln, mit Stand-up-Comedy im Nebenraum, Lesungen, monatlichem Kneipenquiz, Würfelliga am Donnerstag und Deutschkursen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-21T09:41:36Z"
     },
     "sources": []

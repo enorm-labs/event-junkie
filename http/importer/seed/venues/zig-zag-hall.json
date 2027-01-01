@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der Konzertsaal des Zig Zag Jazz Club auf dem EUREF-Campus, mit bestuhlten Konzerten internationaler Jazz-, Soul- und Gospelstars.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

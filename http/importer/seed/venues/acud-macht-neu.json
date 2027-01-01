@@ -14,6 +14,7 @@
         "descriptionAlt": "Das Kunsthaus in einem 1991 von Kunstschaffenden bezogenen, zuvor leerstehenden Wohnhaus an der Veteranenstraße entging 2014 der Zwangsversteigerung; Club, Studio und Galerie zeigen Clubnächte, Konzerte, Ausstellungen und Lesungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "gallery", "cultural-centre"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-07T08:19:25Z"
     },
     "sources": [

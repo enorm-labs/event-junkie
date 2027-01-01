@@ -11,7 +11,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Bar in der Rigaer Straße in Friedrichshain mit Konzerten und Partys, angekündigt über ihre radar.squat.net-Gruppe.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"]
+        "venueTypes": ["bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

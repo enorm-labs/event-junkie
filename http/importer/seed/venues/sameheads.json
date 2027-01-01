@@ -14,6 +14,7 @@
         "descriptionAlt": "Kneipe mit Kellerclub in einem ehemaligen Copyshop in Neukölln, betrieben von Nathan Dukes aus dem Partykollektiv der Dukes-Brüder, mit eigenem Plattenlabel und Clubnächten zwischen House und experimenteller Elektronik.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/34420",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },

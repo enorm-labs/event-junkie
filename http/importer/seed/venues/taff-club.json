@@ -14,6 +14,7 @@
         "descriptionAlt": "Eine kleine Clubbar in der Pfalzburger Straße in Wilmersdorf, wenige Minuten vom Kurfürstendamm, donnerstags und samstags bis drei Uhr geöffnet, freitags mit Sonderveranstaltungen und auch für private Feiern buchbar.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.taff-club.de/",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },

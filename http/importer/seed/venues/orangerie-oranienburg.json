@@ -13,6 +13,7 @@
         "descriptionAlt": "Die Orangerie im Oranienburger Schlosspark, nach aufwändiger Sanierung 2003 als Theater-, Konzert- und Festsaal wiedereröffnet, mit einem modernen Wintergarten, der die Geschichte des Hauses zeigt. Die städtische Tourismus- und Kulturgesellschaft zeigt dort Krimi-Dinner, Travestie- und Musicalrevuen, Kabarett und Lesungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre"],
+        "sizeClass": "medium",
         "reviewedAt": "2026-12-17T20:00:00Z"
     },
     "sources": [

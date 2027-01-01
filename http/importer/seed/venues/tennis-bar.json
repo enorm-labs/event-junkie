@@ -13,6 +13,7 @@
         "descriptionAlt": "Eine Kiezbar in der Reuterstraße in Neukölln, jeden Abend geöffnet, mit einem Keller für DJ-Nächte, Konzerte, Karaoke und Talks.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.instagram.com/tennisbarberlin/",
         "reviewedAt": "2026-12-16T21:56:09Z"
     },

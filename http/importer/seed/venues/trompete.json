@@ -14,6 +14,7 @@
         "descriptionAlt": "Ein Kellerclub am Lützowplatz, im April 2000 vom Schauspieler Ben Becker und Tresor-Mitgründer Dimitri Hegemann eröffnet, bekannt für die Afterwork-Party am Donnerstag und Clubnächte am Samstag.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.trompete-berlin.de/",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },

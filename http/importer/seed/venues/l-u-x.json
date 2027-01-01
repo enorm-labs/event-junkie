@@ -13,6 +13,7 @@
         "descriptionAlt": "Bar in der Schlesischen Straße, in der Schallplatten-DJs auflegen, donnerstags oft bei freiem Eintritt. Livemusik ist in der L.U.X nicht möglich.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-06T20:48:21Z"
     },
     "sources": [

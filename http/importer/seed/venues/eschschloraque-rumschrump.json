@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Künstlerclub und eine Bar im Hof des Haus Schwarzenberg an der Rosenthaler Straße, täglich ab 14 Uhr geöffnet, abends mit DJ-Nächten, Livesets und Varieté.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar", "club"]
+        "venueTypes": ["bar", "club"],
+        "sizeClass": "small"
     },
     "sources": [
         {

@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine winzige Kreuzberger Bar am Platz der Luftbrücke, seit 1988 in Betrieb und selbst erklärte Entdeckerbar für Musiker: freitags und samstags unabhängige Livekonzerte, in der übrigen Woche offene Bühnen und Jamsessions.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"]
+        "venueTypes": ["bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

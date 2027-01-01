@@ -12,6 +12,7 @@
         "descriptionAlt": "Ein gemeinnütziger DIY-Ort in einer leerstehenden Arztpraxis im Neuen Kreuzberger Zentrum am Kottbusser Tor, der Subkulturen eine Bühne gibt: mit unabhängigen Konzerten, Clubnächten, Performancekunst und Filmvorführungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "live-venue", "gallery"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/21423",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },

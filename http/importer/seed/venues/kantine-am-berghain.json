@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Der Konzertsaal neben dem Berghain am Ostbahnhof in Friedrichshain, mit Livekonzerten quer durch viele Stile, getrennt von den Technofloors des Clubs.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue"]
+        "venueTypes": ["live-venue"],
+        "sizeClass": "small"
     },
     "sources": [
         {

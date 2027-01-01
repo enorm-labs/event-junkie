@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Hotelbar im Oranienpalast von 1912, in der der Pianist Matti Klein Berliner Musiker für kostenlose Jazz-, Piano-, Soul- und Funkkonzerte bucht.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"]
+        "venueTypes": ["bar"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

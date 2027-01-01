@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Open-Air-Gartenclub an der Rummelsburger Bucht, mit Techno- und House-Partys am Tag, samstags und sonntags durch den Sommer.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["open-air", "club"]
+        "venueTypes": ["open-air", "club"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

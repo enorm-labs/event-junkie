@@ -14,6 +14,7 @@
         "descriptionAlt": "Kleiner Club für elektronische Musik an der Jannowitzbrücke mit Schallplatten an der Decke: freitags und samstags House und Techno, sonntags bei „Beate Barfuß“ Downtempo auf ausgelegten bunten Teppichen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-07T08:19:25Z"
     },
     "sources": [

@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das kleinste der Berliner Staatstheater, in der ehemaligen Sing-Akademie hinter Unter den Linden, bekannt für sein postmigrantisches Ensemble. Es spielt neue Stücke, Adaptionen und Tanz auf seiner Bühne und zeigt Ausstellungen in seiner Galerie.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

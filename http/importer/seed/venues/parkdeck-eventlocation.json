@@ -14,6 +14,7 @@
         "descriptionAlt": "Eine Partylocation in Babelsberg, betrieben von der Clärchens KG, mit Schlager-, 80er-, 90er- und Charts-Nächten, Ü30- bis Ü60-Tanzabenden, Mottopartys und einer Kinderdisco am Nachmittag.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club"],
+        "sizeClass": "medium",
         "reviewedAt": "2026-12-13T21:00:00Z"
     },
     "sources": [

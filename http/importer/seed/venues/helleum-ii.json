@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Das Jugendforschungszentrum der Stiftung Planetarium Berlin, eine Lernwerkstatt zwischen Labor und Sternwarte, in der Schulklassen Naturwissenschaften an Fragen über das Universum erforschen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

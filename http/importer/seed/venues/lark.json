@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Livemusik-Club in den Bahnbögen an der Holzmarktstraße, mit Indie-, Folk-, Pop- und Singer-Songwriter-Konzerten.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["live-venue", "club"]
+        "venueTypes": ["live-venue", "club"],
+        "sizeClass": "small"
     },
     "sources": [
         {

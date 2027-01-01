@@ -14,6 +14,7 @@
         "descriptionAlt": "Der Clubraum im Haus des Kabarett Obelisk in der Charlottenstraße 31, betrieben von der Kabarett-Kneipe Koschuweit: mit Rock-, Blues- und Metal-Konzerten, Tribute-Abenden zu Pink Floyd und Rio Reiser, 80er-Discos und Ska-Nightern.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "bar", "live-venue"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.kabarett-potsdam.de/clubcharlotte",
         "reviewedAt": "2026-12-13T20:48:40Z"
     },

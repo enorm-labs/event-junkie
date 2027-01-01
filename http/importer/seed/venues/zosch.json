@@ -12,7 +12,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Kneipe an der Tucholskystraße in Mitte, die sich Veranstaltungskneipe nennt, mit einer Jazzband an den meisten Mittwoch- und Donnerstagabenden.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["bar"]
+        "venueTypes": ["bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

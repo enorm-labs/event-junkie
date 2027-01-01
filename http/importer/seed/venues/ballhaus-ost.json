@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine Bühne der freien Szene in der 1907 erbauten Versammlungshalle der Freireligiösen Gemeinde Berlin, 2006 von Künstler*innen gegründet. Sie zeigt Theater, Performance, Tanz, Musiktheater und Neue Musik, oft auch für Menschen, die kein Deutsch sprechen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

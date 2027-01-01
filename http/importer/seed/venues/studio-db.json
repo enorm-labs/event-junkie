@@ -14,6 +14,7 @@
         "descriptionAlt": "Ein multidisziplinärer Raum von 285 Quadratmetern in den Uferhallen an der Uferstraße in Gesundbrunnen, in dem experimentelle Konzerte, Performances, Klanginstallationen und Clubnächte stattfinden.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "cultural-centre"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/300015",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },

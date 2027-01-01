@@ -15,6 +15,7 @@
         "descriptionAlt": "Ein Gewölbekeller der Studierenden in Haus 11 am Uni-Campus Neues Palais, betrieben von den Ehrenamtlichen des Nil e.V. und nach dem Umbau 2022 wiedereröffnet: mit der wöchentlichen Party Donilstag, Ü25- und 80er-Partys, House-DJs und Karaoke.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "bar"],
+        "sizeClass": "small",
         "reviewedAt": "2026-12-13T20:17:13Z"
     },
     "sources": []

@@ -12,6 +12,7 @@
         "descriptionAlt": "Eine Bar in einem bröckelnden Altbau an der Torstraße, mit Stuckdecken, kleiner Tanzfläche, Hofbar im Sommer, wo DJs House und Techno auflegen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["club", "bar"],
+        "sizeClass": "medium",
         "programmeUrl": "https://ra.co/clubs/257171",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

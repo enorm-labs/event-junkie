@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Theater nur für Krimis und Thriller, im Jahr 2000 gegründet, im Umspannwerk Ost, einem sanierten Umspannwerk nahe der Karl-Marx-Allee. Es spielt Krimiklassiker von Agatha Christie, Thriller nach Sebastian Fitzek und Kriminalkomödien, neben den Abendvorstellungen auch Nachmittagsvorstellungen.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

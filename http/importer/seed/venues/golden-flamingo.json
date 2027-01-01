@@ -14,6 +14,7 @@
         "descriptionAlt": "Restaurant und Bar in einem Stadtbahnbogen im James-Simon-Park mit Blick über die Spree zur Museumsinsel, wo Volume Berlin Records und andere Veranstalter Technonächte ausrichten.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "club"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/272183",
         "reviewedAt": "2026-10-07T09:58:32Z"
     },

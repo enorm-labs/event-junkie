@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Nachtclub mit Cocktailbar unter den Steingewölben der Renaissancefestung Zitadelle Spandau, fast ganz aus wiederverwendeten Baustoffen ausgebaut und von Channel Music betrieben, mit DJ-Nächten von aktuellen Hits bis Classic Rock.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "bar"]
+        "venueTypes": ["club", "bar"],
+        "sizeClass": "small"
     },
     "sources": [
         {

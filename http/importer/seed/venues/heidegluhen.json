@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein House-Club am Westhafen in Wedding mit großem Garten, mit langen Sessions von Samstag bis Sonntag durch die Saison.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["club", "open-air"]
+        "venueTypes": ["club", "open-air"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

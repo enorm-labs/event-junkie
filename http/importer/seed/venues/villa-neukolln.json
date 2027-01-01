@@ -14,6 +14,7 @@
         "descriptionAlt": "Eine Café-Bar mit Vorhangbühne in einem früheren Kino an einer Ecke der Hermannstraße, mit einer Swing-Tanznacht mit Liveband jeden Donnerstag sowie Konzerten, Filmabenden und Lesungen.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-07T14:21:58Z"
     },
     "sources": []

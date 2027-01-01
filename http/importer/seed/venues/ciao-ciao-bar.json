@@ -12,6 +12,7 @@
         "descriptionAlt": "Eine Cocktailbar mit hohen Decken und Clubanlage in der Kreuzberger Falckensteinstraße, queerfreundlich und mit regelmäßigen DJ-Abenden und Partys, die auf Resident Advisor angekündigt werden.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/clubs/285073",
         "reviewedAt": "2026-10-07T08:19:25Z"
     },

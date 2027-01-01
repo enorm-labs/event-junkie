@@ -14,7 +14,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Die frühere Zentralverwaltung für Statistik der DDR am Alexanderplatz, durch eine Kunstaktion vor dem Abriss bewahrt, ist heute ein gemeinwohlorientiertes Modellquartier mit Konzerten und Vorträgen im Pavillon OTTO.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Produktionshaus für die freien darstellenden Künste, 1996 von Künstler*innen im Handwerkervereinshaus von 1905 gegründet, mit zwei historischen Sälen und der alten Kantine. Es zeigt Tanz, Performance und Theater aus Berlin und der Welt und richtet Tanztage Berlin aus, ein Festival für neuen Tanz.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre"]
+        "venueTypes": ["theatre"],
+        "sizeClass": "small"
     },
     "sources": [
         {

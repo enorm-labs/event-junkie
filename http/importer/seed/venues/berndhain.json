@@ -15,6 +15,7 @@
         "descriptionAlt": "Kiezkneipe an der Simon-Dach-Straße in Friedrichshain mit Livemusik bei freiem Eintritt am Mittwochabend, von Jazz-Jam-Sessions bis Indie- und Psych-Rock, und Karaoke jeden Dienstag.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "small",
         "reviewedAt": "2026-10-19T19:13:17Z"
     },
     "sources": []

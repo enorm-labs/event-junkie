@@ -15,6 +15,7 @@
         "descriptionAlt": "Eine Kneipe in Prenzlauer Berg, die August Fengler 1936 mit Kegelbahn im Keller übernahm, heute eine Kneipe zum Tanzen mit rotem Hinterzimmer, in dem DJs Funk, Disco und 80er auflegen, dazu Kicker und Tischtennis.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.augustfengler.de/",
         "reviewedAt": "2026-12-30T14:12:49Z"
     },

@@ -14,6 +14,7 @@
         "descriptionAlt": "Bar mit Bühne in der Potsdamer Innenstadt, donnerstags bis samstags geöffnet und bekannt für ihr Karaoke; DJs spielen Hits der 80er und 90er und Clubmusik, Partybands spielen bei freiem Eintritt.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar", "live-venue"],
+        "sizeClass": "small",
         "reviewedAt": "2026-12-13T20:00:00Z"
     },
     "sources": [

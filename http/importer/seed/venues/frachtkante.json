@@ -14,6 +14,7 @@
         "descriptionAlt": "Die ehemalige Frachtkantine auf der Westseite des Flughafens Tegel, betrieben vom Kollektiv khisdapaze mit Blick auf die Start- und Landebahn, mit Open Airs, Clubnächten, Mini-Festivals, Konzerten, Theater, Lesungen, Flohmärkten und Workshops.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["open-air", "cultural-centre"],
+        "sizeClass": "medium",
         "reviewedAt": "2026-10-13T18:34:21Z"
     },
     "sources": [

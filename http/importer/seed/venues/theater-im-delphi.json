@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Ein Stummfilmkino von 1929 in Weißensee, heute Theater und Konzertsaal für Tanz, Musiktheater, Kammermusik und Gespräche.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["theatre", "live-venue"]
+        "venueTypes": ["theatre", "live-venue"],
+        "sizeClass": "medium"
     },
     "sources": [
         {

@@ -13,6 +13,7 @@
         "descriptionAlt": "Kellerbar unter dem Circus Hostel am Rosenthaler Platz, mit hauseigenem Craft-Bier vom Hahn, Karaoke, DJ-Sets und Showcases von Clubkollektiven.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["bar"],
+        "sizeClass": "small",
         "programmeUrl": "https://ra.co/promoters/181571",
         "reviewedAt": "2026-10-07T12:38:29Z"
     },

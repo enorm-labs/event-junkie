@@ -15,6 +15,7 @@
         "descriptionAlt": "Eine selbstverwaltete Gartenvilla in Lichtenberg, seit 2012 offen, die zeitgenössischen Zirkus, Botanik und Kunst verbindet, mit Gartenbar, Zirkuskabarett, Punk- und Folkkonzerten und dem Festival Villapalooza.",
         "descriptionAltLanguage": "de",
         "venueTypes": ["cultural-centre", "open-air"],
+        "sizeClass": "small",
         "programmeUrl": "https://www.villakuriosum.net/veranstaltungen/",
         "reviewedAt": "2026-10-17T12:42:42Z"
     },

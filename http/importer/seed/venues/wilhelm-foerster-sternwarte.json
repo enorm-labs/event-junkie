@@ -13,7 +13,8 @@
         "descriptionLanguage": "en",
         "descriptionAlt": "Eine denkmalgeschützte Volkssternwarte von 1963 auf dem Insulaner, deren Bamberg-Refraktor an den Beobachtungsabenden den Himmel zeigt.",
         "descriptionAltLanguage": "de",
-        "venueTypes": ["cultural-centre"]
+        "venueTypes": ["cultural-centre"],
+        "sizeClass": "small"
     },
     "sources": [
         {
