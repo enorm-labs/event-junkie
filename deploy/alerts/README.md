@@ -440,6 +440,15 @@ are the zeros, so a "down for the whole window" test still passes.
 available by definition, and zero available replicas is what "the site is down" actually means. Checked against the 13:07 deploy on 2026-08-23 — 61 samples
 across the hour, every one of them zero-unavailable, while `up` went to 0 twice.
 
+## Every rule is due on the full hour
+
+OpenObserve aligns each rule to its own frequency, so at minute 0 every rule is due together. On staging, `ZO_ALERT_SCHEDULE_CONCURRENCY` in
+`deploy/clusters/staging/openobserve.yaml` lets five run at once. The scheduler claims the oldest due rules first, every 10 seconds. So a rule can start
+about 100 seconds late on the hour, and `ej-site-down` can skip one evaluation. Production still runs the chart's 50
+([#7864](https://github.com/enorm-labs/event-junkie/issues/7864)).
+
+A rule that is slow in the log on the hour is not always an expensive query. Time it alone with `scripts/o2-query.sh` before you change it.
+
 ## Eight traps these rules are written around
 
 All eight were established by running things against the live instance, and every one of them fails **silently** — a rule that looks configured and does nothing.
