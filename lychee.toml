@@ -42,14 +42,19 @@ exclude = [
   "^https://www\\.euipo\\.europa\\.eu/",
   "^https://www\\.gnu\\.org/",
   "^https://(www\\.)?scaleway\\.com/",
+  # Their CDN answers lychee 503 from any network, and curl 200.
+  "^https://www\\.berlinale\\.de/",
+  "^https://www\\.berlinerfestspiele\\.de/",
   # Answer a GitHub runner 403, or 423 for the A100 site, and answer other networks 200.
   "^https://a100-wegbassen\\.de/",
   "^https://documentation\\.mailjet\\.com/",
   "^https://medium\\.com/",
   "^https://support\\.discogs\\.com/",
   "^https://www\\.npmjs\\.com/",
+  "^https://www\\.thelocal\\.de/",
   # Time out from a GitHub runner, and answer other networks 200.
   "^https://www\\.gesetze-im-internet\\.de/",
+  "^https://www\\.study-in-germany\\.com/",
   # Its terms forbid automated access.
   "^https://([a-z]+\\.)?ra\\.co/",
 ]
