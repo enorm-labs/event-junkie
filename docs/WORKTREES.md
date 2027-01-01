@@ -16,7 +16,7 @@ export COMPOSE_PROJECT_NAME=event-junkie     # before any bootRun or dev-env.sh 
 
 - An agent changes files only in a worktree of its own. The main checkout belongs to the operator.
 - Files, the branch and `build/` are isolated. Postgres, the ports and the `ej.sh` forwards are shared.
-- Run the stack in one worktree at a time.
+- Run the shared stack in one worktree at a time. An importer with [a stack of its own](#a-second-importer-on-a-stack-of-its-own) runs beside it.
 
 ## What is and isn't isolated
 
@@ -136,9 +136,7 @@ Everything that only touches files runs in parallel across as many worktrees as 
   names the session and the source. Create it with `mkdir` before `dev-env.sh up`, an import or a Gradle task that writes classes. Run the `mkdir`
   as a step of its own that stops on failure, never chained with `;`. If the `mkdir` fails, another session holds the stack, so wait. A peer can run
   without the lock, so also check `lsof -nP -iTCP:8081 -sTCP:LISTEN`. After `dev-env.sh down`, remove the directory and tell the next session.
-- **Only one worktree may hold the stack.** `scripts/dev-env.sh down` in the first, then `up` in the second. A
-  `dev-env.sh` override such as `IMPORTER_HOST` only changes the URL it polls, not the port the JVM binds. A second
-  importer cannot simply move to `8091`.
+- **Only one worktree may hold the shared stack.** `scripts/dev-env.sh down` in the first, then `up` in the second.
 - **`bootRun` does not hot-reload**: whichever worktree started the JVM is the code being smoke-tested. Restart after switching.
 - **A migration one worktree applies stops every older checkout.** The importer and the BFF refuse to start on a schema newer than their own
   migrations (#5996). Rebase the older checkout onto a `main` that holds the migration, or start it against its own database. Until the migration
@@ -149,6 +147,27 @@ Everything that only touches files runs in parallel across as many worktrees as 
 - **Never let two worktrees import at once.** `snapshot` / `diff-snapshot` count events per source across the whole database, so the other session's import
   lands in your regression diff as an unexplained delta.
 - Two concurrent Gradle builds mean two daemons at `-Xmx2g` each — two or three active worktrees is a sane ceiling on a laptop.
+
+### A second importer on a stack of its own
+
+An importer can run beside the shared one when it shares nothing with it. It needs its own Compose project, host ports and database. Use this to
+import one venue while another session holds the shared stack. Set every variable in the same call as each `dev-env.sh` command:
+
+```bash
+export COMPOSE_PROJECT_NAME=event-junkie-<slug>      # its own containers and volumes
+export POSTGRES_HOST_PORT=56398 MINIO_HOST_PORT=9100 MINIO_CONSOLE_PORT=9190 MAILPIT_SMTP_PORT=1125 MAILPIT_UI_PORT=8125
+export SERVER_PORT=8091                              # the port the importer binds
+export IMPORTER_HOST=http://localhost:8091           # the address dev-env.sh calls
+scripts/dev-env.sh up
+scripts/dev-env.sh seed-one <venue.json> <source.json> && scripts/dev-env.sh import <slug>
+scripts/dev-env.sh down && docker compose -p event-junkie-<slug> down -v
+```
+
+- **Set `SERVER_PORT` and `IMPORTER_HOST` together.** `IMPORTER_HOST` alone changes only the address that `dev-env.sh` calls. The importer then
+  still binds `8081`.
+- **The database starts empty.** There is no earlier state to compare with, so a regression check with `diff-snapshot` still needs the shared stack.
+- **`scripts/force-import.py local` always calls `8081`.** On a second stack it reaches the importer of the other session.
+- **`down -v` deletes the volumes of the project it names.** Name your own project, never `event-junkie`.
 
 ## 5. Expect conflicts in the shared files
 
