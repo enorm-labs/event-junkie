@@ -459,9 +459,10 @@ about 100 seconds late on the hour, and `ej-site-down` can skip one evaluation. 
 
 A rule that is slow in the log on the hour is not always an expensive query. Time it alone with `scripts/o2-query.sh` before you change it.
 
-## Eight traps these rules are written around
+## The traps these rules are written around
 
-All eight were established by running things against the live instance, and every one of them fails **silently** — a rule that looks configured and does nothing.
+Every one was established by running things against the live instance, and every one fails **silently**: the rule looks configured, and it does nothing or
+says something untrue.
 
 1. **`time()` is frozen at the query window's start.** An age is `timestamp(x) - x`. The `time()` form under-reports by the whole window width and goes negative
    for anything newer than the window start.
@@ -494,6 +495,10 @@ All eight were established by running things against the live instance, and ever
    first rejection. A staging drill put all 949 rejections into that first sample, and `increase(…[15m])` read 0. The usual fix,
    `x - (x offset 15m or vector(0))`, returns an empty result here: OpenObserve answers any `or vector(0)` with nothing, although `vector(0)` alone works.
    `ej-rate-limit-storm` therefore misses a burst shorter than one scrape, and counts every later 5-minute window in full (#1455).
+9. **The period adds to a window inside the query.** A rule is a range query over its period, and one matching point is enough. The start is always the end
+   minus the period, never the end of the previous run. So `increase(…[1h])` with a period of an hour reaches back two hours: on 2027-01-01
+   `ej-container-restarted` mailed about a restart that was 95 minutes old. With a window of 30 minutes or more, keep the period at the frequency
+   ([#7941](https://github.com/enorm-labs/event-junkie/issues/7941)). `test_gen_alerts.py` fails for a rule that does not.
 
 **What a working firing looks like**, from `alert_history` on 2026-08-23:
 

@@ -5,7 +5,7 @@ Written as a generator for the same reason `../dashboards/gen_dashboard.py` is:
 the JSON repeats forty lines of scaffolding per rule, and a typo in one copy of
 it produces an alert that never fires rather than an error.
 
-README.md beside this file lists the rules, the eight traps they are written
+README.md beside this file lists the rules, the traps they are written
 around ("trap N" below) and where a firing goes. OpenObserve cannot
 report its own absence. `ej-container-restarted` reports a restart once it is
 back, and `ej-heartbeat` lets healthchecks.io notice that it stays down.
@@ -57,7 +57,8 @@ def rule(
 
     `period` is the window the query runs over, `frequency` how often it is
     evaluated, and `silence` how long a fired alert stays quiet. All three are
-    in minutes, whatever the API documents for `frequency` (trap 3).
+    in minutes, whatever the API documents for `frequency` (trap 3). The period adds to a window
+    inside the query, so keep it at the `frequency` when that window is long (trap 9).
 
     `stream_name` is required by the API even for a PromQL alert, where the query
     names its own series. It is set to the metric the rule is mostly about, which
@@ -155,7 +156,7 @@ rule(
     ">",
     0,
     stream_name="kube_pod_container_status_restarts_total",
-    period_minutes=60,
+    period_minutes=15,
     frequency_minutes=15,
     silence_minutes=6 * 60,
 )
@@ -186,7 +187,7 @@ rule(
     ">",
     0,
     stream_name="up",
-    period_minutes=30,
+    period_minutes=5,
     frequency_minutes=5,
     silence_minutes=6 * 60,
 )
@@ -872,7 +873,7 @@ rule(
     ">",
     0,
     stream_name="otelcol_receiver_accepted_log_records",
-    period_minutes=60,
+    period_minutes=15,
     frequency_minutes=15,
     silence_minutes=6 * 60,
 )
@@ -985,7 +986,7 @@ rule(
     ">",
     50,
     stream_name="bff_auth_link_total",
-    period_minutes=60,
+    period_minutes=15,
     frequency_minutes=15,
     silence_minutes=6 * 60,
 )
@@ -1147,7 +1148,7 @@ rule(
     ">",
     5,
     stream_name="traefik_entrypoint_requests_total",
-    period_minutes=30,
+    period_minutes=10,
     frequency_minutes=10,
     silence_minutes=6 * 60,
     failure_only=True,
@@ -1258,7 +1259,7 @@ rule(
     ">",
     0,
     stream_name="up",
-    period_minutes=30,
+    period_minutes=10,
     frequency_minutes=10,
     silence_minutes=24 * 60,
 )
