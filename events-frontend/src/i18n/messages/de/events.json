@@ -130,7 +130,12 @@
       "list": "Liste",
       "grid": "Timetable",
       "floor": "Floor",
-      "noFloor": "Ohne Floor"
+      "noFloor": "Ohne Floor",
+      "save": "Timetable als Bild speichern",
+      "saveShort": "Als Bild speichern",
+      "saved": "Timetable als Bild gespeichert.",
+      "failed": "Das Bild konnte nicht erstellt werden. Bitte versuche es noch einmal.",
+      "asOf": "Stand: {date}"
     },
     "descriptionReadMore": "Weiterlesen",
     "lineupFrom": "Line-up und Zeiten von",

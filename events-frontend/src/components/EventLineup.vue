@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ImageDown } from '@lucide/vue'
+import ActionStatusLine from '@/components/ActionStatusLine.vue'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import EventTimetable from '@/components/EventTimetable.vue'
@@ -11,10 +13,12 @@ import PageSection from '@/components/PageSection.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import type { EventDetail } from '@/api/types'
 import { hasStarted, isPastEvent } from '@/lib/format'
+import { lineupCredit } from '@/lib/lineupCredit'
 import { foldFloors, runningOrder, setStates, slotRows } from '@/lib/runningOrder'
 import { hasTimetableGrid } from '@/lib/timetableGrid'
 import { CARD_LIST_CLASS, UNDERLINED_LINK_CLASS } from '@/lib/utils'
 import { useFormat } from '@/composables/useFormat'
+import { useTimetableImage } from '@/composables/useTimetableImage'
 
 const props = defineProps<{ event: EventDetail }>()
 
@@ -108,16 +112,16 @@ const shownFloors = computed(() =>
     : floors.value,
 )
 
-/** The host of the page the lineup came from when it is not the venue's, credited under it (ADR-036). */
-const lineupCredit = computed(() => {
-  const url = props.event.lineupSourceUrl
-  if (!url || !lineup.value.length) return null
-  try {
-    return { url, host: new URL(url).host }
-  } catch {
-    return null
-  }
-})
+// The same picture as in the Share menu, where the reader of a timetable would not look for it.
+const { save } = useTimetableImage(() => props.event)
+const saveButton = useTemplateRef<{ $el: HTMLElement }>('saveButton')
+const saveStatus = ref('')
+async function saveTimetable(): Promise<void> {
+  saveStatus.value = await save()
+}
+
+/** Credited under the lineup, where it came from another page than the venue's. */
+const credit = computed(() => lineupCredit(props.event))
 
 /**
  * A backend enum's label, falling back to the raw value: `ArtistRole` lives in `events-core` and
@@ -132,16 +136,38 @@ function enumLabel(namespace: string, value: string): string {
 
 <template>
   <PageSection v-if="floors" :title="t('events.detail.runningOrder')">
-    <template v-if="offersGrid" #actions>
-      <ButtonGroup :aria-label="t('events.detail.timetable.view')">
-        <ToggleButton :pressed="!gridChosen" size="sm" @click="gridChosen = false">
-          {{ t('events.detail.timetable.list') }}
-        </ToggleButton>
-        <ToggleButton :pressed="gridChosen" size="sm" @click="gridChosen = true">
-          {{ t('events.detail.timetable.grid') }}
-        </ToggleButton>
-      </ButtonGroup>
+    <template #actions>
+      <div class="flex items-center gap-1 sm:gap-2">
+        <ButtonGroup v-if="offersGrid" :aria-label="t('events.detail.timetable.view')">
+          <ToggleButton :pressed="!gridChosen" size="sm" @click="gridChosen = false">
+            {{ t('events.detail.timetable.list') }}
+          </ToggleButton>
+          <ToggleButton :pressed="gridChosen" size="sm" @click="gridChosen = true">
+            {{ t('events.detail.timetable.grid') }}
+          </ToggleButton>
+        </ButtonGroup>
+        <Button
+          ref="saveButton"
+          data-testid="timetable-save"
+          size="sm"
+          type="button"
+          variant="outline"
+          @click="saveTimetable"
+        >
+          <ImageDown aria-hidden="true" />
+          <!-- Beside the switch a phone has room for the icon only. -->
+          <span :class="offersGrid && 'sr-only sm:not-sr-only'">{{
+            t('events.detail.timetable.saveShort')
+          }}</span>
+        </Button>
+      </div>
     </template>
+    <!-- Always there for a screen reader; empty, it adds no gap. -->
+    <ActionStatusLine
+      v-model="saveStatus"
+      :class="!saveStatus && 'mb-0'"
+      @close="saveButton?.$el.focus()"
+    />
     <EventTimetable v-if="gridShown" :floors="floors" :states="setState" />
     <div v-for="floor in shownFloors" v-else :key="floor.stage ?? ''" class="space-y-1">
       <h3 v-if="floor.stage" class="pt-2 text-body font-medium text-muted-foreground">
@@ -221,10 +247,10 @@ function enumLabel(namespace: string, value: string): string {
     subject-key="detail.setTimesSubject"
   />
 
-  <p v-if="lineupCredit" class="text-meta text-muted-foreground">
+  <p v-if="credit" class="text-meta text-muted-foreground">
     {{ t('events.detail.lineupFrom') }}
-    <a :class="UNDERLINED_LINK_CLASS" :href="lineupCredit.url" rel="noopener" target="_blank">{{
-      lineupCredit.host
+    <a :class="UNDERLINED_LINK_CLASS" :href="credit.url" rel="noopener" target="_blank">{{
+      credit.host
     }}</a>
   </p>
 </template>

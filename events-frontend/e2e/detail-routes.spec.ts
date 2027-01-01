@@ -483,7 +483,7 @@ test.describe('a past event', () => {
     await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, { ...eventBody, lineup }))
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/en/events/mock-event')
-    await page.getByRole('button', { name: 'Timetable' }).click()
+    await page.getByRole('button', { name: 'Timetable', exact: true }).click()
 
     const top = async (name: string) =>
       (await page.getByRole('listitem').filter({ hasText: name }).boundingBox())!.y
@@ -500,6 +500,49 @@ test.describe('a past event', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow).toBe(0)
+  })
+
+  test('the Share menu and the button above the running order save the timetable as an image made on the device', async ({ page }) => {
+    // A phone's share sheet never closes here; without file sharing, every browser downloads.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }))
+    const lineup = [
+      {
+        artist: { slug: 'opener', name: 'Opener' },
+        role: 'DJ',
+        stage: 'Berghain',
+        setStart: '2026-09-26T22:00:00+02:00',
+      },
+    ]
+    await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, { ...eventBody, lineup }))
+    await page.goto('/en/events/mock-event')
+    const origin = new URL(page.url()).origin
+    const foreign: string[] = []
+    page.on('request', (request) => {
+      if (!/^(blob|data):/.test(request.url()) && !request.url().startsWith(origin)) foreign.push(request.url())
+    })
+
+    await page.getByRole('button', { name: 'Share' }).click()
+    const download = page.waitForEvent('download')
+    await page.getByRole('menuitem', { name: 'Save timetable as image' }).click()
+
+    expect((await download).suggestedFilename()).toBe('mock-event-timetable.png')
+    await expect(page.getByText('Timetable saved as an image.')).toHaveCount(1)
+    expect(foreign).toEqual([])
+
+    // The button above the running order saves the same picture and says so beside itself.
+    const again = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Save as image' }).click()
+    expect((await again).suggestedFilename()).toBe('mock-event-timetable.png')
+    await expect(page.getByText('Timetable saved as an image.')).toHaveCount(2)
+  })
+
+  test('an event without set times offers no timetable image', async ({ page }) => {
+    await page.route(/\/api\/events\/[^/?]+/, (route) => json(route, { ...eventBody, lineup: [] }))
+    await page.goto('/en/events/mock-event')
+    await page.getByRole('button', { name: 'Share' }).click()
+    await expect(page.getByRole('menuitem', { name: 'Copy link' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Save timetable as image' })).toHaveCount(0)
+    await expect(page.getByTestId('timetable-save')).toHaveCount(0)
   })
 
   test('a lineup from a fan-run timetable credits it as a plain link', async ({ page }) => {

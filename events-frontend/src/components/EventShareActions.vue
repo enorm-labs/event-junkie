@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
  * The event page's action row: the page's own buttons from the slot, then the Share menu with
- * the calendar entries added (#2564), then the `after` slot, "Report a problem" (#5605). `status`
+ * the timetable image and the calendar entries added (#2564), then the `after` slot, "Report a problem" (#5605). `status`
  * is the row's live region, which Share and the report both write to.
  */
 import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CalendarPlus } from '@lucide/vue'
+import { CalendarPlus, ImageDown } from '@lucide/vue'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import ActionStatusLine from '@/components/ActionStatusLine.vue'
 import ShareMenu from '@/components/ShareMenu.vue'
@@ -21,7 +21,9 @@ import {
 } from '@/lib/addToCalendar'
 import { isPastEvent } from '@/lib/format'
 import { countFeature } from '@/lib/outbound'
+import { downloadFile } from '@/lib/saveFile'
 import { canonicalUrl } from '@/lib/seo'
+import { useTimetableImage } from '@/composables/useTimetableImage'
 import type { Locale } from '@/i18n/locales'
 
 const props = defineProps<{ event: EventDetail }>()
@@ -59,20 +61,20 @@ const googleUrl = computed(() =>
   calendarEntry.value ? googleCalendarUrl(calendarEntry.value) : null,
 )
 
-/** The `.ics` as a Blob URL, revoked later rather than at once: Safari reads it after the click. */
 function downloadIcs(): void {
   const entry = calendarEntry.value
   if (!entry) return
   countFeature('ADD_TO_CALENDAR')
-  const blob = new Blob([toIcs(entry)], { type: 'text/calendar;charset=utf-8' })
-  const href = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = href
-  anchor.download = `${props.event.slug}.ics`
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  setTimeout(() => URL.revokeObjectURL(href), 40_000)
+  downloadFile(
+    new Blob([toIcs(entry)], { type: 'text/calendar;charset=utf-8' }),
+    `${props.event.slug}.ics`,
+  )
+}
+
+const { hasTimetable, save } = useTimetableImage(() => props.event)
+
+async function saveTimetable(): Promise<void> {
+  status.value = await save()
 }
 </script>
 
@@ -87,6 +89,10 @@ function downloadIcs(): void {
         :title="event.title"
         :url="pageUrl"
       >
+        <DropdownMenuItem v-if="hasTimetable" @select="saveTimetable">
+          <ImageDown aria-hidden="true" />
+          {{ t('events.detail.timetable.save') }}
+        </DropdownMenuItem>
         <template v-if="calendarEntry">
           <DropdownMenuItem @select="downloadIcs">
             <CalendarPlus aria-hidden="true" />

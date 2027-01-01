@@ -15,6 +15,7 @@ import {
   todayIso,
 } from '@/lib/format'
 import { isClosing, isLongRun } from '@/lib/longRuns'
+import type { LineupEntry } from '@/api/types'
 import type { RunningOrderSet } from '@/lib/runningOrder'
 import { INTL_LOCALES, isLocale } from '@/i18n/locales'
 import { ACCESS_FILTERS, inCharacterOrder } from '@/lib/venueCharacters'
@@ -88,7 +89,23 @@ export function useFormat() {
     return t('events.card.timeUnknown')
   }
 
+  /** The word before the act at `index` of one row; a slot without a join is a `b2b`, as every slot was before #5751. */
+  const formatActJoin = (entries: readonly LineupEntry[], index: number) => {
+    if (entries[0]?.slotJoin !== 'FEAT') return t('events.detail.b2b')
+    return index === 1 ? t('events.detail.feat') : t('events.detail.featAnd')
+  }
+
   return {
+    formatActJoin,
+
+    /** The acts of one row as plain text: `Kidcat b2b Broccoli`. */
+    formatActs: (entries: readonly LineupEntry[]) =>
+      entries
+        .map(({ artist }, index) =>
+          index ? `${formatActJoin(entries, index)} ${artist?.name ?? ''}` : (artist?.name ?? ''),
+        )
+        .join(' '),
+
     /**
      * `formatDate` bound to the active locale, mapped to a formatting tag first: bare `en` means US
      * conventions to `Intl` ({@link INTL_LOCALES}).

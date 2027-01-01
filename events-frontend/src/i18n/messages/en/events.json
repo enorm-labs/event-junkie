@@ -130,7 +130,12 @@
       "list": "List",
       "grid": "Timetable",
       "floor": "Floor",
-      "noFloor": "No floor named"
+      "noFloor": "No floor named",
+      "save": "Save timetable as image",
+      "saveShort": "Save as image",
+      "saved": "Timetable saved as an image.",
+      "failed": "The image could not be made. Please try again.",
+      "asOf": "As of {date}"
     },
     "descriptionReadMore": "Read more",
     "lineupFrom": "Lineup and set times from",
