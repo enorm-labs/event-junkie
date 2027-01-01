@@ -136,6 +136,9 @@ The decision is [ADR-016](../docs/adr/ADR-016_GITOPS_DELIVERY.md), the path is [
 - **The range only means "newest" if the versions order** (#455). Snapshots are `0.1.1-snapshot.<utc-timestamp>.g<sha>` because SemVer compares digits-only
   identifiers numerically and letter-bearing ones as ASCII; the old `g<sha>` scheme ran whichever sha sorted highest for three days while reporting `Ready`.
   `scripts/version-test.sh` fails if the timestamp goes.
+- **On staging, a `ValidatingAdmissionPolicy` refuses a lower chart version** (#7876, `staging/chart-downgrade-policy.yaml`). It compares
+  `status.artifact.revision` and lets a lower one through only after `spec` changed. Its errors fail open. Exercise a change with
+  `scripts/k3d-rehearsal.sh flux-downgrade`: a schema check does not evaluate the CEL.
 - **`remediateLastFailure: true` on `upgrade`, deliberately not on `install`.** The default retries and then leaves the failed release running. On `install`
   remediation is an uninstall, and a failed first install left in place is what lets somebody read why.
 - **No `Receiver`, permanently** — §8's firewall design has nothing inbound. Deploys land within one `interval`: 1m on staging's source, 10m on production's.

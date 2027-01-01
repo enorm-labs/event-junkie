@@ -18,9 +18,10 @@
 #   Through Flux, with the chart already published in GHCR:
 #   flux-up       Create the cluster, install the Flux controllers, apply deploy/clusters/k3d
 #   flux-verify   Assert what Flux pulled: a snapshot, from GHCR, one tag, tests passed
+#   flux-downgrade  Apply staging's downgrade policy and watch it refuse a lower chart version (#7876)
 #   flux-trap     Remove the `-0` from the semver range and watch it stop matching (#414)
 #   flux-break    Break the release on purpose and watch it roll back
-#   flux-all      flux-up → flux-verify → flux-trap → flux-break → down
+#   flux-all      flux-up → flux-verify → flux-downgrade → flux-trap → flux-break → down
 #
 # `all` and `flux-all` answer different questions and must not share a cluster: `all` installs the
 # working tree's chart with images built seconds ago ("does my change work?"); `flux-all` installs
@@ -51,6 +52,7 @@ PG_CONTAINER=event-junkie-postgres-1
 # The Flux half (#414): the CRs applied to the cluster, and the namespace the HelmRelease targets.
 FLUX_DIR=deploy/clusters/k3d
 FLUX_NS=event-junkie
+DOWNGRADE_POLICY=deploy/clusters/staging/chart-downgrade-policy.yaml
 HOST_HEADER='Host: event-junkie.localhost'
 BASE=localhost:8080
 STATE_DIR=build/k3d-rehearsal
@@ -836,6 +838,81 @@ cmd_flux_verify() {
     fi
 }
 
+# GHCR does not return an incomplete tag list on demand, so the lower version is written to the status
+# directly: the write source-controller makes. The policy stays active, and `flux-trap` then lowers
+# the version by a range change, which it must allow.
+cmd_flux_downgrade() {
+    guard_context
+    log "The downgrade policy, against a lower version"
+    k apply -f "$DOWNGRADE_POLICY" >/dev/null || die "could not apply $DOWNGRADE_POLICY"
+
+    local current range
+    current="$(k -n flux-system get ocirepository event-junkie -o jsonpath='{.status.artifact.revision}')"
+    range="$(k -n flux-system get ocirepository event-junkie -o jsonpath='{.spec.ref.semver}')"
+    if [ -z "$current" ]; then
+        bad "no artifact stored — there is no version to go below"
+        return 1
+    fi
+
+    store() { # store <revision>: a dry run, so source-controller never sees the write
+        k -n flux-system patch ocirepository event-junkie --subresource=status --type=merge --dry-run=server \
+            -p "{\"status\":{\"artifact\":{\"revision\":\"$1\"}}}" 2>&1
+    }
+
+    # Polled: the API server takes a few seconds to load a new policy.
+    local i out="" digest="${current#*@}"
+    for i in $(seq 1 30); do
+        out="$(store "0.0.1@$digest" || true)"
+        grep -q 'chart downgrade from' <<<"$out" && break
+        sleep 1
+    done
+    if grep -q "chart downgrade from ${current%%@*} to 0.0.1 refused" <<<"$out"; then
+        ok "a lower version is refused, after ${i} attempt(s)"
+    else
+        bad "a lower version was not refused: $out"
+    fi
+    if out="$(store "9999.0.0@$digest")"; then
+        ok "a higher version is accepted"
+    else
+        bad "a higher version was refused, so no deploy would land: $out"
+    fi
+
+    # Suspended, or Helm would install the older chart on the newer schema.
+    log "A deliberate rollback, by a change of the range"
+    k -n flux-system patch helmrelease event-junkie --type=merge -p '{"spec":{"suspend":true}}' >/dev/null ||
+        die "could not suspend the HelmRelease"
+    set_range() {
+        k -n flux-system patch ocirepository event-junkie --type=merge -p "{\"spec\":{\"ref\":{\"semver\":\"$1\"}}}" >/dev/null
+    }
+    revision_settles() { # revision_settles <same|other>: against $current, within two minutes
+        local now
+        for i in $(seq 1 60); do
+            now="$(k -n flux-system get ocirepository event-junkie -o jsonpath='{.status.artifact.revision}')"
+            case "$1" in
+                same) [ "$now" = "$current" ] && return 0 ;;
+                other) [ -n "$now" ] && [ "$now" != "$current" ] && return 0 ;;
+            esac
+            sleep 2
+        done
+        return 1
+    }
+    set_range "<${current%%@*}"
+    if revision_settles other; then
+        ok "the lower range was stored: $(k -n flux-system get ocirepository event-junkie -o jsonpath='{.status.artifact.revision}')"
+    else
+        bad "the lower range was not stored — a deliberate rollback would not work"
+    fi
+    set_range "$range"
+    # A snapshot published during the run resolves instead of $current, so that case is not a failure.
+    if revision_settles same; then
+        ok "range restored, back on ${current%%@*}"
+    else
+        skip "the range is restored, but it resolves another version than ${current%%@*}"
+    fi
+    k -n flux-system patch helmrelease event-junkie --type=merge -p '{"spec":{"suspend":false}}' >/dev/null ||
+        die "could not resume the HelmRelease"
+}
+
 # Removes the `-0` and watches the range stop seeing snapshots. The trap is silent, so the only way to
 # trust the range is to see both states.
 cmd_flux_trap() {
@@ -982,6 +1059,7 @@ main() {
         down) cmd_down ;;
         flux-up) cmd_flux_up ;;
         flux-verify) cmd_flux_verify ;;
+        flux-downgrade) cmd_flux_downgrade ;;
         flux-trap) cmd_flux_trap ;;
         flux-break) cmd_flux_break ;;
         all)
@@ -1000,7 +1078,7 @@ main() {
         # event-junkie against the same database, and two importers on one schema is the ADR-008 failure.
         flux-all)
             trap cmd_down EXIT
-            cmd_flux_up && cmd_flux_verify && cmd_flux_trap && cmd_flux_break
+            cmd_flux_up && cmd_flux_verify && cmd_flux_downgrade && cmd_flux_trap && cmd_flux_break
             ;;
         "" | -h | --help) awk '/^# Usage:/ { p = 1 } p && !/^#./ { exit } p { sub(/^# ?/, ""); print }' "$0" ;;
         *) die "unknown command '$1' — run '$0 --help'" ;;

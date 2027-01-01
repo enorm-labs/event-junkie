@@ -1,0 +1,48 @@
+# Refuses a chart version below the one that runs (#7876). GHCR can return an incomplete tag list, and
+# Flux then takes the highest version that is left. A change of the source in Git lifts the refusal.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: event-junkie-chart-downgrade
+  annotations:
+    kubernetes.io/description: >-
+      Refuses a status update of OCIRepository flux-system/event-junkie that stores a lower chart version than the current one.
+      To roll back, change spec.ref in Git.
+spec:
+  # An error in an expression lets the update through: a broken guard must not stop every deploy.
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["source.toolkit.fluxcd.io"]
+        apiVersions: ["v1"]
+        operations: ["UPDATE"]
+        resources: ["ocirepositories/status"]
+        resourceNames: ["event-junkie"]
+  matchConditions:
+    - name: flux-system-only
+      expression: object.metadata.namespace == 'flux-system'
+    - name: both-have-an-artifact
+      expression: has(object.status.artifact) && has(oldObject.status.artifact)
+  variables:
+    # A revision is `<version>@sha256:<digest>`.
+    - name: current
+      expression: oldObject.status.artifact.revision.split('@')[0]
+    - name: next
+      expression: object.status.artifact.revision.split('@')[0]
+    - name: sourceChanged
+      expression: >-
+        !has(oldObject.status.observedGeneration) || oldObject.status.observedGeneration < object.metadata.generation
+  validations:
+    - expression: >-
+        variables.sourceChanged || !isSemver(variables.current) || !isSemver(variables.next) ||
+        !semver(variables.next).isLessThan(semver(variables.current))
+      messageExpression: >-
+        'chart downgrade from ' + variables.current + ' to ' + variables.next + ' refused, see docs/ops/RELEASING.md'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: event-junkie-chart-downgrade
+spec:
+  policyName: event-junkie-chart-downgrade
+  validationActions: [Deny]
