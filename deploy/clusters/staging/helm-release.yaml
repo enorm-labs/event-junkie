@@ -130,10 +130,8 @@ spec:
           cpu: "50m"
           memory: "384Mi"
         limits:
+          # No memory limit here: the chart's heap share is measured against the chart's limit (#7894).
           cpu: "1000m"
-          # Production's limit, so both run the chart's memory budget: at 768Mi half the limit as heap left
-          # 87 Mi for native memory, against the 130 Mi the BFF needed under load (#1766, #4265).
-          memory: "1Gi"
     frontend:
       replicaCount: 1
     ingress:

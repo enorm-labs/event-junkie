@@ -143,12 +143,13 @@ importer:
     limits:
       # Scraping is bursty and IO-bound.
       cpu: "1000m"
-      # Has to cover `max-in-memory-size: 8MB` × concurrency 4.
-      memory: "1Gi"
-  # importer.maxRamPercentage is the heap as a share of the limit, capped for the BFF's reason. At 75 the
-  # heap could reach 742 Mi beside 255 Mi of metaspace and code cache, and the kernel killed an
-  # import (#4265). The live set after GC peaked at 245 Mi, so 512 Mi is twice what it holds.
-  maxRamPercentage: 50
+      # Holds the heap and the two parts below it: see `maxRamPercentage`.
+      memory: "1280Mi"
+  # importer.maxRamPercentage is the heap as a share of the limit, capped for the BFF's reason. 40 gives
+  # a 512 Mi heap, which the JVM fills and does not give back. Beside it, a pod that ran for 12 to 20
+  # hours on production held 283 Mi of metaspace and code cache, and about 250 Mi of native memory the
+  # JVM does not report. The three did not fit in 1Gi, and the kernel killed it (#7894).
+  maxRamPercentage: 40
   # importer.maxDirectMemorySize caps Netty's buffers: twice the 32 MB that `max-in-memory-size` ×
   # concurrency 4 can hold. Past it one fetch fails and its import is FAILED; the pod survives.
   maxDirectMemorySize: "64m"
