@@ -127,13 +127,13 @@ class HeimathafenApiScraper(
         val classes = post.path("class_list").mapNotNull { it.asString(null) }
         val description = post.wpRendered("content")?.let(::contentText)
         val plainDescription = stripMarkupOrNull(description)
-        if (plainDescription?.let(INFO_EVENING::containsMatchIn) == true) {
+        val subtitle = post.wpRendered("excerpt")?.let(::htmlToText)
+        if (isInfoEvening(title, subtitle, plainDescription)) {
             logger.info { "Skipping Heimathafen post $postId '$title': an info evening, out of scope" }
             return emptyList()
         }
         val eventType = resolveEventType(classes, title)
         val genre = resolveGenre(classes)
-        val subtitle = post.wpRendered("excerpt")?.let(::htmlToText)
         val (presale, boxOffice, priceNote) = parsePrices(acf.path("event_prices"))
 
         val shared =
@@ -158,6 +158,16 @@ class HeimathafenApiScraper(
             .mapNotNull { performance -> parsePerformance(performance, postId, shared) }
             .filterNot { it.eventDate.isBefore(today) }
     }
+
+    /**
+     * An info evening is out of scope (EVENT_SCOPE.md §3.2), whatever its category. An `Infotreffen` counts only in the title or the
+     * subtitle: the text of a KIEZKLUB production names the meeting that recruited its cast, and the production is a show.
+     */
+    private fun isInfoEvening(
+        title: String,
+        subtitle: String?,
+        description: String?
+    ): Boolean = description?.let(INFO_EVENING::containsMatchIn) == true || listOfNotNull(title, subtitle).any(INFO_MEETING::containsMatchIn)
 
     /**
      * The billed acts from the venue's own `event_cast`, or `null` when it does not name them.
@@ -357,10 +367,13 @@ class HeimathafenApiScraper(
         val PARTY_TAGS = setOf("karaoke")
 
         /**
-         * An info evening in the description: out of scope (EVENT_SCOPE.md §3.2), whatever its category. The venue files one
-         * about a music-theatre project under `musik`, with the project as its title (#6682).
+         * An info evening, read in the description: the venue files one about a music-theatre project under `musik`, with the
+         * project as its title (#6682).
          */
         val INFO_EVENING = Regex("""\binfo-?abend""", RegexOption.IGNORE_CASE)
+
+        /** `Infotreffen für neue Runde ENDOPHORIA`, the subtitle of an open call for a KIEZKLUB cast (event 22583). */
+        val INFO_MEETING = Regex("""\binfo-?treffen""", RegexOption.IGNORE_CASE)
 
         /** Tags that name a talk, which EVENT_SCOPE.md §2 files as a reading. */
         val TALK_TAGS = setOf("lesung", "live-podcast", "gespraech", "debatte", "podiumsdiskussion")
