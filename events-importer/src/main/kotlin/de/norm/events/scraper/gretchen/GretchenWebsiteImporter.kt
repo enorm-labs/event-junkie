@@ -93,7 +93,7 @@ class GretchenWebsiteImporter(
 }
 
 /** The prose under the line-up, without the credit lines `Photo: …`, `Text: …` and `Artwork: …`. */
-internal fun gretchenDescription(gig: Element): String? =
+private fun gretchenDescription(gig: Element): String? =
     gig
         .select("> p")
         .mapNotNull { it.descriptionText() }
