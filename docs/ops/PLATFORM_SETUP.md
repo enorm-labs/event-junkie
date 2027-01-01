@@ -289,7 +289,7 @@ Realistic resident memory, measured in "what it actually uses", not "what the do
 | Traefik (bundled with k3s)                       | ~100 MB     |                                         |
 | cert-manager                                     | ~150 MB     | §6                                      |
 | `events-bff` (JVM)                               | ~900 MB     | 379 MB heap, metaspace, native, #6979   |
-| `events-importer` (JVM)                          | ~900 MB     |                                         |
+| `events-importer` (JVM)                          | ~1.1 GB     | 512 MB heap, metaspace, native, #7894   |
 | `events-frontend` (nginx)                        | ~32 MB      |                                         |
 | admin frontend (nginx)                           | ~32 MB      | Not built yet                           |
 | SEO sidecar (ADR-014)                            | ~100 MB     | Built (#287)                            |
