@@ -166,7 +166,7 @@ The versions are in `validate-workflows.yml`; `/verify` runs both. The rules tha
 - `deployment-status.yml` (#565) — turns Flux's `repository_dispatch` (`HelmRelease/event-junkie.flux-system`) into a GitHub deployment. Parses the commit
   out of the chart version through `scripts/version.sh`'s two shapes — change one, change this — after stripping helm-controller's `+<digest>` build metadata.
   The run goes red on the first failure since the last success on that deployment, and the repeats stay green (#4499): one outage wrote 46 failures to one deployment.
-  It also goes red once per downgrade, a version below one the environment already ran (#5996); Flux refuses none. A remediation rollback
+  It also goes red once per downgrade, a version below one the environment already ran (#5996); Flux refuses none, the cluster's policy does (#7876). A remediation rollback
   is not one: `RollbackSucceeded` carries the version rolled back to, and the failed version above it does not count.
   Since #1698 it carries a second job: `lighthouse`, `needs: record`, which calls `lighthouse.yml` when the deployment is `production` and `success` **and that
   is the deployment's first success**. `UpgradeSucceeded` and `TestSucceeded` are both successes, so without the third condition one reconcile audits the site

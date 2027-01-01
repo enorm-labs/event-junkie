@@ -270,10 +270,9 @@ count as one that ran. Thus the rollback after a failed upgrade is not a downgra
 Flux itself does not refuse a lower version. It takes the highest version in the tag list that it gets. An incomplete list from GHCR can thus cause a
 downgrade, see #7876.
 
-**On staging, the cluster refuses it.** The `ValidatingAdmissionPolicy` in
-[`chart-downgrade-policy.yaml`](../../deploy/clusters/staging/chart-downgrade-policy.yaml) rejects a status update of the `OCIRepository` that stores a
-lower version. The current chart continues to run, and the source recovers on a later poll. Production does not have the policy, so there a downgrade is
-reported and not refused.
+**Both clusters refuse it.** The `ValidatingAdmissionPolicy` in
+[`chart-downgrade-policy.yaml`](../../deploy/clusters/base/chart-downgrade-policy.yaml) rejects a status update of the `OCIRepository` that stores a
+lower version. The current chart continues to run, and the source recovers on a later poll.
 
 - **A refusal is almost silent.** The `OCIRepository` stays `Ready`, and its message can name the refused version. Read `status.artifact.revision` for the
   version that runs. Only the `source-controller` log has the error: `chart downgrade from <version> to <version> refused`.

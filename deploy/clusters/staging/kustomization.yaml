@@ -35,8 +35,6 @@ resources:
   - signal-bridge.yaml
   - issuer-kustomization.yaml
   - oci-repository.yaml
-  # Not in `../base` while only staging runs it (#7876).
-  - chart-downgrade-policy.yaml
   - helm-release.yaml
   - notification.yaml
 
