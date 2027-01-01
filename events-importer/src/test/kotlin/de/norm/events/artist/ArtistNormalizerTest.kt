@@ -89,6 +89,18 @@ class ArtistNormalizerTest {
     }
 
     @Test
+    fun `Alte Kantine's Toxic and VOID Club's Dreadnought are the DJs and a namesake keeps the bare slug (#7954)`() {
+        assertSoftly {
+            artistSlugFor("toxic", "${EventSource.ALTE_KANTINE.sourceIdPrefix}2026-12-26") shouldBe "dj-toxic"
+            artistSlugFor("TOXIC", "${EventSource.LIDO.sourceIdPrefix}toxic") shouldBe "toxic"
+            artistSlugFor("toxic") shouldBe "toxic"
+            artistSlugFor("DREADNOUGHT", "${EventSource.VOID_CLUB.sourceIdPrefix}2026-12-26") shouldBe "dj-dreadnought"
+            artistSlugFor("Dreadnought", "${EventSource.LIDO.sourceIdPrefix}dreadnought") shouldBe "dreadnought"
+            artistSlugFor("Vero_", "${EventSource.VOID_CLUB.sourceIdPrefix}2026-12-26") shouldBe "vero-2"
+        }
+    }
+
+    @Test
     fun `Frannz's Bensh and Ritter Butzke's Zugzwang are the DJs and a namesake keeps the bare slug`() {
         assertSoftly {
             artistSlugFor("BENSH", "${EventSource.FRANNZ.sourceIdPrefix}10171") shouldBe "dj-bensh"

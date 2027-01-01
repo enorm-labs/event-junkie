@@ -72,6 +72,9 @@ Read the `.json`. For each row, set `decision` and a `reason` in the TSV:
   not in MusicBrainz (ADR-031). Without a mirror, `status` says how to load one.
 - **`MERGE` only when the billing shows one act**: the same scene, the same venues, the same nights. A near-duplicate key also joins different acts:
   `Gore` and `Göre` are two bands (#2942), and so are `Klone` and `K-Lone`.
+- **An import follows a slug alias.** A `MERGE` whose loser carries a bare name another act can take (`Toxic`, `BENSH`) leaves no alias and gets no
+  `NAME_CORRECTIONS` entry, or every later act of that name lands on the survivor. Its venue gets a `SOURCE_ARTIST_SLUG_OVERRIDES` entry instead, and
+  the migration merges only while every link of the loser is on that venue. V415 is the shape (#7954).
 - **Look for a recorded decision before a `MERGE`.** Grep both names in `ArtistNormalizer.kt` (`NAME_CORRECTIONS` and its comments),
   `ArtistNormalizerTest.kt` and the earlier merge migrations (`git log -S '<name>'`). The comment beside V225's entries says `DJ Rokit` and `DJ PayPaul`
   stay apart on purpose, and that merge was proposed again after the operator refused it. Name any earlier decision in the reason.

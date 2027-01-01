@@ -118,7 +118,7 @@ private val ARTIST_SLUG_OVERRIDES: Map<String, String> =
  * both acts' sources, and a past event that links the wrong act needs a data migration. A source that bills both acts
  * cannot be told apart here.
  *
- * One entry goes the other way: it sends a source's short billing to the row of the act it means, where a
+ * An entry can also go the other way: it sends a source's short billing to the row of the act it means, where a
  * [NAME_CORRECTIONS] entry would catch every act of that name at every venue.
  */
 private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
@@ -130,8 +130,10 @@ private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
         // and the dot folds away in the slug.
         "ohm:" to mapOf("v." to "v-2"),
         // The hard-techno DJ `Vero_` at VOID Club (V255). The Berlin rapper Vero, billed at ÆDEN and Ritter Butzke, keeps
-        // `vero`.
-        "void_club:" to mapOf("vero_" to "vero-2"),
+        // `vero`. The club also bills DJ Dreadnought without `DJ `, a bare name any other act can take (V392, #7954).
+        "void_club:" to mapOf("vero_" to "vero-2", "dreadnought" to "dj-dreadnought"),
+        // Alte Kantine bills DJ Toxic both ways on its Meagapearls night, and `toxic` is as bare a name (V392, #7954).
+        "alte_kantine:" to mapOf("toxic" to "dj-toxic"),
         // The Chicago band Wilco at Huxleys (V280), whose concert moved to the Tempodrom (V322). The DJ Wilco, billed by
         // Frannz Club and Der Weiße Hase, keeps `wilco`.
         "huxleys:" to mapOf("wilco" to "wilco-2"),
