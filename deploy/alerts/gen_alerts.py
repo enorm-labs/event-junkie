@@ -448,9 +448,10 @@ rule(
 # answers 503 in bursts and times out in slow spells, and the client retries a 503,
 # a timeout and a reset connection three times each (#5798), so a counted error is
 # one that outlasted them. The week before these rules held at most 3 % errors on
-# either cluster, with 100 to 150 lookups a day. And a backlog that never reaches
-# zero: both gauges read 0 between imports once the backfill drained, so a minimum
-# above zero over two days is a sweep that stopped, not a busy one.
+# either cluster, with 100 to 150 lookups a day. And a backlog that does not move: a
+# minimum above zero over two days in which no lookup finished. The minimum alone is not
+# enough, because MusicBrainz's global 503s keep a working sweep above zero (#7895).
+# The entity read has no counter of finished reads, so its half reads the minimum alone.
 # The share also needs ten errors. A pod start restarts the counter, so after a
 # reboot the 24-hour window holds about an hour, and the first pass alone passes
 # the lookup floor: 6 errors in 23 lookups fired on staging at a real 10 % (#5765).
@@ -499,11 +500,13 @@ rule(
 
 rule(
     "ej-musicbrainz-backlog-stuck",
-    "Artist rows have waited for their MusicBrainz lookup (`importer_musicbrainz_unchecked`) "
-    "or their entity read (`importer_musicbrainz_unenriched`) for two whole days. Both drain "
-    "on the artist lookup tick and read 0 in between, so a floor above zero is a tick that stopped. "
-    "Read the importer log for `MusicBrainz` and `Entity read`.",
+    "For two whole days artist rows have waited for their MusicBrainz lookup "
+    "(`importer_musicbrainz_unchecked`) and no lookup finished, or rows have waited for their entity "
+    "read (`importer_musicbrainz_unenriched`). A lookup finishes with `exact`, `ambiguous` or `none`, "
+    "not with `error` or `retry`, so a sweep that MusicBrainz's 503s only slow down does not fire this. "
+    "Read the importer log for `MusicBrainz lookup` and `MusicBrainz enrichment`.",
     "sum(min(min_over_time(importer_musicbrainz_unchecked[48h])) > bool 0) "
+    '* (sum(increase(importer_musicbrainz_lookups_total{state!~"error|retry"}[48h])) == bool 0) '
     "+ sum(min(min_over_time(importer_musicbrainz_unenriched[48h])) > bool 0)",
     ">",
     0,
