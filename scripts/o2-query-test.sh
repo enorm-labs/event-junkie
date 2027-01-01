@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # o2-query-test.sh — assert how `o2-query.sh traffic` fetches its rows in chunks and subtracts each cloaked
-# agent and each direct detail load by its own window, and how `renderers` names each agent, against a fabricated cluster and OpenObserve.
+# agent and each direct detail load by its own window, how `renderers` names each agent, and how `promql` splits
+# and joins a long window, against a fabricated cluster and OpenObserve.
 #
 # The fake `curl` answers each search from the window in its request and writes the window to a log.
 # The aggregate searches get one busy hour per 48 hours. Each row search gets, for the first hour of
@@ -10,6 +11,7 @@
 # the n-th request of a row search. The page search of `renderers` gets one detail page per line of
 # $FAKE/agents. With $FAKE/renders, a page-load search gets one page per line of it that the query matches. A
 # line is an agent, or `<path>|<referrer>|<agent>`, and `/api/meta` is called 0 to 6 seconds after each line's page. The fake `kubectl` gives the credential.
+# A range request answers a point per step, rounded down to the step: pod `steady` every time, pod `old` in the first request only.
 #
 # Usage: scripts/o2-query-test.sh — reaches no network, writes only under a temp dir it removes.
 
@@ -36,6 +38,29 @@ cat >"$BIN/curl" <<'EOF'
 case "$*" in
     */healthz*) exit 0 ;;
     */api/default/_search*) ;;
+    */api/v1/query_range*)
+        for arg in "$@"; do
+            case "$arg" in
+                start=*) s="${arg#*=}" ;;
+                end=*) e="${arg#*=}" ;;
+                step=*) step="${arg#*=}" ;;
+            esac
+        done
+        echo "range $s $e" >>"$FAKE/curl.log"
+        n="$(grep -c "^range " "$FAKE/curl.log")"
+        read -r fail_kind fail_n fail_how <<<"${FAKE_FAIL:-none 0 none}"
+        if [ "$fail_kind" = range ] && [ "$n" = "$fail_n" ]; then
+            [ "$fail_how" != curl ] || exit 18
+            echo '{"status":"error","error":"query too heavy"}'
+            exit 0
+        fi
+        jq -nc --argjson s "$s" --argjson e "$e" --argjson step "$step" --argjson n "$n" '
+            [range($s - $s % $step; $e - $e % $step + 1; $step) | [., "1"]] as $points
+            | {status: "success", data: {resultType: "matrix", result: [
+                ("steady", ("old" | select($n == 1))) | {metric: {pod: .}}
+                    + if ($points | length) == 1 then {value: $points[0]} else {values: $points} end]}}'
+        exit 0
+        ;;
     *) exit 7 ;;
 esac
 body="$(cat)"
@@ -210,6 +235,35 @@ matched="$(printf '%s\n' "$CLOAKED" "$CLOAKED_WINDOWS" "$EDGE" | jq -R --arg pat
 [ "$matched" = "[true,true,false]" ] || fail "page loads: the exclusion matches $matched, expected [true,true,false]: $pattern"
 matched="$(printf '%s\n' "${CRAWLED[@]}" "${VISITED[@]}" | jq -R --arg pattern "$pattern" 'split("|") | "[t] \"GET \(.[0]) HTTP/1.1\" 200 1 \"\(.[1])\" \"\(.[2])\"" | test($pattern)' | jq -sc .)"
 [ "$matched" = "[true,true,false,false,false,false,false]" ] || fail "page loads: the direct detail loads match $matched: $pattern"
+
+# 8. `promql`: a window of 48 hours is one request. A longer one is joined with no gap and no point twice.
+# points <pod>: how many points the series has, and the distances between them.
+points() { jq -c --arg pod "$1" '[.data.result[] | select(.metric.pod == $pod) | .values | map(.[0]) | length, ([.[1:], .[:-1]] | transpose | map(.[0] - .[1]) | unique)]' <<<"$OUT"; }
+# promql <name> <requests> <step> <hours>: `steady` has every point that one request for the window would give.
+promql() {
+    local name="$1" step="$3" from to want
+    run "$name" 0 staging promql 'up' --hours "$4" --step "$step"
+    [ "$(requests range)" = "$2" ] || fail "$name: $(requests range) requests, expected $2"
+    from="$(window range 1 start)"
+    to="$(window range "$2" end)"
+    [ $((to - from)) -eq $(($4 * 3600)) ] || fail "$name: the requests cover $((to - from)) s"
+    want="[$((to / step - from / step + 1)),[$step]]"
+    [ "$(points steady)" = "$want" ] || fail "$name: points and distances are $(points steady), expected $want"
+}
+promql "promql 48 hours" 1 3600 48
+promql "promql 72 hours" 2 3600 72
+[ "$(points old)" = "[48,[3600]]" ] || fail "promql 72 hours: the series of the first chunk is $(points old)"
+promql "promql 336 hours" 7 3600 336
+promql "promql step over a chunk" 4 259200 288
+promql "promql uneven step" 4 5000 144
+
+for how in curl refuse; do
+    FAKE_FAIL="range 2 $how" run "promql $how" 1 production promql 'up' --hours 336 --step 3600
+    [ -z "$OUT" ] || fail "promql $how: printed an answer: $OUT"
+    expect_err "promql $how" "the chunk from $(iso "$(window range 2 start)") to $(iso "$(window range 2 end)") failed: "
+    [ "$(requests range)" = 2 ] || fail "promql $how: went on to the next chunk"
+done
+run "promql step 0" 2 staging promql 'up' --step 0
 
 if [ "$FAILURES" -gt 0 ]; then
     echo "o2-query-test: $FAILURES failure(s)" >&2

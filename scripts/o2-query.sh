@@ -8,7 +8,7 @@
 #   scripts/o2-query.sh <staging|production> renderers [--hours N]       # which crawlers run the SPA; use --hours 2
 #   scripts/o2-query.sh <staging|production> accounts [--hours N]        # accounts, sessions, follows; sign-ins per day
 #   scripts/o2-query.sh <staging|production> sql '<SQL>' [--hours N]     # one search; prints the hits
-#   scripts/o2-query.sh <staging|production> promql '<expr>' [--hours N] [--step S]
+#   scripts/o2-query.sh <staging|production> promql '<expr>' [--hours N] [--step S]  # over 48 hours in chunks; a [14d] selector is not split
 #
 # Needs the WireGuard tunnel up and a kubeconfig context named event-junkie-<environment>. Reaches
 # OpenObserve through o2-forward.sh: the forward `scripts/ej.sh up` starts, or one of its own that it
@@ -27,8 +27,10 @@
 # and a line that is not JSON (nginx, Flux, a helm test pod) has `severity = '0'`, or none when cut (#7594). `_timestamp` is stored in
 # microseconds, so a `WHERE _timestamp >= '<date>'` fails: narrow with --hours and cut the exact window from
 # the JSON. The output shows ISO 8601 only because the script converts it. OPENOBSERVE.md has
-# the streams. `traffic` fetches its rows in 48-hour chunks and joins them. Exit code: 0 on an answer,
-# 1 when OpenObserve refuses the query or a chunk fails, 2 on bad arguments.
+# the streams. `traffic` fetches its rows in 48-hour chunks and joins them, and `promql` splits a longer
+# window the same way, because 14 days in one request can kill the pod (#7931). A long selector such as
+# `[14d]` still reads its whole range in every chunk. Exit code: 0 on an answer, 1 when OpenObserve
+# refuses the query or a chunk fails, 2 on bad arguments.
 set -euo pipefail
 
 case "${1:-}" in
@@ -79,7 +81,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 [[ "$HOURS" =~ ^[0-9]+$ ]] || die "--hours needs a whole number"
-[[ "$STEP" =~ ^[0-9]+$ ]] || die "--step needs a whole number of seconds"
+[[ "$STEP" =~ ^0*[1-9][0-9]*$ ]] || die "--step needs a whole number of seconds above 0"
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"; o2_forward_stop' EXIT
@@ -143,6 +145,41 @@ search_chunked() {
     done | jq -s 'add // []'
 }
 
+# One PromQL range request: $1 from $2 to $3 at step $4, in seconds. Prints the answer as OpenObserve gives it.
+range_query() {
+    curl -s -u "$AUTH" "$BASE/api/default/prometheus/api/v1/query_range" --data-urlencode "query=$1" \
+        --data-urlencode "start=$2" --data-urlencode "end=$3" --data-urlencode "step=$4"
+}
+
+# A range query over the whole window in chunks, joined per series. A chunk ends one step before the next
+# one starts, so all points lie on one grid. The last chunk takes the final point with it.
+range_chunked() {
+    local from="$START_S" to status reason span
+    span=$((CHUNK_S > STEP ? CHUNK_S / STEP * STEP : STEP))
+    : >"$WORK/ranges.json"
+    while [ "$from" -le "$END_S" ]; do
+        to=$((from + span - STEP))
+        [ $((to + 2 * STEP)) -le "$END_S" ] || to="$END_S"
+        status=0 reason=
+        range_query "$1" "$from" "$to" "$STEP" >"$WORK/chunk.json" || status=$?
+        if [ "$status" -ne 0 ]; then
+            reason="curl exit $status"
+        elif ! jq -e '.status == "success"' "$WORK/chunk.json" >/dev/null 2>&1; then
+            reason="OpenObserve refused the query: $(jq -r '.error // .message // .' "$WORK/chunk.json" 2>/dev/null | head -c 300)"
+        fi
+        if [ -n "$reason" ]; then
+            echo "o2-query: the chunk from $(iso "$from") to $(iso "$to") failed: $reason" >&2
+            exit 1
+        fi
+        cat "$WORK/chunk.json" >>"$WORK/ranges.json"
+        from=$((to + STEP))
+    done
+    # A request for one point answers `value`, not `values`.
+    jq -sc '[.[].data.result[]?] | group_by(.metric)
+        | map({metric: .[0].metric, values: (map(.values // [.value]) | add | unique_by(.[0]))})
+        | {status: "success", data: {resultType: "matrix", result: .}}' "$WORK/ranges.json"
+}
+
 # User agents that are not a person: crawlers, our own monitors and tests, scanners, and a missing
 # agent. An agent that names a URL is a scanner probing for WordPress. Three carry no bot word:
 # `Nexus 5X Build/MMB29P` is Google's renderer, `moto g power` is Lighthouse mobile (ours or PageSpeed
@@ -188,8 +225,11 @@ case "$VERB" in
         search "$QUERY"
         ;;
     promql)
-        curl -s -u "$AUTH" "$BASE/api/default/prometheus/api/v1/query_range" --data-urlencode "query=$QUERY" \
-            --data-urlencode "start=$START_S" --data-urlencode "end=$END_S" --data-urlencode "step=$STEP"
+        if [ $((END_S - START_S)) -le "$CHUNK_S" ]; then
+            range_query "$QUERY" "$START_S" "$END_S" "$STEP"
+        else
+            range_chunked "$QUERY"
+        fi
         ;;
     sweep)
         # The shared columns of every log group. Digits become N in the grouping key, or every nginx
@@ -307,10 +347,6 @@ case "$VERB" in
         # One answer per UTC day, as `traffic` has, and today up to now. Every replica publishes the same
         # gauges, so `max` over the pods is the count. A counter restarts with its pod, which `increase`
         # absorbs; it also extrapolates, so the counts are rounded.
-        range_query() {
-            curl -s -u "$AUTH" "$BASE/api/default/prometheus/api/v1/query_range" --data-urlencode "query=$1" \
-                --data-urlencode "start=$2" --data-urlencode "end=$3" --data-urlencode "step=$4"
-        }
         TODAY_S=$((END_S - END_S % 86400))
         FIRST_S=$((START_S - START_S % 86400 + 86400))
         TODAY_H=$(((END_S - TODAY_S + 3599) / 3600))
