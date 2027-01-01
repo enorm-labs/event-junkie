@@ -65,7 +65,7 @@ scripts/k3d-rehearsal.sh down     # always, eventually
 ## The other rehearsal — `flux-all` (#414)
 
 ```bash
-scripts/k3d-rehearsal.sh flux-all   # flux-up → flux-verify → flux-trap → flux-break → down
+scripts/k3d-rehearsal.sh flux-all   # flux-up → flux-verify → flux-downgrade → flux-trap → flux-break → down
 ```
 
 **These two answer different questions and must not share a cluster.** `all` installs the _working
@@ -74,12 +74,13 @@ already **published in GHCR**, through the same controllers that will run on Het
 delivery mechanism work?"_. Running both against one cluster would put two importers on one schema,
 which is the exact ADR-008 failure the chart pins replicas to prevent.
 
-|               |                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------- |
-| `flux-up`     | cluster, `flux install`, apply `deploy/clusters/k3d`, wait for source **and** release |
-| `flux-verify` | a snapshot resolved, images from GHCR, one shared tag, `helm test` passed             |
-| `flux-trap`   | removes the `-0` from the semver range and watches it stop matching                   |
-| `flux-break`  | breaks the release on purpose and watches it roll back                                |
+|                  |                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `flux-up`        | cluster, `flux install`, apply `deploy/clusters/k3d`, wait for source **and** release  |
+| `flux-verify`    | a snapshot resolved, images from GHCR, one shared tag, `helm test` passed              |
+| `flux-downgrade` | applies staging's downgrade policy: a lower version is refused, a changed range is not |
+| `flux-trap`      | removes the `-0` from the semver range and watches it stop matching                    |
+| `flux-break`     | breaks the release on purpose and watches it roll back                                 |
 
 **`flux-break` is the one that earns its keep**, and it has already paid: it found that
 `remediateLastFailure` defaults to `false`, so a bad deploy was retried and then left running

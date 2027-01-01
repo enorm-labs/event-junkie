@@ -267,7 +267,21 @@ A downgrade is a deployed version below one that the environment ran before. `de
 deployment status starts with `Downgrade from <version>`. Later events of the same downgrade stay green. A version whose rollout failed does not
 count as one that ran. Thus the rollback after a failed upgrade is not a downgrade.
 
-Nothing in Flux refuses a lower version. The production range `>=0.1.0` accepts every release. An incomplete tag list from GHCR for one poll can cause a downgrade, see #5996.
+Flux itself does not refuse a lower version. It takes the highest version in the tag list that it gets. An incomplete list from GHCR can thus cause a
+downgrade, see #7876.
+
+**On staging, the cluster refuses it.** The `ValidatingAdmissionPolicy` in
+[`chart-downgrade-policy.yaml`](../../deploy/clusters/staging/chart-downgrade-policy.yaml) rejects a status update of the `OCIRepository` that stores a
+lower version. The current chart continues to run, and the source recovers on a later poll. Production does not have the policy, so there a downgrade is
+reported and not refused.
+
+- **A refusal is almost silent.** The `OCIRepository` stays `Ready`, and its message can name the refused version. Read `status.artifact.revision` for the
+  version that runs. Only the `source-controller` log has the error: `chart downgrade from <version> to <version> refused`.
+- **The policy does not see every downgrade.** If `source-controller` restarts while the list is incomplete, it has no stored version to compare.
+
+**To go to a lower version on purpose**, change `spec.ref.semver` in the `oci-repository.yaml` of the environment, for example to `<=0.152.0`. The policy
+accepts a lower version after a change of the source. Read first the rule above: a rollback cannot cross a migration. Restore the range when the fixed
+release is published.
 
 When the run goes red, do these steps:
 
@@ -382,6 +396,6 @@ applies the issuer from `deploy/clusters/<env>/issuer/` and does not wait. `scri
   [#416](https://github.com/enorm-labs/event-junkie/issues/416) replaces both with SOPS.
 - **Production is public.** Its `database.host` is the real private address, and its `ingress` values are the chart's defaults. Going dark overrides them
   with a rehearsal hostname — [CLUSTER_BOOTSTRAP.md](CLUSTER_BOOTSTRAP.md) §12.
-- **The production range has no floor.** Each release must then raise the floor by hand, and nothing automates that. A downgrade is reported, not
-  refused — [A downgrade](#a-downgrade).
+- **The ranges have no floor.** Each release must then raise the floor by hand, and nothing automates that. [A downgrade](#a-downgrade) says what refuses
+  a lower version instead.
 - **GHCR package visibility** is a click, once per package, and every package is private on first publish regardless of repository visibility.
