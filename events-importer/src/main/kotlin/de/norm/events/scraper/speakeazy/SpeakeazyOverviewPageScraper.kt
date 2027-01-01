@@ -24,7 +24,8 @@ import org.jsoup.nodes.Element
  *   door price are on the event page only ([SpeakeazyEventPageScraper]).
  * - **A private party is listed too**, members only, and is dropped.
  * - **A programme name follows the act after a colon**, `Stock & Pankow : Annäherung an Bob Dylan`; only the act is billed.
- * - **The house's `Bassball` sessions bill a studio band and changing guests**, so they name no act.
+ * - **A title that ends in `Session` is a house night with changing guests** (`Bassball …`, `Last Call Session`), so it names no act.
+ * - **An extra date reads `Junia _ Zusatzshow`**; the underscore is the venue's dash.
  * - **A `Tanztee` names a format**, so its band comes from the event page (event 22520).
  */
 class SpeakeazyOverviewPageScraper {
@@ -44,7 +45,7 @@ class SpeakeazyOverviewPageScraper {
     ): ScrapedEvent? {
         val link = article.selectFirst("a.eventlist-title-link[href]") ?: error("No event link found")
         val cleanedTitle = cleanEventTitle(link.text())
-        val title = cleanedTitle.text.replace(SPACED_COLON, ": ")
+        val title = cleanedTitle.text.replace(SPACED_COLON, ": ").replace(SPACED_UNDERSCORE, " – ")
         if (title.isBlank()) {
             logger.warn { "Speakeazy event on $sourceUrl has no title, skipping" }
             return null
@@ -93,7 +94,9 @@ class SpeakeazyOverviewPageScraper {
 
         val SPACED_COLON = Regex("""\s+:\s+""")
 
-        val HOUSE_SESSION = Regex("""\bbassball\b.*\bsession\b""", RegexOption.IGNORE_CASE)
+        val SPACED_UNDERSCORE = Regex("""\s+_\s+""")
+
+        val HOUSE_SESSION = Regex("""\bsession$""", RegexOption.IGNORE_CASE)
 
         val TEA_DANCE = Regex("""\btanztee\b""", RegexOption.IGNORE_CASE)
     }

@@ -1,5 +1,6 @@
 package de.norm.events.genretag
 
+import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
@@ -107,5 +108,17 @@ class GenreCleanupRulesTest {
         genreFamily("french-touch") shouldBe GenreFamily.ELECTRONIC
         genreFamily("broken-beats") shouldBe GenreFamily.ELECTRONIC
         genreFamily("oldies") shouldBe GenreFamily.CHARTS
+    }
+
+    // Event 22584, and Liquidrom's "Indie Dance, Melodic Techno".
+    @Test
+    fun `keeps Indie Dance apart from Indie`() {
+        assertSoftly {
+            normalizeGenre("Melodic Techno, Indie Dance, House").shouldContainExactly("Techno", "Indie Dance", "House")
+            normalizeGenre("Dark Indie-Dance").shouldContainExactly("Indie Dance")
+            descriptionGenres("Indie dance and techno all night long") shouldBe listOf("Indie Dance", "Techno")
+            normalizeGenre("Indie, Dance") shouldContain "Indie"
+            genreFamily("indie-dance") shouldBe GenreFamily.ELECTRONIC
+        }
     }
 }

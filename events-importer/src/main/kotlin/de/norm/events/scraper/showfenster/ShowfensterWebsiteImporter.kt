@@ -96,9 +96,13 @@ val SHOWFENSTER_LIMITATIONS =
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
             "a concert bills the players its page lists under 'Es spielen', else its title's act, as comedy and shows do; " +
-                "a reading bills a duo by surnames, and the house's formats, quizzes and the open stage name none",
-            verified = "2026-11-27"
+                "a reading bills a duo by surnames, a house format names its bill in the text only once it is set, and quizzes and the open stage name none",
+            verified = "2027-01-01"
         ),
-        AcceptedLimitation(LimitedAspect.GENRE, "only a concert's category names a style; comedy, readings and shows carry none", verified = "2026-10-13"),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "only a concert's text or category names a style; comedy, readings and shows carry none",
+            verified = "2027-01-01"
+        ),
         AcceptedLimitation(LimitedAspect.PROMOTERS, "the venue presents every night itself", verified = "2026-10-13")
     )

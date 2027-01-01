@@ -129,6 +129,13 @@ class SpeichesOverviewPageScraperTest {
     }
 
     @Test
+    fun `bills the host an open stage names after mit (event 22605)`() {
+        actsOfRow("Speiches Open Stage mit Steffen Siegmund - Musicians Welcome! Folk,Blues,Soul") shouldContainExactly listOf("Steffen Siegmund")
+        actsOfRow("Speiches Open Stage - mit Martin Rose + Very Special Guest, Musicians Welcome!") shouldContainExactly listOf("Martin Rose")
+        actsOfRow("Speiches Open Stage mit Gästen - Musicians Welcome!").shouldBeEmpty()
+    }
+
+    @Test
     fun `cuts an entry note inside a segment, and folds the venue's acute apostrophes`() {
         val shallaras = on("2026-10-16")
         shallaras.subtitle shouldBe "50's-60's Rock'n'roll and Rhythm'n'Blues"

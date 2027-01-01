@@ -79,6 +79,15 @@ class SpeakeazyOverviewPageScraperTest {
     fun `bills no act for a house session`() {
         event("bassball-singer-songwriter-session-rybgg-7jwze-5z8w4-pjye6").artists.shouldBeEmpty()
         listing("bassball-ost-west-session", "Bassball Ost-West Session").single().artists.shouldBeEmpty()
+        listing("last-call-session", "Last Call Session").single().artists.shouldBeEmpty() // event 22608
+    }
+
+    @Test
+    fun `bills the act of an extra date without the note (event 22609)`() {
+        val extra = listing("junia-zusatzshow", "Junia _ Zusatzshow").single()
+
+        extra.title shouldBe "Junia – Zusatzshow"
+        extra.artists.map { it.name } shouldContainExactly listOf("Junia")
     }
 
     @Test
