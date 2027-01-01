@@ -89,6 +89,17 @@ class ArtistNormalizerTest {
     }
 
     @Test
+    fun `Frannz's Bensh and Ritter Butzke's Zugzwang are the DJs and a namesake keeps the bare slug`() {
+        assertSoftly {
+            artistSlugFor("BENSH", "${EventSource.FRANNZ.sourceIdPrefix}10171") shouldBe "dj-bensh"
+            artistSlugFor("DJ Bensh", "${EventSource.FRANNZ.sourceIdPrefix}10169") shouldBe "dj-bensh"
+            artistSlugFor("BENSH", "${EventSource.LIDO.sourceIdPrefix}bensh") shouldBe "bensh"
+            artistSlugFor("ZUGZWANG", "${EventSource.RITTER_BUTZKE.sourceIdPrefix}050227-BZZBZZTECHNOXRITTERBUTZKE") shouldBe "dj-zugzwang"
+            artistSlugFor("Zugzwang", "${EventSource.LIDO.sourceIdPrefix}zugzwang") shouldBe "zugzwang"
+        }
+    }
+
+    @Test
     fun `each club's DJ Boris takes its club's row and the band keeps boris (#6530)`() {
         assertSoftly {
             artistSlugFor("Boris", "${EventSource.BERGHAIN.sourceIdPrefix}12480") shouldBe "boris-berghain"
@@ -403,6 +414,9 @@ class ArtistNormalizerTest {
             canonicalArtistName("BonjourBen") shouldBe "Bonjour Ben"
             canonicalArtistName("Fat Lip") shouldBe "fatlip"
             canonicalArtistName("FATLIP") shouldBe "fatlip"
+            canonicalArtistName("The Time Rag Department") shouldBe "Time Rag Department"
+            canonicalArtistName("Time Rag Department") shouldBe "Time Rag Department"
+            canonicalArtistName("Future Moon") shouldBe "Futuremoon"
             // A bare name every venue could bill gets no correction (V392): these twins merge only in the migration.
             canonicalArtistName("toxic") shouldBe "toxic"
             canonicalArtistName("Dreadnought") shouldBe "Dreadnought"

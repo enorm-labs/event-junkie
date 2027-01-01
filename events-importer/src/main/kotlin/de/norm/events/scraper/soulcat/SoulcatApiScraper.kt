@@ -131,7 +131,7 @@ private val DJ_HEAD = Regex("""DJs?\s+(.+)""")
 
 private val NAME_SEPARATOR = Regex("""\s+&\s+""")
 
-/** DJs whose alias is `DJ <name>`, confirmed by the operator: `DJ Kassettendeck` (event 7255). */
-private val DJ_IN_ALIAS: Set<String> = setOf("kassettendeck")
+/** DJs whose alias is `DJ <name>`, confirmed by the operator: `DJ Kassettendeck` (event 7255), and `DJ Blow-Up`, whom Konrad Tönz bills too. */
+private val DJ_IN_ALIAS: Set<String> = setOf("kassettendeck", "blow-up")
 
 private fun withAliasPrefix(name: String): String = if (name.lowercase() in DJ_IN_ALIAS) "DJ $name" else name
