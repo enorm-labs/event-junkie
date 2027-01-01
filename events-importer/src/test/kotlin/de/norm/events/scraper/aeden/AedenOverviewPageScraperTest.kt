@@ -220,4 +220,21 @@ class AedenOverviewPageScraperTest {
 
         scraper.scrape(untitled, julyUrl).shouldBeEmpty()
     }
+
+    @Test
+    fun `ends a party of several days where the length in its title says`() {
+        val url = "https://aedenberlin.com/month/?month=2026-12"
+        val event = scraper.scrape(fixtureDocument("aeden/aeden-month-2026-12-nye.html", url), url).single()
+
+        event.title shouldBe "LILITH x FEIERAMT NYE 35h"
+        event.sourceId shouldBe "aeden:2026-12-31-lilith-x-feieramt-nye-35h"
+        event.startTime shouldBe LocalTime.of(22, 0)
+        event.endDate shouldBe LocalDate.of(2027, 1, 2)
+        event.endTime shouldBe LocalTime.of(9, 0)
+    }
+
+    @Test
+    fun `stores no end for a night whose title prints no length`() {
+        (julyEvents + augustEvents).filter { it.endDate != null || it.endTime != null }.shouldBeEmpty()
+    }
 }

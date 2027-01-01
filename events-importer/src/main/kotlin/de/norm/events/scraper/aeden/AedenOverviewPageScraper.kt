@@ -9,6 +9,7 @@ import de.norm.events.scraper.SlotJoins
 import de.norm.events.scraper.dateOrNull
 import de.norm.events.scraper.dateTitleId
 import de.norm.events.scraper.descriptionText
+import de.norm.events.scraper.endAfterTitleLength
 import de.norm.events.scraper.hrefAt
 import de.norm.events.scraper.imgSrcAt
 import de.norm.events.scraper.parseActSlot
@@ -39,7 +40,8 @@ import java.time.format.DateTimeFormatter
  *
  * Every event is [EventType.PARTY]: a techno club whose nights are DJ parties, so the title is a
  * series name (`silikon`, `TRINITY pt. IV`) rather than a headliner and never an artist. The
- * month page carries no per-event link and no prices, so `sourceId` is date plus slugified title.
+ * month page carries no end, so a party of several days ends where the length in its title says
+ * ([endAfterTitleLength], #7868). It carries no per-event link and no prices, so `sourceId` is date plus slugified title.
  *
  * @see AedenWebsiteImporter for the fetch orchestration (entry page → month pages).
  */
@@ -81,12 +83,17 @@ class AedenOverviewPageScraper {
                 return null
             }
 
+        val startTime = parseTime(item.textAt(".event-time"))
+        val end = endAfterTitleLength(title, eventDate, startTime)
+
         return ScrapedEvent(
             title = title,
             description = item.selectFirst(".event-lineup")?.descriptionText(),
             eventType = EventType.PARTY.name,
             eventDate = eventDate,
-            startTime = parseTime(item.textAt(".event-time")),
+            startTime = startTime,
+            endDate = end?.toLocalDate(),
+            endTime = end?.toLocalTime(),
             imageUrl = item.imgSrcAt(".event-poster img"),
             sourceUrl = baseUrl,
             sourceId = EventSource.AEDEN.dateTitleId(eventDate, title),

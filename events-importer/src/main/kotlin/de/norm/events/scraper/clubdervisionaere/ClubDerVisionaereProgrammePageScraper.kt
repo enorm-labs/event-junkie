@@ -15,8 +15,11 @@ import de.norm.events.scraper.clubdervisionaere.ClubDerVisionaereProgrammePageSc
 import de.norm.events.scraper.firstUnpaired
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.isNonArtistName
+import de.norm.events.scraper.lastDayOfParty
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.mapText
+import de.norm.events.scraper.parseClock
+import de.norm.events.scraper.parseEnglishMonthAbbreviation
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.splitSegmentOnConjunctions
@@ -29,6 +32,7 @@ import org.jsoup.nodes.Element
 import java.time.Clock
 import java.time.DateTimeException
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.MonthDay
 
@@ -136,6 +140,8 @@ class ClubDerVisionaereProgrammePageScraper(
             return null
         }
 
+        val end = endInTitle(title, eventDate)
+
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle.soldOut,
@@ -147,6 +153,8 @@ class ClubDerVisionaereProgrammePageScraper(
             sourceUrl = sourceUrl,
             sourceId = "${room.eventSource.sourceIdPrefix}$postId",
             startTime = earliestSlotTime(block),
+            endDate = end?.toLocalDate(),
+            endTime = end?.toLocalTime(),
             artists = parseLineup(block, eventDate)
         )
     }
@@ -323,6 +331,25 @@ class ClubDerVisionaereProgrammePageScraper(
         private val MORE_PREFIX = Regex("""^more\s+""", RegexOption.IGNORE_CASE)
     }
 }
+
+/** A date and a 12-hour clock that close a title after a dash: `– 3RD JAN 12AM)`. Day, month, clock and meridiem. */
+private val TITLE_END =
+    Regex("""[-–—]\s*(\d{1,2})(?:st|nd|rd|th)?\s+(\p{L}{3,9})\s+(\d{1,2}(?::\d{2})?)\s*([ap]m)\s*\)?\s*$""", RegexOption.IGNORE_CASE)
+
+/** The end a [title] states behind a dash, or `null` when it states none. `12AM` is the first minute of its day. */
+private fun endInTitle(
+    title: String,
+    eventDate: LocalDate
+): LocalDateTime? {
+    val (day, monthName, clock, meridiem) = TITLE_END.find(title)?.destructured ?: return null
+    val month = parseEnglishMonthAbbreviation(monthName.take(ENGLISH_MONTH_LENGTH)) ?: return null
+    val lastDay = runCatching { MonthDay.of(month, day.toInt()) }.getOrNull() ?: return null
+    val time = parseClock(if (':' in clock) clock else "$clock:00", meridiem) ?: return null
+    return lastDayOfParty(eventDate, lastDay)?.atTime(time)
+}
+
+/** The length [parseEnglishMonthAbbreviation] reads. */
+private const val ENGLISH_MONTH_LENGTH = 3
 
 /** A WordPress post wrapper, one programme block. */
 private const val BLOCK_SELECTOR = "div[id^=post-]"

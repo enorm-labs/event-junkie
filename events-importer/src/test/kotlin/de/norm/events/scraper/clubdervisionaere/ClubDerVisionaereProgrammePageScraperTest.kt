@@ -5,6 +5,7 @@ import de.norm.events.event.EventType
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -363,4 +364,35 @@ class ClubDerVisionaereProgrammePageScraperTest {
     }
 
     private fun ScrapedEvent.artistNames(): List<String> = artists.map { it.name }
+
+    @Test
+    fun `ends a party of several days at the date and time that close its title`() {
+        val url = "https://hoppetosse.berlin/program/"
+        val event =
+            decemberScraper
+                .scrape(fixtureDocument("clubdervisionaere/hoppetosse-program-nye-2026.html", url), url, ClubDerVisionaereRoom.MS_HOPPETOSSE)
+                .single()
+
+        event.title shouldBe "Wer kommt der kommt … (NYE 1AM – 3RD JAN 12AM)"
+        event.sourceId shouldBe "ms_hoppetosse:7261"
+        event.eventDate shouldBe LocalDate.of(2026, 12, 31)
+        event.endDate shouldBe LocalDate.of(2027, 1, 3)
+        event.endTime shouldBe LocalTime.MIDNIGHT
+    }
+
+    @Test
+    fun `reads an end only from a date and a 12-hour clock that close the title`() {
+        fun endOf(title: String) =
+            synthetic(
+                """
+                <div id="programmC"><div id="post-1"><div class="headerTxt">Fr. 31.7.</div>
+                <div class="programmCContentBox"><p class="headerTxt cdvRed">$title</p></div></div></div>
+                """
+            ).single().let { it.endDate to it.endTime }
+
+        endOf("Weekender – 2nd August 10:30pm") shouldBe (LocalDate.of(2026, 8, 2) to LocalTime.of(22, 30))
+        listOf("Wordless", "Night – 3 Rooms 12AM", "Night – 32ND AUG 9AM", "Night – 3RD AUG", "Night – 3RD DEC 9AM", "3RD AUG 9AM").forEach { title ->
+            withClue(title) { endOf(title) shouldBe (null to null) }
+        }
+    }
 }
