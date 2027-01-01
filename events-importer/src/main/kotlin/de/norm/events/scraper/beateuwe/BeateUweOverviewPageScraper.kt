@@ -83,7 +83,7 @@ class BeateUweOverviewPageScraper {
         return ScrapedEvent(
             title = title,
             subtitle = second.takeIf { lineup == null },
-            eventType = inferUnmarkedTitleType(title).takeUnless { it == EventType.OTHER.name } ?: EventType.PARTY.name,
+            eventType = nightType(title, second),
             eventDate = date,
             startTime = parseTime(dates.iconText("fa-clock")),
             sourceUrl = sourceUrl,
@@ -99,6 +99,16 @@ class BeateUweOverviewPageScraper {
             artists = artists
         ).withTitleCrews(BEATE_UWE_NAMES, invitedCrews(title).ifEmpty { hostingCrewsFromTitle(title, BEATE_UWE_NAMES) })
     }
+
+    /** A night is a party unless its title names another format, or its second line an open choir, a sing-along with no DJ. */
+    private fun nightType(
+        title: String,
+        second: String?
+    ): String =
+        when {
+            second != null && OPEN_CHOIR.containsMatchIn(second) -> EventType.CONCERT.name
+            else -> inferUnmarkedTitleType(title).takeUnless { it == EventType.OTHER.name } ?: EventType.PARTY.name
+        }
 
     /** `FR, 09.10.26 OKT`: the year is printed, two digits. */
     private fun parseDate(text: String?): LocalDate? {
@@ -149,6 +159,7 @@ class BeateUweOverviewPageScraper {
         val DATE = Regex("""(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})\b""")
         val LINEUP_PREFIX = Regex("""^w/\s*""", RegexOption.IGNORE_CASE)
         val DJ_SET_PREFIX = Regex("""^DJ[\s-]*Sets?\s+w/\s*""", RegexOption.IGNORE_CASE)
+        val OPEN_CHOIR = Regex("""^Open\s+Choir\b""", RegexOption.IGNORE_CASE)
         val OUTSIDE_PARENTHESES_COMMA = Regex(""",(?![^()]*\))""")
         val SET_NOTE = Regex("""\s*\([^()]*\bset\)\s*$""", RegexOption.IGNORE_CASE)
         val LIVE_MARK = Regex("""\(\s*live\s*\)|\*\s*live\b""", RegexOption.IGNORE_CASE)

@@ -1,5 +1,6 @@
 package de.norm.events.scraper.beateuwe
 
+import de.norm.events.event.EventType
 import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.EventSource
@@ -30,13 +31,17 @@ val BEATE_UWE_LIMITATIONS =
     VenueLimitations(
         EventSource.BEATE_UWE,
         AcceptedLimitation(LimitedAspect.DESCRIPTION, "the list prints a title and a lineup per night, no text about it", verified = "2026-10-17"),
-        AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the site names no category; every night is a DJ night", verified = "2026-10-17"),
+        AcceptedLimitation(
+            LimitedAspect.EVENT_TYPE,
+            "the site names no category; a night is a party unless its own text names another format",
+            verified = "2026-10-17"
+        ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the site prints one start time per night", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.END_TIME, "the site prints no end time", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.IMAGE, "the list carries no pictures", verified = "2026-10-17"),
         AcceptedLimitation(
             LimitedAspect.GENRE,
-            "the site names no style per night; every night takes the club's House default, which its own text names",
+            "the site names no style per night; a party takes the club's House default, which its own text names",
             verified = "2026-11-21"
         ),
         AcceptedLimitation(LimitedAspect.PRICE, "the site prints no entry price", verified = "2026-10-17"),
@@ -53,5 +58,7 @@ val BEATE_UWE_LIMITATIONS =
             "the site publishes no page per night, so every night points at the homepage",
             verified = "2026-10-17"
         ),
-        houseGenre = "House"
+        houseGenre = "House",
+        // The open choir sings pop songs, so only a club night takes the default.
+        houseGenreTypes = setOf(EventType.PARTY)
     )

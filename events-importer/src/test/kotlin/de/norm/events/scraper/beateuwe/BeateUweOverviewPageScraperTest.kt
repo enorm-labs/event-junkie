@@ -1,6 +1,8 @@
 package de.norm.events.scraper.beateuwe
 
 import de.norm.events.event.ArtistRole
+import de.norm.events.scraper.AcceptedLimitations
+import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -143,6 +145,24 @@ class BeateUweOverviewPageScraperTest {
         tanzen.artists.map { it.name to it.role } shouldContainExactly listOf("Ben Pavlidis" to ArtistRole.DJ)
         jam.subtitle shouldBe "Open Choir w/ Gitte Wolffson"
         jam.artists.shouldBeEmpty()
+    }
+
+    @Test
+    fun `an open choir is a concert without the club's House default, and a workshop with a DJ set stays a party`() {
+        val html =
+            """
+            <ul class="elementor-icon-list-items"><li><i class="far fa-calendar-alt"></i><span class="elementor-icon-list-text">DI, 12.01.27 JAN</span></li></ul>
+            <div class="elementor-widget-text-editor"><p>Tanzen3000</p><p>Workshop w/ Stella Caric; DJ Set w/ Ben Pavlidis</p></div>
+            <ul class="elementor-icon-list-items"><li><i class="far fa-calendar-alt"></i><span class="elementor-icon-list-text">MI, 20.01.27 JAN</span></li></ul>
+            <div class="elementor-widget-text-editor"><p>One Night Jam</p><p>Open Choir w/ Gitte Wolffson</p></div>
+            """.trimIndent()
+
+        val (tanzen, jam) = AcceptedLimitations.withHouseGenre(EventSource.BEATE_UWE, scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl))
+
+        tanzen.eventType shouldBe "PARTY"
+        tanzen.genre shouldBe "House"
+        jam.eventType shouldBe "CONCERT"
+        jam.genre.shouldBeNull()
     }
 
     @Test
