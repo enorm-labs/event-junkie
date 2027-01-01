@@ -18,7 +18,7 @@
 #   Through Flux, with the chart already published in GHCR:
 #   flux-up       Create the cluster, install the Flux controllers, apply deploy/clusters/k3d
 #   flux-verify   Assert what Flux pulled: a snapshot, from GHCR, one tag, tests passed
-#   flux-downgrade  Apply staging's downgrade policy and watch it refuse a lower chart version (#7876)
+#   flux-downgrade  Apply the downgrade policy and watch it refuse a lower chart version (#7876)
 #   flux-trap     Remove the `-0` from the semver range and watch it stop matching (#414)
 #   flux-break    Break the release on purpose and watch it roll back
 #   flux-all      flux-up → flux-verify → flux-downgrade → flux-trap → flux-break → down
@@ -52,7 +52,7 @@ PG_CONTAINER=event-junkie-postgres-1
 # The Flux half (#414): the CRs applied to the cluster, and the namespace the HelmRelease targets.
 FLUX_DIR=deploy/clusters/k3d
 FLUX_NS=event-junkie
-DOWNGRADE_POLICY=deploy/clusters/staging/chart-downgrade-policy.yaml
+DOWNGRADE_POLICY=deploy/clusters/base/chart-downgrade-policy.yaml
 HOST_HEADER='Host: event-junkie.localhost'
 BASE=localhost:8080
 STATE_DIR=build/k3d-rehearsal
