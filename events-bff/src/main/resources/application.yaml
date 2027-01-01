@@ -23,11 +23,15 @@ spring:
     # The query also fails on a connection still inside a transaction, so the pool replaces it: a
     # request cancelled as its transaction ends can return one with BEGIN READ ONLY open (#7593).
     # The two timestamps are equal only in the first statement of a transaction.
+    # Without max-acquire-time a request waits for ever on an emptied pool (#7782). It limits one
+    # attempt: with the retries, the request fails after 11 x 2s. In 14 days of production no sample
+    # showed a wait, and at most 4 connections were in use.
     pool:
       max-size: 10
       validation-query: SELECT 1 / (transaction_timestamp() = statement_timestamp())::int
       validation-depth: remote
       acquire-retry: 10
+      max-acquire-time: 2s
   # Transactional mail through Scaleway TEM (ADR-054). No host here: without SPRING_MAIL_HOST Boot
   # builds no sender and `Mailer` does not exist, so a cluster without the mail Secret still starts.
   # The chart sets host, port, username and password from `mail.existingSecret`. TLS is required, so
