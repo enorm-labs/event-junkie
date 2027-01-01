@@ -7,6 +7,7 @@ import de.norm.events.scraper.jsonLdEvents
 import de.norm.events.scraper.schemaImageUrl
 import de.norm.events.scraper.schemaStatus
 import de.norm.events.scraper.schemaTime
+import de.norm.events.scraper.wixFitImage
 import org.jsoup.nodes.Document
 
 /**
@@ -34,7 +35,7 @@ class BallhausWeddingEventPageScraper {
             startTime = start,
             endDate = end?.let { endOn(event.eventDate, start, it) } ?: event.endDate,
             endTime = end ?: event.endTime,
-            imageUrl = node.schemaImageUrl() ?: event.imageUrl,
+            imageUrl = node.schemaImageUrl()?.let(::wixFitImage) ?: event.imageUrl,
             status = if (event.status == EventStatus.SCHEDULED.name) node.schemaStatus() else event.status
         )
     }

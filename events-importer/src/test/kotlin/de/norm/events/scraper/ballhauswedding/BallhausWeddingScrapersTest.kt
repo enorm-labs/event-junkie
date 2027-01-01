@@ -3,6 +3,7 @@ package de.norm.events.scraper.ballhauswedding
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.scraper.fixtureDocument
+import de.norm.events.scraper.wixFitted
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.nulls.shouldBeNull
@@ -164,7 +165,7 @@ class BallhausWeddingScrapersTest {
         enriched.title shouldBe "Vilma Remezaite singt Barbra Streisand"
         enriched.endTime shouldBe LocalTime.of(22, 0)
         enriched.endDate shouldBe LocalDate.of(2026, 10, 1)
-        enriched.imageUrl.shouldNotBeNull() shouldStartWith "https://static.wixstatic.com/media/"
+        enriched.imageUrl shouldBe wixFitted("d8ba51_c8d9b7cf39774df5a0f22e6183debb03~mv2.jpg")
         enriched.description.shouldNotBeNull() shouldStartWith "Vilma Remzaite singt die Songs"
         enriched.description.shouldNotBeNull().lines() shouldContain "Am Piano wird sie begleitet vom wunderbaren Pianisten Sebastian Kommerell. 🎹"
         enriched.pricePresale shouldBe BigDecimal("23")
