@@ -132,6 +132,14 @@ repos:
         files: ^(scripts/admin-vocabulary-parity\.sh|events-core/src/main/kotlin/de/norm/events/event/(EventFeature|SpokenLanguage)\.kt|events-admin/src/api/events\.ts)$
         pass_filenames: false
 
+      # The query keys a sign-in returns to, written once in the BFF and once in the frontend.
+      - id: sign-in-next-parity
+        name: sign-in return keys parity
+        entry: scripts/sign-in-next-parity.sh
+        language: system
+        files: ^(scripts/sign-in-next-parity\.sh|events-bff/src/main/kotlin/de/norm/events/account/SignInNext\.kt|events-frontend/src/lib/signInNext\.ts)$
+        pass_filenames: false
+
       # The knowledge notes' queries and dates, and the skills the README names as readers.
       - id: knowledge-parity
         name: knowledge notes parity
