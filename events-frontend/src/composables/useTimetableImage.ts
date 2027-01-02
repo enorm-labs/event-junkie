@@ -13,7 +13,8 @@ import { canonicalUrl, SITE_URL } from '@/lib/seo'
 
 /**
  * An event's timetable as a picture (#7953), for the Share menu and the button above the running order. `save` returns
- * what the page tells the visitor, `''` when the share sheet has said it. The code that draws the picture loads with the click.
+ * whether the visitor has the picture, and what the page tells them, `''` when the share sheet has said it. The code that
+ * draws the picture loads with the click.
  * With `picks`, the keys of the visitor's sets, the picture marks those and mutes the others (#7965).
  */
 export function useTimetableImage(event: MaybeRefOrGetter<EventDetail>) {
@@ -22,9 +23,11 @@ export function useTimetableImage(event: MaybeRefOrGetter<EventDetail>) {
 
   const floors = computed(() => runningOrder(toValue(event).lineup ?? []))
 
-  async function save(picks: ReadonlySet<string> | null = null): Promise<string> {
+  async function save(
+    picks: ReadonlySet<string> | null = null,
+  ): Promise<{ saved: boolean; message: string }> {
     const night = toValue(event)
-    if (!floors.value) return ''
+    if (!floors.value) return { saved: false, message: '' }
     countFeature('SHARE')
     const credit = lineupCredit(night)
     try {
@@ -41,10 +44,13 @@ export function useTimetableImage(event: MaybeRefOrGetter<EventDetail>) {
         acts: (set) => formatActs(set.entries),
       })
       const outcome = await shareOrDownloadFile(image, `${night.slug}-timetable.png`)
-      return outcome === 'downloaded' ? t('events.detail.timetable.saved') : ''
+      return {
+        saved: outcome !== 'cancelled',
+        message: outcome === 'downloaded' ? t('events.detail.timetable.saved') : '',
+      }
     } catch (error) {
       console.error('The timetable image failed', error)
-      return t('events.detail.timetable.failed')
+      return { saved: false, message: t('events.detail.timetable.failed') }
     }
   }
 

@@ -571,7 +571,7 @@ test.describe('a past event', () => {
     // The button above the running order saves the same picture and says so beside itself.
     await page.getByRole('button', { name: 'Save as image' }).click()
     const again = page.waitForEvent('download')
-    await page.getByRole('menuitem', { name: 'Whole timetable' }).click()
+    await page.getByRole('menuitem', { name: 'Timetable without highlights' }).click()
     expect((await again).suggestedFilename()).toBe('mock-event-timetable.png')
     await expect(page.getByText('Timetable saved as an image.')).toHaveCount(2)
   })
@@ -596,7 +596,7 @@ test.describe('a past event', () => {
 
       await page.getByTestId('timetable-save').click()
       const download = page.waitForEvent('download')
-      await page.getByRole('menuitem', { name: locale === 'de' ? 'Ganzer Timetable' : 'Whole timetable' }).click()
+      await page.getByRole('menuitem', { name: locale === 'de' ? 'Timetable ohne Markierung' : 'Timetable without highlights' }).click()
       const png = await readFile(await (await download).path(), 'base64')
 
       const url = `https://event-junkie.de/${locale}/events/${slug}`
@@ -636,13 +636,13 @@ test.describe('a past event', () => {
 
     const menuButton = page.getByRole('button', { name: 'Save as image' })
     await menuButton.click()
-    await page.getByRole('menuitem', { name: 'Pick my sets' }).click()
+    await page.getByRole('menuitem', { name: 'Highlight my sets in the timetable' }).click()
     // The mode opens with the focus on the first set, which the keyboard picks.
     await expect(page.getByRole('checkbox', { name: 'Opener' })).toBeFocused()
     const save = page.getByRole('button', { name: 'Save image' })
     await expect(save).toBeDisabled()
     await page.keyboard.press('Space')
-    await expect(page.getByText('1 set picked')).toBeVisible()
+    await expect(page.getByText('1 set highlighted')).toBeVisible()
 
     await page.getByRole('button', { name: 'Timetable', exact: true }).click()
     await expect(page.getByRole('checkbox', { name: 'Opener' })).toBeChecked()
@@ -650,7 +650,7 @@ test.describe('a past event', () => {
     const floor = page.getByRole('button', { name: 'Panorama Bar' })
     if (await floor.isVisible()) await floor.click()
     await page.getByRole('checkbox', { name: 'Barkeeper' }).check()
-    await expect(page.getByText('3 sets picked')).toBeVisible()
+    await expect(page.getByText('3 sets highlighted')).toBeVisible()
     await transitionsSettled(page)
     expectNoViolations(await buildScan(page).analyze())
 
@@ -663,7 +663,7 @@ test.describe('a past event', () => {
     expect(await page.evaluate(() => JSON.stringify({ ...sessionStorage }))).not.toMatch(/opener|barkeeper/i)
     expect(sent.filter((path) => path !== '/api/counters/features')).toEqual([])
 
-    await page.getByRole('button', { name: 'Cancel' }).click()
+    // The mode closes with the save, and the focus goes back to the button that opened it.
     await expect(page.getByRole('checkbox')).toHaveCount(0)
     await expect(menuButton).toBeFocused()
   })
