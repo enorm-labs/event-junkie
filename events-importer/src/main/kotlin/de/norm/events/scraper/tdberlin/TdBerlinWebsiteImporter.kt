@@ -19,7 +19,8 @@ import org.springframework.stereotype.Component
  * feed. No conditional request, because the play pages are read on every run.
  *
  * All performances of a play link one page, read once for the text, the photo, the prices and each
- * performance's availability. A failed page flags its performances. The site has no English version.
+ * performance's availability. A failed page flags its performances. A film shown in the foyer around another play is
+ * dropped by its page's text ([TdBerlinPlay.isFoyerCompanion]). The site has no English version.
  *
  * @see TdBerlinCalendarScraper for the feed.
  * @see TdBerlinPlayPageScraper for a play page.
@@ -49,7 +50,7 @@ class TdBerlinWebsiteImporter(
                 htmlFetcher::fetchDocument,
                 performances,
                 playPageScraper::scrape,
-                { play, event -> play.applyTo(event) },
+                { play, event -> play.takeUnless { it.isFoyerCompanion }?.applyTo(event) },
                 pageOwns = setOf(ScrapedField.DESCRIPTION, ScrapedField.IMAGE, ScrapedField.PRICES)
             )
         logger.info { "Scraped ${events.size} event(s) from TD Berlin" }
