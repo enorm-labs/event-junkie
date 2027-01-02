@@ -384,6 +384,32 @@ class UfaFabrikMonthPageScraperTest {
     }
 
     @Test
+    fun `a child ticket marks an afternoon show, not an evening one (events 21800, 16224)`() {
+        fun isForChildren(
+            time: String,
+            label: String,
+            vararg prices: String
+        ) = UfaFabrikMonthPageScraper()
+            .scrape(
+                Jsoup.parse(
+                    """<table><tr><td class="current-month"><time datetime="2027-02-26T00:00:00Z"></time><ul><li class="calendar-view-day__row">
+                    <div class="views-field-field-time">$time</div><div class="views-field-title"><a href="/veranstaltung/1/x">Ohne Garantie</a></div>
+                    <div class="views-field-field-genre">$label</div>${prices.joinToString("") {
+                        """<div class="paragraph--type--event-price"><div class="field--name-field-name">$it</div></div>"""
+                    }}</li></ul></td></tr></table>""",
+                    baseUrl
+                )
+            ).single()
+            .isForChildren
+
+        isForChildren("19:00", "Theater", "Eintritt", "Kinder (bis 14 J.)") shouldBe false
+        isForChildren("18:00", "Konzert", "Erwachsene", "Kinder") shouldBe false
+        isForChildren("17:59", "Theater", "Eintritt", "Kinder (bis 14 J.)") shouldBe true
+        isForChildren("18:30", "Kinderkonzert", "Kinder") shouldBe true
+        isForChildren("18:30", "Theater", "Kinder", "Erzieher*innen") shouldBe true
+    }
+
+    @Test
     fun `skips a morning that only Kita groups can book (event 22836)`() {
         row("Der Räuber Hotzenplotz -Für Kitas", "Kinderpuppentheater").shouldBeEmpty()
         month("ufafabrik-program-202612.html").filter { it.title.endsWith("Für Kitas") }.shouldBeEmpty()

@@ -19,6 +19,7 @@ import org.jsoup.nodes.Element
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
+import java.time.LocalTime
 
 private val logger = KotlinLogging.logger {}
 
@@ -93,14 +94,22 @@ class UfaFabrikMonthPageScraper {
             soldOut = row.selectFirst(".sold-out.event-banner") != null,
             status = if (row.selectFirst(".canceled.event-banner") != null) EventStatus.CANCELLED.name else EventStatus.SCHEDULED.name,
             artists = ufaFabrikArtists(title, subtitle, eventType, label)
-        ).forChildrenIf(childrensCue(prices.keys, label))
+        ).forChildrenIf(childrensCue(prices.keys, label, time))
     }
 
-    /** The price label that marks a children's show, or else the genre label: a row can carry `Kinderpuppentheater` and no price. */
+    /**
+     * The price label that marks a children's show, or else the genre label: a row can carry `Kinderpuppentheater` and no price.
+     * From [EVENING] on, a `Kinder` ticket is a reduced rate and marks nothing: a Bulgarian play about marriage sells one (event 21800).
+     */
     private fun childrensCue(
         priceLabels: Collection<String>,
-        label: String?
-    ): String? = childrensPriceLabel(priceLabels) ?: label?.takeIf(CHILDRENS_GENRE::containsMatchIn)
+        label: String?,
+        startTime: LocalTime?
+    ): String? {
+        val evening = startTime != null && startTime >= EVENING
+        val marking = if (evening) priceLabels.filterNot { it.trim().startsWith(CHILD_TICKET_LABEL, ignoreCase = true) } else priceLabels
+        return childrensPriceLabel(marking) ?: label?.takeIf(CHILDRENS_GENRE::containsMatchIn)
+    }
 
     private fun outOfScope(
         title: String,
@@ -128,6 +137,9 @@ class UfaFabrikMonthPageScraper {
         /** The node of `/veranstaltung/40154/elsa`, shared by every date of the run. */
         val NODE_ID = Regex("""/veranstaltung/(\d+)/""")
         val KITA_GROUPS_ONLY = Regex("""-\s*für kitas\s*$""", RegexOption.IGNORE_CASE)
+
+        /** The house's children's shows start by 16:30, and its evening programme from 18:00 on. */
+        val EVENING: LocalTime = LocalTime.of(18, 0)
 
         /** `Kinderpuppentheater`, `Kinderkonzert`, `Kinder`: a row can carry it and no price (event 22830). */
         val CHILDRENS_GENRE = Regex("""^\s*kinder""", RegexOption.IGNORE_CASE)
