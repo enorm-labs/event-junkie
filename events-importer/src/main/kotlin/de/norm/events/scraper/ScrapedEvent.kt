@@ -152,6 +152,11 @@ data class ScrapedEvent(
      */
     val houseLanguage: SpokenLanguage? = null,
     /**
+     * Whether the venue's house genre and house language describe this event ([AcceptedLimitations.withHouseDefaults]). False for a
+     * night another organiser puts on in the house, such as a drum show from Japan at the Urania. Never stored.
+     */
+    val houseDefaultsApply: Boolean = true,
+    /**
      * The features the venue's page states beyond the stored text, such as a children's category or a
      * price per child. `EventFeatureSync` stores them beside what `EventFeatureRules` reads (#3796).
      */

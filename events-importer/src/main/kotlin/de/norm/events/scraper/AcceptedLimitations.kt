@@ -558,7 +558,10 @@ object AcceptedLimitations {
     fun withHouseGenre(
         source: EventSource,
         events: List<ScrapedEvent>
-    ): List<ScrapedEvent> = events.map { event -> event.genre?.let { event } ?: houseGenre(source, event.eventType)?.let { event.copy(genre = it) } ?: event }
+    ): List<ScrapedEvent> =
+        events.map { event ->
+            if (event.genre != null || !event.houseDefaultsApply) event else houseGenre(source, event.eventType)?.let { event.copy(genre = it) } ?: event
+        }
 
     /** [source]'s [VenueLimitations.houseLanguage], or null for a venue that states none. */
     fun houseLanguage(source: EventSource): SpokenLanguage? = declarations.firstOrNull { source in it.sources }?.houseLanguage
@@ -570,7 +573,8 @@ object AcceptedLimitations {
     fun withHouseLanguage(
         source: EventSource,
         events: List<ScrapedEvent>
-    ): List<ScrapedEvent> = houseLanguage(source)?.let { language -> events.map { it.copy(houseLanguage = language) } } ?: events
+    ): List<ScrapedEvent> =
+        houseLanguage(source)?.let { language -> events.map { if (it.houseDefaultsApply) it.copy(houseLanguage = language) else it } } ?: events
 
     /** [events] with [source]'s house genre and house language, as the import stores them. */
     fun withHouseDefaults(

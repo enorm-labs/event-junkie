@@ -11,10 +11,12 @@ import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseTime
 import de.norm.events.scraper.resolveUrl
 import de.norm.events.scraper.textAt
+import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Pure HTML parser for the Urania's `/kalender/` page — the whole upcoming programme,
@@ -36,6 +38,7 @@ import java.time.LocalDate
  * Reservix shop nor that API name the Humboldtsaal or the Kleistsaal, so events are imported
  * against the house — exactly what all four sources describe.
  *
+ * @see UraniaOtherOrganisersPageScraper for the calendar of the other organisers' nights.
  * @see UraniaEventPageScraper for the event pages (description, price, poster).
  * @see UraniaWebsiteImporter for the HTTP fetch orchestrator.
  */
@@ -51,18 +54,7 @@ class UraniaCalendarPageScraper {
         document: Document,
         baseUrl: String
     ): List<ScrapedEvent> {
-        val events =
-            document.select("div.c-event-calendar_day[data-day]").flatMap { day ->
-                val date = parseDayToken(day.attr("data-day"))
-                if (date == null) {
-                    logger.warn { "Urania day token '${day.attr("data-day")}' is not a date, skipping its events" }
-                    emptyList()
-                } else {
-                    day.select("div.c-event-calendar-item").mapSkippingFailures(logger, "Urania calendar item") { item ->
-                        parseItem(item, date, baseUrl)
-                    }
-                }
-            }
+        val events = uraniaCalendarItems(document, logger) { item, date -> parseItem(item, date, baseUrl) }
         logger.info { "Found ${events.size} event(s) on the Urania calendar" }
         return events
     }
@@ -96,7 +88,7 @@ class UraniaCalendarPageScraper {
             // The calendar carries no prose; its one text block is the speaker billing.
             eventType = eventType,
             eventDate = date,
-            startTime = parseTime(item.textAt(".c-event-calendar-item_time")?.substringBefore(CLOCK_SUFFIX)?.trim()),
+            startTime = uraniaClock(item),
             sourceUrl = sourceUrl,
             sourceId = "${EventSource.URANIA.sourceIdPrefix}$slug",
             ticketUrl = item.hrefAt(".c-event-calendar-item_ticket-link a"),
@@ -104,17 +96,36 @@ class UraniaCalendarPageScraper {
             artists = uraniaSpeakers(item.textAt(".c-event-calendar-item_content_text"), eventType)
         )
     }
+}
 
-    /**
-     * The full date from a `data-day` token (`"03-do-09-2026"`): day, weekday abbreviation, month,
-     * year. `null` when the token is not one, so a markup change drops the day rather than minting
-     * events on a wrong date.
-     */
-    private fun parseDayToken(token: String): LocalDate? {
-        val match = DAY_TOKEN.find(token.trim()) ?: return null
-        val (day, month, year) = match.destructured
-        return runCatching { LocalDate.of(year.toInt(), month.toInt(), day.toInt()) }.getOrNull()
+/** The [parse]d items of every day block in [document], on the house's own calendar and on the other organisers' alike. */
+internal fun uraniaCalendarItems(
+    document: Document,
+    logger: KLogger,
+    parse: (Element, LocalDate) -> ScrapedEvent?
+): List<ScrapedEvent> =
+    document.select("div.c-event-calendar_day[data-day]").flatMap { day ->
+        val date = parseDayToken(day.attr("data-day"))
+        if (date == null) {
+            logger.warn { "Urania day token '${day.attr("data-day")}' is not a date, skipping its events" }
+            emptyList()
+        } else {
+            day.select("div.c-event-calendar-item").mapSkippingFailures(logger, "Urania calendar item") { item -> parse(item, date) }
+        }
     }
+
+/** An item's start, `19:30 Uhr`. */
+internal fun uraniaClock(item: Element): LocalTime? = parseTime(item.textAt(".c-event-calendar-item_time")?.substringBefore(CLOCK_SUFFIX)?.trim())
+
+/**
+ * The full date from a `data-day` token (`"03-do-09-2026"`): day, weekday abbreviation, month,
+ * year. `null` when the token is not one, so a markup change drops the day rather than minting
+ * events on a wrong date.
+ */
+private fun parseDayToken(token: String): LocalDate? {
+    val match = DAY_TOKEN.find(token.trim()) ?: return null
+    val (day, month, year) = match.destructured
+    return runCatching { LocalDate.of(year.toInt(), month.toInt(), day.toInt()) }.getOrNull()
 }
 
 /**

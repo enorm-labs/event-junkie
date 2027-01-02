@@ -69,6 +69,21 @@ class AcceptedLimitationsTest {
     }
 
     @Test
+    fun `no house default reaches a night another organiser puts on`() {
+        val night =
+            ScrapedEvent(
+                title = "Night",
+                eventType = "PARTY",
+                eventDate = LocalDate.of(2027, 1, 31),
+                sourceUrl = "https://example.org",
+                sourceId = "x:1",
+                houseDefaultsApply = false
+            )
+        AcceptedLimitations.withHouseDefaults(EventSource.MEHRINGHOF, listOf(night)).single() shouldBe night
+        AcceptedLimitations.withHouseDefaults(EventSource.MAXXIM, listOf(night)).single() shouldBe night
+    }
+
+    @Test
     fun `the English and mixed comedy clubs have no house language`() {
         val mixed = listOf(EventSource.THE_WALL, EventSource.DOWNSTAIRS, EventSource.COSMIC_COMEDY, EventSource.COMEDY_CAFE, EventSource.PUNCHLINE)
         mixed.filter { AcceptedLimitations.houseLanguage(it) != null }.shouldBeEmpty()
