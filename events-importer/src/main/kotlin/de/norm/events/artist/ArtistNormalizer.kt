@@ -147,7 +147,9 @@ private val SOURCE_ARTIST_SLUG_OVERRIDES: Map<String, Map<String, String>> =
         "ritter_butzke:" to mapOf("zugzwang" to "dj-zugzwang"),
         // Four DJs billed as `Boris`, a row per club until one proves to be another (V351, V365, #6530). The Japanese
         // band Boris, billed by Bi Nuu, keeps `boris` and its links.
-        "berghain:" to mapOf("boris" to "boris-berghain"),
+        // DJ Storm of Metalheadz, whom Gretchen bills too (V417, #7977). The party DJ of Matrix and MAXXIM keeps `dj-storm`.
+        "berghain:" to mapOf("boris" to "boris-berghain", "dj storm" to "dj-storm-2"),
+        "gretchen:" to mapOf("dj storm" to "dj-storm-2"),
         "der_weisse_hase:" to mapOf("boris" to "boris-weisser-hase"),
         "duncker:" to mapOf("boris" to "boris-duncker"),
         "golden_gate:" to mapOf("boris" to "boris-golden-gate"),
