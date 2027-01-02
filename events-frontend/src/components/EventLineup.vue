@@ -85,7 +85,9 @@ onBeforeUnmount(() => clearInterval(clock))
 const setState = computed(() => {
   const e = props.event
   if (!floors.value || (e.status ?? 'SCHEDULED') !== 'SCHEDULED') return null
-  return hasStarted(e) ? setStates(floors.value, now.value) : null
+  // Read before `hasStarted`, which asks the clock itself: a page opened before the night must look again each minute.
+  const at = now.value
+  return hasStarted(e) ? setStates(floors.value, at) : null
 })
 
 /**
