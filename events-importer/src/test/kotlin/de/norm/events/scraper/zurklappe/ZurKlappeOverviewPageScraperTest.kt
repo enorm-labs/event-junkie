@@ -203,4 +203,17 @@ class ZurKlappeOverviewPageScraperTest {
         events.single().title shouldBe "X"
         lines.shouldBeEmpty()
     }
+
+    @Test
+    fun `scrape bills the DJ a title names before All Night Long while the list is empty (event 22771)`() {
+        fun acts(
+            title: String,
+            djs: String = "[]"
+        ) = scrapePayload("""[{"slug":"a","title":"$title","date":"22.01.2027","djs":$djs}]""").single().artists.map { it.name }
+
+        acts("Pascal Voltaire All Night Long") shouldBe listOf("Pascal Voltaire")
+        acts("Pascal Voltaire All Night Long", """[{"name":"Nadine"}]""") shouldBe listOf("Nadine")
+        acts("Klappnacht - Nadine All Night Long").shouldBeEmpty()
+        scrapeFixture()[1].artists.shouldBeEmpty()
+    }
 }

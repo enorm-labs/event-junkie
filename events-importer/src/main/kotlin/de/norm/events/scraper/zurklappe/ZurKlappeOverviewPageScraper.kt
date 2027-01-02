@@ -24,6 +24,9 @@ private const val EVENTS_KEY = "events"
 /** What the page renders in place of the list when the venue has no dates; the payload then has no [EVENTS_KEY]. */
 private const val EMPTY_STATE_TEXT = "No upcoming events."
 
+/** One to three words of a name without a dash, `&` or a colon, then the phrase. */
+private val ZUR_KLAPPE_ALL_NIGHT_LONG = Regex("""^([\p{L}\p{N}.]+(?:\s[\p{L}\p{N}.]+){0,2})\s+all night long$""", RegexOption.IGNORE_CASE)
+
 private val RA_EVENT = Regex("""^https://(?:[a-z]{2}\.)?ra\.co/events/\d+""")
 
 /**
@@ -75,9 +78,15 @@ class ZurKlappeOverviewPageScraper {
             sourceUrl = resolveUrl(baseUrl, "/events/$slug"),
             sourceId = "${EventSource.ZUR_KLAPPE.sourceIdPrefix}$slug",
             ticketUrl = raLink(node),
-            artists = node.path("djs").mapNotNull(::toArtist)
+            artists = node.path("djs").mapNotNull(::toArtist).ifEmpty { listOfNotNull(allNightLongDj(title)) }
         )
     }
+
+    /**
+     * The DJ a title names before `All Night Long`, for a night whose DJ list is still empty (event 22771). A title with a
+     * party name or several acts before it waits for the list.
+     */
+    private fun allNightLongDj(title: String): ScrapedArtist? = ZUR_KLAPPE_ALL_NIGHT_LONG.find(title)?.let { ScrapedArtist(name = it.groupValues[1]) }
 
     /** One slot of the running order. A `b2b` slot stays whole here, and the import boundary splits it with its times. */
     private fun toArtist(dj: JsonNode): ScrapedArtist? =

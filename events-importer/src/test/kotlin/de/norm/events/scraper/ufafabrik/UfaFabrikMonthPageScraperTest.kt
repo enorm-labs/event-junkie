@@ -182,7 +182,7 @@ class UfaFabrikMonthPageScraperTest {
         }
         row("Schalala - Das Mitsingding").let {
             it.genre.shouldBeNull()
-            it.eventType shouldBe EventType.SHOW.name
+            it.eventType shouldBe EventType.CONCERT.name
         }
         row("Magic Monday Leipzig").genre.shouldBeNull()
         row("Ellen Esser & Band").let {
@@ -210,6 +210,9 @@ class UfaFabrikMonthPageScraperTest {
         genreType("Singer Songwriter") shouldBe EventType.CONCERT.name
         genreType("Liedermacher") shouldBe EventType.CONCERT.name
         genreType("Konzert & Tanz") shouldBe EventType.CONCERT.name
+        genreType("Music & Dance") shouldBe EventType.CONCERT.name
+        genreType("Mitsing-Abend") shouldBe EventType.CONCERT.name
+        genreType("Bergwelt-Multivisionsvortrag") shouldBe EventType.READING.name
         genreType("A Capella") shouldBe EventType.CONCERT.name
         genreType("A Cappella") shouldBe EventType.CONCERT.name
         genreType("Clownerie") shouldBe EventType.SHOW.name
@@ -275,10 +278,6 @@ class UfaFabrikMonthPageScraperTest {
             it.eventType shouldBe EventType.COMEDY.name
             it.pricePresale shouldBe BigDecimal("13.00")
         }
-        december.first { it.title.endsWith("- Für Kitas") }.let {
-            it.eventType shouldBe EventType.SHOW.name
-            it.pricePresale shouldBe BigDecimal("7.00")
-        }
         october.first { it.title == "TurTurTheater" }.pricePresale shouldBe BigDecimal("13.00")
         october.single { it.title == "Verheldet" }.pricePresale shouldBe BigDecimal("9.00")
         december.first { it.title.startsWith("The Funky Monkeys") }.pricePresale shouldBe BigDecimal("28.00")
@@ -329,5 +328,64 @@ class UfaFabrikMonthPageScraperTest {
     @Test
     fun `an empty month yields nothing`() {
         UfaFabrikMonthPageScraper().scrape(Jsoup.parse("<table></table>", baseUrl)).shouldBeEmpty()
+    }
+
+    private fun acts(
+        title: String,
+        subtitle: String?,
+        label: String,
+        description: String? = null
+    ) = ufaFabrikArtists(title, subtitle, genreType(label), label, description).map { it.name }
+
+    @Test
+    fun `bills the accompanist a sing-along's blurb names (event 22847)`() {
+        acts("Schalala - Das Mitsingding", null, "Mitsing-Abend", "Begleitet von Stefanie Bonse an der Gitarre und ihrer Pianistin") shouldBe
+            listOf("Stefanie Bonse")
+    }
+
+    @Test
+    fun `bills a show's performer from the subtitle`() {
+        acts("Lauscherlounge", "Die \"Sherlock Holmes\"-Mitmach-Hörspiele mit Oliver Rohrbeck", "Live-Hörspiel") shouldBe listOf("Oliver Rohrbeck")
+        acts("I am OK", "A video cabaret by martinmarion", "Video Cabaret") shouldBe listOf("martinmarion")
+    }
+
+    @Test
+    fun `bills a one-word title only where the blurb speaks of its appearance`() {
+        acts("Hieronymus", "Die Leiden des alten Wahrsagers", "Comedy-Zauberei", "Bei einem Auftritt von Hieronymus erwartet Sie Humor.") shouldBe
+            listOf("Hieronymus")
+        acts("Hamlet", null, "Theater", "Hamlet ist ein Stück von Shakespeare.").shouldBeEmpty()
+    }
+
+    @Test
+    fun `bills a speaker and a duo by the title, and nobody by a hero or the night's own name`() {
+        acts("Alexander Huber", "Zeit zum Atmen", "Bergwelt-Multivisionsvortrag", "Alexander Huber ist einer der besten Bergsteiger.") shouldBe
+            listOf("Alexander Huber")
+        acts("Riedel & Meister", "Gute Momente", "Lesebühne/Liedermacher") shouldBe listOf("Riedel & Meister")
+        acts("Rabe Socke – ALLES WIEDER BESTE FREUNDE", "Kammerpuppenspiele Bielefeld", "Kinderpuppentheater").shouldBeEmpty()
+        acts("ST. PATRICK´S MUSIC & DANCE", "Irish Super Night", "Music & Dance").shouldBeEmpty()
+    }
+
+    private fun row(
+        title: String,
+        label: String
+    ) = UfaFabrikMonthPageScraper().scrape(
+        Jsoup.parse(
+            """<table><tr><td class="current-month"><time datetime="2027-03-05T00:00:00Z"></time><ul><li class="calendar-view-day__row">
+            <div class="views-field-title"><a href="/veranstaltung/1/x">$title</a></div><div class="views-field-field-genre">$label</div>
+            </li></ul></td></tr></table>""",
+            baseUrl
+        )
+    )
+
+    @Test
+    fun `marks a row without prices for children by its label (event 22830)`() {
+        row("Rabe Socke", "Kinderpuppentheater").single().isForChildren shouldBe true
+        row("ZweitZeuge", "Puppentheater").single().isForChildren shouldBe false
+    }
+
+    @Test
+    fun `skips a morning that only Kita groups can book (event 22836)`() {
+        row("Der Räuber Hotzenplotz -Für Kitas", "Kinderpuppentheater").shouldBeEmpty()
+        month("ufafabrik-program-202612.html").filter { it.title.endsWith("Für Kitas") }.shouldBeEmpty()
     }
 }

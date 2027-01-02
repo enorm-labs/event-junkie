@@ -108,6 +108,7 @@ class LidoOverviewPageScraper {
                 doorsTime = parseTime(entry.textAt(".teaser__next-events__wrapper__event__date__time")),
                 sourceUrl = sourceUrl,
                 sourceId = "${EventSource.LIDO.sourceIdPrefix}$slug",
+                genre = "Indie".takeIf { INDIE_SERIES.containsMatchIn(title) },
                 artists =
                     buildArtistsForEventType(
                         boardLines.firstOrNull() ?: title,
@@ -137,6 +138,7 @@ class LidoOverviewPageScraper {
             soldOut = block.soldOut,
             status = block.status,
             statusNote = block.statusNote,
+            genre = "Indie".takeIf { INDIE_SERIES.containsMatchIn(block.title) },
             promoters = block.promoters,
             promoterWebsites = block.promoterWebsites,
             artists = lidoBlockArtists(article, block)
@@ -282,6 +284,9 @@ private fun parseLidoPresenterWebsites(root: Element): Map<String, String> =
             val url = link.absUrl("href").takeIf { it.startsWith("http") }
             if (name != null && url != null) name to url else null
         }.toMap()
+
+/** King Kong Kicks' monthly indie party, whose page names no style (event 22819). */
+private val INDIE_SERIES = Regex("""^the early days\b""", RegexOption.IGNORE_CASE)
 
 /** A club night named in brackets after its title: `P ▲ R ▲ N ● I ► (PARANOID CLUB)` bills no act. */
 private val CLUB_NIGHT = Regex("""\(\s*[^()]*\bclub\s*\)\s*$""", RegexOption.IGNORE_CASE)

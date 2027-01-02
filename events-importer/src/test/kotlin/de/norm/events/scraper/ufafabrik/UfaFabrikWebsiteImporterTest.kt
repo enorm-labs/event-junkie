@@ -50,7 +50,7 @@ class UfaFabrikWebsiteImporterTest {
             stubPages()
             val result = importer.importEvents(sourceUrl, null, null)
             result.shouldBeInstanceOf<ImportResult.Success>()
-            result.events shouldHaveSize 121
+            result.events shouldHaveSize 115
             result.events.filterNot { it.isForChildren } shouldHaveSize 91
             result.etag shouldBe "\"ufa-etag\""
             coVerify(exactly = 1) { htmlFetcher.fetchDocument(novemberUrl) }

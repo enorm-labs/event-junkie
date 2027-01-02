@@ -65,8 +65,8 @@ val LIDO_LIMITATIONS =
         EventSource.LIDO,
         AcceptedLimitation(
             LimitedAspect.GENRE,
-            "the venue labels each event only Concert or Party; style is described only in the prose",
-            verified = "2026-09-30"
+            "the venue labels each event only Concert or Party; style is described only in the prose, and the one known series is set by title",
+            verified = "2027-01-02"
         ),
         AcceptedLimitation(LimitedAspect.IMAGE, "some event pages carry no poster and no `og:image`", verified = "2026-12-05")
     )

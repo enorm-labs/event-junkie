@@ -106,7 +106,9 @@ private val KNOWN_SINGLE_ACTS: Set<String> =
         "melbo & falke",
         "crille & tamalt",
         // A band Mikropol bills as its whole title, `15 Jahre Inge & Heinz` in the text (event 20586, #7151).
-        "inge & heinz"
+        "inge & heinz",
+        // The duo of Susanne M. Riedel and Lukas Meister, which the ufaFabrik bills as its whole title (event 22851).
+        "riedel & meister"
     )
 
 /**

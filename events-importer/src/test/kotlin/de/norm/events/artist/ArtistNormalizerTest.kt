@@ -629,6 +629,11 @@ class ArtistNormalizerTest {
     }
 
     @Test
+    fun `folds Zur Klappe's Pascal Voltaire onto the DJ's own spelling (event 22771)`() {
+        listOf("Pascal Voltaire", "Pascale Voltaire").forEach { canonicalArtistName(it) shouldBe "Pascale Voltaire" }
+    }
+
+    @Test
     fun `folds the misspelled Vildjharta onto the band's own spelling`() {
         assertSoftly {
             listOf("Vildjharta", "VILDJHARTA", "Vildhjarta", "VILDHJARTA").forEach {

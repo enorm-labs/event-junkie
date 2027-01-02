@@ -243,6 +243,8 @@ object EventFeatureRules {
                 negations =
                     listOf(
                         "${B}karaoke[\\s-]+open[\\s-]?(?:stage|mic)s?$E",
+                        // The credit of a touring ensemble: "das Kernteam hinter Hamburgs größtem Open Mic" (event 22814).
+                        "$B(?:kern)?team\\s+hinter\\s+[^.!?\\n]{0,40}?${B}open[\\s-]?mic$E",
                         "$B(?:open[\\s-]?(?:stage|mic)|jam[\\s-]?session)s?[\\s-]*workshops?$E"
                     )
             )

@@ -324,7 +324,9 @@ private val NAME_CORRECTIONS: Map<String, String> =
         "stephanvbothmer" to "Stephan Graf von Bothmer",
         "stephangrafvbothmer" to "Stephan Graf von Bothmer",
         // The Swedish band: the Uber Eats Music Hall bills it `Vildjharta`, its own spelling is `Vildhjarta` (#7428).
-        "vildjharta" to "Vildhjarta"
+        "vildjharta" to "Vildhjarta",
+        // Zur Klappe's title drops the `e` of the DJ whom Weekend bills and who spells it `Pascale` (event 22771).
+        "pascalvoltaire" to "Pascale Voltaire"
     )
 
 /** Lowercased, punctuation- and space-free lookup key for a name. */

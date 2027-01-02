@@ -1,24 +1,17 @@
 package de.norm.events.scraper.ufafabrik
 
-import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventStatus
 import de.norm.events.event.EventType
 import de.norm.events.genretag.isGenreLabel
 import de.norm.events.scraper.CONCESSION_LABELS
-import de.norm.events.scraper.CONJUNCTION_TAIL_MARKERS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ISO_DATE_LENGTH
-import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.billsMarket
-import de.norm.events.scraper.buildArtistsForEventType
 import de.norm.events.scraper.forChildrenIf
-import de.norm.events.scraper.headlinersFromTitle
-import de.norm.events.scraper.isNonArtistName
 import de.norm.events.scraper.mapSkippingFailures
 import de.norm.events.scraper.parseIsoDate
 import de.norm.events.scraper.parseTime
-import de.norm.events.scraper.stripArtistSuffix
 import de.norm.events.scraper.textAt
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
@@ -36,6 +29,7 @@ private val logger = KotlinLogging.logger {}
  * house's genre label, title and subtitle, and a banner for "Karten kaufen", "Ausverkauft" or
  * "Fällt aus". Padding days from the months either side are skipped, since their own page lists them.
  * A market is skipped too ([billsMarket], EVENT_SCOPE.md §3.2): the title or the subtitle names it, `der Wintermarkt in der ufaFabrik`.
+ * So is a morning that only Kita groups can book, whose title ends in `Für Kitas` ([KITA_GROUPS_ONLY], event 22836).
  *
  * One node serves every date of a run, so the `sourceId` is the node plus date and time.
  */
@@ -73,8 +67,8 @@ class UfaFabrikMonthPageScraper {
         val named = namedTiers(tiers).takeIf { admission == null && prices.labelled(PRESALE_LABEL) == null && prices.labelled(BOX_OFFICE_LABEL) == null }
         val time = parseTime(row.textAt(".views-field-field-time"))
         val subtitle = row.textAt(".views-field-field-subtitle")
-        if (billsMarket("$title\n${subtitle.orEmpty()}")) {
-            logger.info { "ufaFabrik: '$title' on $date is a market, skipping" }
+        outOfScope(title, subtitle)?.let { reason ->
+            logger.info { "ufaFabrik: '$title' on $date is $reason, skipping" }
             return null
         }
         val label = row.textAt(".views-field-field-genre")
@@ -99,8 +93,24 @@ class UfaFabrikMonthPageScraper {
             soldOut = row.selectFirst(".sold-out.event-banner") != null,
             status = if (row.selectFirst(".canceled.event-banner") != null) EventStatus.CANCELLED.name else EventStatus.SCHEDULED.name,
             artists = ufaFabrikArtists(title, subtitle, eventType, label)
-        ).forChildrenIf(childrensPriceLabel(prices.keys))
+        ).forChildrenIf(childrensCue(prices.keys, label))
     }
+
+    /** The price label that marks a children's show, or else the genre label: a row can carry `Kinderpuppentheater` and no price. */
+    private fun childrensCue(
+        priceLabels: Collection<String>,
+        label: String?
+    ): String? = childrensPriceLabel(priceLabels) ?: label?.takeIf(CHILDRENS_GENRE::containsMatchIn)
+
+    private fun outOfScope(
+        title: String,
+        subtitle: String?
+    ): String? =
+        when {
+            billsMarket("$title\n${subtitle.orEmpty()}") -> "a market"
+            KITA_GROUPS_ONLY.containsMatchIn(title) -> "for Kita groups only"
+            else -> null
+        }
 
     /** The labelled prices of a row in page order, `Eintritt` to 20.00, `Ermäßigt` to 15.00; a label can repeat. */
     private fun Element.priceTiers(): List<Pair<String, BigDecimal?>> =
@@ -117,77 +127,12 @@ class UfaFabrikMonthPageScraper {
 
         /** The node of `/veranstaltung/40154/elsa`, shared by every date of the run. */
         val NODE_ID = Regex("""/veranstaltung/(\d+)/""")
+        val KITA_GROUPS_ONLY = Regex("""-\s*für kitas\s*$""", RegexOption.IGNORE_CASE)
+
+        /** `Kinderpuppentheater`, `Kinderkonzert`, `Kinder`: a row can carry it and no price (event 22830). */
+        val CHILDRENS_GENRE = Regex("""^\s*kinder""", RegexOption.IGNORE_CASE)
     }
 }
-
-/**
- * The acts of a row. A concert title bills people with the German `mit` and a mid-title `Special Guest`
- * (#3106): `Ulla Meinecke mit Reinmar Henschke` is two acts, the one after `mit` her accompanist and so
- * support, and the guest of `… – special guest: Dotschy Reinhardt` is support too. Local, because at most
- * venues `mit` opens a night's guests, which is why the shared `WITH_FRAME_PATTERN` is opt-in. `Lacrimosa mit Orchester` and `X mit seiner Band` stay one act.
- * A subtitle that bills `<Act> & Special Guest <Guest>` names the acts of a night the title only names
- * (`Balkan Christmas Night`), and a sing-along bills nobody (#3731): a `Karaoke` or `Mitsing-Abend` label, or a title
- * that names the format (`Schalala - Das Mitsingding`, event 10730), whose hosts are named only in the blurb. The title
- * counts too, because the show page's second read has no label. Nor does a show about someone, whose subtitle
- * reads `Ein musikalischer Abend über …` (events 12457, 12458): its title names the subject, and the house names the
- * performers only in the blurb. A title act ending in `Party`, `Show`, `Revue` or `Gala` is the show's name, not an act
- * (`Gretchens Christmas Party`, #4419); a subtitle's acts and a special guest still count. The show page's
- * [description] can confirm that a show's title is its performer's name.
- */
-internal fun ufaFabrikArtists(
-    title: String,
-    subtitle: String?,
-    eventType: String,
-    label: String? = null,
-    description: String? = null
-): List<ScrapedArtist> {
-    if (listOfNotNull(label, title).any { SING_ALONG.containsMatchIn(it) }) return emptyList()
-    if (subtitle != null && SHOW_ABOUT.containsMatchIn(subtitle)) return emptyList()
-    if (eventType != EventType.CONCERT.name) return buildArtistsForEventType(title, subtitle, eventType, description)
-    if (subtitle != null && SPECIAL_GUEST.find(title) == null && (SPECIAL_GUEST.find(subtitle)?.range?.first ?: 0) > 0) {
-        return ufaFabrikArtists(subtitle, null, eventType)
-    }
-    val cut = SPECIAL_GUEST.find(title)?.takeIf { it.range.first > 0 }
-    val billing = cut?.let { title.substring(0, it.range.first) } ?: title
-    val guests =
-        cut
-            ?.let { headlinersFromTitle(title.substring(it.range.last + 1)) }
-            .orEmpty()
-            .map { it.copy(role = ArtistRole.SUPPORT) }
-    val (fromTitle, fromSubtitle) = buildArtistsForEventType(billing, subtitle, eventType).partition { it.titleDerived }
-    val headliners = fromTitle.filterNot { SHOW_TITLE.containsMatchIn(it.name) }.flatMap(::splitAtMit)
-    return headliners + guests.flatMap(::splitAtMit) + fromSubtitle
-}
-
-private fun splitAtMit(artist: ScrapedArtist): List<ScrapedArtist> {
-    val cuts = MIT.findAll(artist.name).filterNot { it.groupValues[1].lowercase() in MIT_TAIL_MARKERS }.toList()
-    if (cuts.isEmpty()) return listOf(artist)
-    val bounds = listOf(0) + cuts.flatMap { listOf(it.range.first, it.range.last + 1 - it.groupValues[1].length) } + artist.name.length
-    return bounds
-        .chunked(2)
-        .map { (from, to) -> stripArtistSuffix(artist.name.substring(from, to)) }
-        .filterNot { it.isBlank() || isNonArtistName(it) }
-        .mapIndexed { index, name -> artist.copy(name = name, role = if (index == 0) artist.role else ArtistRole.SUPPORT) }
-}
-
-/** A mid-title guest credit, after a dash, `&`, `+`, a comma or `mit`; the guests follow. */
-private val SPECIAL_GUEST =
-    Regex("""\s*(?:(?:[-–—&+,]|\bmit\b)\s*)?\bspecial\s+guests?\b\s*:?\s*""", RegexOption.IGNORE_CASE)
-
-/** A night where the audience sings: `Karaoke`, `Mitsing-Abend`, `Das Mitsingding`. */
-private val SING_ALONG = Regex("karaoke|mitsing", RegexOption.IGNORE_CASE)
-
-/** `Ein Abend über …`, `Ein musikalischer Abend für …`: a show about a person, not a billing. */
-private val SHOW_ABOUT = Regex("""^\s*ein(?:\s+\p{L}+)?\s+abend\s+(?:über|für)\b""", RegexOption.IGNORE_CASE)
-
-/** The last word of a show's name, not an act's. `Night` is not one: `Balkan Christmas Night` bills its acts in the subtitle. */
-private val SHOW_TITLE = Regex("""\b(?:party|show|revue|gala)\s*$""", RegexOption.IGNORE_CASE)
-
-/** A ` mit ` between two acts; the group is the next word, which can keep the name whole. */
-private val MIT = Regex("""\s+mit\s+(\S+)""", RegexOption.IGNORE_CASE)
-
-/** The shared band-tail words plus German possessives: `X mit seiner Band` is one act. */
-private val MIT_TAIL_MARKERS: Set<String> = CONJUNCTION_TAIL_MARKERS + setOf("seiner", "seinem", "ihrer", "ihrem", "seinen", "ihren")
 
 /**
  * The tiers of a row that prices itself by names of its own, `VIP` and `General` (#5453): every amount but a concession's
@@ -215,7 +160,7 @@ private val NOT_A_TIER = Regex("""(?<!\p{L})(?:$CONCESSION_LABELS|studenten)(?!\
 
 /**
  * The price label that marks a show for children (EVENT_SCOPE.md §3.5), or null: the house prices those per child, Kita
- * child or accompanying Erzieher*in, and no evening show carries such a label.
+ * child or accompanying Erzieher*in. A row without prices is read by its genre label instead.
  */
 internal fun childrensPriceLabel(priceLabels: Collection<String>): String? =
     priceLabels.firstOrNull { CHILD_PRICE_LABEL.containsMatchIn(it) }?.trim()?.trimEnd(':')
@@ -253,7 +198,6 @@ private val GENRE_TYPES: Map<String, String> =
         "magie" to EventType.SHOW.name,
         "hörspiel" to EventType.SHOW.name,
         "puppen" to EventType.SHOW.name,
-        "mitsing" to EventType.SHOW.name,
         "varieté" to EventType.SHOW.name,
         "show" to EventType.SHOW.name,
         "clown" to EventType.SHOW.name,
@@ -267,8 +211,12 @@ private val GENRE_TYPES: Map<String, String> =
         "poetry" to EventType.READING.name,
         "slam" to EventType.READING.name,
         "film" to EventType.SCREENING.name,
+        "vortrag" to EventType.READING.name,
         "konzert" to EventType.CONCERT.name,
+        // EVENT_SCOPE.md §3.2: a sing-along is in because acts on stage play
+        "mitsing" to EventType.CONCERT.name,
         "musik" to EventType.CONCERT.name,
+        "music" to EventType.CONCERT.name,
         "songwriter" to EventType.CONCERT.name,
         "liedermacher" to EventType.CONCERT.name,
         "jazz" to EventType.CONCERT.name,
