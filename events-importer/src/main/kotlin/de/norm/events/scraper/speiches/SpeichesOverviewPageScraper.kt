@@ -20,8 +20,12 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
 import java.time.Clock
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.format.DateTimeFormatter
 import kotlin.math.abs
+
+/** Whether the date is 1 January, where the table puts an act without a date. */
+internal fun LocalDate.isPlaceholderDay(): Boolean = MonthDay.from(this) == MonthDay.of(1, 1)
 
 /**
  * Pure HTML parser for the Speiche programme table that rockradio.de hosts for the pub.
@@ -33,7 +37,8 @@ import kotlin.math.abs
  *
  * - **Rows at `Ort: Club23`** are the Kulturbrauerei club, another venue, and are skipped.
  * - **No year.** The row's year is the one within a year of today whose date falls on the printed weekday.
- * A placeholder row dated `01.01.` can fit such a year too, so [SpeichesWebsiteImporter] checks it against its event page.
+ * - **Acts without a date** stand on placeholder rows dated `01.01.`, which can fit such a year too. A 1 January more than
+ * [PLACEHOLDER_HORIZON_DAYS] days ahead is skipped, and [SpeichesWebsiteImporter] checks a nearer one against its event page.
  * - **The text** is `<act> - <style> - Eintritt immer frei`: the first part is the title, the rest the
  * subtitle, and the entry note sets [ScrapedEvent.free]. Entry is free at every concert, and some rows leave the note out,
  * so a `Konzert` row that names no euro amount is free too. A broadcast without the note is not. The house series (`Jazz am Sonntag`,
@@ -153,7 +158,7 @@ class SpeichesOverviewPageScraper(
             .ifBlank { null }
     }
 
-    /** The date in the year within a year of today on which `DD.MM.` falls on the printed weekday, or `null`. */
+    /** The date in the year within a year of today on which `DD.MM.` falls on the printed weekday, or `null`. A far placeholder is `null` too. */
     private fun dateOf(cell: String): LocalDate? {
         val match = DATE.find(cell.replace('\u00a0', ' '))
         val weekday = match?.let { parseGermanWeekdayAbbreviation(it.groupValues[1]) } ?: return null
@@ -163,6 +168,7 @@ class SpeichesOverviewPageScraper(
             .mapNotNull { year -> runCatching { LocalDate.of(year, month, day) }.getOrNull() }
             .filter { it.dayOfWeek == weekday && it >= today.minusMonths(2) && it <= today.plusYears(1) }
             .minByOrNull { abs(it.toEpochDay() - today.toEpochDay()) }
+            ?.takeUnless { it.isPlaceholderDay() && it > today.plusDays(PLACEHOLDER_HORIZON_DAYS) }
     }
 
     /**
@@ -213,6 +219,9 @@ class SpeichesOverviewPageScraper(
     }
 
     private companion object {
+        /** The one real 1 January night measured was listed 8 days ahead, and ordinary concerts up to 23 days ahead. */
+        const val PLACEHOLDER_HORIZON_DAYS = 31L
+
         const val DATE_CELL = 0
         const val TIME_CELL = 1
         const val KIND_CELL = 2

@@ -16,7 +16,6 @@ import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.LocalDate
-import java.time.MonthDay
 
 /**
  * Website importer for Speiches Rock- und Blueskneipe, whose programme is a table on rockradio.de,
@@ -24,8 +23,10 @@ import java.time.MonthDay
  *
  * One page lists every booked night, about three months ahead. Each night has a page on rockradio.de, but it
  * repeats the row and adds only the anniversary motto and the year. Only a row dated 1 January needs that year:
- * acts without a date stand there as placeholders, stored years ahead, so its page is fetched and a row whose page
- * names another date is dropped (#7972). When that page fails, the row stays.
+ * acts without a date stand there as placeholders, stored years ahead. The scraper skips such a row until 31 days before
+ * the day. From then on its page is fetched, and a row whose page names another date is dropped (#7972). When that page fails, the row stays.
+ *
+ * Accepted: in the December before the year its page prints, a placeholder reads as a real night, because nothing on the page differs (#7994).
  *
  * @see SpeichesOverviewPageScraper for the parsing.
  */
@@ -42,7 +43,7 @@ class SpeichesWebsiteImporter(
 
     override val eventPageReader = EventPageReader(parse = { _, page -> printedDate(page) }, resolve = ::unlessPlaceholder)
 
-    override fun hasEventPage(event: ScrapedEvent): Boolean = MonthDay.from(event.eventDate) == PLACEHOLDER_DAY
+    override fun hasEventPage(event: ScrapedEvent): Boolean = event.eventDate.isPlaceholderDay()
 
     private fun printedDate(page: Document): LocalDate? = parseGermanDate(FULL_DATE.find(page.text())?.value)
 
@@ -56,7 +57,6 @@ class SpeichesWebsiteImporter(
     }
 
     private companion object {
-        val PLACEHOLDER_DAY: MonthDay = MonthDay.of(1, 1)
         val FULL_DATE = Regex("""\b\d{2}\.\d{2}\.\d{4}\b""")
     }
 }
