@@ -104,3 +104,34 @@ test('returns to where the visitor left the home feed', async ({ page }) => {
   const left = await bringIntoView(page, card)
   await openAndComeBack(page, card, left)
 })
+
+test('returns to the floor and the set the visitor left in a timetable', async ({ page }) => {
+  const lineup = ['Main', 'Bar'].flatMap((stage) =>
+    Array.from({ length: 24 }, (_, index) => ({
+      artist: { slug: `${stage}-${index}`.toLowerCase(), name: `${stage} Act ${index}` },
+      role: 'DJ',
+      stage,
+      setStart: new Date(Date.UTC(2026, 7, 15, index * 2)).toISOString(),
+      setEnd: new Date(Date.UTC(2026, 7, 15, index * 2 + 2)).toISOString(),
+    })),
+  )
+  await page.route(eventDetail, (route) => json(route, { ...opened, startTime: '20:00', status: 'SCHEDULED', lineup }))
+  await page.route(/\/api\/artists\/bar-20$/, (route) => json(route, { slug: 'bar-20', name: 'Bar Act 20' }))
+
+  await page.goto(`/en/events/${opened.slug}`)
+  const timetable = page.getByRole('button', { name: 'Timetable', exact: true })
+  await timetable.click()
+  // Only a phone shows one floor at a time.
+  const bar = page.getByRole('button', { name: 'Bar', exact: true })
+  if (await bar.isVisible()) await bar.click()
+
+  const act = page.getByRole('link', { name: 'Bar Act 20', exact: true })
+  const left = await bringIntoView(page, act)
+  await act.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Bar Act 20' })).toBeVisible()
+  await page.goBack()
+
+  await expect(act).toBeVisible()
+  await expect(timetable).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(async () => Math.abs((await scrollY(page)) - left)).toBeLessThan(5)
+})

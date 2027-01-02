@@ -53,6 +53,7 @@ afterEach(() => {
   vi.useRealTimers()
   wrapper?.unmount()
   wrapper = undefined
+  window.history.replaceState(null, '')
   getMock.mockReset()
 })
 

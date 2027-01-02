@@ -26,6 +26,7 @@ import { hasTimetableGrid } from '@/lib/timetableGrid'
 import { CARD_LIST_CLASS, UNDERLINED_LINK_CLASS, WHOLE_ROW_LABEL_CLASS } from '@/lib/utils'
 import { useFollowedActs } from '@/composables/useFollowedActs'
 import { useFormat } from '@/composables/useFormat'
+import { useHistoryState } from '@/composables/useHistoryState'
 import { useTimetableImage } from '@/composables/useTimetableImage'
 
 const props = defineProps<{ event: EventDetail }>()
@@ -69,9 +70,10 @@ function shownRole(role: string | undefined): string | null {
 // Floors and set times where the venue published a running order (#2002); null for the rest.
 const floors = computed(() => runningOrder(lineup.value))
 
-// A night on two floors or more can show them side by side (#7952). The choice is not stored.
+// A night on two floors or more can show them side by side (#7952). Back from an act
+// finds the view, the floor and the unfolded lineup as they were, so the scroll position fits them.
 const offersGrid = computed(() => hasTimetableGrid(floors.value))
-const gridChosen = ref(false)
+const gridChosen = useHistoryState('timetableChosen', false)
 const gridShown = computed(() => offersGrid.value && gridChosen.value)
 
 // The clock the running order is read against, a minute at a time, so the dot moves on by itself.
@@ -113,7 +115,7 @@ const pickId = useId()
 // The lineup sits above the tickets and the venue, so a festival bill opens folded to keep them near.
 const LINEUP_FOLD_ABOVE = 10
 const LINEUP_FOLDED_SIZE = 8
-const lineupExpanded = ref(false)
+const lineupExpanded = useHistoryState('lineupExpanded', false)
 const lineupFolded = computed(
   () => !lineupExpanded.value && lineup.value.length > LINEUP_FOLD_ABOVE,
 )
