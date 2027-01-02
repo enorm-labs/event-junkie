@@ -563,7 +563,14 @@ private val DANGLING_WITH = Regex("""\sw/$""", RegexOption.IGNORE_CASE)
 
 /**
  * A candidate still carrying a title's `|` separator ("SKETCHY SESSIONS | jazz") is a slice of
- * the title (#1494), and so is one ending on a [DANGLING_WITH]. No performer writes a pipe; length
- * says nothing, since "…And You Will Know Us by the Trail of Dead" is one band.
+ * the title (#1494), and so is one ending on a [DANGLING_WITH]. A performer writes a pipe only between
+ * the same word twice ([isDoubledAroundPipe]); length says nothing, since "…And You Will Know Us by the
+ * Trail of Dead" is one band.
  */
-private fun isTitleFragment(name: String): Boolean = name.contains('|') || DANGLING_WITH.containsMatchIn(name.trim())
+private fun isTitleFragment(name: String): Boolean = (name.contains('|') && !isDoubledAroundPipe(name)) || DANGLING_WITH.containsMatchIn(name.trim())
+
+/** Whether [name] is one text on both sides of its only `|`: the act `Click | Click` at Sisyphos and Hoppetosse (#7978). */
+private fun isDoubledAroundPipe(name: String): Boolean {
+    val sides = name.split('|').map { it.trim() }
+    return sides.size == 2 && sides[0].isNotEmpty() && sides[0].equals(sides[1], ignoreCase = true)
+}

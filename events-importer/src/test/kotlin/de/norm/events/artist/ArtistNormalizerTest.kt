@@ -655,6 +655,17 @@ class ArtistNormalizerTest {
         }
     }
 
+    @Test
+    fun `folds the barred Click Click onto the plain spelling and leaves ClickClickDecker alone (#7978)`() {
+        assertSoftly {
+            listOf("Click | Click", "CLICK | CLICK", "Click Click").forEach {
+                canonicalArtistName(it) shouldBe "Click Click"
+                artistSlugFor(it) shouldBe "click-click"
+            }
+            artistSlugFor("ClickClickDecker") shouldBe "clickclickdecker"
+        }
+    }
+
     // The lookup key keeps every letter, so a billing in another script never collapses onto a correction (#4611).
     @Test
     fun `keys a correction on every letter of the billing`() {

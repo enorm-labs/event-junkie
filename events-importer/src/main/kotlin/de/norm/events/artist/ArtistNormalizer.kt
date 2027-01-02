@@ -328,7 +328,9 @@ private val NAME_CORRECTIONS: Map<String, String> =
         // The Swedish band: the Uber Eats Music Hall bills it `Vildjharta`, its own spelling is `Vildhjarta` (#7428).
         "vildjharta" to "Vildhjarta",
         // Zur Klappe's title drops the `e` of the DJ whom Weekend bills and who spells it `Pascale` (event 22771).
-        "pascalvoltaire" to "Pascale Voltaire"
+        "pascalvoltaire" to "Pascale Voltaire",
+        // Sisyphos bills the act both as `Click Click` and as `Click | Click`, Hoppetosse with the bar (#7978).
+        "clickclick" to "Click Click"
     )
 
 /** Lowercased, punctuation- and space-free lookup key for a name. */
