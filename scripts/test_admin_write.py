@@ -70,8 +70,8 @@ class Fake:
 
     def request(self, url, method="GET", body=None, **_):
         self.calls.append((method, url, copy.deepcopy(body)))
-        dry_run = url.endswith("?dryRun=true")
-        url = url.removesuffix("?dryRun=true")
+        url, _, query = url.partition("?")
+        dry_run = "dryRun=true" in query
         if method == "GET":
             if url not in self.rows:
                 raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO(b"{}"))
@@ -118,10 +118,10 @@ class Fake:
 
     def writes(self):
         """The calls that store: neither a GET nor a dry run."""
-        return [c for c in self.calls if c[0] != "GET" and not c[1].endswith("?dryRun=true")]
+        return [c for c in self.calls if c[0] != "GET" and "?dryRun=true" not in c[1]]
 
     def dry_runs(self):
-        return [c for c in self.calls if c[1].endswith("?dryRun=true")]
+        return [c for c in self.calls if "?dryRun=true" in c[1]]
 
 
 def run(fake, *argv):
@@ -341,6 +341,53 @@ def main() -> int:
     fake = Fake(artists=[])
     code, out, _ = run(fake, "artist", "808")
     check(code == 0 and 'would create "808"' in out, "a name of digits without --set is still a name")
+
+    romero = {"id": 939, "name": "Romero", "slug": "romero"}
+    fake = Fake(artists=[romero])
+    code, out, _ = run(fake, "artist", "Romero", "--homonym")
+    check(
+        code == 0 and not fake.writes() and '939 "Romero" romero' in out and 'would create "Romero"' in out,
+        "a homonym dry run names the row beside it and writes nothing",
+    )
+    fake = Fake(artists=[romero, {"id": 940, "name": "Romero", "slug": "romero-2"}])
+    code, out, _ = run(fake, "artist", "Romero", "--homonym", "--apply")
+    check(
+        code == 0 and fake.writes() == [("POST", f"{API}/artists?homonym=true", {"name": "Romero"})],
+        "--homonym creates a further row with the flag",
+    )
+    check("beside 939" in out and "beside 940" in out and "created 99" in out, "it prints every row it sits beside")
+    fake = Fake(artists=[romero])
+    code, out, _ = run(fake, "artist", "Romero (BO)", "--as", "Romero", "--homonym", "--apply")
+    check(code == 0 and fake.writes()[0][2] == {"name": "Romero"}, "--as with --homonym creates the chosen spelling")
+    code, _, _ = run(Fake(artists=[romero]), "artist", "Romero (BO)", "--homonym", "--apply")
+    check(code == 3, "an RA tag still needs --as with --homonym")
+
+    tagged_url = f"{API}/artists/18142"
+    tagged = {"id": 18142, "name": "Romero (BO)", "slug": "romero-bo"}
+    fake = Fake({tagged_url: tagged})
+    code, out, _ = run(fake, "artist", "18142", "--set", 'name="Romero"', "--homonym", "--apply")
+    check(
+        code == 0
+        and [c[1] for c in fake.dry_runs()] == [f"{tagged_url}?dryRun=true&homonym=true"]
+        and fake.writes() == [("PATCH", f"{tagged_url}?homonym=true", {"name": "Romero"})],
+        "--set name with --homonym sends the flag on the dry run and the write",
+    )
+    check("--homonym" not in out, "the undo to a name of its own needs no flag")
+    fake = Fake({tagged_url: {**tagged, "name": "Romero", "slug": "romero-2"}})
+    _, out, _ = run(fake, "artist", "18142", "--set", 'name="Romero (BO)"', "--apply")
+    check(fake.writes()[0][1] == tagged_url and "--homonym --env" in out, "the undo to a shared name carries the flag")
+    taken = json.dumps({"detail": "An artist with slug 'romero' already exists. Send homonym=true."}).encode()
+    clash = urllib.error.HTTPError(tagged_url, 409, "Conflict", {}, io.BytesIO(taken))
+    with mock.patch.object(admin_api, "http_request", side_effect=clash):
+        try:
+            admin_write.send_patch(tagged_url, {"name": "Romero"})
+        except admin_write.Refused as refused:
+            check(
+                refused.code == 3 and "Pass --homonym." in refused.message and "proposal" not in refused.message,
+                "a taken name points at --homonym, not at a changed row",
+            )
+        else:
+            check(False, "a taken name is a skip")
 
     promoter_url = f"{API}/promoters/812"
     stored_promoter = {"id": 812, "name": "Spoken Collective", "slug": "spoken-collective", "kind": None}

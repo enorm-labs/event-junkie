@@ -72,8 +72,10 @@ class ArtistController(
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a new artist")
     suspend fun create(
-        @Valid @RequestBody request: ArtistRequest
-    ): ArtistResponse = artistService.create(request)
+        @Valid @RequestBody request: ArtistRequest,
+        @Parameter(description = HOMONYM_DESCRIPTION, example = "true")
+        @RequestParam(defaultValue = "false") homonym: Boolean
+    ): ArtistResponse = artistService.create(request, homonym)
 
     /** Replaces the artist. A changed name is pinned, and the MusicBrainz enrichment keeps it (ADR-042). */
     @PutMapping("/{id}")
@@ -81,8 +83,10 @@ class ArtistController(
     suspend fun update(
         @Parameter(description = "Database ID of the artist.", example = "1")
         @PathVariable id: Long,
-        @Valid @RequestBody request: ArtistRequest
-    ): ArtistResponse = artistService.update(id, request)
+        @Valid @RequestBody request: ArtistRequest,
+        @Parameter(description = HOMONYM_DESCRIPTION, example = "true")
+        @RequestParam(defaultValue = "false") homonym: Boolean
+    ): ArtistResponse = artistService.update(id, request, homonym)
 
     /** Changes only the fields sent, as a PUT of the merged artist would: a changed name is pinned (#7507). */
     @PatchMapping("/{id}")
@@ -92,8 +96,10 @@ class ArtistController(
         @PathVariable id: Long,
         @Valid @RequestBody patch: ArtistPatchRequest,
         @Parameter(description = "Answer what the write would return, pins included, and store nothing (#7511)", example = "true")
-        @RequestParam(defaultValue = "false") dryRun: Boolean
-    ): ArtistResponse = artistPatchService.patch(id, patch, dryRun)
+        @RequestParam(defaultValue = "false") dryRun: Boolean,
+        @Parameter(description = HOMONYM_DESCRIPTION, example = "true")
+        @RequestParam(defaultValue = "false") homonym: Boolean
+    ): ArtistResponse = artistPatchService.patch(id, patch, dryRun, homonym)
 
     /**
      * Stores a MusicBrainz id a person chose as the EXACT match, and changes no other field (#2946).
@@ -140,5 +146,11 @@ class ArtistController(
         @PathVariable id: Long
     ) {
         artistService.delete(id)
+    }
+
+    private companion object {
+        const val HOMONYM_DESCRIPTION =
+            "Allow a name another artist already holds: this one gets the first free numbered slug, `romero-2`. Without it a taken " +
+                "slug is a 409. The import still sends the bare name to the plain slug (#8000)."
     }
 }

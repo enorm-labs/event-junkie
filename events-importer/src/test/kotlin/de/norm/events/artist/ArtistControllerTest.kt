@@ -177,8 +177,8 @@ class ArtistControllerTest : BaseControllerTest() {
     }
 
     @Test
-    fun `POST artist with duplicate name returns 409 with descriptive message`() {
-        createArtist(ArtistRequestFixtures.adicts())
+    fun `POST artist with duplicate name returns 409 that names the holder and the flag`() {
+        val holder = createArtist(ArtistRequestFixtures.adicts())
 
         webTestClient
             .post()
@@ -189,12 +189,15 @@ class ArtistControllerTest : BaseControllerTest() {
             .isEqualTo(409)
             .expectBody()
             .jsonPath("$.detail")
-            .isEqualTo("An artist with slug 'the-adicts' already exists (generated from name 'The Adicts')")
+            .isEqualTo(
+                "An artist with slug 'the-adicts' already exists (generated from name 'The Adicts'): artist ${holder.id} 'The Adicts'. " +
+                    "If this is another act, send homonym=true to give it a slug of its own."
+            )
     }
 
     @Test
     fun `PUT artist with name that collides with existing slug returns 409`() {
-        createArtist("Motörhead")
+        val holder = createArtist("Motörhead")
         val second = createArtist("Unique Artist")
 
         webTestClient
@@ -206,7 +209,10 @@ class ArtistControllerTest : BaseControllerTest() {
             .isEqualTo(409)
             .expectBody()
             .jsonPath("$.detail")
-            .isEqualTo("An artist with slug 'motorhead' already exists (generated from name 'Motorhead')")
+            .isEqualTo(
+                "An artist with slug 'motorhead' already exists (generated from name 'Motorhead'): artist ${holder.id} 'Motörhead'. " +
+                    "If this is another act, send homonym=true to give it a slug of its own."
+            )
     }
 
     @Test

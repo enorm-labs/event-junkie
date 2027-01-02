@@ -116,6 +116,7 @@ which helper lives where — is not repeated; `grep` answers that.
   **A second act whose name folds to a stored slug** (`Göre` beside `Gore`) gets a slug of its own from `ARTIST_SLUG_OVERRIDES`. **A second act with
   exactly the same name** gets one from `SOURCE_ARTIST_SLUG_OVERRIDES`, keyed by the billing source's `sourceId` prefix (`admiralspalast:` → `maschine-2`).
   An entry can also go the other way and send a source's short billing to the act's stored row (`crack_bellmer:` `Kiss` → `the-kiss`).
+  The admin API makes such a row with `homonym=true`, under the first free number (#8000); the import does not bill it without an entry.
   Every artist slug goes through `artistSlugFor`, in the import and in the admin API alike, and each entry ships with a migration for the stored links
   (#2942, #2954).
 - **Money is scale 2** (`normalizeMoneyScale()` in `events-core`, applied where prices enter `EventEntity`), because `BigDecimal.equals()` is scale-sensitive

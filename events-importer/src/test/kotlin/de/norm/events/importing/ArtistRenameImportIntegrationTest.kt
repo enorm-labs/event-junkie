@@ -108,7 +108,8 @@ class ArtistRenameImportIntegrationTest : BaseControllerTest() {
             .expectBody()
             .jsonPath("$.detail")
             .isEqualTo(
-                "Slug 'marvelin-live' (generated from name 'Marvelin LIVE') is the former slug of artist ${renamed.id}, which the import still bills under it"
+                "Slug 'marvelin-live' (generated from name 'Marvelin LIVE') is the former slug of artist ${renamed.id} 'Marvelin', " +
+                    "which the import still bills under it. If this is another act, send homonym=true to give it a slug of its own."
             )
     }
 
