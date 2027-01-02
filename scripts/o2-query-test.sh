@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # o2-query-test.sh — assert how `o2-query.sh traffic` fetches its rows in chunks and subtracts each cloaked
-# agent and each direct detail load by its own window, how `renderers` names each agent, and how `promql` splits
-# and joins a long window, against a fabricated cluster and OpenObserve.
+# agent and each direct detail load by its own window, how `renderers` names each agent, how `promql` splits
+# and joins a long window, and how `sweep` folds its groups and names a cut list, against a fabricated cluster and OpenObserve.
 #
 # The fake `curl` answers each search from the window in its request and writes the window to a log.
 # The aggregate searches get one busy hour per 48 hours. Each row search gets, for the first hour of
@@ -11,6 +11,7 @@
 # the n-th request of a row search. The page search of `renderers` gets one detail page per line of
 # $FAKE/agents. With $FAKE/renders, a page-load search gets one page per line of it that the query matches. A
 # line is an agent, or `<path>|<referrer>|<agent>`, and `/api/meta` is called 0 to 6 seconds after each line's page. The fake `kubectl` gives the credential.
+# A search of `sweep` answers as many groups as FAKE_GROUPS="<search>=<n> …" gives it, and none by default.
 # A range request answers a point per step, rounded down to the step: pod `steady` every time, pod `old` in the first request only.
 #
 # Usage: scripts/o2-query-test.sh — reaches no network, writes only under a temp dir it removes.
@@ -72,6 +73,11 @@ case "$sql" in
     "SELECT _timestamp, body"*"body, '^\[[^]]+\] \"GET /(de|en)/(events"*) kind=pages ;;
     "SELECT _timestamp, body"*) kind=renders ;;
     "SELECT _timestamp FROM"*) kind=meta ;;
+    *"WHERE severity = 'ERROR'"*) kind=errors ;;
+    *"WHERE severity = 'WARN'"*) kind=warnings ;;
+    *"WHERE (severity = '0'"*) kind=unstructured ;;
+    *"FROM k8s_events"*) kind=k8s_warnings ;;
+    *"FROM alert_history"*) kind=alerts ;;
     *) kind=other ;;
 esac
 s="$(jq -r '.query.start_time / 1000000' <<<"$body")"
@@ -87,6 +93,12 @@ if [ "$kind" = "$fail_kind" ] && [ "$(grep -c "^$kind " "$FAKE/curl.log")" = "$f
     echo '{"message":"too many rows"}'
     exit 0
 fi
+for groups in ${FAKE_GROUPS:-}; do
+    if [ "$kind" = "${groups%=*}" ]; then
+        jq -n --argjson n "${groups#*=}" '{hits: [range($n) | {message: "group \(.)", n: 1}]}'
+        exit 0
+    fi
+done
 if [ "$kind" = pages ]; then
     jq -nR --argjson s "$s" '{hits: [inputs | {_timestamp: ($s * 1000000), body: "[t] \"GET /de/events/a HTTP/1.1\" 200 1 \"-\" \"\(.)\""}]}' "$FAKE/agents"
     exit 0
@@ -264,6 +276,27 @@ for how in curl refuse; do
     [ "$(requests range)" = 2 ] || fail "promql $how: went on to the next chunk"
 done
 run "promql step 0" 2 staging promql 'up' --step 0
+
+# 9. `sweep` folds the artist of a failed lookup and the address of a robots.txt, and no other quoted value.
+FAKE_GROUPS="errors=99 warnings=100" run "sweep" 0 staging sweep
+for list in errors warnings unstructured; do
+    sql="$(cat "$FAKE/$list.sql")"
+    for part in "'lookup failed for ''.*'' \\(', 'lookup failed for X ('" "'robots.txt for https?://[^ ]*', 'robots.txt for URL'" "'[0-9]+', 'N'"; do
+        grep -qF -- "$part" <<<"$sql" || fail "sweep: $list does not fold $part: $sql"
+    done
+    [ "$(grep -o 'regexp_replace(' <<<"$sql" | wc -l)" -eq 3 ] || fail "sweep: $list has a fold too many: $sql"
+    ! grep -qF 'Import failed' <<<"$sql" || fail "sweep: $list folds the source of a failed import: $sql"
+    grep -qE 'LIMIT 100$' <<<"$sql" || fail "sweep: $list is not limited to 100: $sql"
+done
+# A list at its limit is named. One below it is not.
+# truncated <name> <groups> <expected>
+truncated() {
+    FAKE_GROUPS="$2" run "$1" 0 staging sweep
+    [ "$(jq -c .truncated <<<"$OUT")" = "$3" ] || fail "$1: truncated is $(jq -c .truncated <<<"$OUT"), expected $3"
+}
+truncated "sweep one list" "errors=99 warnings=100" '["warnings"]'
+truncated "sweep short lists" "errors=99 warnings=99 unstructured=99 k8s_warnings=39 alerts=199" '[]'
+truncated "sweep full lists" "errors=100 warnings=100 unstructured=100 k8s_warnings=40 alerts=200" '["errors","warnings","unstructured","k8s_warnings","alerts"]'
 
 if [ "$FAILURES" -gt 0 ]; then
     echo "o2-query-test: $FAILURES failure(s)" >&2
