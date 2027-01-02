@@ -452,6 +452,7 @@ private val FETCHES_BEYOND_ENTRY_PAGE: Set<EventSource> =
         EventSource.SONNENRAUM,
         EventSource.SOPHIENSAELE,
         EventSource.SPEAKEAZY,
+        EventSource.SPEICHES,
         EventSource.SPINDLER_KLATT,
         EventSource.STACHELSCHWEINE,
         EventSource.STADTHALLE_AM_STEINTOR,

@@ -4,19 +4,28 @@ import de.norm.events.common.BERLIN
 import de.norm.events.event.EventType
 import de.norm.events.scraper.AbstractSinglePageWebsiteImporter
 import de.norm.events.scraper.AcceptedLimitation
+import de.norm.events.scraper.EventPageReader
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.LimitedAspect
+import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.VenueLimitations
+import de.norm.events.scraper.parseGermanDate
+import io.github.oshai.kotlinlogging.KotlinLogging
+import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 import java.time.Clock
+import java.time.LocalDate
+import java.time.MonthDay
 
 /**
  * Website importer for Speiches Rock- und Blueskneipe, whose programme is a table on rockradio.de,
  * the internet radio that broadcasts from the pub. The pub's own site shows it in an iframe.
  *
- * One page lists every booked night, about three months ahead, so one request per import. Each night
- * has a page on rockradio.de, but it repeats the row and adds only the anniversary motto, so none is fetched.
+ * One page lists every booked night, about three months ahead. Each night has a page on rockradio.de, but it
+ * repeats the row and adds only the anniversary motto and the year. Only a row dated 1 January needs that year:
+ * acts without a date stand there as placeholders, stored years ahead, so its page is fetched and a row whose page
+ * names another date is dropped (#7972). When that page fails, the row stays.
  *
  * @see SpeichesOverviewPageScraper for the parsing.
  */
@@ -28,6 +37,28 @@ class SpeichesWebsiteImporter(
 ) : AbstractSinglePageWebsiteImporter(htmlFetcher, "Speiche", SpeichesOverviewPageScraper(clock)::scrape) {
     override val eventSource: EventSource = EventSource.SPEICHES
     override val listsWholeProgramme: Boolean = true
+
+    private val logger = KotlinLogging.logger {}
+
+    override val eventPageReader = EventPageReader(parse = { _, page -> printedDate(page) }, resolve = ::unlessPlaceholder)
+
+    override fun hasEventPage(event: ScrapedEvent): Boolean = MonthDay.from(event.eventDate) == PLACEHOLDER_DAY
+
+    private fun printedDate(page: Document): LocalDate? = parseGermanDate(FULL_DATE.find(page.text())?.value)
+
+    private fun unlessPlaceholder(
+        event: ScrapedEvent,
+        printed: LocalDate
+    ): ScrapedEvent? {
+        if (printed == event.eventDate) return event
+        logger.debug { "Skipping Speiche placeholder ${event.sourceId}: its page prints $printed, the row reads as ${event.eventDate}" }
+        return null
+    }
+
+    private companion object {
+        val PLACEHOLDER_DAY: MonthDay = MonthDay.of(1, 1)
+        val FULL_DATE = Regex("""\b\d{2}\.\d{2}\.\d{4}\b""")
+    }
 }
 
 val SPEICHES_LIMITATIONS =
