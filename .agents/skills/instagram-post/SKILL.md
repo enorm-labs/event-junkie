@@ -50,11 +50,14 @@ Never two posts on one day. A story is not a post: it comes beside the day's pos
 - **`month`** has its draft command, `draft month`, which takes the next month. It replaces that day's weekly post. Its weeks run Monday to
   Sunday, and a stub of three days or fewer at either end of the month goes with the week beside it.
   Its {total} counts the whole month.
-- **`tonight`** is a story of one image, 1080 × 1920, with no caption: `draft tonight` on its day. Take concerts and parties first, with a gem
+- **`tonight`** is a story of one image, 1080 × 1920, with a short caption: `draft tonight` on its day. Take concerts and parties first, with a gem
   among them. It is not on the profile grid, so it takes no turn of the grounds. **The operator uploads it in the app**, because Meta takes no link
   sticker and Instagram adds none to a live story: hand over `slide-1.jpg`, and the link sticker right of the stamp, the address `build` prints, with the
   text **ALL OF TONIGHT** in place of the address. `post-publish.py` refuses a story. Remind the operator to add music with the Music
   sticker: a photo shows for 5 seconds, and the length of the music clip sets how long it shows instead.
+- **A story's caption is one short line that answers its headline**, such as "Sleep is for Sunday. 🕺🪩💃" under "Out again?". Propose one with one or two
+  alternatives, each with a few lively emojis that fit going out. The operator picks, and the pick goes into `caption` in the post file before the build.
+  It holds no handle, no hashtag and no list. [The caption](#the-caption) is for posts.
 - **A fact goes last only when one stands out.** `draft` prints the week's facts (the busiest district, the span of ticket prices, the open stages, day against night, and a party of three days or more when a week has one). Show them to the
   operator, and add one as `{"stat": "district"}` only on their word. No fact is a fine week: the post goes without one.
 

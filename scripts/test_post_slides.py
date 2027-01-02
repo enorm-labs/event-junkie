@@ -9,8 +9,10 @@ validate-python.yml runs it. Reaches no network, starts no browser and writes on
 """
 
 import argparse
+import contextlib
 import datetime
 import importlib.util
+import io
 import json
 import pathlib
 import re
@@ -27,6 +29,20 @@ def load():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def built_story(m, story, found):
+    """What `build` prints for [story], and the caption.txt it leaves, or None. No browser: the renderer is left out."""
+    render, m.render = m.render, lambda *_, **__: []
+    try:
+        with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()) as out:
+            source = pathlib.Path(work) / "post.json"
+            caption = source.with_name("caption.txt")
+            caption.write_text("an older one\n", encoding="utf-8")
+            m.run_build_tonight(source, story, found)
+            return out.getvalue(), caption.read_text(encoding="utf-8") if caption.exists() else None
+    finally:
+        m.render = render
 
 
 def event(slug, date="2026-12-25", **fields):
@@ -259,6 +275,9 @@ def main():
     turned = m.rotate(fresh, "ink")
     tonight = m.draft("tonight", {fri: [event("a", title="Late Show"), event("b")]})
     story = m.story(tonight, {"a": event("a"), "b": event("b")}, LABELS)
+    both = {"a": event("a"), "b": event("b")}
+    captioned = built_story(m, tonight | {"caption": " Sleep is for Sunday. 🕺 "}, both)
+    uncaptioned = built_story(m, tonight, both)
     insta = "https://www.instagram.com/"
 
     mon, sun = date(2026, 12, 21), date(2026, 12, 27)
@@ -489,11 +508,11 @@ def main():
         ("an event moved to another day stops the post", len(refused(eventDate="2026-12-30")) == 1),
         ("an event that is gone stops the post", len(m.refusals(post({"slug": "x"}), {})) == 1),
         (
-            "a tonight story is one day, its events at the top level, and no caption",
+            "a tonight story is one day, its events at the top level, and an empty caption to fill",
             (tonight["kind"], tonight["from"], tonight["to"], tonight["title"])
             == ("tonight", "2026-12-25", "2026-12-25", "Tonight")
             and [x["slug"] for x in m.entries(tonight)] == ["a", "b"]
-            and "caption" not in tonight
+            and tonight["caption"] == ""
             and "slides" not in tonight,
         ),
         ("a story shows its day and the titles", "Fri 25 Dec" in story and "Late Show" in story and "B<" in story),
@@ -505,6 +524,14 @@ def main():
         (
             "a story refuses a cancelled event",
             m.refusals(tonight, {"a": event("a", status="CANCELLED"), "b": event("b")}) == ["a: cancelled"],
+        ),
+        (
+            "a story's caption is printed and written beside the image",
+            "Caption: Sleep is for Sunday. 🕺\n" in captioned[0] and captioned[1] == "Sleep is for Sunday. 🕺\n",
+        ),
+        (
+            "a story without a caption says so and keeps no old one",
+            "No caption yet" in uncaptioned[0] and uncaptioned[1] is None,
         ),
         ("a story is due on its weekday", "instagram-post tonight" in said["story"][0]),
         ("a story comes beside the day's post", len(said["story beside"]) == 2),
