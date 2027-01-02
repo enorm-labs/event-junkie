@@ -6,12 +6,14 @@ import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.ImportResult
 import de.norm.events.scraper.fixtureDocument
 import de.norm.events.scraper.stubFetcher
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.jsoup.Jsoup
@@ -22,13 +24,14 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Only three event pages are stubbed; every other detail fetch throws, exercising the base class's
+ * Only three event pages are stubbed; every other fetch throws, exercising the base class's
  * degrade-to-calendar fallback.
  */
 class UraniaWebsiteImporterTest {
     private lateinit var importer: UraniaWebsiteImporter
     private val htmlFetcher: HtmlFetcher = mockk()
     private val sourceUrl = "https://www.urania.de/kalender/"
+    private val otherOrganisersUrl = "https://www.urania.de/kalender-externe-events/"
 
     private fun eventUrl(slug: String) = "https://www.urania.de/event/$slug/"
 
@@ -58,6 +61,29 @@ class UraniaWebsiteImporterTest {
         runTest {
             val result = importer.importEvents(sourceUrl)
             result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events shouldHaveSize 17
+        }
+
+    @Test
+    fun `adds the other organisers' nights, and fetches no page for them`() =
+        runTest {
+            stubFetcher(otherOrganisersUrl to "urania/urania-kalender-externe-events.html", fetcher = htmlFetcher)
+
+            val result = importer.importEvents(sourceUrl)
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.complete shouldBe true
+            result.events shouldHaveSize 17 + 43
+            result.events.filter { it.sourceUrl == otherOrganisersUrl && it.detailUnavailable }.shouldBeEmpty()
+            coVerify(exactly = 1) { htmlFetcher.fetchDocument(otherOrganisersUrl) }
+            coVerify(exactly = 0) { htmlFetcher.fetchDocument(match { !it.startsWith("https://www.urania.de/") }) }
+        }
+
+    @Test
+    fun `keeps the house's programme and removes nothing when the other organisers' page fails`() =
+        runTest {
+            val result = importer.importEvents(sourceUrl)
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.complete shouldBe false
             result.events shouldHaveSize 17
         }
 
