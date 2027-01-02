@@ -13,6 +13,7 @@ import de.norm.events.scraper.cleanEventTitle
 import de.norm.events.scraper.collapseWhitespace
 import de.norm.events.scraper.crewPairFromTitle
 import de.norm.events.scraper.dateTitleId
+import de.norm.events.scraper.endOn
 import de.norm.events.scraper.hostingCrewsFromTitle
 import de.norm.events.scraper.inferYearForWeekday
 import de.norm.events.scraper.parseActSlot
@@ -40,9 +41,10 @@ import java.util.Locale
  *
  * Every night is an `article.void-event-card`: a `.void-event-date` calendar block, the room(s)
  * in use (`.void-event-venue`), one or more `.void-event-genre` tags, a `.void-event-title`, a
- * `.void-event-lineup` paragraph per note and per DJ billing, and a Resident Advisor
- * `a.void-event-button`. No times, prices, descriptions or per-event page, so an event's
- * identity is its date plus slugified title, and every night stores a bare date.
+ * `.void-event-lineup` paragraph per note and per DJ billing, class-less paragraphs with the hours
+ * and prices ([readCardFacts]), and a Resident Advisor `a.void-event-button`. No descriptions or
+ * per-event page, so an event's identity is its date plus slugified title. A night announced early
+ * can print neither hours nor prices yet, and then stores a bare date.
  *
  * 1. **The date carries no year** and the programme runs across the turn of the year, so the
  * year comes from the stated weekday ([inferYearForWeekday]). The date is stated twice — an
@@ -55,8 +57,9 @@ import java.util.Locale
  * A paragraph with any other label *and* text after it is a notice ("NEWCOMER APPLICATIONS Send
  * your application set to …", #5867), not part of the night's name, and is dropped.
  * 3. **A night may carry two buttons**: the ticket link and the guestlist raffle
- * (`/guestlistNN.html`). Only the former is a ticket URL, and its label is the page's only
- * free-entry signal — "Free Tickets & Info" for a free night, "Tickets & Info" otherwise.
+ * (`/guestlistNN.html`). Only the former is a ticket URL. Its label marks a free night — "Free
+ * Tickets & Info" instead of "Tickets & Info" — and so does a `Free entry` beside the hours. The house
+ * rule "Presale and free tickets do not guarantee entry." stands on paid nights and is no signal.
  *
  * @see VoidClubWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://www.void-club.de/">VOID Club Berlin</a>
@@ -105,6 +108,8 @@ class VoidClubOverviewPageScraper(
         val (notices, subtitles) = notes.partition(::isNotice)
         notices.forEach { logger.debug { "Dropping VOID Club notice on '$title': ${it.textAt(".void-event-label")}" } }
 
+        val facts = readCardFacts(card)
+
         return ScrapedEvent(
             title = title,
             soldOut = cleanedTitle.soldOut,
@@ -117,6 +122,9 @@ class VoidClubOverviewPageScraper(
             // the room(s) — neither a kind of event.
             eventType = EventType.PARTY.name,
             eventDate = eventDate,
+            startTime = facts.start,
+            endDate = facts.end?.let { endOn(eventDate, facts.start, it) },
+            endTime = facts.end,
             imageUrl = ticketUrl?.let(teasers::get),
             // No per-event page, so every night points at the programme and takes its identity from date
             // plus slugified title.
@@ -130,9 +138,10 @@ class VoidClubOverviewPageScraper(
                     .filter { it.isNotBlank() }
                     .joinToString(", ")
                     .ifBlank { null },
-            // The ticket button is prefixed "Free" for a free night and no prices print anywhere, so the
-            // button's wording is the only free-entry signal.
-            free = ticketLink?.text()?.startsWith("Free", ignoreCase = true) == true,
+            pricePresale = facts.presale,
+            priceBoxOffice = facts.boxOffice,
+            priceNote = facts.priceNote,
+            free = facts.freeEntry || ticketLink?.text()?.startsWith("Free", ignoreCase = true) == true,
             room = roomOf(card),
             artists = parseLineup(billings.firstOrNull())
         ).withTitleCrews(VOID_CLUB_NAMES, hostingCrewsFromTitle(title, VOID_CLUB_NAMES).ifEmpty { crewPairFromTitle(title, VOID_CLUB_NAMES) })

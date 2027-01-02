@@ -67,7 +67,6 @@ class VoidClubOverviewPageScraperTest {
 
     @Test
     fun `reads the venue's free-entry wording off the ticket button`() {
-        // "Free Tickets & Info" vs. "Tickets & Info" is the only free-entry signal on the page.
         events.filter { it.free }.map { it.title } shouldContainExactly listOf("FREE PARTY")
     }
 
@@ -231,9 +230,9 @@ class VoidClubOverviewPageScraperTest {
     }
 
     @Test
-    fun `the cards print no times, prices or statuses`() {
+    fun `a card without hours or amounts stores none`() {
         events.all {
-            it.doorsTime == null && it.startTime == null && it.pricePresale == null &&
+            it.doorsTime == null && it.startTime == null && it.endTime == null && it.endDate == null && it.pricePresale == null &&
                 it.priceBoxOffice == null && it.priceNote == null && !it.soldOut && it.status == "SCHEDULED"
         } shouldBe true
     }
