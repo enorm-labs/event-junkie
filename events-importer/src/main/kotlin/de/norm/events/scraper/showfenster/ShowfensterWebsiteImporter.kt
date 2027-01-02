@@ -1,7 +1,6 @@
 package de.norm.events.scraper.showfenster
 
 import de.norm.events.common.BERLIN
-import de.norm.events.event.EventType
 import de.norm.events.scraper.AcceptedLimitation
 import de.norm.events.scraper.ApiClient
 import de.norm.events.scraper.EventImporter
@@ -28,17 +27,18 @@ import java.time.LocalDate
  * The page's payload ends about the 15th of the next month, and says `hasMore: false` all the same (#7861).
  * [WixProgrammeReader] reads the later months. The home page's list widget is no way round it: it stops at 20 nights.
  *
- * An upcoming concert's own Wix page is read too, because its full text can name the players where the calendar's title
- * names a work (#5238). A page that fails keeps the stored lineup. The Eventfrog page is another site and is not fetched.
+ * Each upcoming event's own Wix page is read too: it prints the full text and, for most nights, the price (#7976), and a
+ * concert's can name the players where the calendar's title names a work (#5238). A page that fails keeps the stored
+ * text, price and lineup. The Eventfrog page is another site and is not fetched.
  *
  * @see ShowfensterOverviewPageScraper for the calendar.
- * @see ShowfensterEventPageScraper for a concert's page.
+ * @see ShowfensterEventPageScraper for an event's page.
  */
 @Component
 class ShowfensterWebsiteImporter(
     htmlFetcher: HtmlFetcher,
     apiClient: ApiClient,
-    /** For the past-night cutoff on concert pages; override in tests. */
+    /** For the past-night cutoff on event pages; override in tests. */
     private val clock: Clock = Clock.system(BERLIN)
 ) : EventImporter {
     private val pipeline = HtmlImportPipeline(htmlFetcher, KotlinLogging.logger {})
@@ -62,8 +62,8 @@ class ShowfensterWebsiteImporter(
                 eventPages =
                     HtmlImport.EventPages.Enrich(
                         reader = EventPageReader.enriching(ShowfensterEventPageScraper()::enrich),
-                        hasEventPage = ::isUpcomingConcert,
-                        owns = setOf(ScrapedField.ARTISTS)
+                        hasEventPage = ::isUpcoming,
+                        owns = setOf(ScrapedField.DESCRIPTION, ScrapedField.PRICES, ScrapedField.ARTISTS)
                     )
             ),
             url,
@@ -71,7 +71,7 @@ class ShowfensterWebsiteImporter(
             lastModified
         )
 
-    private fun isUpcomingConcert(event: ScrapedEvent): Boolean = event.eventType == EventType.CONCERT.name && !event.eventDate.isBefore(LocalDate.now(clock))
+    private fun isUpcoming(event: ScrapedEvent): Boolean = !event.eventDate.isBefore(LocalDate.now(clock))
 
     private suspend fun readListing(
         document: Document,
@@ -89,8 +89,8 @@ val SHOWFENSTER_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.SUBTITLE, "the calendar gives each event a title and one short text", verified = "2026-10-08"),
         AcceptedLimitation(
             LimitedAspect.PRICE,
-            "a night sold on Eventfrog prints its price there, and the calendar text names one only for some nights",
-            verified = "2027-01-01"
+            "neither the calendar nor the event's own page names a price for some nights; Eventfrog, which may print one, is another site",
+            verified = "2027-01-02"
         ),
         AcceptedLimitation(LimitedAspect.DOORS_TIME, "the calendar gives a start and an end time, no doors time", verified = "2026-10-08"),
         AcceptedLimitation(

@@ -6,7 +6,6 @@ import de.norm.events.event.EventType
 import de.norm.events.genretag.descriptionGenres
 import de.norm.events.genretag.isGenreLabel
 import de.norm.events.genretag.normalizeGenre
-import de.norm.events.scraper.CONCESSION_LABELS
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -14,9 +13,7 @@ import de.norm.events.scraper.UNRESOLVED_EVENT_DATE
 import de.norm.events.scraper.WHITESPACE
 import de.norm.events.scraper.WixEventsWarmupData
 import de.norm.events.scraper.childrensShowPhrase
-import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.forChildrenIf
-import de.norm.events.scraper.hasFreeEntryPhrase
 import de.norm.events.scraper.hasSoldOutMarker
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.mapSkippingFailures
@@ -30,7 +27,6 @@ import de.norm.events.scraper.wixFitImage
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jsoup.nodes.Document
 import tools.jackson.databind.JsonNode
-import java.math.BigDecimal
 
 /**
  * Parser for the Showfenster Theater calendar (`/übersichtskalender`), a Wix Events widget read from its warmup JSON.
@@ -85,8 +81,8 @@ class ShowfensterOverviewPageScraper {
         val description = node.stringOrNull("description")
         val eventType = eventTypeOf(category, title, description)
         // The phrase only: the description is prose, where a bare "frei" is "frei nach dem Märchen".
-        val free = hasFreeEntryPhrase(description)
-        val price = if (free) TextPrice() else textPrice(description)
+        val free = isFreeEntry(description)
+        val price = textPrice(description)
         val schedule = parseWixSchedule(node.path("scheduling").path("config"))
         return ScrapedEvent(
             title = title,
@@ -103,6 +99,7 @@ class ShowfensterOverviewPageScraper {
             ticketUrl = ticketUrl,
             genre = concertGenre(category, description).takeIf { eventType == EventType.CONCERT },
             soldOut = soldOutNote != null || hasSoldOutMarker(rawTitle),
+            pricePresale = price.presale,
             priceBoxOffice = price.boxOffice,
             priceNote = price.note,
             free = free,
@@ -194,30 +191,6 @@ private fun concertGenre(
 
 private const val STYLE_LINE_MAX_LENGTH = 60
 
-/** What a calendar text says about the price: the lowest full-price amount, and the lines that price when they name several. */
-private data class TextPrice(
-    val boxOffice: BigDecimal? = null,
-    val note: String? = null
-)
-
-/**
- * The prices in a calendar text: `Teilnahmegebühr 5 €`, `Ab 18.30 Uhr mit Anleitung (10€)`, `Eintritt 18 €, ermäßigt 15 €`.
- * The venue puts no presale label on them, so they are box-office prices.
- */
-private fun textPrice(description: String?): TextPrice {
-    val lines = description.orEmpty().lines().filter { euroAmounts(it).isNotEmpty() }
-    return TextPrice(
-        boxOffice = lines.flatMap(::fullPriceAmounts).minOrNull(),
-        note = lines.joinToString("; ") { it.trim() }.takeIf { lines.flatMap(::euroAmounts).distinct().size > 1 }
-    )
-}
-
-/** The amounts of [line] without the first one after each concession word. */
-private fun fullPriceAmounts(line: String): List<BigDecimal> {
-    val segments = line.split(CONCESSION).map(::euroAmounts)
-    return segments.first() + segments.drop(1).flatMap { it.drop(1) }
-}
-
 /** The two segments of an Eventfrog event path, `/p/<main>/<sub>/<event>`. */
 private data class EventfrogCategory(
     val main: String,
@@ -257,8 +230,6 @@ private fun titleType(title: String): EventType =
         PARTY_WORD.containsMatchIn(title) -> EventType.PARTY
         else -> EventType.OTHER
     }
-
-private val CONCESSION = Regex("""(?<!\p{L})(?:$CONCESSION_LABELS)(?!\p{L})""", RegexOption.IGNORE_CASE)
 
 private val EVENTFROG_PATH = Regex("""eventfrog\.[a-z]+/[a-z]{2}/p/([^/]+)/([^/]+)/""")
 
