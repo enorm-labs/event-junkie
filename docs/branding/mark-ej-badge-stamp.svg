@@ -3,8 +3,7 @@
   the app's own assets are derived from it and never the other way round (see
   docs/BRANDING.md §6). Editing it does not ship anything.
 
-  The stamp badge: the club stamp reduced to its monogram, at display size — the app icons and the
-  mini sticker.
+  The stamp badge: the club stamp reduced to its monogram, at display size — the app icons.
 
   A SOLID BLOCK WITH THE LETTERS KNOCKED OUT (#6914), the same silhouette as
   mark-ej-badge-small.svg, so the two badges are one object at two sizes. It shares with the stamp
