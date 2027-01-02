@@ -183,6 +183,12 @@ jobs:
       - name: artist-instagram confirms a handle only on the act's name and a night we hold
         run: python3 scripts/test_artist_instagram.py
 
+      - name: lineup-post tries the event's accounts in order and never asks for a biography
+        run: python3 scripts/test_lineup_post.py
+
+      - name: lineup-apply writes only the approved steps and stops at the first refusal
+        run: python3 scripts/test_lineup_apply.py
+
       - name: seed-sources --enable leaves a closed venue's source off
         run: python3 scripts/test_seed_sources.py
 

@@ -88,36 +88,31 @@ artist's spelling in Step 3 before choosing.
 
 Do Step 2 first: the venue gives the handle. Then:
 
-1. Find the account that posted it, because the post URL does not name it. `scripts/instagram-lineups.py next` prints it for a post from its queue.
-   Otherwise try in this order, and stop at the first account whose posts hold the shortcode:
-    1. the venue's stored link: `curl -sf localhost:28080/api/venues/<slug> | jq -r .instagramUrl`;
-    2. the stored link of each promoter on the event: `curl -sf localhost:28080/api/promoters/<slug> | jq -r .instagramUrl`;
-    3. the promoter that the event's Resident Advisor page names, from the one view of Step 2;
-    4. the accounts of the acts on the line-up, when the post announces one act.
-
-    A newer post of the same account can be missing from the answer. Then use the account's other posts about the night, say so in the
-    proposal, and offer the one view in Chrome below.
-
-2. Read the posts, and pick the one whose `permalink` holds the shortcode of the URL (`/p/<shortcode>/`):
+1. Find the account that posted it, because the post URL does not name it:
 
     ```sh
-    scripts/instagram-posts.sh <handle> --limit 50 --json > <scratchpad>/posts.json
-    jq '.business_discovery.media.data[] | select(.permalink | contains("<shortcode>"))' <scratchpad>/posts.json
+    scripts/lineup-post.py <post URL> <event id> --save <scratchpad>/post
     ```
 
-3. Save the `caption` as a text file and run it through `scripts/timetable-parse.py`.
-4. Download the images into the scratchpad in the same session, because the links expire: each `children.data[].media_url` of a carousel, `media_url` of a
-   single image or a reel. Read each image with the Read tool. Do not use `timetable-ocr.sh` here: it misreads superscript minutes (`00³⁰`)
-   and merges two floors printed side by side.
+    It tries the venue, the event's promoters and the acts, and prints the account, the caption and the media links. `--save` downloads the images and the
+    video. A promoter that the event does not credit goes in with `--account <handle>`: take it from the event's Resident Advisor page, or from
+    `scripts/instagram-lineups.py next` for a post from its queue.
 
-    The `media_url` of a reel is a video, and its cover often shows no act. Turn the video into contact sheets, one frame every 2 seconds and 15 frames a
+2. With no account that holds the post, it lists the accounts' other posts about the night. Use those, say so in the proposal, and offer the one view in
+   Chrome below.
+
+3. Save the `caption` as a text file and run it through `scripts/timetable-parse.py`.
+4. Read each saved image with the Read tool. The links expire, so save them in the same session. Do not use `timetable-ocr.sh` here: it misreads superscript
+   minutes (`00³⁰`) and merges two floors printed side by side.
+
+    A reel is a video, and its cover often shows no act. Turn the video into contact sheets, one frame every 2 seconds and 15 frames a
     sheet, and read every sheet:
 
     ```sh
-    ffmpeg -v error -y -i <scratchpad>/reel.mp4 -vf "fps=1/2,scale=480:-1,tile=5x3" <scratchpad>/reel-%02d.jpg
+    ffmpeg -v error -y -i <scratchpad>/post/01.mp4 -vf "fps=1/2,scale=480:-1,tile=5x3" <scratchpad>/reel-%02d.jpg
     ```
 
-    Meta can withhold the `media_url` of a reel. Then read its `thumbnail_url`, the cover, and say in the proposal that you read only the cover.
+    Meta can withhold the video of a reel. The script then prints `COVER ONLY`: read the cover, and say in the proposal that you read nothing else.
 
 5. **The slide wins for names, days and end times.** A caption often holds only handles and `ENDE`, where the slide prints the act and the hour. Match a
    handle to a name by its slot, and say so in the proposal when nothing else links the two.
@@ -128,7 +123,7 @@ Do Step 2 first: the venue gives the handle. Then:
 8. **A post with a line-up and no hours is still worth entering.** Leave the timetable out of the proposal.
 9. Delete the downloaded files, a reel's video and its sheets included, when the lineup is set.
 
-**Read only the fields that `instagram-posts.sh` and `artist-instagram.py` read.** Never ask the Graph API for a `biography`: it often holds a booking
+**Read only the fields that `lineup-post.py`, `instagram-posts.sh` and `artist-instagram.py` read.** Never ask the Graph API for a `biography`: it often holds a booking
 address (#7716).
 
 Error 110 (a personal account or a wrong handle), or no post with that shortcode in the answer: offer the one view below, or ask for a screenshot.
@@ -281,39 +276,36 @@ Skip a write that changes nothing: no item 2 when the acts, roles, order, floors
 
 ## Step 5 — Apply the numbers the operator names
 
-Re-read the event right before writing (`GET /api/admin/events/<id>`): if the lineup changed since Step 2, show the difference and ask again. Then, in
-this order, one call each:
+Write the proposal as a plan file in the scratchpad, each step under its number of the proposal. `scripts/lineup-apply.py --help` shows the format. Then:
 
-1. **Start time**, only when Step 4 proposed it: `PATCH localhost:28081/api/admin/events/<id>` with `{"startTime": "HH:mm"}`. It goes first,
-   because the timetable call reads it.
-2. **New artists**: `scripts/admin-write.py artist '<name>' --env production --apply` for each. It takes an artist of exactly that name when one
-   appeared since Step 3, or one that differs only in letter case, else creates it. Keep each printed `id`. A name with an RA tag exits 3: pass the spelling the proposal
-   chose with `--as '<name>'`. Add `--homonym` only for a second act of a stored name from Step 3.
-3. **Lineup**: `PATCH localhost:28081/api/admin/events/<id>` with `{"artists": [{"artistId", "role", "billingOrder", "stage", "slot"}, …]}`. It replaces the
-   whole lineup, so the body carries every act that stays, the untimed ones too. `billingOrder` follows the running order, floor by floor, from 0.
-   `slot` is the number from Step 4 for each act of a joined set, and `null` for a solo act. Left out, it keeps the stored slot, and `null` clears it. The API
-   also clears a slot with one act, or with acts on two stages.
-   A stage left `null` stays `null`. The stored set times survive this call (#3026).
-4. **Timetable**: `PUT localhost:28081/api/admin/events/<id>/timetable` with
-   `{"slots": [{"artistId", "day": 0, "start": "HH:mm", "end": "HH:mm" | null}, …]}`. It replaces every act's times, so a slot left out clears that
-   act's times. `day` is the night from Step 4; left out, it is 0.
+```sh
+scripts/lineup-apply.py <scratchpad>/plan.json --env production                       # the dry run
+scripts/lineup-apply.py <scratchpad>/plan.json --env production --only 1,2,3 --apply  # the numbers the operator named
+```
 
-5. **Instagram accounts**: `scripts/artist-instagram.py <artist id> <handle> --env production --apply`, after the lineup, because the script checks the
-   account against the act's events. On `CONFIRMED` it writes the account and the profile's own website into empty fields. On `LIKELY` or
-   `UNREADABLE`, the operator's number is the confirmation: write the account with `scripts/admin-write.py artist <id>
-   --set instagramUrl='"https://www.instagram.com/<handle>/"' --expect null --env production --apply`. On `NO MATCH`, write nothing and report it.
-6. **Promoter**: `POST localhost:28081/api/admin/promoters` with `{"name", "instagramUrl", "kind"}`, then
-   `scripts/admin-write.py event <id> --set promoterIds='[<ids>]' --expect '<the stored ids>' --env production --apply`. The list replaces every
-   promoter, so it carries the stored ids too. Credit a new promoter in the same step: `OrphanPromoterSweep` deletes one that no event credits.
-7. **RA profiles**: `scripts/admin-write.py artist <id> --set residentAdvisorUrl='"https://ra.co/dj/<slug>"' --expect null --env production --apply` for
-   each act of item 6.
+Write the plan before you propose, and take the proposal's pins from the dry run. `--only` carries exactly the numbers the operator named. Leave it out only
+on "apply". The script orders the steps itself: fields, new artists, lineup, timetable, promoter, links.
 
-A 400 names what it refused: read it, fix the body, and send that call again. A 404 on the timetable route means it is not deployed (see Arguments).
+- **`expect`** holds what Step 2 read: the artist ids of the lineup, and the stored value of each field. When the event changed since, the script stops.
+  Show the difference and ask again.
+- **New artists**: `beside` lists the other acts of the name, for a second act from Step 3. Write the name as the proposal spells it, without an RA tag.
+- **Lineup**: the list carries every act that stays, the untimed ones too, floor by floor. `slot` is the number from Step 4. The API clears a slot with one
+  act, or with acts on two stages. The stored set times survive (#3026).
+- **Timetable**: it replaces every act's times, so a slot left out clears that act's times.
+- **Promoter**: an id for a stored one, or a body with its `kind` for a new one. The script creates it and credits it in one step.
+- **Links**: an act's RA profile, and an Instagram account that the operator's number confirms (`LIKELY` or `UNREADABLE`). A link is written only into an
+  empty field.
+
+**Check each Instagram account** with `scripts/artist-instagram.py <artist id> <handle> --env production` before the proposal, and name its verdict there. A new
+act has no events to check against until the lineup is written, so its account waits for that. On `CONFIRMED`, `--apply` writes the account and the
+profile's own website into empty fields. On `NO MATCH`, write nothing and report it.
+
+A refusal stops the run, and the script says which steps are written. Read the reason, fix the plan, and run it again: it skips what is stored already. A 404
+on the timetable route means it is not deployed (see Arguments).
 
 ## Step 6 — Check what the site shows
 
-Read the event back from the importer and compare each act's `stage`, `setStart`, `setEnd` and `slot` with the proposal. A joined set reads
-`slotJoin: "B2B"`. Then read the public answer after the BFF cache has expired (60 s): `curl -sf localhost:28080/api/events/<slug> | jq '.lineup'`. Report the public URL,
+`lineup-apply.py` reads the rows back and prints `as planned`, or each difference. Then read the public answer after the BFF cache has expired (60 s): `curl -sf localhost:28080/api/events/<slug> | jq '.lineup'`. Report the public URL,
 `https://event-junkie.de/de/events/<slug>` (staging: `https://staging.event-junkie.de/…`), one line per act with its times, that `lineup` is now
 pinned, and every RA page you read.
 
@@ -337,6 +329,5 @@ For each act that got an account or an RA profile in Step 5, look at the links t
 - **A name that matches and nothing else is not evidence.** List it as a question. A guessed SoundCloud name is often another act's, so an act's RA
   profile goes before a guess.
 
-Write each number the operator names with `scripts/admin-write.py artist <id> --set <field>='"<url>"' --expect null --env production --apply`. The
-fields are `soundcloudUrl`, `bandcampUrl`, `spotifyUrl`, `youtubeUrl`, `websiteUrl` and `residentAdvisorUrl`. A profile URL carries no query
+Write the numbers the operator names with a `links` step of `scripts/lineup-apply.py`. The fields are `soundcloudUrl`, `bandcampUrl`, `spotifyUrl`, `youtubeUrl`, `websiteUrl` and `residentAdvisorUrl`. A profile URL carries no query
 string and no language. Never copy a booking address or a phone number from a profile.
