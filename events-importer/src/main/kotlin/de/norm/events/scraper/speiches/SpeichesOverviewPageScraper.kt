@@ -32,7 +32,7 @@ import kotlin.math.abs
  *
  * - **Rows at `Ort: Club23`** are the Kulturbrauerei club, another venue, and are skipped.
  * - **No year.** The row's year is the one within a year of today whose date falls on the printed weekday.
- * Placeholder rows dated `01.01.` (stored as 2039 on the event page) fit no such year and are skipped.
+ * A placeholder row dated `01.01.` can fit such a year too, so [SpeichesWebsiteImporter] checks it against its event page.
  * - **The text** is `<act> - <style> - Eintritt immer frei`: the first part is the title, the rest the
  * subtitle, and the entry note sets [ScrapedEvent.free]. The house series (`Jazz am Sonntag`,
  * `Speiches Open Stage`) name their act after `mit`, if at all (event 22605); `Jazz am Sonntag` names its band before `spielt`.
