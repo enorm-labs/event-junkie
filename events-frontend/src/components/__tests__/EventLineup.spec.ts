@@ -45,6 +45,7 @@ afterEach(() => {
   i18n.global.locale.value = 'en'
   wrapper?.unmount()
   wrapper = undefined
+  window.history.replaceState(null, '')
 })
 
 async function mountLineup(lineup: LineupEntry[]) {
@@ -124,5 +125,50 @@ describe('the tick on a followed act (#7964)', () => {
     const view = await mountLineup([act('Ada')])
     expect(fetchFollows).not.toHaveBeenCalled()
     expect(view.find(TICK).exists()).toBe(false)
+  })
+})
+
+describe('on Back from an act', () => {
+  const bill = [
+    ...Array.from({ length: 11 }, (_, index) =>
+      act(`Main${index}`, at('Main', `${10 + index}:00`)),
+    ),
+    act('Cleo', at('Bar', '20:00')),
+  ]
+  const button = (view: VueWrapper, name: string) =>
+    view.findAll('button').find((candidate) => candidate.text() === name)!
+
+  it('shows the timetable and the floor the visitor left', async () => {
+    window.history.replaceState({ position: 3 }, '')
+    const left = await mountLineup(bill)
+    await button(left, 'Timetable').trigger('click')
+    await button(left, 'Bar').trigger('click')
+    expect(window.history.state).toMatchObject({ position: 3 })
+    left.unmount()
+
+    const back = await mountLineup(bill)
+    expect(button(back, 'Timetable').attributes('aria-pressed')).toBe('true')
+    expect(button(back, 'Bar').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('keeps the lineup unfolded', async () => {
+    const left = await mountLineup(bill)
+    expect(left.findAll('li')).toHaveLength(8)
+    await button(left, 'Show all 12 artists').trigger('click')
+    left.unmount()
+
+    expect((await mountLineup(bill)).findAll('li')).toHaveLength(12)
+  })
+
+  it('shows the first floor when the one the visitor left is gone', async () => {
+    window.history.replaceState({ timetableChosen: true, timetableFloor: 5 }, '')
+    const back = await mountLineup(bill)
+    expect(button(back, 'Main').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('starts with the folded list on a fresh visit', async () => {
+    const view = await mountLineup(bill)
+    expect(button(view, 'List').attributes('aria-pressed')).toBe('true')
+    expect(view.findAll('li')).toHaveLength(8)
   })
 })

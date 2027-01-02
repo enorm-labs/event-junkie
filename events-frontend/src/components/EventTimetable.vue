@@ -3,12 +3,13 @@
  * The running order with its floors side by side on one time axis (#7952). Below `md` there is no
  * room for columns, so one floor shows at a time and a row of buttons picks it.
  */
-import { computed, ref, useId } from 'vue'
+import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LineupActs from '@/components/LineupActs.vue'
 import SetCheckbox from '@/components/SetCheckbox.vue'
 import ToggleButton from '@/components/ToggleButton.vue'
 import { useFormat } from '@/composables/useFormat'
+import { useHistoryState } from '@/composables/useHistoryState'
 import {
   setKey,
   type RunningOrderFloor,
@@ -32,7 +33,9 @@ const { t } = useI18n()
 const { formatSetTime, formatWeekday } = useFormat()
 
 const grid = computed(() => timetableGrid(props.floors))
-const chosen = ref(0)
+const kept = useHistoryState('timetableFloor', 0)
+/** The floor a phone shows. The bill can have lost one since the visitor left. */
+const chosen = computed(() => (kept.value < props.floors.length ? kept.value : 0))
 
 const floorName = (stage: string | null) => stage ?? t('events.detail.timetable.noFloor')
 
@@ -70,7 +73,7 @@ const columns = computed(() =>
         v-for="(floor, index) in columns"
         :key="floor.stage ?? ''"
         :pressed="chosen === index"
-        @click="chosen = index"
+        @click="kept = index"
       >
         {{ floorName(floor.stage) }}
       </ToggleButton>

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { ChevronDown } from '@lucide/vue'
-import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { EventSummary } from '@/api/types'
 import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import { useCompactView } from '@/composables/useCompactView'
+import { useHistoryState } from '@/composables/useHistoryState'
 import { CARD_GRID_CLASS, CARD_LIST_CLASS } from '@/lib/utils'
 
 /**
@@ -25,14 +25,11 @@ withDefaults(
 const { t } = useI18n()
 const { compact } = useCompactView()
 
-// Kept on the history entry, beside the router's scroll position, so Back from an event in the
-// block reopens it where the visitor left off, while a fresh visit starts collapsed.
-const OPEN_STATE_KEY = 'alsoRunningOpen'
-const open = ref(window.history.state?.[OPEN_STATE_KEY] === true)
+// Back from an event in the block reopens it where the visitor left off.
+const open = useHistoryState('alsoRunningOpen', false)
 
 function onToggle(event: Event) {
   open.value = (event.target as HTMLDetailsElement).open
-  window.history.replaceState({ ...window.history.state, [OPEN_STATE_KEY]: open.value }, '')
 }
 </script>
 
