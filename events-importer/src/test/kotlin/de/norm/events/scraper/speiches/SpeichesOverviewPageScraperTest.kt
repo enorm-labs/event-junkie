@@ -146,6 +146,20 @@ class SpeichesOverviewPageScraperTest {
     }
 
     @Test
+    fun `a concert row without the entry note is free, and a broadcast without it is not`() {
+        events.single { it.sourceId == "speiches:48150" }.free shouldBe true
+        events.single { it.sourceId == "speiches:41176" }.free shouldBe false
+        // Event 12519, a reading the table files as `Konzert`.
+        concertRow("Lesung: Martin Puttke, Bastienne Voss - Vater und Tochter lesen aus ihren Debüts").free shouldBe true
+    }
+
+    @Test
+    fun `a concert row that names a euro amount is free only with the entry note`() {
+        concertRow("Proud Fools - Blues - Eintritt 10 €").free shouldBe false
+        concertRow("Proud Fools - Blues - Eintritt frei, Spende ab 5 €").free shouldBe true
+    }
+
+    @Test
     fun `a rockradio broadcast is OTHER and names no act`() {
         val talk = on("2026-10-11", "16:00")
         talk.title shouldBe "Wahl zum Abgeordnetenhaus von Berlin"
