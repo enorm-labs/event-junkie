@@ -17,7 +17,8 @@
 #
 # --hours defaults to 24. The window ends now. `sweep` groups what a person reads first: ERROR and
 # WARN lines, unstructured lines that name a failure, 5xx answers, Kubernetes Warning events and
-# every alert that fired. Each group carries a count, the first and last time and the newest version.
+# every alert that fired. Each group carries a count, the first and last time and the newest version,
+# and `truncated` names each list that reached its limit, so it may lack groups.
 # `traffic` counts nginx page loads and BFF calls per day. Neither log names a visitor, so both counts
 # are upper bounds, not visitors; OPENOBSERVE.md § Traffic says what each column counts. `renderers`
 # says which crawlers run the SPA, which is what `traffic` must subtract from its sessions. `accounts`
@@ -234,9 +235,13 @@ case "$VERB" in
     sweep)
         # The shared columns of every log group. Digits become N in the grouping key, or every nginx
         # and Flux line is a group of one; `sample` keeps one line as written. max(service_version) is
-        # the newest build the group reached, which separates a rollout from what runs now.
-        LOG_COLUMNS="k8s_app_component AS component, logger, errortype, regexp_replace(substr(body, 1, 160), '[0-9]+', 'N', 'g') AS message, min(substr(body, 1, 300)) AS sample, COUNT(*) AS n, min(_timestamp) AS first, max(_timestamp) AS last, max(service_version) AS version"
-        LOG_GROUP="GROUP BY component, logger, errortype, message ORDER BY n DESC LIMIT 60"
+        # the newest build the group reached, which separates a rollout from what runs now. The artist of
+        # a failed lookup and the address of a robots.txt are folded too: one group each fills the list
+        # and hides other lines (#7979). The source of a failed import stays, one group per source.
+        LOG_LIMIT=100 K8S_LIMIT=40 ALERT_LIMIT=200
+        LOG_MESSAGE="regexp_replace(regexp_replace(substr(body, 1, 160), 'lookup failed for ''.*'' \\(', 'lookup failed for X (', 'g'), 'robots.txt for https?://[^ ]*', 'robots.txt for URL', 'g')"
+        LOG_COLUMNS="k8s_app_component AS component, logger, errortype, regexp_replace($LOG_MESSAGE, '[0-9]+', 'N', 'g') AS message, min(substr(body, 1, 300)) AS sample, COUNT(*) AS n, min(_timestamp) AS first, max(_timestamp) AS last, max(service_version) AS version"
+        LOG_GROUP="GROUP BY component, logger, errortype, message ORDER BY n DESC LIMIT $LOG_LIMIT"
         # An nginx access line carries the request path, so a slug or a scanner's URL can name a failure
         # word. Below 5xx it is no failure; OpenObserve's re_match has no \b to anchor the words instead.
         ACCESS_BELOW_5XX="re_match(body, '^\\[[^]]+\\] \"[^\"]*\" [1-4][0-9][0-9] ')"
@@ -251,10 +256,14 @@ case "$VERB" in
             --argjson warnings "$(search "SELECT $LOG_COLUMNS FROM default WHERE severity = 'WARN' $LOG_GROUP")" \
             --argjson unstructured "$(search "SELECT $LOG_COLUMNS FROM default WHERE (severity = '0' OR severity IS NULL) AND NOT str_match(body, '\"level\":\"info\"') AND re_match(body, '(?i)error|fail|panic|fatal|exception|refused|denied|timeout') AND NOT $ACCESS_BELOW_5XX $LOG_GROUP")" \
             --argjson http5xx "$(search "SELECT k8s_app_component AS component, logger, httpstatus, COUNT(*) AS n, min(_timestamp) AS first, max(_timestamp) AS last FROM default WHERE httpstatus >= 500 GROUP BY component, logger, httpstatus ORDER BY n DESC")" \
-            --argjson k8s_warnings "$(search "SELECT body_object_reason AS reason, $K8S_MESSAGE AS message, min(substr(body_object_note, 1, 300)) AS sample, COUNT(DISTINCT concat(event_name, '/', body_object_deprecatedcount)) AS n, min(_timestamp) AS first, max(_timestamp) AS last FROM k8s_events WHERE body_object_type = 'Warning' GROUP BY reason, message ORDER BY n DESC LIMIT 40")" \
-            --argjson alerts "$(search "SELECT _timestamp, alert, value FROM alert_history ORDER BY _timestamp DESC LIMIT 200")" \
+            --argjson k8s_warnings "$(search "SELECT body_object_reason AS reason, $K8S_MESSAGE AS message, min(substr(body_object_note, 1, 300)) AS sample, COUNT(DISTINCT concat(event_name, '/', body_object_deprecatedcount)) AS n, min(_timestamp) AS first, max(_timestamp) AS last FROM k8s_events WHERE body_object_type = 'Warning' GROUP BY reason, message ORDER BY n DESC LIMIT $K8S_LIMIT")" \
+            --argjson alerts "$(search "SELECT _timestamp, alert, value FROM alert_history ORDER BY _timestamp DESC LIMIT $ALERT_LIMIT")" \
+            --argjson log "$LOG_LIMIT" --argjson k8s "$K8S_LIMIT" --argjson alert "$ALERT_LIMIT" \
             '{environment: $environment, hours: $hours, from: $from, totals: $totals, errors: $errors, warnings: $warnings,
-              unstructured: $unstructured, http5xx: $http5xx, k8s_warnings: $k8s_warnings, alerts: $alerts}'
+              unstructured: $unstructured, http5xx: $http5xx, k8s_warnings: $k8s_warnings, alerts: $alerts}
+            | . as $all
+            | .truncated = [{errors: $log, warnings: $log, unstructured: $log, k8s_warnings: $k8s, alerts: $alert}
+                | to_entries[] | select(($all[.key] | length) >= .value) | .key]'
         ;;
     traffic)
         # An hour whose nginx lines, less named crawlers and our own monitoring, exceed this is a scan
