@@ -2,6 +2,8 @@ package de.norm.events.scraper.maxxim
 
 import de.norm.events.event.ArtistRole
 import de.norm.events.event.EventType
+import de.norm.events.genretag.descriptionGenres
+import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
@@ -35,6 +37,8 @@ import tools.jackson.databind.JsonNode
  * The club names its DJs only in the description, each behind a `DJ` or `DJane` prefix; [djsIn] bills
  * those. A partner or host the prose names without the prefix (`DJ SIZMO & Laura Blue`, `Hosted by
  * Nico Muolo`) is billed nobody, because the prose does not say what that person does.
+ *
+ * The payload has no genre field, but most texts name the night's sound (`Hip Hop only`); [genresNamedIn] reads it.
  *
  * @see MaxximWebsiteImporter for the HTTP fetch orchestrator.
  * @see <a href="https://www.maxxim-berlin.de/partys">MAXXIM programme</a>
@@ -95,7 +99,7 @@ class MaxximOverviewPageScraper {
             description = description,
             // MAXXIM publishes no categories: a club whose every night is a DJ dance party.
             eventType = EventType.PARTY.name,
-            // The club names no style but plays disco and party classics, so the venue is the default.
+            genre = genresNamedIn(title, description),
             eventDate = eventDate,
             startTime = schedule.startTime,
             endDate = schedule.endDate,
@@ -111,6 +115,25 @@ class MaxximOverviewPageScraper {
         )
     }
 }
+
+/**
+ * The genres a night's [title] and [description] name, or `null` when they name none beyond the club's house genre, which then
+ * fills in: Queens Night is Hip-Hop, WE LOVE DISCO stays Disco and Charts. The shared reader skips `House` as an everyday word,
+ * so [HOUSE_MUSIC] marks it as music here, and it has no `Charts`, which the club writes as a sound (`House und aktuelle Charts`).
+ */
+internal fun genresNamedIn(
+    title: String,
+    description: String?
+): String? {
+    val text = listOfNotNull(title, description).joinToString("\n")
+    val named = descriptionGenres(text.replace(HOUSE_MUSIC, "House-Tracks")) + listOfNotNull("Charts".takeIf { CHARTS.containsMatchIn(text) })
+    return named.takeUnless { normalizeGenre(MAXXIM_LIMITATIONS.houseGenre).containsAll(it) }?.joinToString(", ")
+}
+
+private val CHARTS = Regex("""\bCharts\b""", RegexOption.IGNORE_CASE)
+
+/** `House` as the club's music, not `House of Versailles` or `in the house`. */
+private val HOUSE_MUSIC = Regex("""(?<!\b(?:the|da)\s)\bHouse\b(?!\s+of\b)""", RegexOption.IGNORE_CASE)
 
 /**
  * The DJs [description] names with a `DJ` or `DJane` prefix, prefix kept, as the venue writes them:
