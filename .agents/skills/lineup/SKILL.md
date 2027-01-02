@@ -26,9 +26,11 @@ output is one numbered proposal, and after the operator's word the writes throug
 - **Never copy a person's contact into the repository**, an issue or a commit (AGENTS.md § Privacy). Flyer handles (`@name`) are evidence for a name, not
   data to store.
 - **Never script Resident Advisor.** A read in the operator's Chrome follows [EVENT_DATA_SOURCES.md § Reading RA in the operator's Chrome](../../../docs/EVENT_DATA_SOURCES.md#reading-ra-in-the-operators-chrome).
-- **Never fetch or open an `instagram.com` page.** Its terms forbid automated access. Meta's Graph API is the one way in: `scripts/instagram-posts.sh`
+- **Never fetch an `instagram.com` page with a script or `curl`.** Its terms forbid automated access. Meta's Graph API is the way in:
+  `scripts/instagram-posts.sh`
   ([ADR-048](../../../docs/adr/ADR-048_INSTAGRAM_POSTS_THROUGH_BUSINESS_DISCOVERY.md)), and only for a post on a venue's or promoter's own account.
-  A story, or a post the script cannot return, needs a screenshot from the operator.
+  A post the script cannot return takes [one view in the operator's Chrome](#one-view-of-a-post-in-the-operators-chrome), on the operator's word for
+  that post. A story needs a screenshot from the operator.
 - The admin app's event editor sets stages and times by hand too. This command is for a whole running order at once.
 
 ## Arguments
@@ -94,7 +96,7 @@ Do Step 2 first: the venue gives the handle. Then:
     4. the accounts of the acts on the line-up, when the post announces one act.
 
     A newer post of the same account can be missing from the answer. Then use the account's other posts about the night, say so in the
-    proposal, and ask the operator for a screenshot of the post.
+    proposal, and offer the one view in Chrome below.
 
 2. Read the posts, and pick the one whose `permalink` holds the shortcode of the URL (`/p/<shortcode>/`):
 
@@ -129,7 +131,19 @@ Do Step 2 first: the venue gives the handle. Then:
 **Read only the fields that `instagram-posts.sh` and `artist-instagram.py` read.** Never ask the Graph API for a `biography`: it often holds a booking
 address (#7716).
 
-Error 110 (a personal account or a wrong handle), or no post with that shortcode in the answer: ask the operator for a screenshot.
+Error 110 (a personal account or a wrong handle), or no post with that shortcode in the answer: offer the one view below, or ask for a screenshot.
+
+### One view of a post in the operator's Chrome
+
+The operator allowed this on 2027-01-02, for a post that the Graph API cannot return. Every condition holds, or ask for a screenshot instead:
+
+- The accounts of the list above were tried first, and none returned the post.
+- The operator says yes to this post, in this session. A yes for one post is not a yes for the next one. Invoking `/lineup` is not a yes.
+- The session is interactive, with the operator present and `claude-in-chrome` connected. Never in `/afk`, a cron or `/loop` run, a cloud task, a
+  workflow or a subagent.
+
+Open the post's URL once, read the caption, the tagged accounts and the image, and close the tab. Open no profile, comment, search or second post from it.
+Click, like and follow nothing. At a login wall or a check for bots, stop and ask for a screenshot. Say in the proposal that you read the post this way.
 
 ## Step 2 — Find the event
 
@@ -141,7 +155,14 @@ curl -sf "localhost:28080/api/events?q=<a word of the title>&from=<date>&to=<dat
 ```
 
 The flyer's date is the night's date: a set at 02:00 belongs to the evening before. Check that the venue matches. With no match, try the venue alone:
-`&venue=<venue slug>`. With two candidates, ask. With none, stop: the event is not imported, and the admin app's New event page creates one by hand.
+`&venue=<venue slug>`. With two candidates, ask. With none, go on
+to the next paragraph.
+
+**An event we do not hold is proposed, not skipped.** First search the date without the venue, and the acts' names, so that no duplicate is made. Then make
+the event the first numbered write of Step 4: title, venue, date, doors, end, type, genre, price and source link, and a question for each fact that no source
+gives. On the operator's word, put the `POST /api/admin/events` body in a JSON file and run
+`scripts/admin-write.py event-create <file> --env production --apply`, which checks for a duplicate itself. Say in the proposal when no importer reads the
+venue: nothing then updates the event. When an importer does read it, say that its next run can bring the same night as a second row.
 
 Then read the event from the importer (`/api/admin/events/<id>`): `artists` (each with `artistId`, `role`, `billingOrder`, `stage`, `setStart`,
 `setEnd`, `slot`, `slotJoin`), `pinnedFields`, `doorsTime`, `startTime`. Resolve each `artistId` to a name with `curl -sf localhost:28081/api/admin/artists/<id>`.
@@ -227,7 +248,8 @@ Questions:
 ```
 
 Item 4 leaves out an act that holds an `instagramUrl`. Item 5 is there only when the poster is a promoter that the event does not credit. A stored
-promoter needs only the credit. The credit pins `promoters`. Item 6 leaves out an act that holds a `residentAdvisorUrl`.
+promoter needs only the credit. The credit pins `promoters`. The line of a new promoter names its `kind`: `promoter`, `collective`, `label`, `party`,
+`media`, `artist`, `sponsor` or `venue`. A series that only names its own nights is a `party`. Item 6 leaves out an act that holds a `residentAdvisorUrl`.
 
 **Acts that share a set share a `slot` number.** Number the joined sets from 1 in billing order, and write the number on both lineup lines (`slot 1`). An act
 that plays alone has none. A pair the lineup already links stays linked, unless the running order gives the two acts separate sets.
@@ -250,6 +272,10 @@ event's RA page prints, else the earliest set's start, and name the source in th
 **An act with two sets keeps the first.** The lineup holds one floor and one set time per act, and the timetable call refuses an act that appears twice.
 Enter the earlier set. Name the act and its second set, with floor and times, under `Questions` in the proposal and again in the Step 6 report. Point to
 #7855, which the operator reopens when such cases add up.
+
+**An end time pins the date too.** `endTime` shares the `eventDate` pin, so after this write the importer no longer moves the event to a new date. Say so on
+the proposal line of an imported event that is still to come, and offer to remove the pin: `DELETE /api/admin/events/<id>/pins/eventDate`. Without the
+pin, the next import can clear the end time.
 
 Skip a write that changes nothing: no item 2 when the acts, roles, order, floors and slots already match. Then stop and wait.
 
@@ -276,7 +302,7 @@ this order, one call each:
    account against the act's events. On `CONFIRMED` it writes the account and the profile's own website into empty fields. On `LIKELY` or
    `UNREADABLE`, the operator's number is the confirmation: write the account with `scripts/admin-write.py artist <id>
    --set instagramUrl='"https://www.instagram.com/<handle>/"' --expect null --env production --apply`. On `NO MATCH`, write nothing and report it.
-6. **Promoter**: `POST localhost:28081/api/admin/promoters` with `{"name", "instagramUrl"}`, then
+6. **Promoter**: `POST localhost:28081/api/admin/promoters` with `{"name", "instagramUrl", "kind"}`, then
    `scripts/admin-write.py event <id> --set promoterIds='[<ids>]' --expect '<the stored ids>' --env production --apply`. The list replaces every
    promoter, so it carries the stored ids too. Credit a new promoter in the same step: `OrphanPromoterSweep` deletes one that no event credits.
 7. **RA profiles**: `scripts/admin-write.py artist <id> --set residentAdvisorUrl='"https://ra.co/dj/<slug>"' --expect null --env production --apply` for
@@ -300,12 +326,16 @@ For each act that got an account or an RA profile in Step 5, look at the links t
 
 - **An act's RA profile** lists the act's own links. Read it for an act that has a `residentAdvisorUrl` and no `soundcloudUrl`, generic names first. The limit
   is the 10 RA pages for the whole task, so count the pages of Step 2. Name the acts that the limit left out, and ask before you read more. A link on the
-  profile that disagrees with a stored one is a question, also for the Instagram account of Step 5.
+  profile that disagrees with a stored one is a question, also for the Instagram account of Step 5. Read the link addresses in the same view, with
+  `read_page` or `find`: the page text shows only the labels, and a second view counts against the limit.
 - **A `MANUAL` link-in-bio page** (`linktr.ee` and the like) is never fetched by a script or `curl`, and never guessed from a name: its robots.txt
   disallows every agent. On the operator's word, read it once in the operator's Chrome, as [`/admin-review`](../admin-review/SKILL.md) Step 8 says.
 - **A SoundCloud short link or a track** (`on.soundcloud.com/…`) names no profile. Search the web for the act's name with `soundcloud`. Take a profile only when
   it names the act and one more fact agrees: the city, the party, a mix from the profile, or the Instagram account.
-- **A name that matches and nothing else is not evidence.** List it as a question.
+- **Check a SoundCloud profile without opening it**: `curl -s 'https://soundcloud.com/oembed?format=json&url=https://soundcloud.com/<name>'` gives
+  its `author_name` and `description`. An empty answer means no such profile. Mask addresses and phone numbers before you print the description.
+- **A name that matches and nothing else is not evidence.** List it as a question. A guessed SoundCloud name is often another act's, so an act's RA
+  profile goes before a guess.
 
 Write each number the operator names with `scripts/admin-write.py artist <id> --set <field>='"<url>"' --expect null --env production --apply`. The
 fields are `soundcloudUrl`, `bandcampUrl`, `spotifyUrl`, `youtubeUrl`, `websiteUrl` and `residentAdvisorUrl`. A profile URL carries no query
