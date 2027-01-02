@@ -29,6 +29,7 @@ val SURPRISE_LIMITATIONS =
         AcceptedLimitation(LimitedAspect.SUBTITLE, "each night has one title line", verified = "2026-12-26"),
         AcceptedLimitation(LimitedAspect.EVENT_TYPE, "the site names no category; every night is a party", verified = "2026-12-26"),
         AcceptedLimitation(LimitedAspect.START_TIME, "the page prints only the opening hours, read as the doors time", verified = "2026-12-26"),
+        AcceptedLimitation(LimitedAspect.PRICE, "some nights print no entry price", verified = "2027-01-02"),
         AcceptedLimitation(LimitedAspect.PRICE_PRESALE, "the page prints only the entry at the door", verified = "2026-12-26"),
         AcceptedLimitation(
             LimitedAspect.TICKET_URL,
