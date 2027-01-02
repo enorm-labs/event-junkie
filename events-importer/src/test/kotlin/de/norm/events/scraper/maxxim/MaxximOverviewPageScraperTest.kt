@@ -39,8 +39,39 @@ class MaxximOverviewPageScraperTest {
     private fun edgeCaseEvent(sourceId: String): ScrapedEvent = edgeCaseEvents.first { it.sourceId == sourceId }
 
     @Test
-    fun `stores every night Disco, Charts, the club's sound, since it names no style`() {
-        AcceptedLimitations.withHouseGenre(EventSource.MAXXIM, events).map { it.genre }.distinct() shouldBe listOf("Disco, Charts")
+    fun `stores the genres a night names, and Disco, Charts, the club's sound, for a night that names none`() {
+        val stored = AcceptedLimitations.withHouseGenre(EventSource.MAXXIM, events).associate { it.title to it.genre }
+
+        stored["THE MAXXIM SUNDAY CLUB"] shouldBe "Disco, House, Hip-Hop"
+        stored["Queens Night - SHERY M live"] shouldBe "Hip-Hop"
+        stored["THURSDATE"] shouldBe "House"
+        stored["MONDAY NITE CLUB"] shouldBe "Disco, Charts"
+        stored["WE LOVE DISCO"] shouldBe "Disco, Charts"
+    }
+
+    @Test
+    fun `reads the genres the title and the text name`() {
+        listOf(
+            Triple("QUEENS NIGHT - NO SKIP HIP HOP", "DJ ONE F & Friends macht den Mittwoch zur reinsten Hip Hop Night.", "Hip-Hop"),
+            Triple("QUEENS NIGHT - NO SKIP HIP HOP", null, "Hip-Hop"),
+            Triple("QUEENS NIGHT - OLDSCHOOL EDITION", "Eine Zeitreise durch Old School Hip Hop und R&B.", "Hip-Hop, R&B"),
+            Triple(
+                "FAR OUT FOREVER YOUNG",
+                "Ab 19:00 Uhr Finest House Music mit DJ Tiefton, ab 21:00 Uhr Dance Classics, House und aktuelle Charts mit DJ Bat.",
+                "House, Charts"
+            ),
+            Triple("GOLDKIND - HOUSE OF VERSAILLES", "GOLDKIND turns MAXXIM into the House of Versailles.", null),
+            Triple(
+                "GOLDKIND - HOUSE OF VERSAILLES",
+                "GOLDKIND turns MAXXIM into the House of Versailles. Disco House and Classics with DJ STORM.",
+                "Disco, House"
+            ),
+            Triple("QUEENS NIGHT - OLDSCHOOL QUEENS", "Oldschool Queens feiert die Hits, die ewig bleiben.", null),
+            Triple("HEART OF BERLIN", "Disco-Classics mit DJ Denny D, ab 22:30 Uhr.", null),
+            Triple("MONDAY NITE CLUB", null, null)
+        ).forEach { (title, description, genre) ->
+            withClue("$title: $description") { genresNamedIn(title, description) shouldBe genre }
+        }
     }
 
     @Test
