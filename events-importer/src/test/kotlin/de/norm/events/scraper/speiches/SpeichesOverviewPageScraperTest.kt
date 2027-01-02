@@ -62,6 +62,27 @@ class SpeichesOverviewPageScraperTest {
         on("2026-10-20", "18:00").artists.map { it.name } shouldContainExactly listOf("Kurt Buschmann", "Proud Fools")
     }
 
+    private fun datesOn(
+        day: String,
+        cell: String
+    ): List<LocalDate> {
+        val link = "<a href='veranstaltungen_info.php?auswahl_lfdnr=48310'>"
+        val html =
+            "<table><tr><td>$link$cell</a></td><td>20.00</td><td>${link}Konzert</a><br>Ort: Speiche</td>" +
+                "<td></td><td>Proud Fools - Blues</td></tr></table>"
+        val onDay = Clock.fixed(Instant.parse("${day}T12:00:00Z"), ZoneOffset.UTC)
+        return SpeichesOverviewPageScraper(onDay).scrape(Jsoup.parse(html, baseUrl), baseUrl).map { it.eventDate }
+    }
+
+    @Test
+    fun `reads a 1 January row from 31 days ahead on, and any other day up to a year ahead`() {
+        datesOn("2026-11-30", "Fr&nbsp;01.01.").shouldBeEmpty()
+        datesOn("2026-12-01", "Fr&nbsp;01.01.") shouldContainExactly listOf(LocalDate.of(2027, 1, 1))
+        datesOn("2027-01-02", "Fr&nbsp;01.01.") shouldContainExactly listOf(LocalDate.of(2027, 1, 1))
+        datesOn("2026-11-30", "Sa&nbsp;02.01.") shouldContainExactly listOf(LocalDate.of(2027, 1, 2))
+        datesOn("2026-10-08", "Sa&nbsp;05.06.") shouldContainExactly listOf(LocalDate.of(2027, 6, 5))
+    }
+
     private fun concertRow(text: String): ScrapedEvent {
         val link = "javascript:va_info1(\"veranstaltungen_info.php?auswahl_lfdnr=48310\")"
         val html =

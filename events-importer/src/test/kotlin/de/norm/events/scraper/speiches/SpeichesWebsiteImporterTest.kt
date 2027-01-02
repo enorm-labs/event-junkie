@@ -60,10 +60,37 @@ class SpeichesWebsiteImporterTest {
 
     // Event 22606.
     @Test
-    fun `drops the 1 January placeholder whose page prints 2039, and fetches no other page`() =
+    fun `drops a near 1 January placeholder whose page prints 2039, and fetches no other page`() =
+        runTest {
+            serve(table(48001 to "Fr&nbsp;31.12.", 47540 to "Sa&nbsp;01.01.", 48003 to "So&nbsp;02.01."))
+            servePage(47540, fixtureText("speiches/speiches-event-placeholder.html"))
+
+            val result = importerOn("2027-12-10").importEvents(sourceUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events.map { it.eventDate } shouldContainExactly listOf(LocalDate.of(2027, 12, 31), LocalDate.of(2028, 1, 2))
+            result.complete shouldBe true
+            result.spared shouldHaveSize 0
+            coVerify(exactly = 1) { htmlFetcher.fetchDocument(any()) }
+        }
+
+    @Test
+    fun `drops a far 1 January placeholder although its page would agree, and does not fetch the page`() =
+        runTest {
+            serve(table(48345 to "Mo&nbsp;01.01.", 48005 to "Fr&nbsp;07.01."))
+            servePage(48345, "<table><tr><td>01.01.2029</td></tr><tr><td>20.00 Uhr</td></tr></table>")
+
+            val result = importerOn("2028-01-02").importEvents(sourceUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events.map { it.eventDate } shouldContainExactly listOf(LocalDate.of(2028, 1, 7))
+            coVerify(exactly = 0) { htmlFetcher.fetchDocument(any()) }
+        }
+
+    @Test
+    fun `drops every 1 January row of the fixture a year ahead and fetches no page`() =
         runTest {
             serve(fixtureText("speiches/speiches-overview.html"))
-            servePage(47540, fixtureText("speiches/speiches-event-placeholder.html"))
 
             val result = importerOn("2027-01-02").importEvents(sourceUrl)
 
@@ -72,7 +99,7 @@ class SpeichesWebsiteImporterTest {
             result.events.any { it.eventDate == LocalDate.of(2027, 1, 3) } shouldBe true
             result.complete shouldBe true
             result.spared shouldHaveSize 0
-            coVerify(exactly = 1) { htmlFetcher.fetchDocument(any()) }
+            coVerify(exactly = 0) { htmlFetcher.fetchDocument(any()) }
         }
 
     @Test
