@@ -136,7 +136,10 @@ const saveButton = useTemplateRef<{ $el: HTMLElement }>('saveButton')
 const savePicksButton = useTemplateRef<{ $el: HTMLElement }>('savePicksButton')
 const saveStatus = ref('')
 async function saveTimetable(): Promise<void> {
-  saveStatus.value = await save(picks.value)
+  const { saved, message } = await save(picks.value)
+  // A closed share sheet or a failure keeps the picks for another try.
+  if (saved && picks.value) await stopPicking()
+  saveStatus.value = message
 }
 
 const runningOrderSection = useTemplateRef<{ $el: HTMLElement }>('runningOrderSection')
@@ -157,7 +160,7 @@ function focusAfterMenu(event: Event): void {
   }
 }
 
-async function cancelPicking(): Promise<void> {
+async function stopPicking(): Promise<void> {
   saveStatus.value = ''
   picks.value = null
   await nextTick()
@@ -332,7 +335,7 @@ function enumLabel(namespace: string, value: string): string {
           >
             {{ t('events.detail.timetable.savePicks') }}
           </Button>
-          <Button type="button" variant="outline" @click="cancelPicking">
+          <Button type="button" variant="outline" @click="stopPicking">
             {{ t('events.detail.timetable.cancel') }}
           </Button>
         </div>

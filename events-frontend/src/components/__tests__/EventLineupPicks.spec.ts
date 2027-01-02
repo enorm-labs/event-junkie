@@ -114,26 +114,26 @@ describe('picking sets for the timetable image (#7965)', () => {
     const view = await mountLineup()
     expect(boxes(view)).toHaveLength(0)
 
-    await press(view, 'Whole timetable')
+    await press(view, 'Timetable without highlights')
     await vi.waitFor(() => expect(view.text()).toContain('Timetable saved as an image.'))
     expect(renderTimetableImage.mock.calls[0]![1]).toBeNull()
   })
 
   it('gives every set one checkbox, a b2b slot too, and leaves no link inside a row', async () => {
     const view = await mountLineup()
-    await press(view, 'Pick my sets')
+    await press(view, 'Highlight my sets in the timetable')
 
     expect(boxes(view)).toHaveLength(4)
     expect(view.findAll('li a')).toHaveLength(0)
     await box(view, 'Berta').setValue(true)
     expect(picked(view)).toEqual(['Berta b2b Cleo'])
-    expect(view.text()).toContain('1 set picked')
+    expect(view.text()).toContain('1 set highlighted')
   })
 
   it('keeps the picks across the views, a minute of the clock and a new reading of the event', async () => {
     vi.useFakeTimers()
     const view = await mountLineup()
-    await press(view, 'Pick my sets')
+    await press(view, 'Highlight my sets in the timetable')
     await box(view, 'Dora').setValue(true)
 
     await press(view, 'Timetable')
@@ -148,30 +148,62 @@ describe('picking sets for the timetable image (#7965)', () => {
     expect(picked(view)).toEqual(['Dora', 'Emma'])
   })
 
-  it('hands the picks to the image, and stays in the mode', async () => {
-    const view = await mountLineup()
-    await press(view, 'Pick my sets')
-    expect(saveButton(view).attributes('disabled')).toBeDefined()
+  it.each([
+    ['downloaded', 'Timetable saved as an image.'],
+    ['shared', ''],
+  ])(
+    'hands the picks to the image, and leaves the mode once it is %s',
+    async (outcome, message) => {
+      shareOrDownloadFile.mockResolvedValue(outcome)
+      const view = await mountLineup()
+      await press(view, 'Highlight my sets in the timetable')
+      expect(saveButton(view).attributes('disabled')).toBeDefined()
 
+      await box(view, 'Ada').setValue(true)
+      await saveButton(view).trigger('click')
+      await vi.waitFor(() => expect(boxes(view)).toHaveLength(0))
+      await flushPromises()
+
+      expect(view.get('[role="status"]').text()).toBe(message)
+      expect(renderTimetableImage.mock.calls[0]![1]).toEqual(
+        new Set(['Main|2099-06-12T22:00:00+02:00|ada']),
+      )
+    },
+  )
+
+  it('keeps the picks when the share sheet is closed', async () => {
+    shareOrDownloadFile.mockResolvedValue('cancelled')
+    const view = await mountLineup()
+    await press(view, 'Highlight my sets in the timetable')
     await box(view, 'Ada').setValue(true)
     await saveButton(view).trigger('click')
-    await vi.waitFor(() => expect(view.text()).toContain('Timetable saved as an image.'))
+    await vi.waitFor(() => expect(shareOrDownloadFile).toHaveBeenCalled())
+    await flushPromises()
 
-    expect(renderTimetableImage.mock.calls[0]![1]).toEqual(
-      new Set(['Main|2099-06-12T22:00:00+02:00|ada']),
-    )
+    expect(picked(view)).toEqual(['Ada'])
+  })
+
+  it('keeps the picks when the image fails, and says so', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderTimetableImage.mockRejectedValue(new Error('no canvas'))
+    const view = await mountLineup()
+    await press(view, 'Highlight my sets in the timetable')
+    await box(view, 'Ada').setValue(true)
+    await saveButton(view).trigger('click')
+    await vi.waitFor(() => expect(view.text()).toContain('The image could not be made.'))
+
     expect(picked(view)).toEqual(['Ada'])
   })
 
   it('leaves the page as before on Cancel, and starts empty the next time', async () => {
     const view = await mountLineup()
     const before = view.get('section').html()
-    await press(view, 'Pick my sets')
+    await press(view, 'Highlight my sets in the timetable')
     await box(view, 'Ada').setValue(true)
     await press(view, 'Cancel')
 
     expect(view.get('section').html()).toBe(before)
-    await press(view, 'Pick my sets')
+    await press(view, 'Highlight my sets in the timetable')
     expect(picked(view)).toEqual([])
   })
 
@@ -183,7 +215,7 @@ describe('picking sets for the timetable image (#7965)', () => {
     const view = await mountLineup(lineup, { startTime: '20:00:00' })
     expect(view.findAll('li')).toHaveLength(8)
 
-    await press(view, 'Pick my sets')
+    await press(view, 'Highlight my sets in the timetable')
     expect(boxes(view)).toHaveLength(51)
     expect(view.find('[data-testid="lineup-show-all"]').exists()).toBe(false)
 
@@ -195,7 +227,7 @@ describe('picking sets for the timetable image (#7965)', () => {
     'works on a night with %o',
     async (event) => {
       const view = await mountLineup(night.slice(0, 1), event)
-      await press(view, 'Pick my sets')
+      await press(view, 'Highlight my sets in the timetable')
       expect(boxes(view)).toHaveLength(1)
     },
   )
@@ -208,7 +240,7 @@ describe('picking sets for the timetable image (#7965)', () => {
       { kind: 'artist', slug: 'elsewhere' },
     ])
     const view = await mountLineup()
-    await press(view, 'Pick my sets')
+    await press(view, 'Highlight my sets in the timetable')
     await box(view, 'Ada').setValue(true)
     expect(picked(view)).toEqual(['Ada'])
 
@@ -224,9 +256,9 @@ describe('picking sets for the timetable image (#7965)', () => {
     setSession({ email: 'berta@example.com' } as Parameters<typeof setSession>[0])
     fetchFollows.mockResolvedValue([{ kind: 'artist', slug: 'elsewhere' }])
     const view = await mountLineup()
-    await press(view, 'Pick my sets')
+    await press(view, 'Highlight my sets in the timetable')
 
-    expect(view.text()).toContain('No set picked')
+    expect(view.text()).toContain('No set highlighted')
     expect(view.text()).not.toContain('Add the acts I follow')
   })
 })

@@ -74,7 +74,7 @@ function downloadIcs(): void {
 const { hasTimetable, save } = useTimetableImage(() => props.event)
 
 async function saveTimetable(): Promise<void> {
-  status.value = await save()
+  status.value = (await save()).message
 }
 </script>
 
