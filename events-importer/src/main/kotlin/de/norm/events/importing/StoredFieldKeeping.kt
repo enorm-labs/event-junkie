@@ -122,18 +122,6 @@ internal fun KLogger.keptColumnPins(
     }
 
 /**
- * [this] with each column an enrichment source filled on [stored] kept from it, where this row has
- * none of its own (ADR-043). A value of its own wins.
- */
-private fun EventEntity.keepEnriched(
-    stored: EventEntity?,
-    enriched: Map<Long, Set<PinnedField>>
-): EventEntity {
-    val fields = stored?.id?.let { enriched[it] } ?: return this
-    return fields.filter { it.isColumn && it.isEmptyOn(this) }.fold(this) { row, field -> field.takeFrom(row, stored) }
-}
-
-/**
  * What one import keeps from the stored row on each row it built. The start time is kept here and not on the scraped
  * event: there it would count as the source's own and end an enrichment source's credit for it.
  */
@@ -147,8 +135,8 @@ internal class BuiltRowKeeping(
         row: EventEntity,
         stored: EventEntity?
     ): EventEntity {
-        val filled = PinnedField.keepPinned(row, stored).keepEnriched(stored, enriched)
-        val started = filled.keepStartedTime(stored, today)
+        val filled = PinnedField.keepPinned(row, stored).keepEnriched(stored)
+        val started = filled.keepStartedTime(stored)
         if (started.startTime != filled.startTime) startsKept++
         return started.endingAfterStart()
     }
@@ -159,18 +147,24 @@ internal class BuiltRowKeeping(
     ) {
         if (startsKept > 0) logger.info { "Kept the stored start time of $startsKept begun event(s) on event source $eventSourceId: the listing dropped it" }
     }
-}
 
-/**
- * [this] with the start time of [stored], when this row has none, the date stands still and the day has come. A listing can
- * drop the time once the night begins (#7884). A time the venue removes before the day is its change and stands.
- */
-private fun EventEntity.keepStartedTime(
-    stored: EventEntity?,
-    today: LocalDate
-): EventEntity {
-    val begun = stored != null && stored.eventDate == eventDate && eventDate <= today
-    return if (startTime == null && begun) copy(startTime = stored.startTime) else this
+    /**
+     * [this] with each column an enrichment source filled on [stored] kept from it, where this row has
+     * none of its own (ADR-043). A value of its own wins.
+     */
+    private fun EventEntity.keepEnriched(stored: EventEntity?): EventEntity {
+        val fields = stored?.id?.let { enriched[it] } ?: return this
+        return fields.filter { it.isColumn && it.isEmptyOn(this) }.fold(this) { row, field -> field.takeFrom(row, stored) }
+    }
+
+    /**
+     * [this] with the start time of [stored], when this row has none, the date stands still and the day has come. A listing can
+     * drop the time once the night begins (#7884). A time the venue removes before the day is its change and stands.
+     */
+    private fun EventEntity.keepStartedTime(stored: EventEntity?): EventEntity {
+        val begun = stored != null && stored.eventDate == eventDate && eventDate <= today
+        return if (startTime == null && begun) copy(startTime = stored.startTime) else this
+    }
 }
 
 /**
