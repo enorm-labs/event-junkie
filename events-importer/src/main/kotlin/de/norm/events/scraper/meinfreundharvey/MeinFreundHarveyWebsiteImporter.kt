@@ -58,6 +58,7 @@ val MEIN_FREUND_HARVEY_LIMITATIONS =
             "the weekly schedule announces no skipped week or holiday closure",
             verified = "2026-12-17"
         ),
+        AcceptedLimitation(LimitedAspect.PER_EVENT_PAGE, "the programme is one weekly list with no page per show", verified = "2027-01-02"),
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
             "a comedy show names only its host, never the changing guests, and the jazz night names no pianist",

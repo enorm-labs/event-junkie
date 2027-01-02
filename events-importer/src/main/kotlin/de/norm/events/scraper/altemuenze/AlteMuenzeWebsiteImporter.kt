@@ -38,6 +38,7 @@ class AlteMuenzeWebsiteImporter(
 val ALTE_MUENZE_LIMITATIONS =
     VenueLimitations(
         EventSource.ALTE_MUENZE,
+        AcceptedLimitation(LimitedAspect.START_TIME, "an exhibition prints its run of days and no opening hours", verified = "2027-01-02"),
         AcceptedLimitation(LimitedAspect.PRICE, "most events set no cost", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the event link is often an artist's site or a social profile, not a shop", verified = "2026-10-17"),
         AcceptedLimitation(LimitedAspect.ARTISTS, "the calendar bills no lineup; the acts are in the prose", verified = "2026-10-17"),
