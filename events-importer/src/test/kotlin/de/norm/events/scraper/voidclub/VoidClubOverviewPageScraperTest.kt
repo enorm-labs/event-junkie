@@ -25,7 +25,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Uses a real homepage snapshot pinned to a fixed clock, since the programme prints no year. The
+ * Uses a real homepage snapshot pinned to a fixed clock, since its dates print no year. The
  * rest of these tests exist because the venue overloads two of its own classes: `.void-event-lineup`
  * carries both the DJ billing and a standalone note, and `a.void-event-button` is both the ticket
  * link and the guestlist raffle.
@@ -216,10 +216,37 @@ class VoidClubOverviewPageScraperTest {
     }
 
     @Test
-    fun `logs nothing when the label and the spans agree`() {
-        val (_, warnings) = withScraperWarnings { scraper.scrape(fixtureDocument(overviewFixture, baseUrl), baseUrl) }
+    fun `reads the year a label prints when the rendered spans do not parse`() {
+        val labels = listOf("Friday, January 8, 2027", "Friday, August 7")
+        val html = labels.joinToString("") { card(label = it, day = "FRI", number = "??", month = "JAN") }
 
+        val (parsed, warnings) = withScraperWarnings { scraper.scrape(Jsoup.parse(html, baseUrl), baseUrl) }
+
+        parsed.map { it.eventDate } shouldContainExactly listOf(LocalDate.of(2027, 1, 8), LocalDate.of(2026, 8, 7))
         warnings.shouldBeEmpty()
+    }
+
+    @Test
+    fun `takes the rendered date over a label whose printed year or day disagrees`() {
+        // 8 January 2026 is a Thursday, so the second label contradicts itself as well as the spans.
+        listOf("Saturday, January 9, 2027" to "2027-01-09", "Friday, January 8, 2026" to "2026-01-08").forEach { (label, labelled) ->
+            val card = card(label = label, day = "FRI", number = "08", month = "JAN")
+
+            val (parsed, warnings) = withScraperWarnings { scraper.scrape(Jsoup.parse(card, baseUrl), baseUrl) }
+
+            parsed.single().eventDate shouldBe LocalDate.of(2027, 1, 8)
+            warnings.single().formattedMessage shouldContain "its aria-label says $labelled, taking 2027-01-08"
+        }
+    }
+
+    @Test
+    fun `logs nothing when the label and the spans agree`() {
+        // The overview's labels print no year, the other fixture's do.
+        listOf(overviewFixture, "voidclub/voidclub-hours-and-prices.html").forEach { fixture ->
+            val (_, warnings) = withScraperWarnings { scraper.scrape(fixtureDocument(fixture, baseUrl), baseUrl) }
+
+            warnings.shouldBeEmpty()
+        }
     }
 
     @Test
