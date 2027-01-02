@@ -251,6 +251,62 @@ describe('EventsView calendar subscription', () => {
   })
 })
 
+describe('EventsView share link', () => {
+  const sharedUrl = () => wrapper!.getComponent({ name: 'ShareMenu' }).props('url')
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(NOW))
+    getMock.mockReset()
+    foldedMock.mockReset()
+    foldedMock.mockResolvedValue({ content: [] })
+    getMock.mockResolvedValue({ content: [later], page: 0, totalPages: 3, totalElements: 41 })
+  })
+
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = undefined
+    vi.useRealTimers()
+  })
+
+  it('carries the filters, the dates and the order, and neither the page nor a foreign key', async () => {
+    await mountAt(
+      `/en/events?from=${TODAY}&to=${TODAY}&genre=jazz&genre=techno&free=true&sort=createdAt,desc&page=2&utm_source=x`,
+    )
+
+    const url = new URL(sharedUrl())
+    expect(url.origin + url.pathname).toBe('https://event-junkie.de/en/events')
+    expect([...url.searchParams]).toEqual([
+      ['genre', 'jazz'],
+      ['genre', 'techno'],
+      ['free', 'true'],
+      ['from', TODAY],
+      ['to', TODAY],
+      ['sort', 'createdAt,desc'],
+    ])
+  })
+
+  it('keeps On now, which takes the place of the dates', async () => {
+    getMock.mockResolvedValue([started])
+    await mountAt('/en/events?now=1')
+
+    expect(sharedUrl()).toBe('https://event-junkie.de/en/events?now=1')
+  })
+
+  it('has no query without filters', async () => {
+    await mountAt('/en/events')
+
+    expect(sharedUrl()).toBe('https://event-junkie.de/en/events')
+  })
+
+  it('stays on an empty result', async () => {
+    getMock.mockResolvedValue({ content: [], page: 0, totalPages: 0, totalElements: 0 })
+    await mountAt('/en/events?genre=jazz')
+
+    expect(sharedUrl()).toBe('https://event-junkie.de/en/events?genre=jazz')
+  })
+})
+
 describe('EventsView with a date range', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })

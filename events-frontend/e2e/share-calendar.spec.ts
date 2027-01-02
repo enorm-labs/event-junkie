@@ -100,6 +100,26 @@ test('opens the native share sheet where there is one', async ({ page }) => {
   expect((await calls(page)).copied).toEqual([])
 })
 
+test('copies the events list link with its filters', async ({ page }) => {
+  await stubNavigator(page, false)
+  await page.route(/\/api\/events(\?|$)/, (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [eventBody], page: 0, totalPages: 1, totalElements: 1 }),
+    }),
+  )
+  const day = isoDaysFromNow(30)
+  await page.goto(`/en/events?from=${day}&to=${day}&page=0`)
+
+  await openShareMenu(page)
+  await page.getByRole('menuitem', { name: 'Copy link' }).click()
+
+  await expect(page.getByRole('status').filter({ hasText: 'Link copied.' })).toBeVisible()
+  expect((await calls(page)).copied).toEqual([
+    `https://event-junkie.de/en/events?from=${day}&to=${day}`,
+  ])
+})
+
 test('downloads an .ics file built in the browser', async ({ page }) => {
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * One Share menu: the native share sheet where the browser has one, and Copy link (#2564). The
- * event page adds its calendar entries through the slot; the detail pages use it bare (#5291).
+ * event page adds its calendar entries through the slot; the other pages use it bare (#5291).
  * The outcome goes to `status`, so the page places the live region where its layout has room.
  */
 import { useTemplateRef } from 'vue'
@@ -16,12 +16,15 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { countFeature } from '@/lib/outbound'
 import { canShareNatively, copyLink, shareLink, type ShareOutcome } from '@/lib/share'
+import { TEXT_LINK_CLASS } from '@/lib/utils'
 
 const props = defineProps<{
   title?: string | null
   url: string
   /** Below `sm` the button shows its icon alone, so a phone fits the event page's links on one row. */
   compact?: boolean
+  /** Draws the trigger as a text link, for a row of links such as the events list's. */
+  asLink?: boolean
 }>()
 const status = defineModel<string>('status', { default: '' })
 
@@ -54,7 +57,15 @@ async function copy(): Promise<void> {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button ref="trigger" variant="outline">
+      <button
+        v-if="asLink"
+        :class="['inline-flex items-center gap-1', TEXT_LINK_CLASS]"
+        type="button"
+      >
+        <Share2 aria-hidden="true" class="size-4" />
+        {{ t('common.share.share') }}
+      </button>
+      <Button v-else ref="trigger" variant="outline">
         <Share2 aria-hidden="true" />
         <span :class="{ 'max-sm:sr-only': compact }">{{ t('common.share.share') }}</span>
       </Button>
