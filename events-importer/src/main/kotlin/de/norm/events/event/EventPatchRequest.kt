@@ -65,7 +65,12 @@ data class EventPatchRequest(
     val relocatedOn: Optional<LocalDate>? = null,
     @Schema(type = "string", format = "date", nullable = true, description = "The last day of a run; a change pins eventDate")
     val endDate: Optional<LocalDate>? = null,
-    @Schema(type = "string", format = "time", nullable = true, description = "The time the event ends; a change pins eventDate")
+    @Schema(
+        type = "string",
+        format = "time",
+        nullable = true,
+        description = "The time the event ends; a change pins endTime, and the importer can still move the date"
+    )
     val endTime: Optional<LocalTime>? = null,
     @Schema(description = "Sent, it replaces the spoken languages; an empty list clears them")
     val spokenLanguages: List<String>? = null,

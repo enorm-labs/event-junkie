@@ -74,6 +74,57 @@ class PinnedFieldTest {
         PinnedField.keepPinned(fromSource, stored.copy(pinnedFields = listOf("title"))).slug shouldBe stored.slug
     }
 
+    /** A 22:00–06:00 night whose end time a person set, met by [source]: its date, last day and end time. */
+    private fun endUnderPin(
+        source: EventEntity,
+        row: EventEntity = stored
+    ) = PinnedField.keepPinned(source, row.copy(pinnedFields = listOf("endTime"))).let { Triple(it.eventDate, it.endDate, it.endTime) }
+
+    private val moved = LocalDate.of(2026, 10, 12)
+
+    @Test
+    fun `a pinned end time follows the source's date, and ends the morning after it`() {
+        val six = LocalTime.of(6, 0)
+
+        endUnderPin(fromSource) shouldBe Triple(moved, moved.plusDays(1), six)
+        endUnderPin(fromSource.copy(endDate = moved, endTime = null)) shouldBe Triple(moved, moved.plusDays(1), six)
+        endUnderPin(fromSource.copy(endDate = moved.plusDays(1), endTime = LocalTime.of(4, 0))) shouldBe Triple(moved, moved.plusDays(1), six)
+        endUnderPin(fromSource.copy(startTime = LocalTime.of(5, 0))) shouldBe Triple(moved, moved, six)
+    }
+
+    @Test
+    fun `a pinned end time reads the doors when the source has no start, and the stored night when it has neither`() {
+        val doorsOnly = fromSource.copy(startTime = null, doorsTime = LocalTime.of(23, 59))
+
+        endUnderPin(doorsOnly).second shouldBe moved.plusDays(1)
+        endUnderPin(doorsOnly.copy(doorsTime = null)).second shouldBe moved.plusDays(1)
+    }
+
+    @Test
+    fun `a pinned end time leaves the last day of a run, and not a last day carried from the old date`() {
+        val run = fromSource.copy(startTime = LocalTime.of(14, 0), endDate = moved.plusDays(1), endTime = LocalTime.of(22, 0))
+        endUnderPin(run).second shouldBe moved.plusDays(1)
+        endUnderPin(run.copy(endDate = moved.plusDays(5))).second shouldBe moved.plusDays(5)
+
+        endUnderPin(fromSource.copy(eventDate = LocalDate.of(2026, 10, 3), endDate = stored.endDate, endTime = stored.endTime)).second shouldBe
+            LocalDate.of(2026, 10, 4)
+    }
+
+    @Test
+    fun `an end time cleared by hand stays empty, and the source keeps its last day`() {
+        endUnderPin(fromSource.copy(endDate = moved.plusDays(1), endTime = LocalTime.of(4, 0)), stored.copy(endTime = null)) shouldBe
+            Triple(moved, moved.plusDays(1), null)
+    }
+
+    @Test
+    fun `a pinned date takes the source's end time only for the same days`() {
+        val pinned = stored.copy(pinnedFields = listOf("eventDate"))
+        val four = LocalTime.of(4, 0)
+
+        PinnedField.keepPinned(fromSource.copy(endDate = moved.plusDays(1), endTime = four), pinned).endTime shouldBe stored.endTime
+        PinnedField.keepPinned(fromSource.copy(eventDate = stored.eventDate, endDate = stored.endDate, endTime = four), pinned).endTime shouldBe four
+    }
+
     @Test
     fun `a pinned description keeps its language and translation`() {
         val merged = PinnedField.keepPinned(fromSource, stored.copy(pinnedFields = listOf("description")))
@@ -101,9 +152,9 @@ class PinnedFieldTest {
     @Test
     fun `every editable request property is a pinnable column`() {
         // No import writes the pick (#1262) or the festival (#3273), so there is nothing to keep them from.
-        // The destination and new date pin as `status` (#3994), the end as `eventDate` (#4972, #7550).
+        // The destination and new date pin as `status` (#3994), the last day as `eventDate` (#4972).
         val notPinnable =
-            setOf("sourceId", "artists", "promoterIds", "featuredUntil", "festivalId", "relocatedTo", "relocatedOn", "endDate", "endTime")
+            setOf("sourceId", "artists", "promoterIds", "featuredUntil", "festivalId", "relocatedTo", "relocatedOn", "endDate")
         val editable =
             EventRequest::class
                 .primaryConstructor!!

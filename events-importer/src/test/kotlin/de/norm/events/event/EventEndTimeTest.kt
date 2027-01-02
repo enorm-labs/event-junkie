@@ -9,12 +9,12 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Optional
 
-/** The end time through the admin API (#7550): set, moved past midnight, kept on a run, cleared, and pinned with the date. */
+/** The end time through the admin API (#7550): set, moved past midnight, kept on a run, cleared, and pinned without the date (#8012). */
 class EventEndTimeTest : BaseControllerTest() {
     private val newYearsEve = LocalDate.of(2026, 12, 31)
 
     @Test
-    fun `PATCH sets an end before the start on the next day, pins the date, and changes no other field`() {
+    fun `PATCH sets an end before the start on the next day, pins the end time alone, and changes no other field`() {
         val created = createEvent("test:end-time-overnight", startTime = LocalTime.of(21, 0))
         // The stored row, not the POST answer: Postgres keeps microseconds, and a Linux clock gives nanoseconds.
         val before = webTestClient.getAdminEvent(created.id)
@@ -24,7 +24,7 @@ class EventEndTimeTest : BaseControllerTest() {
         webTestClient.getAdminEvent(created.id).also {
             it.endTime shouldBe LocalTime.of(1, 0)
             it.endDate shouldBe newYearsEve.plusDays(1)
-            it.pinnedFields shouldBe listOf("eventDate")
+            it.pinnedFields shouldBe listOf("endTime")
             it shouldBe before.copy(endDate = it.endDate, endTime = it.endTime, pinnedFields = it.pinnedFields, updatedAt = it.updatedAt)
         }
     }
@@ -41,6 +41,46 @@ class EventEndTimeTest : BaseControllerTest() {
         val untimed = createEvent("test:end-time-untimed", startTime = null)
         patch(untimed.id, """{"endTime":"01:00"}""").expectStatus().isOk
         webTestClient.getAdminEvent(untimed.id).endDate shouldBe newYearsEve
+    }
+
+    @Test
+    fun `PATCH reads the doors of an event without a start, and a repeated end time moves and pins a wrong last day`() {
+        val doorsOnly = createEvent("test:end-time-doors", startTime = null)
+        patch(doorsOnly.id, """{"endTime":"06:00"}""").expectStatus().isOk
+        webTestClient
+            .delete()
+            .uri("/api/admin/events/${doorsOnly.id}/pins/endTime")
+            .exchange()
+            .expectStatus()
+            .is2xxSuccessful
+        patch(doorsOnly.id, """{"doorsTime":"23:59"}""").expectStatus().isOk
+        webTestClient.getAdminEvent(doorsOnly.id).endDate shouldBe newYearsEve
+
+        patch(doorsOnly.id, """{"endTime":"06:00"}""").expectStatus().isOk
+
+        webTestClient.getAdminEvent(doorsOnly.id).also {
+            it.endDate shouldBe newYearsEve.plusDays(1)
+            it.pinnedFields shouldBe listOf("doorsTime", "endTime")
+        }
+    }
+
+    @Test
+    fun `PATCH of the last day pins the date, and not the end time it clears`() {
+        val created = createEvent("test:end-time-last-day", startTime = LocalTime.of(21, 0))
+        patch(created.id, """{"endTime":"01:00"}""").expectStatus().isOk
+        webTestClient
+            .delete()
+            .uri("/api/admin/events/${created.id}/pins/endTime")
+            .exchange()
+            .expectStatus()
+            .is2xxSuccessful
+
+        patch(created.id, """{"endDate":"${newYearsEve.plusDays(3)}"}""").expectStatus().isOk
+
+        webTestClient.getAdminEvent(created.id).also {
+            it.endTime shouldBe null
+            it.pinnedFields shouldBe listOf("eventDate")
+        }
     }
 
     @Test
@@ -85,7 +125,7 @@ class EventEndTimeTest : BaseControllerTest() {
         val dryRun =
             patchFor("$uri?dryRun=true", """{"endTime":"01:00","expect":{"endTime":null}}""")
         dryRun.endTime shouldBe LocalTime.of(1, 0)
-        dryRun.pinnedFields shouldBe listOf("eventDate")
+        dryRun.pinnedFields shouldBe listOf("endTime")
         webTestClient.getAdminEvent(created.id).also {
             it.endTime shouldBe null
             it.pinnedFields shouldBe emptyList()

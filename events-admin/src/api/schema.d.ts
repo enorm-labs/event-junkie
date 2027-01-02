@@ -2033,7 +2033,7 @@ export interface components {
             endDate?: string | null;
             /**
              * Format: time
-             * @description The time the event ends, on endDate. On an update, leaving the field out keeps the current value, and null clears it. With no endDate, the end is on eventDate, or on the next day when it is before startTime
+             * @description The time the event ends, on endDate. On an update, leaving the field out keeps the current value, and null clears it. With no endDate, the end is on eventDate, or on the next day when it is before startTime, or before doorsTime when there is no startTime
              * @example 01:00
              */
             endTime?: string | null;
@@ -3372,7 +3372,7 @@ export interface components {
             endDate?: string | null;
             /**
              * Format: time
-             * @description The time the event ends; a change pins eventDate
+             * @description The time the event ends; a change pins endTime, and the importer can still move the date
              */
             endTime?: string | null;
             /** @description Sent, it replaces the spoken languages; an empty list clears them */
