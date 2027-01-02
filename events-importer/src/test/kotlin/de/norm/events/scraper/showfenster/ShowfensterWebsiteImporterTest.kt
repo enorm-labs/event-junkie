@@ -6,6 +6,7 @@ import de.norm.events.scraper.FetchResult
 import de.norm.events.scraper.HtmlFetcher
 import de.norm.events.scraper.HttpFetchException
 import de.norm.events.scraper.ImportResult
+import de.norm.events.scraper.ScrapedField
 import de.norm.events.scraper.fixtureText
 import de.norm.events.scraper.isForChildren
 import io.kotest.matchers.collections.shouldHaveSize
@@ -122,17 +123,18 @@ class ShowfensterWebsiteImporterTest {
         }
 
     @Test
-    fun `reads the pages of upcoming concerts only`() =
+    fun `reads the page of every upcoming event, and of no past one`() =
         runTest {
             val overview = fixtureText("showfenster/showfenster-overview.html")
             serve(overview)
             val listed = ShowfensterOverviewPageScraper().scrape(Jsoup.parse(overview, sourceUrl), sourceUrl)
-            val (upcoming, other) = listed.partition { it.eventType == "CONCERT" && !it.eventDate.isBefore(LocalDate.of(2026, 10, 15)) }
+            val (upcoming, other) = listed.partition { !it.eventDate.isBefore(LocalDate.of(2026, 10, 15)) }
 
             importer.importEvents(sourceUrl)
 
             upcoming.shouldNotBeEmpty()
-            other.filter { it.eventType == "CONCERT" }.shouldNotBeEmpty()
+            upcoming.filter { it.eventType == "COMEDY" }.shouldNotBeEmpty()
+            other.shouldNotBeEmpty()
             upcoming.forEach { event -> coVerify(exactly = 1) { htmlFetcher.fetchDocument(event.sourceUrl) } }
             coVerify(exactly = upcoming.size) { htmlFetcher.fetchDocument(any()) }
         }
@@ -153,6 +155,20 @@ class ShowfensterWebsiteImporterTest {
                 .artists
                 .map { it.name } shouldBe
                 listOf("Jonathan Bratoëff", "Richard Maegraith", "Marcel Krömker")
+        }
+
+    @Test
+    fun `a page that fails keeps the stored text, price and lineup`() =
+        runTest {
+            serve(fixtureText("showfenster/showfenster-overview.html"))
+            val nadiaLafi = "https://www.showfenster-show.de/event-details/nadia-lafi-konzert"
+            coEvery { htmlFetcher.fetchDocument(nadiaLafi) } throws HttpFetchException(500, nadiaLafi)
+
+            val (failed, read) = import().events.filterNot { it.eventDate.isBefore(LocalDate.of(2026, 10, 15)) }.partition { it.sourceUrl == nadiaLafi }
+
+            failed.single().detailUnavailable shouldBe true
+            failed.single().detailPageOwns shouldBe setOf(ScrapedField.DESCRIPTION, ScrapedField.PRICES, ScrapedField.ARTISTS)
+            read.none { it.detailUnavailable } shouldBe true
         }
 
     @Test
