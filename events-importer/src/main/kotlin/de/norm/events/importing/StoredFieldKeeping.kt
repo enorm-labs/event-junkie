@@ -125,7 +125,7 @@ internal fun KLogger.keptColumnPins(
  * [this] with each column an enrichment source filled on [stored] kept from it, where this row has
  * none of its own (ADR-043). A value of its own wins.
  */
-internal fun EventEntity.keepEnriched(
+private fun EventEntity.keepEnriched(
     stored: EventEntity?,
     enriched: Map<Long, Set<PinnedField>>
 ): EventEntity {
@@ -165,7 +165,7 @@ internal class BuiltRowKeeping(
  * [this] with the start time of [stored], when this row has none, the date stands still and the day has come. A listing can
  * drop the time once the night begins (#7884). A time the venue removes before the day is its change and stands.
  */
-internal fun EventEntity.keepStartedTime(
+private fun EventEntity.keepStartedTime(
     stored: EventEntity?,
     today: LocalDate
 ): EventEntity {
