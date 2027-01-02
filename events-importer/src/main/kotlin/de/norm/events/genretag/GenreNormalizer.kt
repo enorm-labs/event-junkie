@@ -205,6 +205,8 @@ internal val GENRE_SYNONYMS: Map<String, String> =
         "swingdance" to "Swing",
         // Folk
         "folk" to "Folk",
+        // A dance to a band that plays Scottish and Irish traditional music (event 22841).
+        "ceilidh" to "Folk",
         "americana" to "Americana",
         "country" to "Country",
         "bluegrass" to "Bluegrass",

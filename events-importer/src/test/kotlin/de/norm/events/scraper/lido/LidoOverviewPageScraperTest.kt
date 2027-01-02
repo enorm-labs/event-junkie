@@ -341,4 +341,22 @@ class LidoOverviewPageScraperTest {
     fun `bills nobody from a Live line that names no act`() {
         article("NEW WAVES DAY CLUB EDITION", "Live:<br>„Convergence Fest 2027\"").artists.shouldBeEmpty()
     }
+
+    @Test
+    fun `gives the indie series its genre, which its page does not name (event 22819)`() {
+        fun genreOf(title: String) =
+            scraper
+                .scrape(
+                    Jsoup.parse(
+                        """<article class="event-ticket" data-realdate="2027-06-04 23:00:00 +0200">
+                        <div class="event-ticket__content__title"><a href="/events/2027-06-04-x">$title</a></div></article>""",
+                        baseUrl
+                    ),
+                    baseUrl
+                ).single()
+                .genre
+
+        genreOf("THE EARLY DAYS • LET'S DANCE TO JOY DIVISION") shouldBe "Indie"
+        genreOf("SORRY") shouldBe null
+    }
 }

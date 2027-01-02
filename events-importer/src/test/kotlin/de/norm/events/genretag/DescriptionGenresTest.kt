@@ -17,6 +17,11 @@ class DescriptionGenresTest {
     }
 
     @Test
+    fun `a ceilidh is Folk (event 22841)`() {
+        descriptionGenres("Ein Ceilidh war traditionell eine soziale Zusammenkunft, getanzt wird zu Livemusik.") shouldBe listOf("Folk")
+    }
+
+    @Test
     fun `a two-word genre is one genre`() {
         descriptionGenres("Classic hip hop and punk rock all night") shouldBe listOf("Hip-Hop", "Punk")
     }

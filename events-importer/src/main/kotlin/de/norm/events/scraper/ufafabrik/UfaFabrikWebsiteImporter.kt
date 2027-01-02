@@ -52,8 +52,10 @@ class UfaFabrikWebsiteImporter(
     ): ScrapedEvent {
         val merged = fallback.withGapsFrom(primary)
         val type = merged.eventType
-        if (merged.artists.isNotEmpty() || type == null || type == EventType.CONCERT.name) return merged
-        return merged.copy(artists = ufaFabrikArtists(merged.title, merged.subtitle, type, description = stripMarkupOrNull(merged.description)))
+        if (merged.artists.isNotEmpty() || type == null) return merged
+        val reread = ufaFabrikArtists(merged.title, merged.subtitle, type, description = stripMarkupOrNull(merged.description))
+        // A concert the row bills nobody for stays so, unless it is a sing-along, whose accompanist only the blurb names
+        return if (type != EventType.CONCERT.name || isSingAlong(merged.title)) merged.copy(artists = reread) else merged
     }
 
     private companion object {

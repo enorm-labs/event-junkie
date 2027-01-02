@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component
  *
  * `/events` carries every upcoming night in its flight payload, parsed by [ZurKlappeOverviewPageScraper].
  * A night's own page adds only the DJs' profile links ([ZurKlappeEventPageScraper]), so it is fetched
- * only once the list bills a DJ. `robots.txt` disallows `/api/`, which neither page needs. Vercel
+ * only once the night bills a DJ. `robots.txt` disallows `/api/`, which neither page needs. Vercel
  * answers `no-store` with no validators, so every import is a full fetch.
  *
  * @see <a href="https://zurklappe.org/events">Zur Klappe events</a>
@@ -36,8 +36,8 @@ val ZUR_KLAPPE_LIMITATIONS =
         EventSource.ZUR_KLAPPE,
         AcceptedLimitation(
             LimitedAspect.ARTISTS,
-            "the DJ list stays empty until the timetable is out, and the title names only the party",
-            verified = "2026-11-15"
+            "the DJ list stays empty until the timetable is out, and the title mostly names only the party",
+            verified = "2027-01-02"
         ),
         AcceptedLimitation(
             LimitedAspect.DESCRIPTION,

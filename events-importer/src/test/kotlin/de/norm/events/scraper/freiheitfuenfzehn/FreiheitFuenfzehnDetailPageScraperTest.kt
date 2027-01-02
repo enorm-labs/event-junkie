@@ -116,4 +116,44 @@ class FreiheitFuenfzehnDetailPageScraperTest {
     fun `a page without a text enriches nothing`() {
         scraper.enrich(listed("Jailbreakers", "CONCERT"), Jsoup.parse("<main></main>", url)).shouldBeNull()
     }
+
+    private fun night(
+        title: String,
+        eventType: String,
+        text: String
+    ) = scraper
+        .enrich(
+            listed(title, eventType, typeIsFallback = false),
+            Jsoup.parse("""<div class="event-type__description">$text</div>""", url)
+        ).shouldNotBeNull()
+
+    private fun genreOf(
+        title: String,
+        text: String
+    ) = night(title, "PARTY", "<p>$text</p>").genre
+
+    @Test
+    fun `reads the style of a party from the house's own phrases`() {
+        enriched("schlager-party", listed("Die Schlager Party", "PARTY", typeIsFallback = false)).genre shouldBe "Schlager"
+        enriched("altstadt-beats", listed("Altstadt Beats", "PARTY")).genre shouldBe "Electronic"
+        enriched("2000er-party", listed("2000er Party", "PARTY", typeIsFallback = false)).genre.shouldBeNull()
+        // Event 22778: the slogan is a joke, and the shared reader took Techno from it.
+        genreOf("JECK ATTACK ! - Karneval", "BERLIN HAT TECHNO. KÖLN HAT KARNEVAL. Mit kölschen Hymnen und Mallorca-Sounds.") shouldBe "Schlager"
+        genreOf("MALLE MEETS HÜTTENGAUDI", "Ballermann-Hits treffen auf Après-Ski-Klassiker") shouldBe "Schlager"
+        genreOf("POP.arty", "Auf dem dritten Floor erwarten euch Afro Beats") shouldBe "Pop, Afrobeats"
+        genreOf("Ballhaus Nacht", "getanzt wird bei Standard- und Lateinmusik") shouldBe "Latin"
+        genreOf("Ballhaus Nacht", "Im Fokus: LindyHop / Boogie") shouldBe "Swing"
+    }
+
+    @Test
+    fun `a slam bills its hosts`() {
+        val slam = night("Poetry Slam", "READING", "<p>Der Wettstreit.</p><p>Moderation: Inke Sommerlang, Birdy &amp; Ortwin Bader-Iskraut</p>")
+
+        slam.artists.map { it.name } shouldContainExactly listOf("Inke Sommerlang", "Birdy", "Ortwin Bader-Iskraut")
+    }
+
+    @Test
+    fun `the text leaves out the button to the act's own site (event 22806)`() {
+        enriched("jailbreakers", listed("Jailbreakers", "CONCERT", "2027-01-16")).description.shouldNotBeNull() shouldNotContain "Zur Webseite"
+    }
 }

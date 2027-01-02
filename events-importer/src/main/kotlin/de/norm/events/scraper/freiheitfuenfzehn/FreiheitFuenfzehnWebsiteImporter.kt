@@ -37,7 +37,7 @@ class FreiheitFuenfzehnWebsiteImporter(
 
     override val enrichFromEventPage: (ScrapedEvent, Document) -> ScrapedEvent? = detailPageScraper::enrich
     override val eventPageSecondLanguage = SecondLanguagePage("en", detailPageScraper::scrapeEnglishDescription)
-    override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.EVENT_TYPE, ScrapedField.ARTISTS)
+    override val eventPageOwns: Set<ScrapedField> = setOf(ScrapedField.EVENT_TYPE, ScrapedField.ARTISTS, ScrapedField.GENRE)
 }
 
 val FREIHEIT_FUENFZEHN_LIMITATIONS =
@@ -49,8 +49,12 @@ val FREIHEIT_FUENFZEHN_LIMITATIONS =
             "the site names no category; the type is read from the title, the text and the kind of page",
             verified = "2027-01-01"
         ),
-        AcceptedLimitation(LimitedAspect.ARTISTS, "most parties name no DJ", verified = "2027-01-01"),
-        AcceptedLimitation(LimitedAspect.GENRE, "the site has no style field; a few titles and second lines name a style", verified = "2027-01-01"),
+        AcceptedLimitation(LimitedAspect.ARTISTS, "most parties name no DJ, and a slam only its hosts", verified = "2027-01-02"),
+        AcceptedLimitation(
+            LimitedAspect.GENRE,
+            "the site has no style field; the style is read from the title and the text, which some nights leave open",
+            verified = "2027-01-02"
+        ),
         AcceptedLimitation(LimitedAspect.END_TIME, "the site states an end only in the prose of a few nights", verified = "2027-01-01"),
         AcceptedLimitation(LimitedAspect.PRICE, "the Oktoberfest nights print no price and point to their own site", verified = "2027-01-01"),
         AcceptedLimitation(LimitedAspect.TICKET_URL, "the quiz sells at the door, and a night far ahead has no shop link yet", verified = "2027-01-01"),

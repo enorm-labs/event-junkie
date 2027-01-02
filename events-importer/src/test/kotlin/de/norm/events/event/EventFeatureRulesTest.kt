@@ -344,6 +344,7 @@ class EventFeatureRulesTest {
                 Arguments.of(EventFeature.DAY_PARTY, "Tanzteekessel"),
                 Arguments.of(EventFeature.OPEN_STAGE, "Song Slam: acht Songwriter*innen, ein Sieg"),
                 Arguments.of(EventFeature.OPEN_STAGE, "Karaoke Night mit DJ Hasi"),
+                Arguments.of(EventFeature.OPEN_STAGE, "Anna Bartling und Hinnerk Köhn sind das Kernteam hinter Hamburgs größtem Open Mic"),
                 Arguments.of(EventFeature.OPEN_STAGE, "Schülervorspiel der Musikschule Fanny Hensel"),
                 Arguments.of(EventFeature.OPEN_STAGE, "Songwriting workshop mit Dave Benjoya | anschließend Karaoke open stage"),
                 Arguments.of(EventFeature.OPEN_STAGE, "Jam-Session-Workshop für Bläser*innen"),
