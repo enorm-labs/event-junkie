@@ -2,6 +2,7 @@ package de.norm.events.scraper.voidclub
 
 import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -25,6 +26,11 @@ class VoidClubCardFactsTest {
 
     private fun facts(vararg paragraphs: String): VoidClubCardFacts =
         readCardFacts(Jsoup.parse("<article>${paragraphs.joinToString("") { "<p>$it</p>" }}</article>").selectFirst("article")!!)
+
+    @Test
+    fun `dates every card of a programme whose labels print the year`() {
+        events.map { it.eventDate } shouldContainExactly listOf(1, 2, 8, 8, 9, 15, 16, 16, 29).map { LocalDate.of(2027, 1, it) }
+    }
 
     @Test
     fun `reads hours over midnight and a from price as presale with a note`() {

@@ -46,10 +46,10 @@ import java.util.Locale
  * per-event page, so an event's identity is its date plus slugified title. A night announced early
  * can print neither hours nor prices yet, and then stores a bare date.
  *
- * 1. **The date carries no year** and the programme runs across the turn of the year, so the
+ * 1. **The rendered date carries no year** and the programme runs across the turn of the year, so the
  * year comes from the stated weekday ([inferYearForWeekday]). The date is stated twice — an
- * `aria-label` on the calendar block and the rendered day/number/month spans — and the spans win
- * when both parse. ADR-007 ranks ARIA above class names, but the venue copies a card with its
+ * `aria-label` on the calendar block, with or without a year, and the rendered day/number/month
+ * spans — and the spans win when both parse. ADR-007 ranks ARIA above class names, but the venue copies a card with its
  * label and corrects only the spans the visitor reads (see #2898). The label is the fallback.
  * 2. **`.void-event-lineup` is used for two things**: the DJ billing, introduced by a `WITH` /
  * `LINEUP` / `LINE-UP` label, and a standalone note naming what the night is part of ("RAVE
@@ -152,7 +152,7 @@ class VoidClubOverviewPageScraper(
 
     /**
      * The card's date from the rendered `FRI` / `07` / `AUG` spans, or from the calendar block's
-     * `aria-label` ("Friday, August 7") when the spans do not parse. A label that disagrees with the
+     * `aria-label` ([parseLabelDate]) when the spans do not parse. A label that disagrees with the
      * spans is a stale copy of another card, so it is logged and ignored.
      */
     private fun parseCardDate(
@@ -160,20 +160,17 @@ class VoidClubOverviewPageScraper(
         title: String
     ): LocalDate? {
         val rendered = parseWeekdayDate(renderedDate(card), RENDERED_DATE_FORMATTER)
-        val labelled = parseWeekdayDate(card.attrAt(".void-event-date", "aria-label"), LABEL_DATE_FORMATTER)
+        val labelled = parseLabelDate(card.attrAt(".void-event-date", "aria-label"))
         if (rendered != null && labelled != null && rendered != labelled) {
             logger.warn { "VOID Club event '$title' shows $rendered but its aria-label says $labelled, taking $rendered" }
         }
         return rendered ?: labelled
     }
 
-    /** The rendered calendar block re-joined into one `FRI 07 AUG` string, or `null` if a part is missing. */
-    private fun renderedDate(card: Element): String? {
-        val weekday = card.textAt(".void-event-day") ?: return null
-        val day = card.textAt(".void-event-number") ?: return null
-        val month = card.textAt(".void-event-month") ?: return null
-        return "$weekday $day $month"
-    }
+    /** The label's date: as printed in "Friday, January 8, 2027", year from the weekday in "Friday, August 7". */
+    private fun parseLabelDate(label: String?): LocalDate? =
+        label?.let { runCatching { LocalDate.parse(it.trim(), LABEL_DATE_WITH_YEAR_FORMATTER) }.getOrNull() }
+            ?: parseWeekdayDate(label, LABEL_DATE_FORMATTER)
 
     /** Parses a year-less weekday + month + day rendering, year from the weekday. */
     private fun parseWeekdayDate(
@@ -325,7 +322,18 @@ class VoidClubOverviewPageScraper(
         /** The house name in front of each room on `.void-event-venue`. */
         val VENUE_PREFIX = Regex("""^\s*VOID\s+""", RegexOption.IGNORE_CASE)
 
-        /** The calendar block's accessible label, e.g. `Friday, August 7`. */
+        /**
+         * The calendar block's accessible label with its year, e.g. `Friday, January 8, 2027`. The weekday is
+         * not resolved, so a label whose weekday contradicts its date still gives the printed date.
+         */
+        val LABEL_DATE_WITH_YEAR_FORMATTER: DateTimeFormatter =
+            DateTimeFormatterBuilder()
+                .parseCaseInsensitive()
+                .appendPattern("EEEE, MMMM d, uuuu")
+                .toFormatter(Locale.ENGLISH)
+                .withResolverFields(ChronoField.YEAR, ChronoField.MONTH_OF_YEAR, ChronoField.DAY_OF_MONTH)
+
+        /** The same label without a year, e.g. `Friday, August 7`. */
         val LABEL_DATE_FORMATTER: DateTimeFormatter =
             DateTimeFormatterBuilder()
                 .parseCaseInsensitive()
@@ -365,6 +373,14 @@ class VoidClubOverviewPageScraper(
 
 /** Every night here is billed by its crews, so a bare `INFECTED x TORQUE` names two of them (#5080). */
 private val VOID_CLUB_NAMES = setOf("VOID", "VOID Club")
+
+/** The rendered calendar block re-joined into one `FRI 07 AUG` string, or `null` if a part is missing. */
+private fun renderedDate(card: Element): String? {
+    val weekday = card.textAt(".void-event-day") ?: return null
+    val day = card.textAt(".void-event-number") ?: return null
+    val month = card.textAt(".void-event-month") ?: return null
+    return "$weekday $day $month"
+}
 
 /** Whether a non-billing paragraph carries a label and text after it: a notice, not the night's subtitle. */
 private fun isNotice(paragraph: Element): Boolean = paragraph.textAt(".void-event-label") != null && bodyText(paragraph).isNotBlank()
