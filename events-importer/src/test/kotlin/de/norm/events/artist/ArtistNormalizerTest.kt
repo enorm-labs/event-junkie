@@ -125,6 +125,18 @@ class ArtistNormalizerTest {
     }
 
     @Test
+    fun `Gretchen and Berghain bill the Metalheadz DJ Storm and the party DJ keeps dj-storm (#7977)`() {
+        assertSoftly {
+            artistSlugFor("DJ Storm", "${EventSource.GRETCHEN.sourceIdPrefix}3624") shouldBe "dj-storm-2"
+            artistSlugFor("DJ STORM", "${EventSource.BERGHAIN.sourceIdPrefix}80802") shouldBe "dj-storm-2"
+            artistSlugFor("DJ Storm", "${EventSource.MAXXIM.sourceIdPrefix}12508") shouldBe "dj-storm"
+            artistSlugFor("DJ Storm", "${EventSource.MATRIX.sourceIdPrefix}1") shouldBe "dj-storm"
+            artistSlugFor("DJ Storm") shouldBe "dj-storm"
+            artistSlugFor("Boris", "${EventSource.BERGHAIN.sourceIdPrefix}12480") shouldBe "boris-berghain"
+        }
+    }
+
+    @Test
     fun `Bi Nuu's MIKE takes mike-2 and Hole 44's MIKE dot keeps mike (event 20480)`() {
         assertSoftly {
             artistSlugFor("Mike", "${EventSource.BINUU.sourceIdPrefix}sfoahe68nmqdcms") shouldBe "mike-2"
