@@ -7,6 +7,7 @@ import de.norm.events.scraper.ScrapedEvent
 import de.norm.events.scraper.fixtureDocument
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
@@ -378,6 +379,11 @@ class ClubDerVisionaereProgrammePageScraperTest {
         event.eventDate shouldBe LocalDate.of(2026, 12, 31)
         event.endDate shouldBe LocalDate.of(2027, 1, 3)
         event.endTime shouldBe LocalTime.MIDNIGHT
+    }
+
+    @Test
+    fun `keeps the act billed with a bar between its two words (#7978)`() {
+        december(ClubDerVisionaereRoom.MS_HOPPETOSSE).first { it.sourceId == "ms_hoppetosse:7261" }.artistNames() shouldContain "Click | Click"
     }
 
     @Test

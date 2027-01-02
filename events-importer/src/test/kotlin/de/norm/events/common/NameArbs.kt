@@ -10,7 +10,7 @@ import io.kotest.property.arbitrary.string
 /** Generated names for property tests: the characters venue billings actually carry, plus any string at all. */
 object NameArbs {
     private val ascii = ('a'..'z') + ('A'..'Z') + ('0'..'9')
-    private val separators = " -&/.,!'`´@$:()+x".toList() + listOf('\t', ' ', '’', '–')
+    private val separators = " -&/|.,!'`´@$:()+x".toList() + listOf('\t', ' ', '’', '–')
     private val latin = "öäüÖÄÜßẞøØæÆðÐþÞłŁđĐıİéÉñåÅœŒėğş".toList()
     private val cyrillic = "абвгдеёжзийклмнопрстуфхцчшщъыьэюяєїіґАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".toList()
     private val greek = "αβγδεζηθικλμνξοπρσςτυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩάέήίόύώ".toList()

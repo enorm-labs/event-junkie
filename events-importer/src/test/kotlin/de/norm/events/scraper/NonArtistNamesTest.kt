@@ -371,6 +371,20 @@ class NonArtistNamesTest {
         isNonArtistName("...And You Will Know Us by the Trail of Dead") shouldBe false
     }
 
+    // #7978 — Sisyphos and Hoppetosse bill the act `Click Click` with a bar.
+    @Test
+    fun `a name with the same text on both sides of its only pipe is an act`() {
+        listOf("Click | Click", "Click|CLICK", " click |  Click ").forEach { name ->
+            withClue(name) {
+                isNonArtistName(name) shouldBe false
+                isNonArtistBilledName(name) shouldBe false
+            }
+        }
+        listOf("Sketchy Sessions | jazz", "Click | Click | Click", "Click | Click Live", "Click |", "| Click", "|", "TBA | TBA |").forEach { name ->
+            withClue(name) { isNonArtistBilledName(name) shouldBe true }
+        }
+    }
+
     // isNonArtistName curated denylist
 
     @Test
