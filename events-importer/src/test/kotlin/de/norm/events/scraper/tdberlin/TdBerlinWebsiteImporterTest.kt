@@ -15,6 +15,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -24,6 +25,8 @@ class TdBerlinWebsiteImporterTest {
     private val importer = TdBerlinWebsiteImporter(apiClient, htmlFetcher)
     private val feedUrl = "https://td.berlin/spielplan.ics"
     private val paradIce = "https://td.berlin/stuecke/parad-ice"
+
+    private fun playPage(text: String) = Jsoup.parse("<main><div class='prose'><p>$text</p><hr><p>Von hannsjana</p></div></main>", paradIce)
 
     @BeforeEach
     fun setUp() {
@@ -61,6 +64,38 @@ class TdBerlinWebsiteImporterTest {
                 it.description.shouldNotBeNull() shouldContain "findet nicht statt"
                 it.statusStated shouldBe true
                 it.toEventEntity(venueId = 1L, venueSlug = "td-berlin", eventSourceId = 1L).status shouldBe "SCHEDULED"
+            }
+        }
+
+    // Events 22664, 22666 and 22668.
+    @Test
+    fun `drops a film shown in the foyer around another play`() =
+        runTest {
+            coEvery { htmlFetcher.fetchDocument(paradIce) } returns
+                playPage(
+                    "Entstanden im Rahmen des Monologfestivals 2025,\nzeigen wir den Kurzfilm vor und nach den Vorstellungen von AUF ALLEN VIEREN im\nFoyer"
+                )
+
+            val result = importer.importEvents(feedUrl)
+
+            result.shouldBeInstanceOf<ImportResult.Success>()
+            result.events.size shouldBe 10
+            result.events.none { it.sourceUrl == paradIce } shouldBe true
+        }
+
+    @Test
+    fun `keeps a play whose text names the foyer or another play alone`() =
+        runTest {
+            listOf(
+                "Vor und nach den Vorstellungen ist die Bar im Foyer geöffnet.",
+                "Nach den Vorstellungen von AUF ALLEN VIEREN folgt ein neuer Abend. Treffpunkt ist im Foyer."
+            ).forEach { text ->
+                coEvery { htmlFetcher.fetchDocument(paradIce) } returns playPage(text)
+
+                val result = importer.importEvents(feedUrl)
+
+                result.shouldBeInstanceOf<ImportResult.Success>()
+                result.events.count { it.sourceUrl == paradIce } shouldBe 8
             }
         }
 

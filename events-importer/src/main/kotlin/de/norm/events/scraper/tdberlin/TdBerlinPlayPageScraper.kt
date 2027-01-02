@@ -21,6 +21,12 @@ data class TdBerlinPlay(
     val prices: String?,
     val performances: List<JsonNode>
 ) {
+    /**
+     * A film that plays in the foyer before and after another play's performances belongs to that evening, and is no
+     * event of its own (events 22664, 22666 and 22668).
+     */
+    val isFoyerCompanion: Boolean get() = description != null && FOYER_COMPANION.containsMatchIn(description)
+
     fun applyTo(event: ScrapedEvent): ScrapedEvent {
         val amounts = euroAmounts(prices)
         val performance = performances.firstOrNull { it.schemaDate("startDate") == event.eventDate && it.schemaTime("startDate") == event.startTime }
@@ -39,6 +45,11 @@ data class TdBerlinPlay(
             status = performance?.schemaStatus() ?: event.status,
             statusStated = performance?.has("eventStatus") == true
         )
+    }
+
+    private companion object {
+        /** `zeigen wir den Kurzfilm vor und nach den Vorstellungen von AUF ALLEN VIEREN im Foyer`. */
+        val FOYER_COMPANION = Regex("""(?iu)\bvor und nach (?:den|der) Vorstellung(?:en)? von [^.!?]{1,80}?\s(?:im|in unserem) Foyer\b""")
     }
 }
 
