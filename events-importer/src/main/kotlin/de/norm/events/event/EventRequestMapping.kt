@@ -170,6 +170,7 @@ internal fun EventEntity.requireEndTimeNotBeforeStart() {
  * This row with the end [request] sets: left out keeps the row's end, an explicit null clears it and the end time with it.
  * A new end day keeps the stored end time only on the same day. A sent end time needs a day: the end day, or else the
  * start day, and the next day when the time is before the start on it, as [endsBeforeStartSameDay] reads an overnight end.
+ * The doors stand in for a start nobody stored.
  */
 internal fun EventEntity.withEndFrom(request: EventRequest): EventEntity {
     val dated =
@@ -180,7 +181,7 @@ internal fun EventEntity.withEndFrom(request: EventRequest): EventEntity {
     val time = request.endTime ?: return dated
     val at = time.orElse(null) ?: return dated.copy(endTime = null)
     val day = dated.endDate ?: eventDate
-    val overnight = endsBeforeStartSameDay(eventDate, startTime, day, at)
+    val overnight = endsBeforeStartSameDay(eventDate, startTime ?: doorsTime, day, at)
     return dated.copy(endDate = if (overnight) day.plusDays(1) else day, endTime = at)
 }
 

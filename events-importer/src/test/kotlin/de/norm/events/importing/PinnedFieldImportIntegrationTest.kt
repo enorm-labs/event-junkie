@@ -339,9 +339,9 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             stored.festivalId shouldBe festivalId
         }
 
-    // #7550 — the end time belongs to the date pin, so an import keeps a hand-set end and writes its own on an unpinned row.
+    // #8012 — a hand-set end time has a pin of its own, so the import still moves the night.
     @Test
-    fun `an import writes its own end time, and keeps a hand-set one under the date pin`(): Unit =
+    fun `an import writes its own end time, and keeps a hand-set one while it moves the date`(): Unit =
         runBlocking {
             val nextDay = date.plusDays(1)
             import(published().copy(endDate = nextDay, endTime = LocalTime.of(2, 0)))
@@ -364,7 +364,14 @@ class PinnedFieldImportIntegrationTest : BaseControllerTest() {
             val stored = webTestClient.getAdminEvent(id)
             stored.endDate shouldBe nextDay
             stored.endTime shouldBe LocalTime.of(1, 0)
-            stored.pinnedFields shouldBe listOf("eventDate")
+            stored.pinnedFields shouldBe listOf("endTime")
+
+            import(published().copy(eventDate = date.plusDays(7), startTime = LocalTime.of(23, 0), endDate = null, endTime = null))
+
+            val rescheduled = webTestClient.getAdminEvent(id)
+            rescheduled.eventDate shouldBe date.plusDays(7)
+            rescheduled.endDate shouldBe date.plusDays(8)
+            rescheduled.endTime shouldBe LocalTime.of(1, 0)
         }
 
     private fun createFestival(): Long =

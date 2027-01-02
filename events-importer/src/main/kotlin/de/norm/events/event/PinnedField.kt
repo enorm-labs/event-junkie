@@ -3,7 +3,7 @@ package de.norm.events.event
 /**
  * A field of an event that a hand edit pins, so the next import keeps the stored value (ADR-042).
  * [key] is its name in `event.pinned_fields` and in the admin API: the [EventRequest] property, or a join table.
- * A kept column keeps its derived columns too, so a kept date keeps its end and `event_end_after_start` holds.
+ * A kept column keeps its derived columns too, so a kept date keeps its last day and `event_end_after_start` holds.
  */
 enum class PinnedField(
     val key: String,
@@ -25,10 +25,11 @@ enum class PinnedField(
         e.copy(status = s.status, relocatedTo = s.relocatedTo, relocatedOn = s.relocatedOn)
     }),
 
-    // The end belongs to the date, so a hand change to the last day or the end time pins it (#4972, #7550).
-    EVENT_DATE("eventDate", { listOf(it.eventDate, it.endDate, it.endTime) }, { e, s ->
-        e.copy(eventDate = s.eventDate, endDate = s.endDate, endTime = s.endTime)
-    }),
+    // The last day belongs to the date, so a hand change to it pins the date (#4972).
+    EVENT_DATE("eventDate", { listOf(it.eventDate, it.endDate) }, { e, s -> e.copy(eventDate = s.eventDate, endDate = s.endDate) }),
+
+    // A closing time holds on whatever day the source moves the night to (#8012). `withPinnedEnd` finds its day.
+    END_TIME("endTime", { it.endTime }, { e, s -> e.copy(endTime = s.endTime) }),
     DOORS_TIME("doorsTime", { it.doorsTime }, { e, s -> e.copy(doorsTime = s.doorsTime) }),
     START_TIME("startTime", { it.startTime }, { e, s -> e.copy(startTime = s.startTime) }),
     IMAGE_URL("imageUrl", { it.imageUrl }, { e, s -> e.copy(imageUrl = s.imageUrl, imageWithheld = s.imageWithheld) }),
@@ -120,10 +121,43 @@ enum class PinnedField(
             if (stored == null || stored.pinnedFields.isEmpty()) return built
             val pins = of(stored.pinnedFields)
             val kept = pins.fold(built.copy(pinnedFields = stored.pinnedFields)) { row, field -> field.keep?.invoke(row, stored) ?: row }
-            val typed = kept.copy(extraEventTypes = storedExtraEventTypes(kept.eventType, kept.extraEventTypes))
+            val ended = kept.withPinnedEnd(built, stored, pins)
+            val typed = ended.copy(extraEventTypes = storedExtraEventTypes(ended.eventType, ended.extraEventTypes))
             return if (pins.any { it in SLUG_INPUTS }) typed.copy(slug = stored.slug) else typed
         }
     }
+}
+
+/**
+ * This row with an end time and a last day that fit together, after the [pins] of [stored] replaced columns of [source].
+ * Under a date pin the source's end time counts only for the same days. Under an end time pin alone, the last day follows
+ * the source's date, because the database refuses an end time without a day.
+ */
+private fun EventEntity.withPinnedEnd(
+    source: EventEntity,
+    stored: EventEntity,
+    pins: Set<PinnedField>
+): EventEntity {
+    val endTimePinned = PinnedField.END_TIME in pins
+    if (PinnedField.EVENT_DATE in pins) {
+        val sameDays = source.eventDate == stored.eventDate && source.endDate == stored.endDate
+        return if (endTimePinned || sameDays) this else copy(endTime = stored.endTime)
+    }
+    val closing = stored.endTime
+    if (!endTimePinned || closing == null) return this
+    // A row whose detail page yielded nothing carries the stored last day, which can belong to another date.
+    val carriesStoredNight = source.endDate == stored.endDate && stored.endsOnItsNight()
+    if (!source.endsOnItsNight() && !carriesStoredNight) return this
+    val opening = startTime ?: doorsTime
+    val nextDay = if (opening != null) closing < opening else stored.endDate?.isAfter(stored.eventDate) == true
+    return copy(endDate = if (nextDay) eventDate.plusDays(1) else eventDate)
+}
+
+/** Whether this row is one day or one night, and no run: its last day is the next one only for an end past midnight. */
+private fun EventEntity.endsOnItsNight(): Boolean {
+    val opening = startTime ?: doorsTime
+    val pastMidnight = opening != null && endTime != null && endTime < opening
+    return endDate == null || endDate == eventDate || (pastMidnight && endDate == eventDate.plusDays(1))
 }
 
 /** This row with [stored]'s description and everything derived from it: the language, the withheld flag, the translation. */

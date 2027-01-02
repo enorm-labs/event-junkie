@@ -58,12 +58,33 @@ class EventPinService(
                 .toList()
                 .map { it.promoterId }
                 .toSet()
-        return PinnedField.entries.filter { it.differs(updated, existing) } +
+        return editedColumns(existing, updated, request) +
             listOfNotNull(
                 PinnedField.LINEUP.takeIf { storedLineup != editedLineup },
                 PinnedField.PROMOTERS.takeIf { storedPromoters != request.promoterIds.toSet() },
                 PinnedField.GENRES.takeIf { genreChanged(existing, request) }
             )
+    }
+
+    /**
+     * The columns whose value moves. An end time past midnight moves the last day too, which is no edit of the date (#8012),
+     * and a last day moved by hand can clear the end time, which is no edit of that time.
+     */
+    private fun editedColumns(
+        existing: EventEntity,
+        updated: EventEntity,
+        request: EventRequest
+    ): List<PinnedField> {
+        val lastDaySent = request.endDate != null && request.endDate.orElse(null) != existing.endDate
+        val dateEdited = updated.eventDate != existing.eventDate || lastDaySent
+        val endMoved = updated.endTime != existing.endTime || (!dateEdited && updated.endDate != existing.endDate)
+        return PinnedField.entries.filter {
+            when (it) {
+                PinnedField.EVENT_DATE -> dateEdited
+                PinnedField.END_TIME -> request.endTime != null && endMoved
+                else -> it.differs(updated, existing)
+            }
+        }
     }
 
     /**

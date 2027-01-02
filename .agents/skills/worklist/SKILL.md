@@ -167,8 +167,8 @@ Apply only the numbers the operator names, one at a time, on the environment's i
    means nothing changed.
 
     A `PATCH` whose `artists` equal the stored line-up pins nothing. A correct but unpinned line-up is overwritten at the next import of a changed
-    page. An `endDate` or an `endTime` pins `eventDate`, because the end belongs to the date. An `endTime` on a row with no `endDate` sets
-    it too: to `eventDate`, or to the next day when the end is before `startTime`.
+    page. An `endDate` pins `eventDate`. An `endTime` pins only itself, so the importer can still move the date. On a row with no
+    `endDate` it sets that too: to `eventDate`, or to the next day when the end is before `startTime`, or before `doorsTime` with no start.
 
 3. **A venue fix** is `scripts/admin-write.py venue <id> --env <env> --set <field>=<json>`, the same way: a `PATCH` of one field. It fails with exit 4
    when the response lost the image or a description.

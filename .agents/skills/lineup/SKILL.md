@@ -268,9 +268,8 @@ event's RA page prints, else the earliest set's start, and name the source in th
 Enter the earlier set. Name the act and its second set, with floor and times, under `Questions` in the proposal and again in the Step 6 report. Point to
 #7855, which the operator reopens when such cases add up.
 
-**An end time pins the date too.** `endTime` shares the `eventDate` pin, so after this write the importer no longer moves the event to a new date. Say so on
-the proposal line of an imported event that is still to come, and offer to remove the pin: `DELETE /api/admin/events/<id>/pins/eventDate`. Without the
-pin, the next import can clear the end time.
+**An end time pins only itself.** The importer can still move the event to a new date, and the end time moves with it. Without that pin the next import can
+clear the end time. An `endDate` pins the date.
 
 Skip a write that changes nothing: no item 2 when the acts, roles, order, floors and slots already match. Then stop and wait.
 
