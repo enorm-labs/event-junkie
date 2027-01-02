@@ -90,6 +90,7 @@ KINDS = ("artist", "venue", "promoter")
 WRITE_PATH = {"venue": "MIGRATION", "promoter": "REVIEWED"}
 # Never `biography`: it often holds a booking address or a phone number.
 PROFILE_FIELDS = "username,name,website"
+MEDIA_FIELDS = "caption,timestamp,permalink"
 LINK_IN_BIO = {"linktr.ee", "lnk.bio", "beacons.ai", "bio.link", "solo.to", "hoo.be", "linkin.bio", "campsite.bio"}
 # Not the act's own site: a ticket shop, a release's smart link, a messenger.
 NOT_OWN = {
@@ -318,12 +319,12 @@ def listing(kind, subject, handle, website):
     return lines
 
 
-def ask(handle, token, posts=POSTS):
+def ask(handle, token, posts=POSTS, media_fields=MEDIA_FIELDS):
     """Business Discovery's `business_discovery` object for [handle], or `unreadable`, and the usage Meta reports.
 
     Any other answer raises `Stopped`, as in instagram-links.py: an expired token must not read as a dead handle.
     """
-    media = f"media.limit({posts}){{caption,timestamp,permalink}}"
+    media = f"media.limit({posts}){{{media_fields}}}"
     fields = f"business_discovery.username({handle}){{{PROFILE_FIELDS},{media}}}"
     query = urllib.parse.urlencode({"fields": fields})
     request = urllib.request.Request(f"{links.GRAPH}?{query}", headers={"Authorization": f"Bearer {token}"})
