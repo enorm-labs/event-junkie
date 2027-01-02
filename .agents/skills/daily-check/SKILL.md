@@ -422,7 +422,11 @@ Write `temp/daily-check-<YYYY-MM-DD>.md`, then `scripts/format-markdown.sh temp/
 7. **Not checked**: every key that answered an error, the tunnel if it was down, and the two the command cannot read: the `alerts@` mailbox (Step 1c
    reads what fired, not what was delivered) and the healthchecks.io dashboard ([HEALTHCHECKS.md](../../../docs/ops/HEALTHCHECKS.md)).
 
-Without `--no-auto`, go on to Step 8. With it, stop. Offer to file the drafts with `/new-issue`, and to apply the `/admin-review` verdicts and the manual-venue proposals the operator names, from their files. File none and apply none until the operator says which. Filing writes each draft's `afk-ok` verdict into the
+**The traffic numbers always go in the chat, in both modes, right after the action list**, because the operator does not open the report for them. Print the
+`/traffic` and `/seo-check` lines of the report, and a small table or a chart of the last seven full days with sessions and page loads. Say that both are
+estimates. Never cut them to keep the answer short. When Step 4 did not run, print one line that says why there are no numbers.
+
+Without `--no-auto`, go on to Step 8. With it, print the action list and the traffic numbers, and stop. Offer to file the drafts with `/new-issue`, and to apply the `/admin-review` verdicts and the manual-venue proposals the operator names, from their files. File none and apply none until the operator says which. Filing writes each draft's `afk-ok` verdict into the
 body, never as the label, sets the board fields in one `scripts/issue-board.sh batch`, and rewrites the draft headings to `(filed #N)`. When a report was triaged, one
 comment on its issue says what was filed, what was already fixed, and what did not hold.
 
@@ -476,4 +480,5 @@ left for the operator: the never-list items, the `UNSURE` verdicts, **Not applie
 ```
 
 A draft whose body says `afk-ok: no` is not on that line. It has its own action line when it needs the operator. A new section **Applied** under
-the action list links the undo file and counts the writes per step. Print the action list, and stop.
+the action list links the undo file and counts the writes per step. Print the action list, then the traffic numbers
+as Step 7 says, and stop.
