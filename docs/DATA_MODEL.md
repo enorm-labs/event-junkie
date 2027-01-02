@@ -481,6 +481,14 @@ The public API reads the same table: `GET /api/artists/{slug}` returns the artis
 The response carries the current slug, and the artist page replaces its URL with it.
 A rename back to a former slug removes that alias.
 The admin API refuses a new artist or a rename whose slug is the alias of another artist, with a 409.
+
+**A second act can have the same name (#8000).** `homonym=true` on the `POST`, `PUT` and `PATCH` of `/api/admin/artists` allows a name that another artist holds.
+The new slug is the plain slug with the first free number, such as `romero-2`.
+A number is not free when an artist row, an alias or a slug override entry holds it.
+Without the flag, the admin API answers a 409 that names the other artist.
+The import still bills the bare name on the artist with the plain slug.
+A venue that bills the second act needs an entry in `SOURCE_ARTIST_SLUG_OVERRIDES`.
+
 Deleting the artist deletes its aliases.
 
 **A venue's page fills an act's empty links (#5564).** A scraper reads a link only where the page places it under that one act.

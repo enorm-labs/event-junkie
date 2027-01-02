@@ -19,6 +19,7 @@ class ArtistPatchService(
     /**
      * Applies [patch] to the stored artist and saves it through [ArtistService.update], so the slug, the name pin and the
      * description provenance follow the PUT's rules. The merged artist is validated as a PUT body is.
+     * [homonym] goes to the update as it is.
      * With [dryRun] the same write runs in a transaction rolled back at the end, so it answers and stores nothing (#7511).
      *
      * @throws ArtistNotFoundException if no artist with the given [id] exists.
@@ -26,7 +27,8 @@ class ArtistPatchService(
     suspend fun patch(
         id: Long,
         patch: ArtistPatchRequest,
-        dryRun: Boolean = false
+        dryRun: Boolean = false,
+        homonym: Boolean = false
     ): ArtistResponse =
         transactionalOperator.writeOrDryRun(dryRun) {
             val stored = artistService.findById(id)
@@ -36,6 +38,6 @@ class ArtistPatchService(
             if (violations.isNotEmpty()) {
                 throw ServerWebInputException(violations.joinToString("; ") { "${it.propertyPath}: ${it.message}" })
             }
-            artistService.update(id, merged)
+            artistService.update(id, merged, homonym)
         }
 }

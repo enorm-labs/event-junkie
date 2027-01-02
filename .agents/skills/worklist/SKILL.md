@@ -176,8 +176,8 @@ Apply only the numbers the operator names, one at a time, on the environment's i
 4. **A new artist for a line-up**: `scripts/admin-write.py artist '<name>' --env <env>` prints `found <id>` for the artist of exactly that name, or of that name in
    another letter case, else `would create`. Then the same with `--apply` creates it and prints `created <id>`. Exit 3 means two artists share the name, in any letter case, or the name ends in an
    RA tag, `Two Dots (FR)` or `EMA (1)`. For the tag, the script lists the rows under the bare name, and you follow the rule of
-   [`/admin-review`](../admin-review/SKILL.md) Step 8, `I…` `CREATE`: keep the tag only beside another act. Pass the spelling you chose with
-   `--as '<name>'`. Then put the `id` as `artistId` in the event's `artists`, and fix the event as in item 1, with `--set artists='[…]'`.
+   [`/admin-review`](../admin-review/SKILL.md) Step 8, `I…` `CREATE`: drop the tag. Pass the spelling you chose with
+   `--as '<name>'`, and add `--homonym` when the stored row is another act. Then put the `id` as `artistId` in the event's `artists`, and fix the event as in item 1, with `--set artists='[…]'`.
 
 5. **An artist rename** is a `PATCH` of the name, which pins it (#7507). A wrong MusicBrainz match is unlinked first,
    `curl -sf -X DELETE localhost:$PORT/api/admin/artists/<id>/musicbrainz-id`, or the renamed artist keeps another act's links. `jq` builds the body,

@@ -76,6 +76,23 @@ Content-Type: application/json
     });
 %}
 
+### Create a second act of the same name — homonym=true gives it a numbered slug beside the first (#8000)
+POST {{importer-host}}/api/admin/artists?homonym=true
+Content-Type: application/json
+
+{
+    "name": "Maid of Ace"
+}
+
+> {%
+    client.global.set("homonym_artist_id", response.body.id);
+    client.test("the second act has the plain name and a slug of its own", function () {
+        client.assert(response.status === 201, "Expected 201 Created");
+        client.assert(response.body.name === "Maid of Ace", "Expected the plain name");
+        client.assert(/^maid-of-ace-\d+$/.test(response.body.slug), "Expected a numbered slug but got " + response.body.slug);
+    });
+%}
+
 ### Update artist
 PUT {{importer-host}}/api/admin/artists/{{artist_id}}
 Content-Type: application/json
@@ -153,6 +170,15 @@ DELETE {{importer-host}}/api/admin/artists/{{artist_id}}/pins/name
 
 ### Delete artist
 DELETE {{importer-host}}/api/admin/artists/{{artist_id}}
+
+> {%
+    client.test("status is 204", function () {
+        client.assert(response.status === 204, "Expected 204 but got " + response.status);
+    });
+%}
+
+### Delete the second Maid of Ace
+DELETE {{importer-host}}/api/admin/artists/{{homonym_artist_id}}
 
 > {%
     client.test("status is 204", function () {

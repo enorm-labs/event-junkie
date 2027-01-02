@@ -103,7 +103,7 @@ event at the venue on that date (paged, Step 1). Give each night one verdict, nu
 - **The floor of an act is in the draft's `actStages`**, in the order of `acts`. Check it against the caption or the flyer text too, and show it on the line:
   `Beka (Holzfloor)`. Write it as the venue's stored events spell it: a post's `BARFLOOR` is `Barfloor`. An act with no floor in the post gets none.
 - **An act whose name ends in an RA tag** (`Two Dots (FR)`, `EMA (1)`) shows the choice of Step 8 on its line: `Two Dots (new, tag dropped)`,
-  `Lobo (artist <id>, same act)` or `Amo (IT) (new, tag kept: another Amo)`.
+  `Lobo (artist <id>, same act)` or `Amo (new, tag dropped, --homonym: another Amo is artist <id>)`.
 - **Leave a start time empty when no post names one.** A guessed time on the public site is worse than none.
 - **A title is what the venue calls the night.** A night with no name takes its first acts as the title.
 - The pass deletes a draft nobody judged in 14 days. A draft older than 10 days goes to the top of the action list.
@@ -165,7 +165,7 @@ One at a time, on the environment's importer. Re-read each item first: an item s
   `--as '<name>'`. RA adds the tag to keep its own artists apart,
   so the tag is not part of the act's name. With no row under the bare name, create the bare name: `Two Dots (FR)` becomes `Two Dots`. With a row under
   the bare name, compare the billing: genre, venues, co-billed acts, and the RA page when the operator opens it. The same act bills that row. Another
-  act keeps the tag, because the tag keeps the two apart: `Amo (IT)` stays beside `Amo`. Step 4 shows the choice before the operator names the number.
+  act gets the plain name too, as a row of its own: `--as 'Amo' --homonym` (#8000). Step 4 shows the choice before the operator names the number.
   Then write the `POST $API/events` body to `temp/create-<venue-slug>-<date>.json`: `venueId`, `sourceId`
   `manual:<venue-slug>:<date>-<title-slug>`, the `permalink` as `sourceUrl`, and the acts as `artists` (`DJ` at a party, `HEADLINER` at a concert
   or a comedy night, `LIVE` for a live set at a party), each with its floor from Step 4 as `stage`.

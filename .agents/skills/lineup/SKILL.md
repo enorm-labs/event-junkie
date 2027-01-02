@@ -174,7 +174,10 @@ For each act on the running order, in this order:
 3. **New.** No stored artist: propose to create one (`POST /api/admin/artists`, body `{"name": "<name>"}`). Check the name against what
    [`/artist-cleanup`](../artist-cleanup/SKILL.md) would flag — a label, a format, a `presents` — before proposing it. A name that ends in an RA tag,
    `Two Dots (FR)` or `EMA (1)`, follows the rule of [`/admin-review`](../admin-review/SKILL.md) Step 8, `I…` `CREATE`: search the bare name too, and
-   keep the tag only beside another act. The proposal line says which.
+   drop the tag. The proposal line says so.
+4. **A second act with the same name.** A stored row has the name and is another act, by genre, links and the other nights it plays: propose a new artist
+   under the plain name through `--homonym` (#8000), never with an RA tag. The line names the row it sits beside: `Create artist "Romero" (--homonym,
+   beside artist 939, the rapper)`. When the billing does not settle which act it is, ask.
 
 A joined slot (`LAURINE & CECILIO`) is two artist rows when the lineup or the artist table already holds the two names apart, or when the flyer tags
 two people. It is one row when a stored artist carries the joined name, or the act performs as a duo under it. When unsure, ask.
@@ -259,7 +262,7 @@ this order, one call each:
    because the timetable call reads it.
 2. **New artists**: `scripts/admin-write.py artist '<name>' --env production --apply` for each. It takes an artist of exactly that name when one
    appeared since Step 3, or one that differs only in letter case, else creates it. Keep each printed `id`. A name with an RA tag exits 3: pass the spelling the proposal
-   chose with `--as '<name>'`.
+   chose with `--as '<name>'`. Add `--homonym` only for a second act of a stored name from Step 3.
 3. **Lineup**: `PATCH localhost:28081/api/admin/events/<id>` with `{"artists": [{"artistId", "role", "billingOrder", "stage", "slot"}, …]}`. It replaces the
    whole lineup, so the body carries every act that stays, the untimed ones too. `billingOrder` follows the running order, floor by floor, from 0.
    `slot` is the number from Step 4 for each act of a joined set, and `null` for a solo act. Left out, it keeps the stored slot, and `null` clears it. The API

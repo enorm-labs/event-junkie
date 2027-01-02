@@ -5258,7 +5258,13 @@ export interface operations {
     };
     update_4: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Allow a name another artist already holds: this one gets the first free numbered slug, `romero-2`. Without it a taken slug is a 409. The import still sends the bare name to the plain slug (#8000).
+                 * @example true
+                 */
+                homonym?: boolean;
+            };
             header?: never;
             path: {
                 /**
@@ -5318,6 +5324,11 @@ export interface operations {
                  * @example true
                  */
                 dryRun?: boolean;
+                /**
+                 * @description Allow a name another artist already holds: this one gets the first free numbered slug, `romero-2`. Without it a taken slug is a 409. The import still sends the bare name to the plain slug (#8000).
+                 * @example true
+                 */
+                homonym?: boolean;
             };
             header?: never;
             path: {
@@ -6324,7 +6335,13 @@ export interface operations {
     };
     create_4: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Allow a name another artist already holds: this one gets the first free numbered slug, `romero-2`. Without it a taken slug is a 409. The import still sends the bare name to the plain slug (#8000).
+                 * @example true
+                 */
+                homonym?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;

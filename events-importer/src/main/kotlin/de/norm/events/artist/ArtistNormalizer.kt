@@ -86,6 +86,9 @@ fun artistSlugFor(
 /** The `sourceId` prefixes that [SOURCE_ARTIST_SLUG_OVERRIDES] scopes an entry to, for the test that pins each to a source. */
 internal val sourceScopedArtistSlugPrefixes: Set<String> get() = SOURCE_ARTIST_SLUG_OVERRIDES.keys
 
+/** Whether an override entry maps a name to [slug]. The entry reserves the slug before the import makes its row. */
+internal fun isReservedArtistSlug(slug: String): Boolean = slug in ARTIST_SLUG_OVERRIDES.values || SOURCE_ARTIST_SLUG_OVERRIDES.values.any { slug in it.values }
+
 /** Whether [name] keys onto a [NAME_CORRECTIONS] entry, which changes its letters by design; the property test skips it. */
 internal fun hasArtistNameCorrection(name: String): Boolean = name.normalizedKey() in NAME_CORRECTIONS
 

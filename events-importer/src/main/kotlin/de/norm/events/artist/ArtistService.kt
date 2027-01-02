@@ -18,13 +18,13 @@ import java.time.LocalDate
 /**
  * Service encapsulating artist business logic.
  *
- * Slugs are always auto-generated from the artist name using [artistSlugFor], as the import derives them.
+ * Slugs are always auto-generated from the artist name by [ArtistSlugAssigner], as the import derives them.
  */
 @Service
 class ArtistService(
     private val artistRepository: ArtistRepository,
     private val upcomingArtistStore: UpcomingArtistStore,
-    private val slugAliasStore: ArtistSlugAliasStore,
+    private val slugAssigner: ArtistSlugAssigner,
     private val rejectionStore: MusicBrainzRejectionStore,
     private val linkStore: ArtistLinkStore,
     private val template: R2dbcEntityTemplate
@@ -80,14 +80,21 @@ class ArtistService(
 
     suspend fun findById(id: Long): ArtistResponse = ArtistResponse.fromDomain(artistRepository.findById(id)?.toDomain() ?: throw ArtistNotFoundException(id))
 
-    suspend fun create(request: ArtistRequest): ArtistResponse {
-        val slug = artistSlugFor(request.name)
-        ensureSlugAvailable(request.name, slug)
-
-        val artist = request.applyTo(Artist(name = request.name, slug = slug), slug)
+    /**
+     * Creates an artist. [homonym] allows a name another artist holds, under a slug of its own ([ArtistSlugAssigner.assign], #8000).
+     *
+     * @throws DuplicateArtistSlugException if another artist holds the slug and [homonym] is false.
+     */
+    suspend fun create(
+        request: ArtistRequest,
+        homonym: Boolean = false
+    ): ArtistResponse {
+        val assigned = slugAssigner.assign(request.name, homonym)
+        val artist = request.applyTo(Artist(name = request.name, slug = assigned.slug), assigned.slug)
         val entity = ArtistEntity.fromDomain(artist)
         val saved = artistRepository.save(entity)
         logger.info { "Created artist '${saved.name}' with id ${saved.id}" }
+        logHomonym(saved, assigned)
         return ArtistResponse.fromDomain(storeHandSetMusicBrainzId(saved, request.musicbrainzId).toDomain())
     }
 
@@ -96,25 +103,25 @@ class ArtistService(
      * enrichment keeps it (ADR-042). A changed slug keeps the old one as an alias, through which the
      * import still finds this artist under its old name (#3289); a rename back to an alias takes it back.
      * A removed link stays removed: no import and no lookup fills it again until an edit sets it (#5564).
+     * [homonym] allows a rename to a name another artist holds, as in [create].
      *
      * @throws ArtistNotFoundException if no artist with the given [id] exists.
+     * @throws DuplicateArtistSlugException if another artist holds the new slug and [homonym] is false.
      */
     @Transactional
     suspend fun update(
         id: Long,
-        request: ArtistRequest
+        request: ArtistRequest,
+        homonym: Boolean = false
     ): ArtistResponse {
         val existing =
             artistRepository.findById(id)
                 ?: throw ArtistNotFoundException(id)
 
-        // The same name, recased, keeps the stored slug: a source-scoped homonym's `-2` slug is not the one its name gives (#2954).
+        // The same name, recased, keeps the stored slug: a homonym's `-2` slug is not the one its name gives (#2954).
         val sameName = canonicalArtistName(request.name).equals(canonicalArtistName(existing.name), ignoreCase = true)
-        val slug = if (sameName) existing.slug else artistSlugFor(request.name)
-        // A rename that keeps the slug (a case fix) would conflict with this row itself.
-        if (slug != existing.slug) {
-            ensureSlugAvailable(request.name, slug, renamedId = id)
-        }
+        val assigned = if (sameName) AssignedArtistSlug(existing.slug) else slugAssigner.assign(request.name, homonym, renamedId = id)
+        val slug = assigned.slug
 
         val pinsName = request.name.toNfc() != existing.name
         // A licensed text keeps its language, credit and other-language lead only while it is unchanged; an edited text is the editor's own.
@@ -127,20 +134,19 @@ class ArtistService(
                 ).copy(descriptionAltRefusedHash = existing.descriptionAltRefusedHash.takeIf { keepsDescription })
         val saved = artistRepository.save(updated)
         logger.change { "Updated artist '${saved.name}' (id=${saved.id})" }
-        if (slug != existing.slug) keepOldSlug(id, existing.slug, slug)
+        if (slug != existing.slug) slugAssigner.keepOldSlug(id, existing.slug, slug)
+        logHomonym(saved, assigned)
         linkStore.recordEdit(id, before = existing.links().keys, after = saved.links().keys)
         if (pinsName) logger.change { "Pinned the name of artist $id: the MusicBrainz enrichment keeps it" }
         return ArtistResponse.fromDomain(storeHandSetMusicBrainzId(saved, request.musicbrainzId).toDomain())
     }
 
-    /** Records [oldSlug] as an alias of artist [id], and drops [newSlug] from its aliases when the rename takes it back. */
-    private suspend fun keepOldSlug(
-        id: Long,
-        oldSlug: String,
-        newSlug: String
+    private suspend fun logHomonym(
+        saved: ArtistEntity,
+        assigned: AssignedArtistSlug
     ) {
-        if (slugAliasStore.remove(newSlug, id)) logger.info { "Artist $id took its former slug '$newSlug' back" }
-        if (slugAliasStore.add(oldSlug, id)) logger.info { "Kept the former slug '$oldSlug' of artist $id as an alias: the import resolves it to $newSlug" }
+        if (assigned.besideId == null) return
+        logger.change { "Artist ${saved.id} '${saved.name}' got the slug '${saved.slug}' beside artist ${assigned.besideId}, which holds the plain one" }
     }
 
     /**
@@ -195,27 +201,6 @@ class ArtistService(
         // event_artist rows go by ON DELETE CASCADE.
         artistRepository.deleteById(id)
         logger.info { "Deleted artist with id $id" }
-    }
-
-    /**
-     * Checks whether the given [slug] is already taken by another artist, or is the former slug of
-     * one, and throws [DuplicateArtistSlugException] if so: the import resolves an alias to its
-     * artist, so a second artist under it would never be billed (#3289). A former slug of
-     * [renamedId] itself is free to take back. The pre-check gives a clear message instead of the
-     * DB's generic constraint violation.
-     */
-    private suspend fun ensureSlugAvailable(
-        name: String,
-        slug: String,
-        renamedId: Long? = null
-    ) {
-        if (artistRepository.findBySlug(slug) != null) {
-            throw DuplicateArtistSlugException(name, slug)
-        }
-        val aliasOf = slugAliasStore.artistIdOf(slug)
-        if (aliasOf != null && aliasOf != renamedId) {
-            throw DuplicateArtistSlugException(name, slug, formerSlugOf = aliasOf)
-        }
     }
 
     companion object {

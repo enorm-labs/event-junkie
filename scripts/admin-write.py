@@ -6,6 +6,7 @@
     python3 scripts/admin-write.py venue 42 --set reviewedAt='"2026-12-27T12:00:00Z"' --apply
     python3 scripts/admin-write.py artist 'Two Dots (FR)'            # found, or a dry-run create
     python3 scripts/admin-write.py artist 'Two Dots (FR)' --as 'Two Dots' --apply
+    python3 scripts/admin-write.py artist 'Romero' --homonym --apply   # a second act of a stored name
     python3 scripts/admin-write.py artist 17785 --set instagramUrl='"https://www.instagram.com/wutu/"' --expect null
     python3 scripts/admin-write.py promoter 812 --set kind='"collective"' --expect null
     python3 scripts/admin-write.py source badehaus --disable --env production --apply
@@ -44,6 +45,10 @@ ignores the parameter and lists every artist, which the filter still gets right,
 under its stored spelling, more than one needs a choice. With none of those either it creates the artist. A name
 that ends in a Resident Advisor tag, `Two Dots (FR)`, also lists the rows under the bare name and creates nothing
 until `--as` names the spelling to find or create: which one is a judgement for the caller (`/admin-review` Step 8).
+
+`artist <name> --homonym` creates a second act under a name another artist holds (#8000), and prints the rows it sits
+beside. The importer gives it the first free numbered slug, `romero-2`. With `--set name=` the flag allows a rename to
+such a name. The import still bills the bare name on the first act.
 
 `event-create` takes the `POST /api/admin/events` body (`EventRequest`) from a file. It checks the body first: the
 `venueId` and each `artists[].artistId` exist, `title` and `sourceId` are there, `eventDate` is `YYYY-MM-DD`,
@@ -132,20 +137,25 @@ def show(value) -> str:
 
 
 def send_patch(url: str, body: dict) -> dict:
-    """A PATCH; the importer's 409 for a stale `expect` (#7508) is a skip."""
+    """A PATCH; the importer's 409 for a stale `expect` (#7508) or a taken artist name is a skip."""
     try:
         return admin_api.http_request(url, "PATCH", body)
     except urllib.error.HTTPError as error:
         if error.code != 409:
             raise
         detail = json.loads(error.read().decode(errors="replace") or "{}").get("detail", "")
-        raise Refused(EXIT_SKIPPED, f"skipped: {detail} Changed since the proposal?") from error
+        hint = "Pass --homonym." if "homonym=true" in detail else "Changed since the proposal?"
+        raise Refused(EXIT_SKIPPED, f"skipped: {detail} {hint}") from error
 
 
 def undo(kind: str, row_id, field: str, stored: dict, answer: dict, env: str) -> str:
     """The command that puts [field] back to its [stored] value, guarded by the value the write left."""
     words = ["python3", "scripts/admin-write.py", kind, str(row_id), "--set", f"{field}={show(stored.get(field))}"]
-    words += ["--expect", show(answer.get(field)), "--env", env, "--apply"]
+    words += ["--expect", show(answer.get(field))]
+    # The name of a numbered slug can be another artist's too, so taking it back needs the flag.
+    if kind == "artist" and field == "name" and re.search(r"-\d+$", stored.get("slug") or ""):
+        words.append("--homonym")
+    words += ["--env", env, "--apply"]
     return "undo: " + " ".join(shlex.quote(w) for w in words)
 
 
@@ -153,7 +163,7 @@ def new_pins(stored: dict, answer: dict) -> list:
     return sorted(set(answer.get("pinnedFields") or []) - set(stored.get("pinnedFields") or []))
 
 
-def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply: bool):
+def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply: bool, homonym: bool = False):
     """The GET, the importer's dry run (#7511) and the PATCH `event` and `venue` share.
 
     (stored, preview, answer), the answer None on a dry run.
@@ -161,7 +171,7 @@ def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply
     url = f"{api}/{kind}s/{row_id}"
     stored = admin_api.http_request(url)
     body = {field: value} if expect is NO_EXPECT else {field: value, "expect": {field: expect}}
-    preview = send_patch(f"{url}?dryRun=true", body)
+    preview = send_patch(f"{url}?dryRun=true{'&homonym=true' if homonym else ''}", body)
     print(f"{kind} {row_id}: {field}")
     print(f"  - {show(stored.get(field))}")
     print(f"  + {show(preview.get(field))}")
@@ -170,7 +180,7 @@ def write_row(kind: str, api: str, row_id: int, field: str, value, expect, apply
     if not apply:
         print("dry run: nothing written. Add --apply to write.")
         return stored, preview, None
-    return stored, preview, send_patch(url, body)
+    return stored, preview, send_patch(f"{url}{'?homonym=true' if homonym else ''}", body)
 
 
 def event(api: str, args) -> None:
@@ -231,7 +241,9 @@ def artist_field(api: str, args) -> None:
         raise Refused(EXIT_USAGE, "--as names an artist to find or create, not one to change: leave it out with --set")
     field, value = parse_set(args.set)
     artist_id = int(args.name)
-    stored, _, answer = write_row("artist", api, artist_id, field, value, parse_expect(args.expect), args.apply)
+    stored, _, answer = write_row(
+        "artist", api, artist_id, field, value, parse_expect(args.expect), args.apply, args.homonym
+    )
     if answer is None:
         return
     print("written.")
@@ -279,10 +291,10 @@ def artist(api: str, args) -> None:
         raise Refused(EXIT_USAGE, "--expect goes with --set")
     name = args.chosen or args.name
     found = exact(api, name)
-    if len(found) > 1:
+    if len(found) > 1 and not args.homonym:
         listed = ", ".join(f"{a['id']} {show(a['name'])}" for a in found)
         raise Refused(EXIT_SKIPPED, f"skipped: {len(found)} artists match {name!r} ({listed}). Pick one by id.")
-    if found:
+    if found and not args.homonym:
         print(f"found {found[0]['id']} {show(found[0]['name'])} {found[0].get('slug', '')}".rstrip())
         return
     if args.chosen is None and RA_TAG.search(name):
@@ -294,10 +306,13 @@ def artist(api: str, args) -> None:
             f"skipped: {name!r} ends in a Resident Advisor tag. Under {bare!r}: {under}. "
             f"Pass --as with the name to find or create: --as {show(bare)} or --as {show(name)}.",
         )
+    for row in found:
+        print(f"beside {row['id']} {show(row['name'])} {row.get('slug', '')}".rstrip())
     if not args.apply:
         print(f"dry run: would create {show(name)}. Add --apply to write.")
         return
-    created = admin_api.http_request(f"{api}/artists", "POST", {"name": name})
+    query = "?homonym=true" if args.homonym else ""
+    created = admin_api.http_request(f"{api}/artists{query}", "POST", {"name": name})
     print(f"created {created['id']} {show(created['name'])} {created.get('slug', '')}".rstrip())
 
 
@@ -438,6 +453,11 @@ def parser() -> argparse.ArgumentParser:
     )
     a.add_argument("--set", metavar="FIELD=JSON", help="with an artist id: the field and its new value, as JSON")
     a.add_argument("--expect", metavar="JSON", help="with --set: skip unless the stored value equals this, as JSON")
+    a.add_argument(
+        "--homonym",
+        action="store_true",
+        help="another act holds the name: create a second row, or with --set name= rename to it",
+    )
     s = verbs.add_parser("source", help="enable or disable one event source")
     s.add_argument("slug", help="the source's slug, from GET /api/admin/event-sources")
     switch = s.add_mutually_exclusive_group(required=True)
