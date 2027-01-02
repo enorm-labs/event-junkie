@@ -8,6 +8,7 @@ import de.norm.events.genretag.normalizeGenre
 import de.norm.events.scraper.EventSource
 import de.norm.events.scraper.ScrapedArtist
 import de.norm.events.scraper.ScrapedEvent
+import de.norm.events.scraper.euroAmounts
 import de.norm.events.scraper.headlinersFromTitle
 import de.norm.events.scraper.parseGermanWeekdayAbbreviation
 import de.norm.events.scraper.parseListing
@@ -34,7 +35,8 @@ import kotlin.math.abs
  * - **No year.** The row's year is the one within a year of today whose date falls on the printed weekday.
  * A placeholder row dated `01.01.` can fit such a year too, so [SpeichesWebsiteImporter] checks it against its event page.
  * - **The text** is `<act> - <style> - Eintritt immer frei`: the first part is the title, the rest the
- * subtitle, and the entry note sets [ScrapedEvent.free]. The house series (`Jazz am Sonntag`,
+ * subtitle, and the entry note sets [ScrapedEvent.free]. Entry is free at every concert, and some rows leave the note out,
+ * so a `Konzert` row that names no euro amount is free too. A broadcast without the note is not. The house series (`Jazz am Sonntag`,
  * `Speiches Open Stage`) name their act after `mit`, if at all (event 22605); `Jazz am Sonntag` names its band before `spielt`.
  * - **A style list glued with commas** (`Musicians Welcome! Folk,Blues,Soul`) feeds the genre and leaves the subtitle (event 13037).
  * - **`=` joins a band and its line-up in either order.** `The Shallaras = Angela Cory + Mauro Pandolfino` opens on the band.
@@ -71,10 +73,12 @@ class SpeichesOverviewPageScraper(
         val (script, id) = link.destructured
         val title = segments.first().replaceFirst(LEADING_WITH, "")
         val subtitle = segments.drop(1).joinToString(" – ").ifBlank { null }
+        val isConcertRow = cells[KIND_CELL].selectFirst("a")?.text() == CONCERT_KIND
+        val rowText = cells[TEXT_CELL].text()
         val eventType =
             when {
                 READING_LABEL.containsMatchIn(title) -> EventType.READING
-                cells[KIND_CELL].selectFirst("a")?.text() == CONCERT_KIND -> EventType.CONCERT
+                isConcertRow -> EventType.CONCERT
                 TALK.containsMatchIn(segments.joinToString(" ")) -> EventType.READING
                 else -> EventType.OTHER
             }
@@ -94,7 +98,7 @@ class SpeichesOverviewPageScraper(
             sourceUrl = resolveUrl(baseUrl, "$script?auswahl_lfdnr=$id"),
             sourceId = "${EventSource.SPEICHES.sourceIdPrefix}$id",
             genre = normalizeGenre(subtitle?.replace(GLUED_RHYTHM_AND_BLUES, "Blues")).filter(::isGenreLabel).joinToString(", ").ifBlank { null },
-            free = FREE_ENTRY.containsMatchIn(cells[TEXT_CELL].text()),
+            free = FREE_ENTRY.containsMatchIn(rowText) || (isConcertRow && euroAmounts(rowText).isEmpty()),
             artists = if (eventType == EventType.CONCERT || READING_LABEL.containsMatchIn(title)) actsOf(title, subtitle) else emptyList()
         )
     }
