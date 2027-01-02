@@ -141,12 +141,29 @@ function filteredPath(
   filters: Readonly<Record<string, FeedFilterValue>>,
 ): string {
   const query = new URLSearchParams({ locale })
+  appendFilters(query, filters)
+  return `${path}?${query}`
+}
+
+function appendFilters(
+  query: URLSearchParams,
+  filters: Readonly<Record<string, FeedFilterValue>>,
+): void {
   for (const [name, value] of Object.entries(filters)) {
     for (const item of Array.isArray(value) ? value : [value]) {
       if (item !== undefined && item !== '' && item !== false) query.append(name, String(item))
     }
   }
-  return `${path}?${query}`
+}
+
+/** The absolute link to the events list with `filters`, for a visitor to share. */
+export function eventsListUrl(
+  locale: Locale,
+  filters: Readonly<Record<string, FeedFilterValue>>,
+): string {
+  const query = new URLSearchParams()
+  appendFilters(query, filters)
+  return canonicalUrl(locale, query.size ? `/events?${query}` : '/events')
 }
 
 /**

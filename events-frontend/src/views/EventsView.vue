@@ -8,6 +8,7 @@ import CalendarSubscribeMenu from '@/components/CalendarSubscribeMenu.vue'
 import ClearAllFilters from '@/components/ClearAllFilters.vue'
 import ErrorLine from '@/components/ErrorLine.vue'
 import SaveSearch from '@/components/SaveSearch.vue'
+import ShareList from '@/components/ShareList.vue'
 import EventCard from '@/components/EventCard.vue'
 import EventRow from '@/components/EventRow.vue'
 import { useCompactView } from '@/composables/useCompactView'
@@ -37,7 +38,7 @@ import { provideFilterLists } from '@/composables/useFilterLists'
 import { usePagedList } from '@/composables/usePagedList'
 import { useI18n } from 'vue-i18n'
 import type { Locale } from '@/i18n/locales'
-import { calendarName, calendarPath, FEED_TYPE, feedPath } from '@/lib/seo'
+import { calendarName, calendarPath, eventsListUrl, FEED_TYPE, feedPath } from '@/lib/seo'
 import { APP_NAME } from '@/lib/pageMeta'
 import { useLocalePath } from '@/composables/useLocalePath'
 
@@ -214,12 +215,21 @@ const calendarLabels = computed(() => filterLabels(filters.value, currentFestiva
 const calendarHref = computed(() =>
   calendarPath(locale.value as Locale, filters.value, calendarLabels.value),
 )
-// The name the BFF gives the calendar, for Outlook.com, which asks for one.
+// The name the BFF gives the calendar, for Outlook.com, which asks for one; Share's title too.
 const calendarTitle = computed(() => calendarName([APP_NAME, ...calendarLabels.value]))
 const subscribeLabel = computed(() =>
   Object.values(filters.value).some((value) => value !== undefined)
     ? t('events.calendar.filtered')
     : t('events.calendar.all'),
+)
+
+/** The list as shown, for Share: dates and order too, but not how far it has grown. */
+const shareUrl = computed(() =>
+  eventsListUrl(locale.value as Locale, {
+    ...filters.value,
+    ...(onNow.value ? { now: '1' } : dateRange.value),
+    sort: onNow.value || sort.value === defaultSort.value ? undefined : sort.value,
+  }),
 )
 
 // "Near me" lives on the map, which measures distance on the device (#358); the filters go with it.
@@ -246,6 +256,7 @@ const mapLink = computed(() => ({
       <p class="text-body text-muted-foreground">{{ t('events.empty') }}</p>
       <div class="flex flex-wrap gap-3">
         <ClearAllFilters empty-state />
+        <ShareList :title="calendarTitle" :url="shareUrl" />
         <Button as-child variant="outline">
           <RouterLink :to="localePath('/')">{{ t('common.actions.browseToday') }}</RouterLink>
         </Button>
@@ -269,6 +280,7 @@ const mapLink = computed(() => ({
             :path="calendarHref"
           />
           <SaveSearch :filters="filters" :labels="calendarLabels" :range="dateRange" />
+          <ShareList :title="calendarTitle" :url="shareUrl" as-link />
           <a
             :aria-label="feedLabel"
             :href="feedHref"
