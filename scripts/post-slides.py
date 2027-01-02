@@ -50,10 +50,11 @@ A `month` post shows the next month's highlights, a slide a week with three even
 month`, or `draft month --from <a day of the month>`. Its cover names the month, and its {total} counts the month.
 
 A `tonight` story is one image of 1080 × 1920 with four of today's events from 17:00 on: `draft tonight`, or
-`draft tonight --from <day>`. Its file holds "look", "title" and "events", and no caption: a story has none. `build`
-writes slide-1.jpg and prints the address and the text of the link sticker. The operator uploads the story in the app
-with that sticker, because Instagram adds none to a live story, and then runs `posted`. A story is not on the profile
-grid, so it takes no turn of the grounds and has no end slide.
+`draft tonight --from <day>`. Its file holds "look", "title", "events" and "caption", one short line that answers the
+title. The draft leaves it empty, and `build` says so. `build` writes slide-1.jpg and caption.txt, and prints the
+caption with the address and the text of the link sticker. The operator uploads the story in the app with both, because
+Instagram adds no sticker to a live story, and then runs `posted`. A story is not on the profile grid, so it takes no
+turn of the grounds and has no end slide.
 
 A `numbers` post counts the week's events from the public site: the total, the free ones, the busiest day, the three
 biggest types and genre families, and the events for children. Its texts hold the numbers in braces, such as {count} or
@@ -365,7 +366,7 @@ def draft(kind, days, subject=None):
 
 
 def tonight(day, events):
-    """The file of a `tonight` story: one image, so the events sit at the top level and there is no caption."""
+    """The file of a `tonight` story: one image, so the events sit at the top level. The operator picks the caption."""
     return {
         "kind": "tonight",
         "from": day.isoformat(),
@@ -373,6 +374,7 @@ def tonight(day, events):
         "look": "ink",
         "title": "Tonight",
         "events": [{"slug": e["slug"], "title": e["title"]} for e in events],
+        "caption": "",
     }
 
 
@@ -1532,7 +1534,7 @@ def run_draft_tonight(target, days, picked):
 
 
 def run_build_tonight(source, post, found):
-    """Writes the story as slide-1.jpg. It has no caption, and the link sticker is the operator's to add."""
+    """Writes slide-1.jpg and caption.txt. The operator adds the caption and the link sticker in the app."""
     if reasons := refusals(post, found):
         raise SystemExit("No story written. Fix these in the post file:\n  " + "\n  ".join(reasons))
     if not post["events"]:
@@ -1546,6 +1548,11 @@ def run_build_tonight(source, post, found):
             print(f"Check the time, the venue states none: {entry['slug']}")
     print(f"A story in {folder / 'slide-1.jpg'}. Upload it in the app with a link sticker right of the stamp:")
     print(f"  {sticker(post)}")
+    if caption := post.get("caption", "").strip():
+        (folder / "caption.txt").write_text(caption + "\n", encoding="utf-8")
+        print(f"Caption: {caption}")
+    else:
+        print('No caption yet: write one short line as "caption" in the post file, and build again')
     print("Add music with the Music sticker: its clip length sets how long the image shows, not the default 5 seconds")
     print(f"Then: python3 scripts/post-slides.py posted {folder}")
     if problems:
