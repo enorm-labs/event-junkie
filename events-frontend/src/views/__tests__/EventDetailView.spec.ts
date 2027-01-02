@@ -607,6 +607,17 @@ describe('EventDetailView', () => {
       expect(row(view, 'Closer').text()).toContain('Playing now')
     })
 
+    it('starts to mark the sets on a page opened before the night', async () => {
+      vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+      vi.setSystemTime(new Date('2026-10-09T19:30:00+02:00'))
+      const view = await mountEvent(tonight)
+      expect(view.text()).not.toContain('Playing now')
+
+      vi.advanceTimersByTime(40 * 60_000)
+      await flushPromises()
+      expect(row(view, 'Opener').text()).toContain('Playing now')
+    })
+
     it('keeps the last set live until the night ends', async () => {
       vi.useFakeTimers({ toFake: ['Date'] })
       vi.setSystemTime(new Date('2026-10-09T23:30:00+02:00'))
